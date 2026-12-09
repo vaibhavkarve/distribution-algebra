@@ -37,9 +37,6 @@ N: int = 50_000
 # sample size changes.
 KS_ALPHA: float = 1e-4
 
-# Pull requests fixing the bugs some of these tests expose. Remove the
-# corresponding xfail markers once they have merged.
-MATH_BUGS_PR = "closed-form bug fixed in PR #65"
 
 
 @pytest.fixture(autouse=True)
@@ -81,13 +78,7 @@ def test_mean_and_var_match_scipy(dist: Any, ref: Any) -> None:
     assert dist.var == pytest.approx(ref.var(), rel=1e-9)
 
 
-@pytest.mark.parametrize(
-    ("dist", "ref"),
-    [
-        *_cases(["Normal", "Lognormal", "Poisson", "Binomial"]),
-        *_cases(["Beta", "Beta4"], marks=pytest.mark.xfail(reason=MATH_BUGS_PR)),
-    ],
-)
+@pytest.mark.parametrize(("dist", "ref"), _cases())
 def test_median_is_a_median(dist: Any, ref: Any) -> None:
     """A median m satisfies P(X <= m) >= 1/2 and P(X >= m) >= 1/2."""
     m = dist.median
@@ -114,7 +105,6 @@ def test_discrete_mode_maximizes_pmf(dist: Any, ref: Any) -> None:
     assert ref.pmf(dist.mode) == pytest.approx(ref.pmf(k).max(), rel=1e-12)
 
 
-@pytest.mark.xfail(reason=MATH_BUGS_PR)
 def test_poisson_mode_for_integer_rate() -> None:
     assert Poisson(lam=3.0).mode in {2, 3}
 
