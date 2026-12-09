@@ -20,7 +20,9 @@ user-defined Univariate distributions as well Vectorized
 distributions.
 
 Additional features include:
-- A `plot` function for probability density/mass function plotting.
+- A `plot` function for probability density/mass function plotting, with a
+  matplotlib backend or a [Vega-Altair](https://altair-viz.github.io/) backend
+  (see [Plotting](#plotting)).
 - A `draw` function for drawing random samples of specified size from
   a given distribution.
 - Addition and multiplication operations defined directly on
@@ -51,8 +53,8 @@ To get started on using this package,
 
 1.  Install Python 3.11 or higher.
 2.  `python3.11 -m pip install distribution-algebra`
-    (or `python3.11 -m pip install "distribution-algebra[plot]"` to also
-    get the `plot` function, which needs matplotlib)
+    (add the `plot` extra for matplotlib plotting or the `altair` extra for
+    Altair plotting, as in `python3.11 -m pip install "distribution-algebra[altair]"`)
 3.  Use it in a python script (or interactive REPL)
 
 ```python title="Example showing addition of two Normal distributions"
@@ -65,6 +67,31 @@ assert x + y == Normal(mean=2.0, var=25.0)
 ```
 
 1. You can similarly import other distributions as `from distribution_algebra import Normal, Beta, Lognormal, Beta4, Poisson`.
+
+## Plotting
+
+Plotting is optional, and you pick the backend by the extra you install.
+Neither matplotlib nor Altair is installed with the base package.
+
+| Backend    | Install                                            | Import                                            |
+|------------|----------------------------------------------------|---------------------------------------------------|
+| matplotlib | `pip install "distribution-algebra[plot]"`         | `from distribution_algebra.plotting import plot`  |
+| Altair     | `pip install "distribution-algebra[altair]"`       | `from distribution_algebra.altair_plotting import plot` |
+
+The matplotlib `plot` draws on an axis (`ax=`, or the current one). The Altair
+`plot` returns a chart, which you can show in a notebook, save with
+`.save("chart.html")`, or combine with Altair's `+`, `|` and `&`:
+
+```python
+from distribution_algebra import Normal, Poisson
+from distribution_algebra.altair_plotting import plot
+
+chart = plot(Normal(mean=0, var=1)) | plot(Poisson(lam=4), width=300)
+chart.save("chart.html")
+```
+
+Both draw continuous distributions as a density histogram of their sample with
+the pdf on top, and discrete distributions as bars with the pmf on top.
 
 ## Independence
 
