@@ -1,16 +1,14 @@
 #!/usr/bin/env python3
 
-from math import (exp, expm1, inf, isclose, isfinite, log, log1p, nextafter,
-                  sqrt)
-from typing import Any, cast
+from math import exp, expm1, inf, isclose, isfinite, log, log1p, nextafter, sqrt
+from typing import Any, Self, cast
 
 import numpy as np
 import scipy
 from attr import cmp_using, field, frozen, validators
 from numpy.typing import NDArray
-from typing_extensions import Self
 
-from distribution_algebra.config import Config
+from distribution_algebra.config import Config, RngLike, resolve_rng
 from distribution_algebra.distribution import UnivariateDistribution
 
 
@@ -54,8 +52,8 @@ class Lognormal(UnivariateDistribution[np.float64]):
             mean=exp(μ + σ̂2 / 2), var=expm1(σ̂2) * exp(2 * μ + σ̂2)
         )  # pyright: ignore
 
-    def draw(self, size: int) -> NDArray[np.float64]:
-        return Config.rng.lognormal(
+    def draw(self, size: int, rng: RngLike = None) -> NDArray[np.float64]:
+        return resolve_rng(rng).lognormal(
             mean=self.normal_mean, sigma=sqrt(self.normal_var), size=size
         )
 
@@ -100,6 +98,20 @@ class Lognormal(UnivariateDistribution[np.float64]):
                 )
             case _:
                 return super().__truediv__(other)
+
+    def __rtruediv__(self, other: Any) -> Any:
+        """Return `other / self`.
+
+        For a positive number `c`, `c / Lognormal` is `exp(log c - Normal(μ, σ²))`,
+        which is again Lognormal. Other values fall back to the vectorized computation.
+        """
+        match other:
+            case int() | float() if other > 0:
+                return Lognormal.from_normal_mean_var(
+                    log(other) - self.normal_mean, self.normal_var
+                )
+            case _:
+                return super().__rtruediv__(other)
 
     def __pow__(self, other: Any) -> Any:
         match other:

@@ -31,8 +31,8 @@ jobs:
       - name: Run tests
         run: uv run --locked pytest tests -v --cov=distribution_algebra
 
-  typecheck:
-    name: Type checks
+  lint:
+    name: Lint and type check
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -41,13 +41,7 @@ jobs:
           enable-cache: true
       - name: Install dependencies
         run: uv sync --locked --python 3.11
-      - name: mypy
-        run: uv run --locked -m mypy --config-file pyproject.toml distribution_algebra tests
-      # pyright and ty report pre-existing errors on main. They run so the
-      # results are visible, but don't fail the build until those are fixed.
-      - name: pyright (advisory)
-        continue-on-error: true
-        run: uv run --locked pyright distribution_algebra tests
-      - name: ty (advisory)
-        continue-on-error: true
-        run: uv run --locked ty check --color never .
+      - name: ruff
+        run: uv run --locked ruff check --output-format github .
+      - name: ty
+        run: uv run --locked ty check --output-format github .

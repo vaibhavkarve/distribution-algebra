@@ -7,7 +7,7 @@ import scipy
 from attr import field, frozen, validators
 from numpy.typing import NDArray
 
-from distribution_algebra.config import Config
+from distribution_algebra.config import RngLike, resolve_rng
 from distribution_algebra.distribution import UnivariateDistribution
 
 
@@ -16,8 +16,8 @@ class Beta(UnivariateDistribution[np.float64]):
     alpha: float = field(validator=validators.gt(0.0))
     beta: float = field(validator=validators.gt(0.0))
 
-    def draw(self, size: int) -> NDArray[np.float64]:
-        return Config.rng.beta(a=self.alpha, b=self.beta, size=size)
+    def draw(self, size: int, rng: RngLike = None) -> NDArray[np.float64]:
+        return resolve_rng(rng).beta(a=self.alpha, b=self.beta, size=size)
 
     def pdf(self, linspace: NDArray[np.float64]) -> NDArray[np.float64]:  # type: ignore
         return cast(

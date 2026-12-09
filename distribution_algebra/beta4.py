@@ -6,6 +6,7 @@ from attr import Attribute, field, frozen, validators
 from numpy.typing import NDArray
 
 from distribution_algebra.beta import Beta
+from distribution_algebra.config import RngLike
 from distribution_algebra.distribution import UnivariateDistribution
 
 
@@ -17,15 +18,15 @@ class Beta4(UnivariateDistribution[np.float64]):
     maximum: float = field()
 
     @maximum.validator  # type: ignore
-    def maximum_gt_minimum(self, _: Attribute["float"], maximum_value: float) -> None:
+    def maximum_gt_minimum(self, _: Attribute[float], maximum_value: float) -> None:
         assert maximum_value > self.minimum
 
     def beta_of_alpha_beta(self) -> Beta:
         return Beta(alpha=self.alpha, beta=self.beta)  # pyright: ignore
 
-    def draw(self, size: int) -> NDArray[np.float64]:
+    def draw(self, size: int, rng: RngLike = None) -> NDArray[np.float64]:
         return (
-            self.beta_of_alpha_beta().draw(size=size) * (self.maximum - self.minimum)
+            self.beta_of_alpha_beta().draw(size=size, rng=rng) * (self.maximum - self.minimum)
             + self.minimum
         )
 

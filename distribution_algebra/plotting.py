@@ -3,20 +3,26 @@
 from collections import Counter as counter
 from functools import singledispatch
 from textwrap import wrap
-from typing import Any
+from typing import Any, cast
 
-import matplotlib.pyplot as plt
 import numpy as np
-from matplotlib.lines import Line2D
-from matplotlib.patches import Polygon
+
+try:
+    import matplotlib.pyplot as plt
+    from matplotlib.lines import Line2D
+    from matplotlib.patches import Polygon
+except ModuleNotFoundError as err:  # pragma: no cover
+    raise ModuleNotFoundError(
+        "distribution_algebra.plotting needs matplotlib, which is an optional "
+        "dependency. Install it with `pip install \"distribution-algebra[plot]\"`."
+    ) from err
 from numpy.typing import NDArray
 
 from distribution_algebra.beta import Beta
 from distribution_algebra.beta4 import Beta4
 from distribution_algebra.binomial import Binomial
 from distribution_algebra.config import Config
-from distribution_algebra.distribution import (T_in, UnivariateDistribution,
-                                               VectorizedDistribution)
+from distribution_algebra.distribution import T_in, UnivariateDistribution, VectorizedDistribution
 from distribution_algebra.lognormal import Lognormal
 from distribution_algebra.normal import Normal
 from distribution_algebra.poisson import Poisson
@@ -66,13 +72,16 @@ def plot_vectorized_distribution(
         ) / len(vdist.sample)
         return ax.bar(x, heights, alpha=0.25, align="center", width=0.2, **kwargs)  # type: ignore
 
-    return ax.hist(  # type: ignore[no-any-return, return-value]
-        vdist.sample,
-        bins=100,
-        alpha=0.25,
-        density=True,
-        align="left",
-        **kwargs,
+    return cast(
+        tuple[NDArray[np.float64], NDArray[np.float64], list[Polygon]],
+        ax.hist(
+            vdist.sample,
+            bins=100,
+            alpha=0.25,
+            density=True,
+            align="left",
+            **kwargs,
+        ),
     )
 
 

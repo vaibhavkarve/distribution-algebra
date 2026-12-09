@@ -32,6 +32,8 @@ To get started on using this package,
 
 1.  Install Python 3.11 or higher.
 2.  `python3.11 -m pip install distribution-algebra`
+    (or `python3.11 -m pip install "distribution-algebra[plot]"` to also
+    get the `plot` function, which needs matplotlib)
 3.  Use it in a python script (or interactive REPL)
 
     ```python
@@ -42,3 +44,25 @@ To get started on using this package,
 
 	assert x + y == Normal(mean=2.0, var=25.0)
     ```
+
+
+# Reproducible results and summaries
+
+Operations without a closed form (for example `Normal * Poisson`) are
+computed from random samples, so by default each run gives slightly
+different numbers. Call `seed` to make them reproducible, or pass a
+generator to `to_vectorized` or `draw` directly:
+
+```python
+from distribution_algebra import Normal, Poisson, seed
+
+seed(42)  # Reseeds the library-wide generator.
+z = Normal(mean=0.0, var=1.0) * Poisson(lam=2.0)
+
+# Or seed just one sample, without touching the library-wide generator.
+x = Normal(mean=2.0, var=4.0).to_vectorized(size=10_000, rng=7)
+
+print(z.mean, z.std, z.median)
+print(z.quantile(0.9))  # 90th percentile.
+print(z.ci(0.95))       # Central interval holding 95% of the sample.
+```
