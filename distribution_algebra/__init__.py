@@ -3,6 +3,7 @@
 import logging
 
 from distribution_algebra.beta import Beta
+from distribution_algebra.binomial import Binomial
 from distribution_algebra.distribution import (UnivariateDistribution,
                                                VectorizedDistribution)
 from distribution_algebra.lognormal import Lognormal
@@ -15,6 +16,7 @@ __all__ = [
     "Lognormal",
     "Beta",
     "Poisson",
+    "Binomial",
     "UnivariateDistribution",
     "VectorizedDistribution",
 ]

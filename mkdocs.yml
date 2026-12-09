@@ -47,6 +47,7 @@ nav:
         - algebra: algebra.md
         - beta4: beta4.md
         - beta: beta.md
+        - binomial: binomial.md
         - config: config.md
         - distribution: distribution.md
         - lognormal: lognormal.md
