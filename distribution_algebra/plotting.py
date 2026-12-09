@@ -5,10 +5,17 @@ from functools import singledispatch
 from textwrap import wrap
 from typing import Any, cast
 
-import matplotlib.pyplot as plt
 import numpy as np
-from matplotlib.lines import Line2D
-from matplotlib.patches import Polygon
+
+try:
+    import matplotlib.pyplot as plt
+    from matplotlib.lines import Line2D
+    from matplotlib.patches import Polygon
+except ModuleNotFoundError as err:  # pragma: no cover
+    raise ModuleNotFoundError(
+        "distribution_algebra.plotting needs matplotlib, which is an optional "
+        "dependency. Install it with `pip install \"distribution-algebra[plot]\"`."
+    ) from err
 from numpy.typing import NDArray
 
 from distribution_algebra.beta import Beta

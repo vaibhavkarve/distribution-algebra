@@ -33,7 +33,8 @@ docs:
     uv install
     uv run mkdocs serve
 
-# Create website docs and push to github-pages.
+# Create website docs and push to github-pages. The Release workflow does
+# this automatically on every tagged release; use this for manual redeploys.
 publish:
     # Run `just docs` if you need to debug this command.
     just _write_md
@@ -51,23 +52,20 @@ _write_md:
       echo "::: distribution_algebra.$base" > docs/$base".md"
     done
 
-# Bump package version, tag on git, and push package to PyPI.
+# Bump package version, tag it, and push. The Release workflow on GitHub
+# then publishes to PyPI (Trusted Publishing) and redeploys the docs.
 pypi type="patch":
-    # Check if pyroject.toml has already been modified.
-    git diff --exit-code pyproject.toml && exit
-    # Bump package version in pyproject.toml.
+    # Refuse to run with uncommitted changes or off main.
+    git diff --quiet && git diff --cached --quiet
+    test "$(git branch --show-current)" = main
+    git pull --ff-only origin main
+    # Bump package version in pyproject.toml and uv.lock.
     uv version {{ type }}
-    # Commit the pyproject.toml file.
-    git add pyproject.toml
-    git commit -m "bump package version"
-    # Create lightweight git tag.
+    git add pyproject.toml uv.lock
+    git commit -m "Release `uv version --short`"
+    # Create lightweight git tag and push commit + tag together.
     git tag `uv version --short`
-    git push origin `uv version --short`
-    # Publish to PyPI.
-    @uv publish \
-    --username={{ env_var("PYPI_USERNAME_DISTRIBUTION_ALGEBRA") }} \
-    --password={{ env_var("PYPI_PASSWORD_DISTRIBUTION_ALGEBRA") }} \
-    --build --verbose
+    git push --atomic origin main `uv version --short`
 
 
 _badges:
