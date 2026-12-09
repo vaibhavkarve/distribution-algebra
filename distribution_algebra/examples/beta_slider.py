@@ -22,7 +22,7 @@ ax: plt.axes.Axes  # type: ignore
 fig, ax = plt.subplots()
 (line,) = ax.plot(
     LINX, Beta(alpha=INIT_ALPHA, beta=INIT_BETA).pdf(LINX), lw=3
-)  # pyright: ignore
+)
 ax.set_ylim(0, 4)
 ax.set_xlabel("x")
 ax.set_ylabel("Probability density")
@@ -60,9 +60,9 @@ def update(_: float) -> None:
     line.set_ydata(
         Beta(
             alpha=cast(float, amp_slider.val),  # type: ignore
-            beta=freq_slider.val,  # pyright: ignore
+            beta=freq_slider.val,
         ).pdf(LINX)
-    )  # type: ignore
+    )
     fig.canvas.draw_idle()
 
 
@@ -75,7 +75,7 @@ resetax = fig.add_axes((0.8, 0.025, 0.1, 0.04))
 button = Button(resetax, "Reset", hovercolor="0.975")
 
 
-def reset(_: matplotlib.backend_bases.Event) -> None:  # pyright: ignore[reportAttributeAccessIssue]
+def reset(_: matplotlib.backend_bases.Event) -> None:
     freq_slider.reset()
     amp_slider.reset()
 

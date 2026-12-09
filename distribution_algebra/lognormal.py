@@ -16,11 +16,11 @@ from distribution_algebra.distribution import UnivariateDistribution, point_mass
 class Lognormal(UnivariateDistribution[np.float64]):
     mean: float = field(
         validator=validators.gt(0.0),
-        eq=cmp_using(eq=lambda a, b: isclose(a, b, abs_tol=Config.abs_tol)),  # pyright: ignore
+        eq=cmp_using(eq=lambda a, b: isclose(a, b, abs_tol=Config.abs_tol)),
     )
     var: float = field(
         validator=validators.gt(0.0),
-        eq=cmp_using(eq=lambda a, b: isclose(a, b, abs_tol=Config.abs_tol)),  # pyright: ignore
+        eq=cmp_using(eq=lambda a, b: isclose(a, b, abs_tol=Config.abs_tol)),
     )
 
     @property
@@ -50,17 +50,17 @@ class Lognormal(UnivariateDistribution[np.float64]):
         assert isfinite(var)
         return cls(
             mean=exp(μ + σ̂2 / 2), var=expm1(σ̂2) * exp(2 * μ + σ̂2)
-        )  # pyright: ignore
+        )
 
     def draw(self, size: int, rng: RngLike = None) -> NDArray[np.float64]:
         return resolve_rng(rng).lognormal(
             mean=self.normal_mean, sigma=sqrt(self.normal_var), size=size
         )
 
-    def pdf(self, linspace: NDArray[np.float64]) -> NDArray[np.float64]:  # type: ignore
+    def pdf(self, linspace: NDArray[np.float64]) -> NDArray[np.float64]:
         return cast(
             NDArray[np.float64],
-            scipy.stats.lognorm.pdf(  # pyright: ignore[reportUnknownVariableType]
+            scipy.stats.lognorm.pdf(
                 x=linspace,
                 s=sqrt(self.normal_var),
                 loc=0.0,

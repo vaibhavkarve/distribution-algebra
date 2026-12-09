@@ -22,10 +22,10 @@ class Normal(UnivariateDistribution[np.float64]):
     def draw(self, size: int, rng: RngLike = None) -> NDArray[np.float64]:
         return resolve_rng(rng).normal(loc=self.mean, scale=sqrt(self.var), size=size)
 
-    def pdf(self, linspace: NDArray[np.float64]) -> NDArray[np.float64]:  # type: ignore
+    def pdf(self, linspace: NDArray[np.float64]) -> NDArray[np.float64]:
         return cast(
             NDArray[np.float64],
-            scipy.stats.norm.pdf(  # pyright: ignore[reportUnknownVariableType]
+            scipy.stats.norm.pdf(
                 linspace, loc=self.mean, scale=sqrt(self.var)
             ),
         )
@@ -35,9 +35,9 @@ class Normal(UnivariateDistribution[np.float64]):
             case Normal():
                 return Normal(
                     mean=self.mean + other.mean, var=self.var + other.var
-                )  # pyright: ignore
+                )
             case int() | float():
-                return Normal(mean=self.mean + other, var=self.var)  # pyright: ignore
+                return Normal(mean=self.mean + other, var=self.var)
             case _:
                 return super().__add__(other)
 
@@ -48,7 +48,7 @@ class Normal(UnivariateDistribution[np.float64]):
             case int() | float():
                 return Normal(
                     mean=self.mean * other, var=self.var * other**2
-                )  # pyright: ignore
+                )
             case _:
                 return super().__mul__(other)
 
@@ -57,9 +57,9 @@ class Normal(UnivariateDistribution[np.float64]):
             case Normal():
                 return Normal(
                     mean=self.mean - other.mean, var=self.var + other.var
-                )  # pyright: ignore
+                )
             case int() | float():
-                return Normal(mean=self.mean - other, var=self.var)  # pyright: ignore
+                return Normal(mean=self.mean - other, var=self.var)
             case _:
                 return super().__sub__(other)
 
@@ -68,7 +68,7 @@ class Normal(UnivariateDistribution[np.float64]):
             case int() | float():
                 return Normal(
                     mean=self.mean / other, var=self.var / other**2
-                )  # pyright: ignore
+                )
             case _:
                 return super().__truediv__(other)
 
@@ -116,4 +116,4 @@ class Normal(UnivariateDistribution[np.float64]):
         sample_variance: float = sample.var()
         sample_length: int = len(sample)
         unbiased_variance = sample_length * sample_variance / (sample_length - 1)
-        return cls(mean=sample_mean, var=unbiased_variance)  # pyright: ignore
+        return cls(mean=sample_mean, var=unbiased_variance)

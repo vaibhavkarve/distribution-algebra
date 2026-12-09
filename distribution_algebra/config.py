@@ -31,7 +31,7 @@ RngLike: TypeAlias = np.random.Generator | int | None
 
 @define
 class Config:
-    rng: ClassVar[np.random.Generator] = np.random.default_rng(None)  # pyright: ignore
+    rng: ClassVar[np.random.Generator] = np.random.default_rng(None)
     sample_size: ClassVar[int] = 100_000
     support_min: ClassVar[float] = -20.0
     support_max: ClassVar[float] = +20.0

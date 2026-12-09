@@ -20,10 +20,10 @@ class Beta(UnivariateDistribution[np.float64]):
     def draw(self, size: int, rng: RngLike = None) -> NDArray[np.float64]:
         return resolve_rng(rng).beta(a=self.alpha, b=self.beta, size=size)
 
-    def pdf(self, linspace: NDArray[np.float64]) -> NDArray[np.float64]:  # type: ignore
+    def pdf(self, linspace: NDArray[np.float64]) -> NDArray[np.float64]:
         return cast(
             NDArray[np.float64],
-            scipy.stats.beta.pdf(  # pyright: ignore[reportUnknownVariableType]
+            scipy.stats.beta.pdf(
                 x=linspace, a=self.alpha, b=self.beta
             ),
         )
@@ -45,7 +45,7 @@ class Beta(UnivariateDistribution[np.float64]):
         The closed-form `(α - 1/3) / (α + β - 2/3)` is only an approximation, so we
         use scipy's exact value instead.
         """
-        return float(scipy.stats.beta.median(a=self.alpha, b=self.beta))  # pyright: ignore
+        return float(scipy.stats.beta.median(a=self.alpha, b=self.beta))
 
     @property
     def mode(self) -> float:
@@ -69,6 +69,6 @@ class Beta(UnivariateDistribution[np.float64]):
     def __rsub__(self, other: Any) -> Any:
         match other:
             case 1:
-                return Beta(alpha=self.beta, beta=self.alpha)  # type: ignore
+                return Beta(alpha=self.beta, beta=self.alpha)
             case _:
-                return super().__rsub__(other)  # type: ignore
+                return super().__rsub__(other)

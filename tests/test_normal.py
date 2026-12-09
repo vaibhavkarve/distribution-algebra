@@ -21,7 +21,7 @@ _nonzero_floats16 = st.one_of(
     st.floats(width=64, allow_infinity=False, allow_nan=False),
 )
 def test_affine(x: Normal, a: float, b: float) -> None:
-    assert a * x + b == Normal(mean=a * x.mean + b, var=a**2 * x.var)  # type: ignore
+    assert a * x + b == Normal(mean=a * x.mean + b, var=a**2 * x.var)
 
 
 @given(st.from_type(Normal))
