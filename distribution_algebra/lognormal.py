@@ -1,14 +1,12 @@
 #!/usr/bin/env python3
 
-from math import (exp, expm1, inf, isclose, isfinite, log, log1p, nextafter,
-                  sqrt)
-from typing import Any, cast
+from math import exp, expm1, inf, isclose, isfinite, log, log1p, nextafter, sqrt
+from typing import Any, Self, cast
 
 import numpy as np
 import scipy
 from attr import cmp_using, field, frozen, validators
 from numpy.typing import NDArray
-from typing_extensions import Self
 
 from distribution_algebra.config import Config
 from distribution_algebra.distribution import UnivariateDistribution

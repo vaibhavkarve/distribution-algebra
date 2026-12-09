@@ -1,0 +1,87 @@
+name: Release
+
+# Publishes to PyPI and redeploys the docs whenever a version tag is pushed.
+# Tags are bare version numbers (e.g. 0.1.27), as created by `just pypi`.
+# PyPI upload uses Trusted Publishing (OIDC), so no API token or password
+# is stored anywhere. See the PyPI publisher settings for this project.
+
+on:
+  push:
+    tags:
+      - "[0-9]+.[0-9]+.[0-9]+"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build distributions
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+      - name: Check tag matches pyproject version
+        if: github.ref_type == 'tag'
+        run: |
+          version="$(uv version --short)"
+          if [ "$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match pyproject version $version"
+            exit 1
+          fi
+      - name: Run tests
+        run: uv run --locked pytest tests
+      - name: Build sdist and wheel
+        run: uv build
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+
+  pypi:
+    name: Publish to PyPI
+    needs: build
+    # Manual runs only build; publishing needs a real tag.
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/distribution-algebra/${{ github.ref_name }}/
+    permissions:
+      id-token: write  # Required for PyPI Trusted Publishing.
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
+
+  docs:
+    name: Deploy docs to GitHub Pages
+    needs: pypi
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write  # mkdocs gh-deploy pushes to the gh-pages branch.
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0  # git-revision-date plugin needs full history.
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+      - uses: extractions/setup-just@v4
+      - name: Install dependencies
+        run: uv sync --locked
+      - name: Configure git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - name: Build and deploy
+        run: |
+          just _write_md
+          uv run --locked mkdocs gh-deploy --force

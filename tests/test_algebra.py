@@ -12,8 +12,7 @@ from distribution_algebra.beta import Beta
 from distribution_algebra.beta4 import Beta4
 from distribution_algebra.binomial import Binomial
 from distribution_algebra.config import Config
-from distribution_algebra.distribution import (UnivariateDistribution,
-                                               VectorizedDistribution)
+from distribution_algebra.distribution import UnivariateDistribution, VectorizedDistribution
 from distribution_algebra.lognormal import Lognormal
 from distribution_algebra.normal import Normal
 from distribution_algebra.poisson import Poisson
@@ -25,6 +24,7 @@ def randomly_chosen_distributions() -> (
         UnivariateDistribution[np.float64]
         | UnivariateDistribution[np.int_]
         | VectorizedDistribution[np.float64]
+        | VectorizedDistribution[np.int_]
         | float,
     ]
 ):
@@ -50,6 +50,7 @@ def test_distrint_random_choices() -> None:
     for dist1, dist2 in zip(
         randomly_chosen_distributions().values(),
         randomly_chosen_distributions().values(),
+        strict=True,
     ):
         assert dist1 != dist2
 
@@ -101,6 +102,7 @@ DistributionUnion: TypeAlias = UnivariateUnion | VectorizedUnion  # type: ignore
     "ignore:divide by zero encountered in divide:RuntimeWarning"
 )
 @pytest.mark.filterwarnings("ignore:invalid value encountered in divide:RuntimeWarning")
+@pytest.mark.filterwarnings("ignore:overflow encountered in divide:RuntimeWarning")
 @pytest.mark.parametrize(
     "dist1",
     randomly_chosen_distributions().values(),
