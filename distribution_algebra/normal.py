@@ -2,13 +2,12 @@
 from __future__ import annotations
 
 from math import sqrt
-from typing import Any, cast
+from typing import Any, Self, cast
 
 import numpy as np
 import scipy
 from attr import field, frozen, validators
 from numpy.typing import NDArray
-from typing_extensions import Self
 
 from distribution_algebra.config import Config
 from distribution_algebra.distribution import UnivariateDistribution, point_mass

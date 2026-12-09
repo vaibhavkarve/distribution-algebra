@@ -40,7 +40,7 @@ class Binomial(UnivariateDistribution[np.int_]):
 
     @property
     def mode(self) -> int:  # type: ignore[return]
-        np_plus_p: float = (self.n + 1) * self.p
+        np_plus_p: float = float((self.n + 1) * self.p)
         match np_plus_p:
             case 0:
                 assert not self.p

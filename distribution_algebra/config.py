@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 
+from typing import ClassVar
+
 import numpy as np
 from attr import define
-from typing import ClassVar
 
 
 @define

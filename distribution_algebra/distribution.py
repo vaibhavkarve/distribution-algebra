@@ -290,8 +290,8 @@ class UnivariateDistribution(Algebra, Generic[T_in]):
         UnivariateDistribution[numpy.int_]`, then this property is False.
 
         """
-        assert hasattr(self, "__orig_bases__")
-        T_in_at_runtime: type = get_args(self.__orig_bases__[0])[0]  # pyright: ignore
+        orig_bases: tuple[Any, ...] = getattr(self, "__orig_bases__")  # noqa: B009 (not visible to type checkers)
+        T_in_at_runtime: type = get_args(orig_bases[0])[0]
         match T_in_at_runtime:
             case np.int_ | np.int_:
                 return False
