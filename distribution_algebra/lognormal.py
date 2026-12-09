@@ -8,7 +8,7 @@ import scipy
 from attr import cmp_using, field, frozen, validators
 from numpy.typing import NDArray
 
-from distribution_algebra.config import Config
+from distribution_algebra.config import Config, RngLike, resolve_rng
 from distribution_algebra.distribution import UnivariateDistribution
 
 
@@ -53,8 +53,8 @@ class Lognormal(UnivariateDistribution[np.float64]):
             )
         return cls(mean=exp(μ + σ̂2 / 2), var=var)  # pyright: ignore
 
-    def draw(self, size: int) -> NDArray[np.float64]:
-        return Config.rng.lognormal(
+    def draw(self, size: int, rng: RngLike = None) -> NDArray[np.float64]:
+        return resolve_rng(rng).lognormal(
             mean=self.normal_mean, sigma=sqrt(self.normal_var), size=size
         )
 
@@ -99,6 +99,20 @@ class Lognormal(UnivariateDistribution[np.float64]):
                 )
             case _:
                 return super().__truediv__(other)
+
+    def __rtruediv__(self, other: Any) -> Any:
+        """Return `other / self`.
+
+        For a positive number `c`, `c / Lognormal` is `exp(log c - Normal(μ, σ²))`,
+        which is again Lognormal. Other values fall back to the vectorized computation.
+        """
+        match other:
+            case int() | float() if other > 0:
+                return Lognormal.from_normal_mean_var(
+                    log(other) - self.normal_mean, self.normal_var
+                )
+            case _:
+                return super().__rtruediv__(other)
 
     def __pow__(self, other: Any) -> Any:
         match other:
