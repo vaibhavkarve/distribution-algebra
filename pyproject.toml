@@ -5,7 +5,7 @@ description = "A calculator for random variables: add, multiply and combine prob
 authors = [{ name = "Vaibhav Karve", email = "vkarve@protonmail.com" }]
 requires-python = ">=3.11"
 readme = "README.md"
-license = "GPL-3.0-or-later"
+license = "BSD-3-Clause"
 keywords = [
     "statistics",
     "typed",

@@ -10,7 +10,7 @@
   <a href="https://pypi.org/project/distribution-algebra/"><img src="https://img.shields.io/pypi/pyversions/distribution-algebra" alt="Supported Python versions"></a>
   <a href="https://github.com/vaibhavkarve/distribution-algebra/actions/workflows/ci.yml"><img src="https://github.com/vaibhavkarve/distribution-algebra/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
   <a href="https://vaibhavkarve.github.io/distribution-algebra/"><img src="https://img.shields.io/badge/docs-mkdocs-3a7bd5" alt="Documentation"></a>
-  <a href="https://github.com/vaibhavkarve/distribution-algebra/blob/main/LICENSE"><img src="https://img.shields.io/github/license/vaibhavkarve/distribution-algebra?color=6c5ce7" alt="License: GPL-3.0"></a>
+  <a href="https://github.com/vaibhavkarve/distribution-algebra/blob/main/LICENSE"><img src="https://img.shields.io/github/license/vaibhavkarve/distribution-algebra?color=6c5ce7" alt="License: BSD-3-Clause"></a>
   <br>
   <a href="https://pypistats.org/packages/distribution-algebra"><img src="https://img.shields.io/pypi/dm/distribution-algebra?color=e9b949" alt="Monthly downloads"></a>
   <a href="https://pepy.tech/projects/distribution-algebra"><img src="https://static.pepy.tech/badge/distribution-algebra" alt="Total downloads"></a>
@@ -186,4 +186,4 @@ The full API reference lives at
 ## License
 
 `distribution-algebra` is written by [Vaibhav Karve](https://vaibhavkarve.github.io)
-and released under the [GNU GPL v3.0 or later](https://github.com/vaibhavkarve/distribution-algebra/blob/main/LICENSE).
+and released under the [BSD 3-Clause License](https://github.com/vaibhavkarve/distribution-algebra/blob/main/LICENSE).
