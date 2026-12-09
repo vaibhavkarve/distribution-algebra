@@ -232,6 +232,62 @@ class VectorizedDistribution(Algebra, Generic[T_in]):
             case _:
                 return NotImplemented
 
+    def __rtruediv__(self, other: Any) -> Any:
+        """Return the right-division `other / self` of a number by a VectorizedDistribution.
+
+        Types:
+           - `Number / VectorizedDistribution`: the result is a vectorized-distribution
+             whose i'th sample entry is `other / self.sample[i]`.
+
+        Warns:
+           - UserWarning: if any entry of the sample is zero.
+        """
+        match other:
+            case VectorizedDistribution():
+                return other / self
+            case float() | int():
+                if (self.sample == 0).any():
+                    warnings.warn(
+                        "All entries in denominator array should be non-zero."
+                    )
+                return VectorizedDistribution(  # type: ignore
+                    sample=other / self.sample, is_continuous=True
+                )
+            case _:
+                return NotImplemented
+
+    def __rpow__(self, other: Any) -> Any:
+        """Return the right-power `other ** self` of a number and a VectorizedDistribution.
+
+        Types:
+           - `Number ** VectorizedDistribution`: the result is a vectorized-distribution
+             whose i'th sample entry is `other ** self.sample[i]`.
+
+        Warns:
+           - UserWarning: if the base `other` is negative.
+           - UserWarning: if the computation would involve `0 ** 0`.
+        """
+        match other:
+            case VectorizedDistribution():
+                return other ** self
+            case float() | int():
+                if other < 0:
+                    warnings.warn("Base should be positive.")
+                if not other and (self.sample == 0).any():
+                    warnings.warn(
+                        "Attempting to compute 0**0 during other**(exponent array) computation."
+                    )
+                base: float | int = other
+                if not self.is_continuous and (self.sample < 0).any():
+                    # numpy refuses integer bases with negative integer exponents.
+                    base = float(other)
+                return VectorizedDistribution(  # type: ignore
+                    sample=base**self.sample,
+                    is_continuous=self.is_continuous or isinstance(base, float),
+                )
+            case _:
+                return NotImplemented
+
     def __neg__(self) -> Any:
         """Return the negative of a VectorizedDistribution.
 
@@ -445,6 +501,20 @@ class UnivariateDistribution(Algebra, Generic[T_in]):
                 return self.to_vectorized() ** other.to_vectorized()
             case _:
                 return self.to_vectorized() ** other
+
+    def __rtruediv__(self, other: Any) -> Any:
+        """Return the right-division `other / self` of any type by a UnivariateDistribution.
+
+        The distribution is vectorized and `other` is divided by it.
+        """
+        return self.to_vectorized().__rtruediv__(other)
+
+    def __rpow__(self, other: Any) -> Any:
+        """Return the right-power `other ** self` of any type and a UnivariateDistribution.
+
+        The distribution is vectorized and `other` is raised to it.
+        """
+        return self.to_vectorized().__rpow__(other)
 
     def __neg__(self) -> Any:
         return -self.to_vectorized()
