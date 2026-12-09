@@ -8,7 +8,7 @@ import numpy as np
 import scipy
 from numpy.typing import NDArray
 
-from distribution_algebra.config import Config
+from distribution_algebra.config import RngLike, resolve_rng
 from distribution_algebra.distribution import UnivariateDistribution
 
 
@@ -19,8 +19,8 @@ class Binomial(UnivariateDistribution[np.int_]):
     # Probability of yes/success outcome.
     p: float = attr.field(validator=[attr.validators.ge(0.0), attr.validators.le(1.0)])
 
-    def draw(self, size: int) -> NDArray[np.int_]:
-        return Config.rng.binomial(n=self.n, p=self.p, size=size)
+    def draw(self, size: int, rng: RngLike = None) -> NDArray[np.int_]:
+        return resolve_rng(rng).binomial(n=self.n, p=self.p, size=size)
 
     @property
     def mean(self) -> float:
