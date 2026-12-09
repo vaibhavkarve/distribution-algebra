@@ -32,6 +32,8 @@ To get started on using this package,
 
 1.  Install Python 3.11 or higher.
 2.  `python3.11 -m pip install distribution-algebra`
+    (or `python3.11 -m pip install "distribution-algebra[plot]"` to also
+    get the `plot` function, which needs matplotlib)
 3.  Use it in a python script (or interactive REPL)
 
     ```python
