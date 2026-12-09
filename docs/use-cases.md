@@ -19,14 +19,13 @@ Almost every use follows the same three steps:
    `Poisson` or `Binomial` for counts, and a `Beta` for a probability or a
    fraction.
 2. **Combine them with ordinary arithmetic** (`+`, `-`, `*`, `/`, `**`).
-3. **Read off what you need** from the result: `mean`, `median` and `var`
-   always, and for a sample-based result also `std`, `quantile(q)` for a
-   percentile and `ci(level)` for a central interval. Call `.to_vectorized()`
-   on an exact result to get those from a sample of it.
+3. **Summarize the result** with `mean`, `median`, `quantile(q)` for a
+   percentile, or `ci(level)` for the range that holds a given share of
+   outcomes.
 
-Where an exact answer exists (for example, a sum of Normals or a product of
-Lognormals), you get it exactly. Otherwise the result is a Monte Carlo sample of
-the outcome.
+When a combination has a known formula, such as a sum of Normals or a product
+of Lognormals, the result is that exact distribution. Otherwise the result is a
+large random sample of possible outcomes. You summarize both kinds the same way.
 
 ## Risk estimation
 
@@ -84,7 +83,7 @@ test = Normal(mean=8.0, var=3.0**2)
 
 total = design + build + test  # Normal(mean=43.0, var=38.0), exact.
 
-total.to_vectorized().quantile(0.8)  # A date you can commit to with 80% confidence.
+total.quantile(0.8)  # A date you can commit to with 80% confidence.
 ```
 
 ## Counting events
@@ -118,7 +117,7 @@ year_3 = Lognormal(mean=1.06, var=0.08**2)
 
 growth = year_1 * year_2 * year_3  # Exact Lognormal.
 
-growth.median, growth.to_vectorized().quantile(0.05)
+growth.median, growth.quantile(0.05)
 ```
 
 ## Probabilities that are themselves uncertain

@@ -93,9 +93,8 @@ For worked examples of each, see [Use cases](https://vaibhavkarve.github.io/dist
   - Lognormal × Lognormal and Lognormal ÷ Lognormal are Lognormal, as are
     `Lognormal ** c` and `c ** Normal`.
 - **Monte Carlo everywhere else:** any other combination becomes a `Vectorized`
-  distribution backed by random samples, with `mean`, `std`, `median`,
-  `quantile` and `ci` summaries. Exact results can be sampled with
-  `.to_vectorized()` to get the same summaries.
+  distribution backed by random samples. Exact and sampled results are
+  summarized the same way, with `mean`, `median`, `quantile` and `ci`.
 - **`draw`** samples of any size from any distribution, and **`plot`** its density
   or mass function with matplotlib or [Vega-Altair](https://altair-viz.github.io/)
   (see [Plotting](#plotting)).
