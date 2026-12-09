@@ -39,7 +39,6 @@ KS_ALPHA: float = 1e-4
 
 # Pull requests fixing the bugs some of these tests expose. Remove the
 # corresponding xfail markers once they have merged.
-REFLECTED_OPS_PR = "reflected operators compute X op c instead of c op X (PR #64)"
 MATH_BUGS_PR = "closed-form bug fixed in PR #65"
 
 
@@ -145,8 +144,7 @@ def test_draw_follows_distribution(dist: Any, ref: Any) -> None:
 
 # --- Algebra rules versus Monte Carlo sampling -----------------------------------
 
-# Typed as Any because Algebra adds the reflected operators (__radd__ etc.) at
-# runtime, where type checkers can't see them.
+# Typed as Any: operators return Any, and the lambdas below mix them freely.
 X: Any = Normal(mean=1.5, var=4.0)
 Y: Any = Normal(mean=-2.0, var=0.5)
 L: Any = Lognormal(mean=2.0, var=1.5)
@@ -163,8 +161,6 @@ def _d(dist: Any) -> NDArray[Any]:
     return sample
 
 
-xfail_reflected = pytest.mark.xfail(reason=REFLECTED_OPS_PR)
-
 RULES: list[Any] = [
     # Normal
     pytest.param(lambda: X + Y, lambda: _d(X) + _d(Y), id="Normal+Normal"),
@@ -176,7 +172,8 @@ RULES: list[Any] = [
     pytest.param(lambda: -X, lambda: -_d(X), id="-Normal"),
     pytest.param(lambda: 3.0 + X, lambda: 3.0 + _d(X), id="c+Normal"),
     pytest.param(lambda: -2.5 * X, lambda: -2.5 * _d(X), id="c*Normal"),
-    pytest.param(lambda: 3.0 - X, lambda: 3.0 - _d(X), id="c-Normal", marks=xfail_reflected),
+    pytest.param(lambda: 3.0 - X, lambda: 3.0 - _d(X), id="c-Normal"),
+    pytest.param(lambda: 2.0**X, lambda: 2.0 ** _d(X), id="c**Normal"),
     # Lognormal
     pytest.param(lambda: L * M, lambda: _d(L) * _d(M), id="Lognormal*Lognormal"),
     pytest.param(lambda: L / M, lambda: _d(L) / _d(M), id="Lognormal/Lognormal"),
@@ -184,6 +181,7 @@ RULES: list[Any] = [
     pytest.param(lambda: L / 2.5, lambda: _d(L) / 2.5, id="Lognormal/c"),
     pytest.param(lambda: L**0.5, lambda: _d(L) ** 0.5, id="Lognormal**c"),
     pytest.param(lambda: 2.5 * L, lambda: 2.5 * _d(L), id="c*Lognormal"),
+    pytest.param(lambda: 2.5 / L, lambda: 2.5 / _d(L), id="c/Lognormal"),
     # Beta
     pytest.param(lambda: 1 - B, lambda: 1 - _d(B), id="1-Beta"),
     # Discrete
