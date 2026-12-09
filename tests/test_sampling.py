@@ -7,19 +7,26 @@ from typing import Any
 import numpy as np
 import pytest
 
-from distribution_algebra import (Beta, Binomial, Lognormal, Normal, Poisson,
-                                  VectorizedDistribution, seed)
+from distribution_algebra import (
+    Beta,
+    Binomial,
+    Lognormal,
+    Normal,
+    Poisson,
+    VectorizedDistribution,
+    seed,
+)
 from distribution_algebra.beta4 import Beta4
 from distribution_algebra.config import Config, resolve_rng
 from distribution_algebra.distribution import UnivariateDistribution
 
 DISTS: list[UnivariateDistribution[Any]] = [
-    Normal(mean=1.0, var=2.0),  # pyright: ignore[reportCallIssue]
-    Lognormal(mean=1.0, var=0.5),  # pyright: ignore[reportCallIssue]
-    Beta(alpha=2.0, beta=3.0),  # pyright: ignore[reportCallIssue]
-    Beta4(alpha=2.0, beta=3.0, minimum=-1.0, maximum=4.0),  # pyright: ignore[reportCallIssue]
-    Poisson(lam=3.0),  # pyright: ignore[reportCallIssue]
-    Binomial(n=10, p=0.3),  # pyright: ignore[reportCallIssue]
+    Normal(mean=1.0, var=2.0),
+    Lognormal(mean=1.0, var=0.5),
+    Beta(alpha=2.0, beta=3.0),
+    Beta4(alpha=2.0, beta=3.0, minimum=-1.0, maximum=4.0),
+    Poisson(lam=3.0),
+    Binomial(n=10, p=0.3),
 ]
 
 
@@ -56,15 +63,15 @@ def test_int_rng_is_reproducible_and_leaves_global_alone(
 
 
 def test_generator_rng_is_used() -> None:
-    normal = Normal(mean=0.0, var=1.0)  # pyright: ignore[reportCallIssue]
+    normal = Normal(mean=0.0, var=1.0)
     a = normal.draw(size=20, rng=np.random.default_rng(5))
     b = normal.draw(size=20, rng=np.random.default_rng(5))
     np.testing.assert_array_equal(a, b)
 
 
 def test_seeded_algebra_is_reproducible() -> None:
-    x = Normal(mean=0.0, var=1.0)  # pyright: ignore[reportCallIssue]
-    y = Poisson(lam=2.0)  # pyright: ignore[reportCallIssue]
+    x = Normal(mean=0.0, var=1.0)
+    y = Poisson(lam=2.0)
     seed(99)
     first = x * y + 3
     seed(99)
@@ -80,18 +87,18 @@ def test_seed_none_reseeds_from_entropy() -> None:
 
 
 def test_to_vectorized_size() -> None:
-    normal = Normal(mean=0.0, var=1.0)  # pyright: ignore[reportCallIssue]
+    normal = Normal(mean=0.0, var=1.0)
     assert normal.to_vectorized(size=17).sample.shape == (17,)
     assert normal.to_vectorized().sample.shape == (Config.sample_size,)
 
 
 def test_resolve_rng_rejects_other_types() -> None:
     with pytest.raises(TypeError):
-        resolve_rng("not a generator")  # type: ignore[arg-type]
+        resolve_rng("not a generator")  # ty: ignore[invalid-argument-type]
 
 
 def test_summary_helpers_on_known_sample() -> None:
-    vd = VectorizedDistribution(  # pyright: ignore[reportCallIssue]
+    vd = VectorizedDistribution(
         sample=np.arange(101, dtype=np.float64), is_continuous=True
     )
     assert vd.median == 50.0
@@ -105,7 +112,7 @@ def test_summary_helpers_on_known_sample() -> None:
 
 
 def test_ci_matches_normal_theory() -> None:
-    vd = Normal(mean=2.0, var=4.0).to_vectorized(size=100_000, rng=0)  # pyright: ignore[reportCallIssue]
+    vd = Normal(mean=2.0, var=4.0).to_vectorized(size=100_000, rng=0)
     low, high = vd.ci(0.95)
     # Exact 95% interval for N(2, 2^2) is 2 -/+ 1.959964 * 2.
     assert low == pytest.approx(2.0 - 3.919928, abs=0.05)
@@ -115,13 +122,13 @@ def test_ci_matches_normal_theory() -> None:
 
 @pytest.mark.parametrize("q", [-0.1, 1.1])
 def test_quantile_rejects_out_of_range(q: float) -> None:
-    vd = Normal(mean=0.0, var=1.0).to_vectorized(size=10, rng=0)  # pyright: ignore[reportCallIssue]
+    vd = Normal(mean=0.0, var=1.0).to_vectorized(size=10, rng=0)
     with pytest.raises(ValueError):
         vd.quantile(q)
 
 
 @pytest.mark.parametrize("level", [0.0, 1.0, 1.5])
 def test_ci_rejects_out_of_range(level: float) -> None:
-    vd = Normal(mean=0.0, var=1.0).to_vectorized(size=10, rng=0)  # pyright: ignore[reportCallIssue]
+    vd = Normal(mean=0.0, var=1.0).to_vectorized(size=10, rng=0)
     with pytest.raises(ValueError):
         vd.ci(level)
