@@ -11,7 +11,7 @@ from numpy.typing import NDArray
 from typing_extensions import Self
 
 from distribution_algebra.config import Config
-from distribution_algebra.distribution import UnivariateDistribution
+from distribution_algebra.distribution import UnivariateDistribution, point_mass
 
 
 @frozen(kw_only=True)
@@ -43,6 +43,8 @@ class Normal(UnivariateDistribution[np.float64]):
 
     def __mul__(self, other: Any) -> Any:
         match other:
+            case int() | float() if other == 0:
+                return point_mass(0.0)
             case int() | float():
                 return Normal(
                     mean=self.mean * other, var=self.var * other**2

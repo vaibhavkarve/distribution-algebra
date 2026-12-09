@@ -38,7 +38,8 @@ def plot_univariate_distribution(
     if not udist.is_continuous:
         arange: NDArray[np.float64] = np.arange(
             start=max(udist.support[0], Config.support_min),  # type: ignore[type-var]
-            stop=min(udist.support[1], Config.support_max),  # type: ignore[type-var]
+            # `arange` excludes `stop`, so add 1 to include the support's maximum.
+            stop=min(udist.support[1], Config.support_max) + 1,  # type: ignore[type-var, operator]
         )  # type: ignore[type-var]
         return ax.plot(arange, udist.pdf(arange), "o", color="r")  # type: ignore
     linspace: NDArray[np.float64] = np.linspace(  # type: ignore[call-overload]
