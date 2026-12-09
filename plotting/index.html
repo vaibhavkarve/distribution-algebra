@@ -587,34 +587,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../__main__/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    main
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../normal/" class="md-nav__link">
         
   
@@ -709,6 +681,50 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#distribution_algebra.plotting.plot" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        plot
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#distribution_algebra.plotting.plot_all_distributions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        plot_all_distributions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#distribution_algebra.plotting.plot_univariate_distribution" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        plot_univariate_distribution
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#distribution_algebra.plotting.plot_vectorized_distribution" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        plot_vectorized_distribution
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -788,6 +804,50 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#distribution_algebra.plotting.plot" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        plot
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#distribution_algebra.plotting.plot_all_distributions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        plot_all_distributions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#distribution_algebra.plotting.plot_univariate_distribution" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        plot_univariate_distribution
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#distribution_algebra.plotting.plot_vectorized_distribution" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        plot_vectorized_distribution
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -817,6 +877,28 @@
 <a id="distribution_algebra.plotting"></a>
     <div class="doc doc-contents first">
 
+        <p>Plot distributions with <a href="https://matplotlib.org/">matplotlib</a>.</p>
+<p>matplotlib is an optional dependency. Install it with the <code>plot</code> extra:</p>
+<div class="highlight"><pre><span></span><code><a id="distribution_algebra.plotting--__codelineno-0-1" name="distribution_algebra.plotting--__codelineno-0-1" href="#distribution_algebra.plotting--__codelineno-0-1"></a>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">&quot;distribution-algebra[plot]&quot;</span>
+</code></pre></div>
+<p><code>plot</code> draws on a matplotlib axis (<code>ax=</code>, or the current one) and returns the
+artists it drew, so you can style or label them afterwards.</p>
+<div class="highlight"><pre><span></span><code><a id="distribution_algebra.plotting--__codelineno-1-1" name="distribution_algebra.plotting--__codelineno-1-1" href="#distribution_algebra.plotting--__codelineno-1-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<a id="distribution_algebra.plotting--__codelineno-1-2" name="distribution_algebra.plotting--__codelineno-1-2" href="#distribution_algebra.plotting--__codelineno-1-2"></a>
+<a id="distribution_algebra.plotting--__codelineno-1-3" name="distribution_algebra.plotting--__codelineno-1-3" href="#distribution_algebra.plotting--__codelineno-1-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Normal</span><span class="p">,</span> <span class="n">Poisson</span>
+<a id="distribution_algebra.plotting--__codelineno-1-4" name="distribution_algebra.plotting--__codelineno-1-4" href="#distribution_algebra.plotting--__codelineno-1-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra.plotting</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot</span>
+<a id="distribution_algebra.plotting--__codelineno-1-5" name="distribution_algebra.plotting--__codelineno-1-5" href="#distribution_algebra.plotting--__codelineno-1-5"></a>
+<a id="distribution_algebra.plotting--__codelineno-1-6" name="distribution_algebra.plotting--__codelineno-1-6" href="#distribution_algebra.plotting--__codelineno-1-6"></a><span class="n">plot</span><span class="p">(</span><span class="n">Normal</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">var</span><span class="o">=</span><span class="mi">1</span><span class="p">))</span>
+<a id="distribution_algebra.plotting--__codelineno-1-7" name="distribution_algebra.plotting--__codelineno-1-7" href="#distribution_algebra.plotting--__codelineno-1-7"></a><span class="n">plot</span><span class="p">(</span><span class="n">Poisson</span><span class="p">(</span><span class="n">lam</span><span class="o">=</span><span class="mi">4</span><span class="p">))</span>
+<a id="distribution_algebra.plotting--__codelineno-1-8" name="distribution_algebra.plotting--__codelineno-1-8" href="#distribution_algebra.plotting--__codelineno-1-8"></a><span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre></div>
+<p>Continuous distributions are drawn as a density histogram of their sample,
+with the probability density function on top for named distributions.
+Discrete distributions are drawn as bars of relative frequency, with the
+probability mass function as points on top for named distributions.</p>
+<p>For an alternative backend that returns Vega-Altair charts, see
+<code>distribution_algebra.altair_plotting</code>.</p>
+
 
 
 
@@ -836,6 +918,650 @@
 
 
 
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="distribution_algebra.plotting.plot" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">plot</span>
+
+
+</h2>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">plot</span><span class="p">(</span><span class="o">*</span><span class="n">_</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">ax</span><span class="p">:</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">Axes</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Plot a distribution on a matplotlib axis.</p>
+<p>Dispatches on the type of the distribution: see
+<code>plot_univariate_distribution</code> and <code>plot_vectorized_distribution</code>.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>ax</code>
+            </td>
+            <td>
+                  <code>None | <span title="matplotlib.pyplot.Axes">Axes</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The axis to draw on. Defaults to the current axis.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>**kwargs</code>
+            </td>
+            <td>
+                  <code><span title="typing.Any">Any</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Passed on to matplotlib's <code>hist</code> or <code>bar</code>, for example
+<code>label</code> or <code>color</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>{}</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="NotImplementedError">NotImplementedError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If the argument is not a distribution.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>distribution_algebra/plotting.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#distribution_algebra.plotting.plot--source--__codelineno-0-61">61</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot--source--__codelineno-0-62">62</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot--source--__codelineno-0-63">63</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot--source--__codelineno-0-64">64</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot--source--__codelineno-0-65">65</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot--source--__codelineno-0-66">66</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot--source--__codelineno-0-67">67</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot--source--__codelineno-0-68">68</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot--source--__codelineno-0-69">69</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot--source--__codelineno-0-70">70</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot--source--__codelineno-0-71">71</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot--source--__codelineno-0-72">72</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot--source--__codelineno-0-73">73</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot--source--__codelineno-0-74">74</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot--source--__codelineno-0-75">75</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot--source--__codelineno-0-76">76</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="distribution_algebra.plotting.plot--source--__codelineno-0-61" name="distribution_algebra.plotting.plot--source--__codelineno-0-61"></a><span class="nd">@singledispatch</span>
+<a id="distribution_algebra.plotting.plot--source--__codelineno-0-62" name="distribution_algebra.plotting.plot--source--__codelineno-0-62"></a><span class="k">def</span><span class="w"> </span><span class="nf">plot</span><span class="p">(</span><span class="o">*</span><span class="n">_</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">ax</span><span class="p">:</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">plt</span><span class="o">.</span><span class="n">Axes</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>  <span class="c1">#type: ignore[name-defined]</span>
+<a id="distribution_algebra.plotting.plot--source--__codelineno-0-63" name="distribution_algebra.plotting.plot--source--__codelineno-0-63"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;Plot a distribution on a matplotlib axis.</span>
+<a id="distribution_algebra.plotting.plot--source--__codelineno-0-64" name="distribution_algebra.plotting.plot--source--__codelineno-0-64"></a>
+<a id="distribution_algebra.plotting.plot--source--__codelineno-0-65" name="distribution_algebra.plotting.plot--source--__codelineno-0-65"></a><span class="sd">    Dispatches on the type of the distribution: see</span>
+<a id="distribution_algebra.plotting.plot--source--__codelineno-0-66" name="distribution_algebra.plotting.plot--source--__codelineno-0-66"></a><span class="sd">    `plot_univariate_distribution` and `plot_vectorized_distribution`.</span>
+<a id="distribution_algebra.plotting.plot--source--__codelineno-0-67" name="distribution_algebra.plotting.plot--source--__codelineno-0-67"></a>
+<a id="distribution_algebra.plotting.plot--source--__codelineno-0-68" name="distribution_algebra.plotting.plot--source--__codelineno-0-68"></a><span class="sd">    Args:</span>
+<a id="distribution_algebra.plotting.plot--source--__codelineno-0-69" name="distribution_algebra.plotting.plot--source--__codelineno-0-69"></a><span class="sd">        ax: The axis to draw on. Defaults to the current axis.</span>
+<a id="distribution_algebra.plotting.plot--source--__codelineno-0-70" name="distribution_algebra.plotting.plot--source--__codelineno-0-70"></a><span class="sd">        **kwargs: Passed on to matplotlib&#39;s `hist` or `bar`, for example</span>
+<a id="distribution_algebra.plotting.plot--source--__codelineno-0-71" name="distribution_algebra.plotting.plot--source--__codelineno-0-71"></a><span class="sd">            `label` or `color`.</span>
+<a id="distribution_algebra.plotting.plot--source--__codelineno-0-72" name="distribution_algebra.plotting.plot--source--__codelineno-0-72"></a>
+<a id="distribution_algebra.plotting.plot--source--__codelineno-0-73" name="distribution_algebra.plotting.plot--source--__codelineno-0-73"></a><span class="sd">    Raises:</span>
+<a id="distribution_algebra.plotting.plot--source--__codelineno-0-74" name="distribution_algebra.plotting.plot--source--__codelineno-0-74"></a><span class="sd">        NotImplementedError: If the argument is not a distribution.</span>
+<a id="distribution_algebra.plotting.plot--source--__codelineno-0-75" name="distribution_algebra.plotting.plot--source--__codelineno-0-75"></a><span class="sd">    &quot;&quot;&quot;</span>
+<a id="distribution_algebra.plotting.plot--source--__codelineno-0-76" name="distribution_algebra.plotting.plot--source--__codelineno-0-76"></a>    <span class="k">raise</span> <span class="ne">NotImplementedError</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="distribution_algebra.plotting.plot_all_distributions" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">plot_all_distributions</span>
+
+
+</h2>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">plot_all_distributions</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Show a gallery of every named distribution, one per subplot.</p>
+<p>Run <code>python -m distribution_algebra.plotting</code> to see it.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>distribution_algebra/plotting.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-155">155</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-156">156</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-157">157</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-158">158</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-159">159</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-160">160</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-161">161</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-162">162</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-163">163</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-164">164</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-165">165</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-166">166</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-167">167</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-168">168</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-169">169</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-170">170</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-171">171</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-172">172</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-173">173</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-174">174</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-175">175</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-176">176</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-177">177</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-178">178</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-179">179</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-180">180</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-181">181</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-182">182</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-183">183</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-184">184</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-185">185</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-186">186</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-187">187</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-188">188</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-189">189</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-190">190</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-191">191</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-192">192</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-193">193</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-194">194</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-195">195</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-196">196</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-197">197</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-198">198</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-199">199</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-200">200</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-201">201</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-202">202</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-203">203</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-204">204</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-205">205</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-206">206</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-207">207</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-208">208</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-209">209</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-210">210</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-211">211</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-212">212</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-213">213</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-155" name="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-155"></a><span class="k">def</span><span class="w"> </span><span class="nf">plot_all_distributions</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<a id="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-156" name="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-156"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;Show a gallery of every named distribution, one per subplot.</span>
+<a id="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-157" name="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-157"></a>
+<a id="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-158" name="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-158"></a><span class="sd">    Run `python -m distribution_algebra.plotting` to see it.</span>
+<a id="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-159" name="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-159"></a><span class="sd">    &quot;&quot;&quot;</span>
+<a id="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-160" name="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-160"></a>    <span class="n">plt</span><span class="o">.</span><span class="n">xkcd</span><span class="p">()</span>
+<a id="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-161" name="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-161"></a>    <span class="n">axes</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="n">plt</span><span class="o">.</span><span class="n">Axes</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span> <span class="o">...</span><span class="p">]</span>
+<a id="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-162" name="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-162"></a>    <span class="n">_</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">16</span><span class="p">,</span> <span class="mi">9</span><span class="p">))</span>  <span class="c1"># type: ignore[assignment]</span>
+<a id="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-163" name="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-163"></a>
+<a id="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-164" name="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-164"></a>    <span class="c1"># Normal distributions.</span>
+<a id="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-165" name="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-165"></a>    <span class="n">ax</span><span class="p">:</span> <span class="n">plt</span><span class="o">.</span><span class="n">Axes</span> <span class="o">=</span> <span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span>
+<a id="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-166" name="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-166"></a>    <span class="n">a</span><span class="p">:</span> <span class="n">Normal</span> <span class="o">=</span> <span class="n">Normal</span><span class="p">(</span><span class="n">mean</span><span class="o">=-</span><span class="mf">5.0</span><span class="p">,</span> <span class="n">var</span><span class="o">=</span><span class="mf">9.0</span><span class="p">)</span>
+<a id="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-167" name="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-167"></a>    <span class="n">b</span><span class="p">:</span> <span class="n">Normal</span> <span class="o">=</span> <span class="n">Normal</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">var</span><span class="o">=</span><span class="mf">4.0</span><span class="p">)</span>
+<a id="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-168" name="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-168"></a>    <span class="n">plot</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">a</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<a id="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-169" name="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-169"></a>    <span class="n">b_plot</span> <span class="o">=</span> <span class="n">plot</span><span class="p">(</span><span class="n">b</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">b</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<a id="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-170" name="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-170"></a>    <span class="n">b_plot</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set_label</span><span class="p">(</span><span class="s2">&quot;Prob. density func.&quot;</span><span class="p">)</span>
+<a id="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-171" name="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-171"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
+<a id="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-172" name="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-172"></a>
+<a id="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-173" name="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-173"></a>    <span class="c1"># Lognormal distributions.</span>
+<a id="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-174" name="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-174"></a>    <span class="n">ax</span> <span class="o">=</span> <span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span>
+<a id="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-175" name="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-175"></a>    <span class="n">l1</span><span class="p">:</span> <span class="n">Lognormal</span> <span class="o">=</span> <span class="n">Lognormal</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">var</span><span class="o">=</span><span class="mf">10.0</span><span class="p">)</span>
+<a id="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-176" name="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-176"></a>    <span class="n">l1_plot</span> <span class="o">=</span> <span class="n">plot</span><span class="p">(</span><span class="n">l1</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">l1</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<a id="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-177" name="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-177"></a>    <span class="n">l1_plot</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set_label</span><span class="p">(</span><span class="s2">&quot;Prob. density func.&quot;</span><span class="p">)</span>
+<a id="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-178" name="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-178"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
+<a id="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-179" name="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-179"></a>
+<a id="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-180" name="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-180"></a>    <span class="c1"># Beta distributions.</span>
+<a id="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-181" name="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-181"></a>    <span class="n">ax</span> <span class="o">=</span> <span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">2</span><span class="p">]</span>
+<a id="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-182" name="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-182"></a>    <span class="n">b1</span><span class="p">:</span> <span class="n">Beta</span> <span class="o">=</span> <span class="n">Beta</span><span class="p">(</span><span class="n">alpha</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">beta</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<a id="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-183" name="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-183"></a>    <span class="n">b2</span><span class="p">:</span> <span class="n">Beta</span> <span class="o">=</span> <span class="n">Beta</span><span class="p">(</span><span class="n">alpha</span><span class="o">=</span><span class="mi">9</span><span class="p">,</span> <span class="n">beta</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+<a id="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-184" name="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-184"></a>    <span class="n">plot</span><span class="p">(</span><span class="n">b1</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">b1</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<a id="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-185" name="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-185"></a>    <span class="n">b2_plot</span> <span class="o">=</span> <span class="n">plot</span><span class="p">(</span><span class="n">b2</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">b2</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<a id="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-186" name="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-186"></a>    <span class="n">b2_plot</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set_label</span><span class="p">(</span><span class="s2">&quot;Prob. density func.&quot;</span><span class="p">)</span>
+<a id="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-187" name="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-187"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
+<a id="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-188" name="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-188"></a>
+<a id="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-189" name="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-189"></a>    <span class="c1"># Poisson distributions.</span>
+<a id="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-190" name="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-190"></a>    <span class="n">ax</span> <span class="o">=</span> <span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span>
+<a id="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-191" name="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-191"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">set_xticks</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">20</span><span class="p">))</span>
+<a id="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-192" name="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-192"></a>    <span class="n">p1</span><span class="p">:</span> <span class="n">Poisson</span> <span class="o">=</span> <span class="n">Poisson</span><span class="p">(</span><span class="n">lam</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
+<a id="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-193" name="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-193"></a>    <span class="n">p1_plot</span> <span class="o">=</span> <span class="n">plot</span><span class="p">(</span><span class="n">p1</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">p1</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<a id="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-194" name="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-194"></a>    <span class="n">p1_plot</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set_label</span><span class="p">(</span><span class="s2">&quot;Prob. mass func.&quot;</span><span class="p">)</span>
+<a id="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-195" name="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-195"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
+<a id="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-196" name="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-196"></a>
+<a id="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-197" name="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-197"></a>    <span class="c1"># Beta4 distributions.</span>
+<a id="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-198" name="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-198"></a>    <span class="n">ax</span> <span class="o">=</span> <span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span>
+<a id="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-199" name="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-199"></a>    <span class="n">b41</span><span class="p">:</span> <span class="n">Beta4</span> <span class="o">=</span> <span class="n">Beta4</span><span class="p">(</span><span class="n">alpha</span><span class="o">=</span><span class="mi">9</span><span class="p">,</span> <span class="n">beta</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">minimum</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">maximum</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
+<a id="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-200" name="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-200"></a>    <span class="n">b41_plot</span> <span class="o">=</span> <span class="n">plot</span><span class="p">(</span><span class="n">b41</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">&quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">wrap</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">b41</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mi">30</span><span class="p">)))</span>
+<a id="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-201" name="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-201"></a>    <span class="n">b41_plot</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set_label</span><span class="p">(</span><span class="s2">&quot;Prob. density func.&quot;</span><span class="p">)</span>
+<a id="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-202" name="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-202"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
+<a id="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-203" name="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-203"></a>
+<a id="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-204" name="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-204"></a>    <span class="c1"># Binomial distributions.</span>
+<a id="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-205" name="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-205"></a>    <span class="n">ax</span> <span class="o">=</span> <span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">][</span><span class="mi">2</span><span class="p">]</span>
+<a id="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-206" name="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-206"></a>    <span class="n">binom</span><span class="p">:</span> <span class="n">Binomial</span> <span class="o">=</span> <span class="n">Binomial</span><span class="p">(</span><span class="n">n</span><span class="o">=</span><span class="mi">16</span><span class="p">,</span> <span class="n">p</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
+<a id="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-207" name="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-207"></a>    <span class="n">binom_plot</span> <span class="o">=</span> <span class="n">plot</span><span class="p">(</span><span class="n">binom</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">binom</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<a id="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-208" name="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-208"></a>    <span class="n">binom_plot</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set_label</span><span class="p">(</span><span class="s2">&quot;Prob. mass func.&quot;</span><span class="p">)</span>
+<a id="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-209" name="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-209"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
+<a id="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-210" name="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-210"></a>
+<a id="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-211" name="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-211"></a>    <span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">(</span><span class="n">rect</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mf">0.03</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mf">0.95</span><span class="p">))</span>
+<a id="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-212" name="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-212"></a>    <span class="n">plt</span><span class="o">.</span><span class="n">suptitle</span><span class="p">(</span><span class="s2">&quot;Plotting various univariate random distributions&quot;</span><span class="p">)</span>
+<a id="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-213" name="distribution_algebra.plotting.plot_all_distributions--source--__codelineno-0-213"></a>    <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="distribution_algebra.plotting.plot_univariate_distribution" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">plot_univariate_distribution</span>
+
+
+</h2>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">plot_univariate_distribution</span><span class="p">(</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n">udist</span><span class="p">:</span> <span class="n">UnivariateDistribution</span><span class="p">[</span><span class="n">T_in</span><span class="p">],</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="n">ax</span><span class="p">:</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">Axes</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Line2D</span><span class="p">]</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Plot a named distribution: a sample histogram plus its exact pdf or pmf.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>udist</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="UnivariateDistribution (distribution_algebra.distribution.UnivariateDistribution)" href="../distribution/#distribution_algebra.distribution.UnivariateDistribution">UnivariateDistribution</a>[<span title="distribution_algebra.distribution.T_in">T_in</span>]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The distribution to plot.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>ax</code>
+            </td>
+            <td>
+                  <code>None | <span title="matplotlib.pyplot.Axes">Axes</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The axis to draw on. Defaults to the current axis.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>**kwargs</code>
+            </td>
+            <td>
+                  <code><span title="typing.Any">Any</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Passed on to the histogram or bars of the sample.</p>
+              </div>
+            </td>
+            <td>
+                  <code>{}</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="list">list</span>[<span title="matplotlib.lines.Line2D">Line2D</span>]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The line (continuous) or points (discrete) of the pdf or pmf.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>distribution_algebra/plotting.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-79"> 79</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-80"> 80</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-81"> 81</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-82"> 82</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-83"> 83</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-84"> 84</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-85"> 85</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-86"> 86</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-87"> 87</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-88"> 88</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-89"> 89</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-90"> 90</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-91"> 91</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-92"> 92</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-93"> 93</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-94"> 94</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-95"> 95</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-96"> 96</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-97"> 97</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-98"> 98</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-99"> 99</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-100">100</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-101">101</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-102">102</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-103">103</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-104">104</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-105">105</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-106">106</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-107">107</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-108">108</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-109">109</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-79" name="distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-79"></a><span class="nd">@plot</span><span class="o">.</span><span class="n">register</span><span class="p">(</span><span class="n">UnivariateDistribution</span><span class="p">)</span>
+<a id="distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-80" name="distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-80"></a><span class="k">def</span><span class="w"> </span><span class="nf">plot_univariate_distribution</span><span class="p">(</span>
+<a id="distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-81" name="distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-81"></a>    <span class="n">udist</span><span class="p">:</span> <span class="n">UnivariateDistribution</span><span class="p">[</span><span class="n">T_in</span><span class="p">],</span>
+<a id="distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-82" name="distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-82"></a>    <span class="n">ax</span><span class="p">:</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">plt</span><span class="o">.</span><span class="n">Axes</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<a id="distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-83" name="distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-83"></a>    <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+<a id="distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-84" name="distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-84"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Line2D</span><span class="p">]:</span>
+<a id="distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-85" name="distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-85"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;Plot a named distribution: a sample histogram plus its exact pdf or pmf.</span>
+<a id="distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-86" name="distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-86"></a>
+<a id="distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-87" name="distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-87"></a><span class="sd">    Args:</span>
+<a id="distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-88" name="distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-88"></a><span class="sd">        udist: The distribution to plot.</span>
+<a id="distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-89" name="distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-89"></a><span class="sd">        ax: The axis to draw on. Defaults to the current axis.</span>
+<a id="distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-90" name="distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-90"></a><span class="sd">        **kwargs: Passed on to the histogram or bars of the sample.</span>
+<a id="distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-91" name="distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-91"></a>
+<a id="distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-92" name="distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-92"></a><span class="sd">    Returns:</span>
+<a id="distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-93" name="distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-93"></a><span class="sd">        The line (continuous) or points (discrete) of the pdf or pmf.</span>
+<a id="distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-94" name="distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-94"></a><span class="sd">    &quot;&quot;&quot;</span>
+<a id="distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-95" name="distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-95"></a>    <span class="n">ax</span> <span class="o">=</span> <span class="n">ax</span> <span class="ow">or</span> <span class="n">plt</span><span class="o">.</span><span class="n">gca</span><span class="p">()</span>
+<a id="distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-96" name="distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-96"></a>    <span class="n">plot_vectorized_distribution</span><span class="p">(</span><span class="n">udist</span><span class="o">.</span><span class="n">to_vectorized</span><span class="p">(),</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+<a id="distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-97" name="distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-97"></a>    <span class="k">if</span> <span class="ow">not</span> <span class="n">udist</span><span class="o">.</span><span class="n">is_continuous</span><span class="p">:</span>
+<a id="distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-98" name="distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-98"></a>        <span class="n">arange</span><span class="p">:</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span>
+<a id="distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-99" name="distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-99"></a>            <span class="n">start</span><span class="o">=</span><span class="nb">max</span><span class="p">(</span><span class="n">udist</span><span class="o">.</span><span class="n">support</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">Config</span><span class="o">.</span><span class="n">support_min</span><span class="p">),</span>  <span class="c1"># type: ignore[type-var]</span>
+<a id="distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-100" name="distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-100"></a>            <span class="c1"># `arange` excludes `stop`, so add 1 to include the support&#39;s maximum.</span>
+<a id="distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-101" name="distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-101"></a>            <span class="n">stop</span><span class="o">=</span><span class="nb">min</span><span class="p">(</span><span class="n">udist</span><span class="o">.</span><span class="n">support</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">Config</span><span class="o">.</span><span class="n">support_max</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span>  <span class="c1"># type: ignore[type-var, operator]</span>
+<a id="distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-102" name="distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-102"></a>        <span class="p">)</span>  <span class="c1"># type: ignore[type-var]</span>
+<a id="distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-103" name="distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-103"></a>        <span class="k">return</span> <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">arange</span><span class="p">,</span> <span class="n">udist</span><span class="o">.</span><span class="n">pdf</span><span class="p">(</span><span class="n">arange</span><span class="p">),</span> <span class="s2">&quot;o&quot;</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;r&quot;</span><span class="p">)</span>  <span class="c1"># type: ignore</span>
+<a id="distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-104" name="distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-104"></a>    <span class="n">linspace</span><span class="p">:</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span>  <span class="c1"># type: ignore[call-overload]</span>
+<a id="distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-105" name="distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-105"></a>        <span class="n">start</span><span class="o">=</span><span class="nb">max</span><span class="p">(</span><span class="n">udist</span><span class="o">.</span><span class="n">support</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">Config</span><span class="o">.</span><span class="n">support_min</span><span class="p">),</span>  <span class="c1"># type: ignore[type-var]</span>
+<a id="distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-106" name="distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-106"></a>        <span class="n">stop</span><span class="o">=</span><span class="nb">min</span><span class="p">(</span><span class="n">udist</span><span class="o">.</span><span class="n">support</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">Config</span><span class="o">.</span><span class="n">support_max</span><span class="p">),</span>  <span class="c1"># type: ignore[type-var]</span>
+<a id="distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-107" name="distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-107"></a>        <span class="n">num</span><span class="o">=</span><span class="n">Config</span><span class="o">.</span><span class="n">sample_size</span><span class="p">,</span>
+<a id="distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-108" name="distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-108"></a>    <span class="p">)</span>
+<a id="distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-109" name="distribution_algebra.plotting.plot_univariate_distribution--source--__codelineno-0-109"></a>    <span class="k">return</span> <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">linspace</span><span class="p">,</span> <span class="n">udist</span><span class="o">.</span><span class="n">pdf</span><span class="p">(</span><span class="n">linspace</span><span class="p">),</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;r&quot;</span><span class="p">)</span>  <span class="c1"># type: ignore</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="distribution_algebra.plotting.plot_vectorized_distribution" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">plot_vectorized_distribution</span>
+
+
+</h2>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">plot_vectorized_distribution</span><span class="p">(</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n">vdist</span><span class="p">:</span> <span class="n">VectorizedDistribution</span><span class="p">[</span><span class="n">T_in</span><span class="p">],</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="n">ax</span><span class="p">:</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">Axes</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">],</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">],</span> <span class="nb">list</span><span class="p">[</span><span class="n">Polygon</span><span class="p">]</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="p">]</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Plot a sample-based distribution as a histogram or bar chart.</p>
+<p>Continuous samples become a 100-bin density histogram. Discrete samples
+become bars of relative frequency.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>vdist</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="VectorizedDistribution (distribution_algebra.distribution.VectorizedDistribution)" href="../distribution/#distribution_algebra.distribution.VectorizedDistribution">VectorizedDistribution</a>[<span title="distribution_algebra.distribution.T_in">T_in</span>]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The distribution to plot.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>ax</code>
+            </td>
+            <td>
+                  <code>None | <span title="matplotlib.pyplot.Axes">Axes</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The axis to draw on. Defaults to the current axis.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>**kwargs</code>
+            </td>
+            <td>
+                  <code><span title="typing.Any">Any</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Passed on to matplotlib's <code>hist</code> or <code>bar</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>{}</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="tuple">tuple</span>[<span title="numpy.typing.NDArray">NDArray</span>[<span title="numpy.float64">float64</span>], <span title="numpy.typing.NDArray">NDArray</span>[<span title="numpy.float64">float64</span>], <span title="list">list</span>[<span title="matplotlib.patches.Polygon">Polygon</span>]]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>What matplotlib's <code>hist</code> or <code>bar</code> returned.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>distribution_algebra/plotting.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-112">112</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-113">113</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-114">114</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-115">115</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-116">116</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-117">117</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-118">118</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-119">119</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-120">120</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-121">121</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-122">122</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-123">123</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-124">124</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-125">125</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-126">126</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-127">127</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-128">128</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-129">129</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-130">130</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-131">131</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-132">132</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-133">133</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-134">134</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-135">135</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-136">136</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-137">137</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-138">138</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-139">139</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-140">140</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-141">141</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-142">142</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-143">143</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-144">144</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-145">145</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-146">146</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-147">147</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-148">148</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-149">149</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-150">150</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-151">151</a></span>
+<span class="normal"><a href="#distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-152">152</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-112" name="distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-112"></a><span class="nd">@plot</span><span class="o">.</span><span class="n">register</span><span class="p">(</span><span class="n">VectorizedDistribution</span><span class="p">)</span>
+<a id="distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-113" name="distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-113"></a><span class="k">def</span><span class="w"> </span><span class="nf">plot_vectorized_distribution</span><span class="p">(</span>
+<a id="distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-114" name="distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-114"></a>    <span class="n">vdist</span><span class="p">:</span> <span class="n">VectorizedDistribution</span><span class="p">[</span><span class="n">T_in</span><span class="p">],</span>
+<a id="distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-115" name="distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-115"></a>    <span class="n">ax</span><span class="p">:</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">plt</span><span class="o">.</span><span class="n">Axes</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<a id="distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-116" name="distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-116"></a>    <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+<a id="distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-117" name="distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-117"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">],</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">],</span> <span class="nb">list</span><span class="p">[</span><span class="n">Polygon</span><span class="p">]]:</span>
+<a id="distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-118" name="distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-118"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;Plot a sample-based distribution as a histogram or bar chart.</span>
+<a id="distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-119" name="distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-119"></a>
+<a id="distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-120" name="distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-120"></a><span class="sd">    Continuous samples become a 100-bin density histogram. Discrete samples</span>
+<a id="distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-121" name="distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-121"></a><span class="sd">    become bars of relative frequency.</span>
+<a id="distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-122" name="distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-122"></a>
+<a id="distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-123" name="distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-123"></a><span class="sd">    Args:</span>
+<a id="distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-124" name="distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-124"></a><span class="sd">        vdist: The distribution to plot.</span>
+<a id="distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-125" name="distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-125"></a><span class="sd">        ax: The axis to draw on. Defaults to the current axis.</span>
+<a id="distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-126" name="distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-126"></a><span class="sd">        **kwargs: Passed on to matplotlib&#39;s `hist` or `bar`.</span>
+<a id="distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-127" name="distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-127"></a>
+<a id="distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-128" name="distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-128"></a><span class="sd">    Returns:</span>
+<a id="distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-129" name="distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-129"></a><span class="sd">        What matplotlib&#39;s `hist` or `bar` returned.</span>
+<a id="distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-130" name="distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-130"></a><span class="sd">    &quot;&quot;&quot;</span>
+<a id="distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-131" name="distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-131"></a>    <span class="n">ax</span> <span class="o">=</span> <span class="n">ax</span> <span class="ow">or</span> <span class="n">plt</span><span class="o">.</span><span class="n">gca</span><span class="p">()</span>
+<a id="distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-132" name="distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-132"></a>    <span class="k">assert</span> <span class="n">ax</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+<a id="distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-133" name="distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-133"></a>
+<a id="distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-134" name="distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-134"></a>    <span class="k">if</span> <span class="ow">not</span> <span class="n">vdist</span><span class="o">.</span><span class="n">is_continuous</span><span class="p">:</span>
+<a id="distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-135" name="distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-135"></a>        <span class="n">sample_counter</span><span class="p">:</span> <span class="n">counter</span><span class="p">[</span><span class="n">T_in</span><span class="p">]</span> <span class="o">=</span> <span class="n">counter</span><span class="p">(</span><span class="n">vdist</span><span class="o">.</span><span class="n">sample</span><span class="p">)</span>
+<a id="distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-136" name="distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-136"></a>        <span class="n">x</span><span class="p">:</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">sample_counter</span><span class="o">.</span><span class="n">keys</span><span class="p">()),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+<a id="distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-137" name="distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-137"></a>        <span class="n">heights</span><span class="p">:</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span>
+<a id="distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-138" name="distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-138"></a>            <span class="nb">list</span><span class="p">(</span><span class="n">sample_counter</span><span class="o">.</span><span class="n">values</span><span class="p">()),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span>
+<a id="distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-139" name="distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-139"></a>        <span class="p">)</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">vdist</span><span class="o">.</span><span class="n">sample</span><span class="p">)</span>
+<a id="distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-140" name="distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-140"></a>        <span class="k">return</span> <span class="n">ax</span><span class="o">.</span><span class="n">bar</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">heights</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.25</span><span class="p">,</span> <span class="n">align</span><span class="o">=</span><span class="s2">&quot;center&quot;</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+<a id="distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-141" name="distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-141"></a>
+<a id="distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-142" name="distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-142"></a>    <span class="k">return</span> <span class="n">cast</span><span class="p">(</span>
+<a id="distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-143" name="distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-143"></a>        <span class="nb">tuple</span><span class="p">[</span><span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">],</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">],</span> <span class="nb">list</span><span class="p">[</span><span class="n">Polygon</span><span class="p">]],</span>
+<a id="distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-144" name="distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-144"></a>        <span class="n">ax</span><span class="o">.</span><span class="n">hist</span><span class="p">(</span>
+<a id="distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-145" name="distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-145"></a>            <span class="n">vdist</span><span class="o">.</span><span class="n">sample</span><span class="p">,</span>
+<a id="distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-146" name="distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-146"></a>            <span class="n">bins</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span>
+<a id="distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-147" name="distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-147"></a>            <span class="n">alpha</span><span class="o">=</span><span class="mf">0.25</span><span class="p">,</span>
+<a id="distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-148" name="distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-148"></a>            <span class="n">density</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+<a id="distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-149" name="distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-149"></a>            <span class="n">align</span><span class="o">=</span><span class="s2">&quot;left&quot;</span><span class="p">,</span>
+<a id="distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-150" name="distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-150"></a>            <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
+<a id="distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-151" name="distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-151"></a>        <span class="p">),</span>
+<a id="distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-152" name="distribution_algebra.plotting.plot_vectorized_distribution--source--__codelineno-0-152"></a>    <span class="p">)</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
 
 
 
