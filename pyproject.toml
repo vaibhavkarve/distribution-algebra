@@ -1,6 +1,6 @@
 [project]
 name = "distribution_algebra"
-version = "0.1.26"
+version = "0.1.27"
 description = "A python package that implements an easy-to-use interface for random variables, statistical distributions, and their algebra."
 authors = [{ name = "Vaibhav Karve", email = "vkarve@protonmail.com" }]
 requires-python = ">=3.11"
