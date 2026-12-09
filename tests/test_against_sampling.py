@@ -140,6 +140,7 @@ Y: Any = Normal(mean=-2.0, var=0.5)
 L: Any = Lognormal(mean=2.0, var=1.5)
 M: Any = Lognormal(mean=0.5, var=0.1)
 B: Any = Beta(alpha=2.5, beta=4.0)
+B2: Any = Beta(alpha=2.5, beta=4.0)  # Same law as B, but an independent variable.
 P: Any = Poisson(lam=3.7)
 Q: Any = Poisson(lam=1.2)
 BIN1: Any = Binomial(n=12, p=0.3)
@@ -207,7 +208,9 @@ def test_closed_form_rule_matches_sampling(
             (X.var + X.mean**2) * (Y.var + Y.mean**2) - (X.mean * Y.mean) ** 2,
             id="Normal*Normal",
         ),
-        pytest.param(lambda: B + B, 2 * B.mean, 2 * B.var, id="Beta+Beta"),
+        pytest.param(lambda: B + B2, 2 * B.mean, 2 * B.var, id="Beta+Beta"),
+        # B + B is one variable doubled (2B), so its variance is 4 Var B, not 2 Var B.
+        pytest.param(lambda: B + B, 2 * B.mean, 4 * B.var, id="Beta+itself"),
         pytest.param(lambda: X + L, X.mean + L.mean, X.var + L.var, id="Normal+Lognormal"),
     ],
 )
