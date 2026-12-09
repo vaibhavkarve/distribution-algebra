@@ -74,7 +74,10 @@ def test_plot_vectorized_continuous() -> None:
     vdist = VectorizedDistribution(sample=Config.rng.normal(size=1_000), is_continuous=True)
     chart = altair_plotting.plot(vdist)
     assert isinstance(chart, alt.Chart)
-    rows = chart.to_dict()["data"]["values"]
+    spec = chart.to_dict()
+    # Bars must span from zero up to the density, not be drawn as ticks at it.
+    assert spec["encoding"]["y2"] == {"datum": 0}
+    rows = spec["data"]["values"]
     assert len(rows) == altair_plotting.BINS
     widths = np.array([row["bin_end"] - row["bin_start"] for row in rows])
     assert sum(row["density"] for row in rows) * widths[0] == pytest.approx(1.0)

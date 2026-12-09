@@ -116,6 +116,9 @@ def plot_vectorized_distribution(
             x=alt.X("bin_start:Q", title="x"),
             x2="bin_end:Q",
             y=alt.Y("density:Q", title="density"),
+            # With both x and x2 set, Vega-Lite draws a bar as a thin tick at y
+            # unless y2 is given too, so anchor each bar at zero.
+            y2=alt.datum(0),
             tooltip=["bin_start:Q", "bin_end:Q", "density:Q"],
         )
         .properties(**properties)
