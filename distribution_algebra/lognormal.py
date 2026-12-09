@@ -46,10 +46,11 @@ class Lognormal(UnivariateDistribution[np.float64]):
     @classmethod
     def from_normal_mean_var(cls, μ: float, σ̂2: float) -> Self:
         var = expm1(σ̂2) * exp(2 * μ + σ̂2)
-        assert isfinite(var)
-        return cls(
-            mean=exp(μ + σ̂2 / 2), var=expm1(σ̂2) * exp(2 * μ + σ̂2)
-        )  # pyright: ignore
+        if not isfinite(var):
+            raise OverflowError(
+                f"Lognormal variance overflows for normal mean {μ} and variance {σ̂2}."
+            )
+        return cls(mean=exp(μ + σ̂2 / 2), var=var)  # pyright: ignore
 
     def draw(self, size: int, rng: RngLike = None) -> NDArray[np.float64]:
         return resolve_rng(rng).lognormal(
