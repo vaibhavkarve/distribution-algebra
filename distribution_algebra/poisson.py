@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 from math import floor
-from typing import Any, cast
+from typing import Any
 
 import attr
 import numpy as np
@@ -28,13 +28,20 @@ class Poisson(UnivariateDistribution[np.int_]):
 
     @property
     def median(self) -> float:
-        return floor(self.lam + 1 / 3 - 1 / (50 * self.lam))
+        """Exact median, computed from the inverse CDF.
+
+        The closed-form `floor(λ + 1/3 - 1/(50λ))` is only an approximation and goes
+        negative for small λ, so we use scipy's exact value instead.
+        """
+        return float(scipy.stats.poisson.median(mu=self.lam))  # pyright: ignore
 
     @property
     def mode(self) -> float:
-        if not float(self.lam).is_integer():
-            return floor(self.lam)
-        return cast(float, NotImplemented)
+        """Mode of the distribution.
+
+        For integer λ both λ and λ - 1 are modes; we return the larger one, λ.
+        """
+        return floor(self.lam)
 
     def pdf(self, arange: NDArray[np.int_]) -> NDArray[np.float64]:  # type: ignore
         return scipy.stats.poisson.pmf(arange, mu=self.lam)  # type: ignore

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 
+from math import nan
 from typing import Any, cast
 
 import numpy as np
@@ -39,19 +40,27 @@ class Beta(UnivariateDistribution[np.float64]):
 
     @property
     def median(self) -> float:
-        if self.alpha >= 1 and self.beta >= 1:
-            return (self.alpha - 1 / 3) * (self.alpha + self.beta - 2 / 3)
-        return cast(float, NotImplemented)
+        """Exact median, computed from the inverse CDF.
+
+        The closed-form `(α - 1/3) / (α + β - 2/3)` is only an approximation, so we
+        use scipy's exact value instead.
+        """
+        return float(scipy.stats.beta.median(a=self.alpha, b=self.beta))  # pyright: ignore
 
     @property
     def mode(self) -> float:
+        """Mode of the distribution, or `nan` when it is not unique.
+
+        When α, β ≤ 1 the density is either flat (α = β = 1) or has two peaks at
+        0 and 1, so there is no single mode and we return `nan`.
+        """
         if self.alpha > 1 and self.beta > 1:
             return (self.alpha - 1) / (self.alpha + self.beta - 2)
         if self.alpha <= 1 and self.beta > 1:
             return 0
         if self.alpha > 1 and self.beta <= 1:
             return 1
-        return cast(float, NotImplemented)
+        return nan
 
     @property
     def support(self) -> tuple[np.float64, np.float64]:
