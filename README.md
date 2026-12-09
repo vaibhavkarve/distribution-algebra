@@ -45,6 +45,27 @@ To get started on using this package,
 	assert x + y == Normal(mean=2.0, var=25.0)
     ```
 
+## Independence
+
+Every operation treats its two operands as independent random variables.
+`Normal(mean=1.0, var=9.0) + Normal(mean=1.0, var=9.0)` is the sum of two
+independent draws, so its variance is 18.
+
+The exception is an operation whose operands are the same Python object. Then
+both sides are one random variable:
+
+```python
+x: Normal = Normal(mean=1.0, var=9.0)
+
+assert x + x == Normal(mean=2.0, var=36.0)  # Same as 2 * x, not two independent draws.
+x - x  # Always 0.
+x * x  # Same as x ** 2.
+x / x  # Always 1.
+```
+
+Dependence is not tracked through intermediate results. In `(x + 1) + x`, the
+left operand `x + 1` is a new object, so it is treated as independent of `x`.
+Write such expressions so that each variable appears once, such as `2 * x + 1`.
 
 # Reproducible results and summaries
 
