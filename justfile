@@ -37,7 +37,7 @@ docs:
     uv run mkdocs serve
 
 # Create website docs and push to github-pages. The Release workflow does
-# this automatically on every tagged release; use this for manual redeploys.
+# this automatically on every release; use this for manual redeploys.
 publish:
     # Run `just docs` if you need to debug this command.
     just _write_md
@@ -55,20 +55,20 @@ _write_md:
       echo "::: distribution_algebra.$base" > docs/$base".md"
     done
 
-# Bump package version, tag it, and push. The Release workflow on GitHub
-# then publishes to PyPI (Trusted Publishing) and redeploys the docs.
-pypi type="patch":
-    # Refuse to run with uncommitted changes or off main.
+# Every merge to main releases a new patch version automatically (see
+# .github/workflows/release.yml). For a minor or major release instead, run
+# this, open a PR from the new branch, and merge it: that version is
+# released as is, with no extra patch bump.
+bump type="minor":
+    # Refuse to run with uncommitted changes.
     git diff --quiet && git diff --cached --quiet
-    test "$(git branch --show-current)" = main
-    git pull --ff-only origin main
-    # Bump package version in pyproject.toml and uv.lock.
-    uv version {{ type }}
+    git fetch origin main
+    git switch --detach origin/main
+    uv version --bump {{ type }}
+    git switch -c "release-`uv version --short`"
     git add pyproject.toml uv.lock
-    git commit -m "Release `uv version --short`"
-    # Create lightweight git tag and push commit + tag together.
-    git tag `uv version --short`
-    git push --atomic origin main `uv version --short`
+    git commit -m "Bump version to `uv version --short`"
+    git push -u origin HEAD
 
 
 _badges:
