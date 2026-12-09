@@ -1,38 +1,77 @@
 name: Release
 
-# Publishes to PyPI and redeploys the docs whenever a version tag is pushed.
-# Tags are bare version numbers (e.g. 0.1.27), as created by `just pypi`.
-# PyPI upload uses Trusted Publishing (OIDC), so no API token or password
-# is stored anywhere. See the PyPI publisher settings for this project.
+# Every push to main (i.e. every merged PR) publishes a new release:
+#   1. If the version in pyproject.toml is already tagged, bump the patch
+#      version and push a "Release X.Y.Z" commit to main. If it isn't tagged
+#      (someone bumped minor/major in their PR, or an earlier release failed
+#      after bumping), release that version as is.
+#   2. Test and build that commit.
+#   3. Publish to PyPI with Trusted Publishing (OIDC, no token stored).
+#   4. Tag the release commit with the bare version (e.g. 0.1.27).
+#   5. Redeploy the docs to GitHub Pages.
+#
+# The bump commit is pushed with GITHUB_TOKEN, which does not trigger
+# workflows, so it can't loop. The `if:` below guards against it anyway.
+#
+# Note: merging the PR that adds this workflow releases 0.1.27.
 
 on:
   push:
-    tags:
-      - "[0-9]+.[0-9]+.[0-9]+"
+    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
 
+# Releases run one at a time, in order. Each run works from the latest main,
+# so a queued run picks up the previous run's bump commit.
 concurrency:
-  group: release-${{ github.ref }}
+  group: release
   cancel-in-progress: false
 
 jobs:
+  bump:
+    name: Bump version
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write  # Push the bump commit to main.
+    outputs:
+      version: ${{ steps.bump.outputs.version }}
+      sha: ${{ steps.bump.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: astral-sh/setup-uv@v7
+      - id: bump
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          version="$(uv version --short)"
+          if git ls-remote --exit-code --tags origin "refs/tags/$version" >/dev/null; then
+            uv version --bump patch
+            version="$(uv version --short)"
+            git add pyproject.toml uv.lock
+            git commit -m "Release $version"
+            git push origin HEAD:main
+          else
+            echo "Version $version is not tagged yet; releasing it without a bump."
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
   build:
-    name: Build distributions
+    name: Test and build
+    needs: bump
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.bump.outputs.sha }}
       - uses: astral-sh/setup-uv@v7
-      - name: Check tag matches pyproject version
-        if: github.ref_type == 'tag'
-        run: |
-          version="$(uv version --short)"
-          if [ "$version" != "$GITHUB_REF_NAME" ]; then
-            echo "::error::Tag $GITHUB_REF_NAME does not match pyproject version $version"
-            exit 1
-          fi
       - name: Run tests
         run: uv run --locked pytest tests
       - name: Build sdist and wheel
@@ -45,13 +84,11 @@ jobs:
 
   pypi:
     name: Publish to PyPI
-    needs: build
-    # Manual runs only build; publishing needs a real tag.
-    if: github.ref_type == 'tag'
+    needs: [bump, build]
     runs-on: ubuntu-latest
     environment:
       name: pypi
-      url: https://pypi.org/project/distribution-algebra/${{ github.ref_name }}/
+      url: https://pypi.org/project/distribution-algebra/${{ needs.bump.outputs.version }}/
     permissions:
       id-token: write  # Required for PyPI Trusted Publishing.
     steps:
@@ -61,15 +98,30 @@ jobs:
           path: dist/
       - uses: pypa/gh-action-pypi-publish@release/v1
 
+  tag:
+    name: Tag the release
+    needs: [bump, pypi]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write  # Push the version tag.
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.bump.outputs.sha }}
+      - run: |
+          git tag "${{ needs.bump.outputs.version }}"
+          git push origin "${{ needs.bump.outputs.version }}"
+
   docs:
     name: Deploy docs to GitHub Pages
-    needs: pypi
+    needs: [bump, pypi]
     runs-on: ubuntu-latest
     permissions:
       contents: write  # mkdocs gh-deploy pushes to the gh-pages branch.
     steps:
       - uses: actions/checkout@v7
         with:
+          ref: ${{ needs.bump.outputs.sha }}
           fetch-depth: 0  # git-revision-date plugin needs full history.
       - uses: astral-sh/setup-uv@v7
         with:
