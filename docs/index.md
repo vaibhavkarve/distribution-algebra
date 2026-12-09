@@ -14,7 +14,7 @@ alt="Python:v3.10"> </a>
 This Python package is brought to you by [Vaibhav
 Karve](https://vaibhavkarve.github.io).
 
-`distribution-algebra` recognizes Normal, Lognormal, Beta and Poisson
+`distribution-algebra` recognizes Normal, Lognormal, Beta, Poisson and Binomial
 distributions. The package implements an interface to easily construct
 user-defined Univariate distributions as well Vectorized
 distributions.
@@ -27,6 +27,8 @@ Additional features include:
   distributions:
   - For example, the sum of two Normal (Poisson) distributions is
     Normal (Poisson).
+  - The sum of two Binomial distributions with the same success
+    probability `p` is Binomial.
   - The product of two Lognormal distributions is Lognormal.
   - The sum of two arbitrary univariate distributions is expressed as
     a Vectorized distribution.
