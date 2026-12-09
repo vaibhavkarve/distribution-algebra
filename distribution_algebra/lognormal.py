@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 
-from math import (exp, expm1, inf, isclose, isfinite, log, log1p, nextafter,
-                  sqrt)
+from math import exp, expm1, inf, isclose, isfinite, log, log1p, nextafter, sqrt
 from typing import Any, Self, cast
 
 import numpy as np
