@@ -8,7 +8,7 @@ import scipy
 from attr import cmp_using, field, frozen, validators
 from numpy.typing import NDArray
 
-from distribution_algebra.config import Config
+from distribution_algebra.config import Config, RngLike, resolve_rng
 from distribution_algebra.distribution import UnivariateDistribution
 
 
@@ -52,8 +52,8 @@ class Lognormal(UnivariateDistribution[np.float64]):
             mean=exp(μ + σ̂2 / 2), var=expm1(σ̂2) * exp(2 * μ + σ̂2)
         )  # pyright: ignore
 
-    def draw(self, size: int) -> NDArray[np.float64]:
-        return Config.rng.lognormal(
+    def draw(self, size: int, rng: RngLike = None) -> NDArray[np.float64]:
+        return resolve_rng(rng).lognormal(
             mean=self.normal_mean, sigma=sqrt(self.normal_var), size=size
         )
 
