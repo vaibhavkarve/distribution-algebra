@@ -12,10 +12,29 @@ large sample. We name this a `VectorizedDistribution`. In many cases,
 working with vectorized distributions is easier since it allows us to
 apply algebraic operations to them.
 
+Independence:
+   Every binary operation treats its two operands as *independent*
+   random variables. `Normal(mean=0, var=1) + Normal(mean=0, var=1)` is the sum of two
+   independent draws, so it has variance 2.
+
+   The one exception is when both operands are the *same Python
+   object*. Then the operation is a function of a single random
+   variable: `X + X` is `2 * X`, `X * X` is `X ** 2`, `X - X` is
+   always 0 and `X / X` is always 1. Two distinct but equal objects,
+   such as `Normal(mean=0, var=1)` written twice, are still independent.
+
+   Dependence is not tracked through intermediate results. In
+   `(X + 1) + X` the left operand is a new object, so it is treated
+   as independent of `X` even though it is not. Write such
+   expressions so that a repeated variable appears once, for example
+   `2 * X + 1`.
+
 """
 
+import functools
 import warnings
 from abc import abstractmethod
+from collections.abc import Callable
 from math import isclose
 from typing import Any, Generic, Literal, TypeVar, get_args
 
@@ -243,6 +262,43 @@ class VectorizedDistribution(Algebra, Generic[T_in]):
                                       is_continuous=self.is_continuous)  # type: ignore
 
 
+_SAME_OPERAND_MARKER = "_handles_same_operand"
+
+
+def _same_operand_aware(
+    op_name: str, method: Callable[[Any, Any], Any]
+) -> Callable[[Any, Any], Any]:
+    """Wrap a binary operator so that `X op X` uses one random variable, not two.
+
+    When `other is self`, the operation is rewritten as a function of a
+    single draw instead of being passed on to `method`, which would treat
+    the two operands as independent.
+
+    Note:
+       This function is for internal use only.
+    """
+    if getattr(method, _SAME_OPERAND_MARKER, False):
+        return method
+
+    @functools.wraps(method)
+    def wrapper(self: Any, other: Any) -> Any:
+        if other is self:
+            return self._self_op(op_name)
+        return method(self, other)
+
+    setattr(wrapper, _SAME_OPERAND_MARKER, True)
+    return wrapper
+
+
+_BINARY_OPERATORS: tuple[str, ...] = (
+    "__add__",
+    "__sub__",
+    "__mul__",
+    "__truediv__",
+    "__pow__",
+)
+
+
 @attr.frozen(kw_only=True)
 class UnivariateDistribution(Algebra, Generic[T_in]):
     """A univariate probability distribution.
@@ -263,7 +319,41 @@ class UnivariateDistribution(Algebra, Generic[T_in]):
          this class.
        * We set `unsafe_hash=True` to make this class hashable (it is immutable
          after all).
+       * Binary operators treat `X op X` (the same object on both sides) as a
+         function of one random variable. Subclasses get this automatically,
+         including for operators they override (see `__init_subclass__`).
     """
+
+    def __init_subclass__(cls, **kwargs: Any) -> None:
+        """Make every binary operator a subclass defines aware of `X op X`."""
+        super().__init_subclass__(**kwargs)
+        for op_name in _BINARY_OPERATORS:
+            method = cls.__dict__.get(op_name)
+            if not callable(method) or getattr(method, _SAME_OPERAND_MARKER, False):
+                continue
+            # Keep the unwrapped method in the class namespace too. With
+            # `attr.frozen`, attrs rebuilds the class and repoints each method's
+            # zero-argument `super()` at the new class, but it only finds
+            # methods that sit directly in the namespace, not inside a wrapper.
+            setattr(cls, f"_unwrapped{op_name}", method)
+            setattr(cls, op_name, _same_operand_aware(op_name, method))
+
+    def _self_op(self, op_name: str) -> Any:
+        """Return `self op self`, where both operands are one random variable.
+
+        `X + X` is computed as `X * 2`, so it reuses a subclass's closed form
+        for scaling. `X * X` is computed as `X ** 2` when the subclass has its
+        own closed form for powers. Every other case is computed element-wise
+        on a single vectorized sample.
+        """
+        match op_name:
+            case "__add__":
+                return self * 2
+            case "__mul__" if type(self).__pow__ is not UnivariateDistribution.__pow__:
+                return self**2
+            case _:
+                sample = self.to_vectorized()
+                return getattr(sample, op_name)(sample)
 
     @property
     def is_continuous(self) -> bool:
@@ -465,3 +555,13 @@ class UnivariateDistribution(Algebra, Generic[T_in]):
                 )
             case _:
                 return NotImplemented
+
+
+# `__init_subclass__` only wraps operators that subclasses define, so wrap the
+# ones that subclasses inherit from `UnivariateDistribution` itself here.
+for _op_name in _BINARY_OPERATORS:
+    setattr(
+        UnivariateDistribution,
+        _op_name,
+        _same_operand_aware(_op_name, getattr(UnivariateDistribution, _op_name)),
+    )
