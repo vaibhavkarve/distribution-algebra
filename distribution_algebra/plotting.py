@@ -29,16 +29,16 @@ from distribution_algebra.poisson import Poisson
 
 
 @singledispatch
-def plot(*_: Any, ax: None | plt.Axes = None, **kwargs: Any) -> Any:  #type: ignore[name-defined]  # pyright: ignore
+def plot(*_: Any, ax: None | plt.Axes = None, **kwargs: Any) -> Any:  #type: ignore[name-defined]
     raise NotImplementedError
 
 
 @plot.register(UnivariateDistribution)
 def plot_univariate_distribution(
     udist: UnivariateDistribution[T_in],
-    ax: None | plt.Axes = None,  # type: ignore
+    ax: None | plt.Axes = None,
     **kwargs: Any,
-) -> list[Line2D]:  # pyright: ignore
+) -> list[Line2D]:
     ax = ax or plt.gca()
     plot_vectorized_distribution(udist.to_vectorized(), ax=ax, **kwargs)
     if not udist.is_continuous:
@@ -59,19 +59,19 @@ def plot_univariate_distribution(
 @plot.register(VectorizedDistribution)
 def plot_vectorized_distribution(
     vdist: VectorizedDistribution[T_in],
-    ax: None | plt.Axes = None,  # type: ignore
+    ax: None | plt.Axes = None,
     **kwargs: Any,
 ) -> tuple[NDArray[np.float64], NDArray[np.float64], list[Polygon]]:
     ax = ax or plt.gca()
     assert ax is not None
 
     if not vdist.is_continuous:
-        sample_counter: counter[T_in] = counter(vdist.sample)  # pyright: ignore
+        sample_counter: counter[T_in] = counter(vdist.sample)
         x: NDArray[np.float64] = np.array(list(sample_counter.keys()), dtype=np.float64)
         heights: NDArray[np.float64] = np.array(
-            list(sample_counter.values()), dtype=np.float64  # pyright: ignore
+            list(sample_counter.values()), dtype=np.float64
         ) / len(vdist.sample)
-        return ax.bar(x, heights, alpha=0.25, align="center", width=0.2, **kwargs)  # type: ignore
+        return ax.bar(x, heights, alpha=0.25, align="center", width=0.2, **kwargs)
 
     return cast(
         tuple[NDArray[np.float64], NDArray[np.float64], list[Polygon]],
@@ -88,13 +88,13 @@ def plot_vectorized_distribution(
 
 def plot_all_distributions() -> None:
     plt.xkcd()
-    axes: tuple[tuple[plt.Axes, ...], ...]  # type: ignore
+    axes: tuple[tuple[plt.Axes, ...], ...]
     _, axes = plt.subplots(2, 3, figsize=(16, 9))  # type: ignore[assignment]
 
     # Normal distributions.
-    ax: plt.Axes = axes[0][0]  # type: ignore
-    a: Normal = Normal(mean=-5.0, var=9.0)  # pyright: ignore
-    b: Normal = Normal(mean=1.0, var=4.0)  # pyright: ignore
+    ax: plt.Axes = axes[0][0]
+    a: Normal = Normal(mean=-5.0, var=9.0)
+    b: Normal = Normal(mean=1.0, var=4.0)
     plot(a, ax=ax, label=f"{a}")
     b_plot = plot(b, ax=ax, label=f"{b}")
     b_plot[0].set_label("Prob. density func.")
@@ -102,15 +102,15 @@ def plot_all_distributions() -> None:
 
     # Lognormal distributions.
     ax = axes[0][1]
-    l1: Lognormal = Lognormal(mean=10, var=10.0)  # pyright: ignore
+    l1: Lognormal = Lognormal(mean=10, var=10.0)
     l1_plot = plot(l1, ax=ax, label=f"{l1}")
     l1_plot[0].set_label("Prob. density func.")
     ax.legend()
 
     # Beta distributions.
     ax = axes[0][2]
-    b1: Beta = Beta(alpha=1, beta=1)  # pyright: ignore
-    b2: Beta = Beta(alpha=9, beta=3)  # pyright: ignore
+    b1: Beta = Beta(alpha=1, beta=1)
+    b2: Beta = Beta(alpha=9, beta=3)
     plot(b1, ax=ax, label=f"{b1}")
     b2_plot = plot(b2, ax=ax, label=f"{b2}")
     b2_plot[0].set_label("Prob. density func.")
@@ -119,21 +119,21 @@ def plot_all_distributions() -> None:
     # Poisson distributions.
     ax = axes[1][0]
     ax.set_xticks(range(20))
-    p1: Poisson = Poisson(lam=4)  # pyright: ignore
+    p1: Poisson = Poisson(lam=4)
     p1_plot = plot(p1, ax=ax, label=f"{p1}")
     p1_plot[0].set_label("Prob. mass func.")
     ax.legend()
 
     # Beta4 distributions.
     ax = axes[1][1]
-    b41: Beta4 = Beta4(alpha=9, beta=3, minimum=5, maximum=8)  # pyright: ignore
+    b41: Beta4 = Beta4(alpha=9, beta=3, minimum=5, maximum=8)
     b41_plot = plot(b41, ax=ax, label="\n".join(wrap(f"{b41}", width=30)))
     b41_plot[0].set_label("Prob. density func.")
     ax.legend()
 
     # Binomial distributions.
     ax = axes[1][2]
-    binom: Binomial = Binomial(n=16, p=0.5)  # pyright: ignore
+    binom: Binomial = Binomial(n=16, p=0.5)
     binom_plot = plot(binom, ax=ax, label=f"{binom}")
     binom_plot[0].set_label("Prob. mass func.")
     ax.legend()

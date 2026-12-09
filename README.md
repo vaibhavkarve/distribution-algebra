@@ -47,7 +47,8 @@ z.mean, z.quantile(0.95)
 
 ```shell
 pip install distribution-algebra            # Core library.
-pip install "distribution-algebra[plot]"    # Adds `plot`, which needs matplotlib.
+pip install "distribution-algebra[plot]"    # Adds matplotlib plotting.
+pip install "distribution-algebra[altair]"  # Adds Vega-Altair plotting.
 ```
 
 Python 3.11 or newer is required.
@@ -96,8 +97,34 @@ For worked examples of each, see [Use cases](https://vaibhavkarve.github.io/dist
   `quantile` and `ci` summaries. Exact results can be sampled with
   `.to_vectorized()` to get the same summaries.
 - **`draw`** samples of any size from any distribution, and **`plot`** its density
-  or mass function (with the `plot` extra).
+  or mass function with matplotlib or [Vega-Altair](https://altair-viz.github.io/)
+  (see [Plotting](#plotting)).
 - **Fully typed** and checked with ty.
+
+## Plotting
+
+Plotting is optional, and you pick the backend by the extra you install.
+Neither matplotlib nor Altair is installed with the base package.
+
+| Backend    | Install                                            | Import                                            |
+|------------|----------------------------------------------------|---------------------------------------------------|
+| matplotlib | `pip install "distribution-algebra[plot]"`         | `from distribution_algebra.plotting import plot`  |
+| Altair     | `pip install "distribution-algebra[altair]"`       | `from distribution_algebra.altair_plotting import plot` |
+
+The matplotlib `plot` draws on an axis (`ax=`, or the current one). The Altair
+`plot` returns a chart, which you can show in a notebook, save with
+`.save("chart.html")`, or combine with Altair's `+`, `|` and `&`:
+
+```python
+from distribution_algebra import Normal, Poisson
+from distribution_algebra.altair_plotting import plot
+
+chart = plot(Normal(mean=0, var=1)) | plot(Poisson(lam=4), width=300)
+chart.save("chart.html")
+```
+
+Both draw continuous distributions as a density histogram of their sample with
+the pdf on top, and discrete distributions as bars with the pmf on top.
 
 ## Independence
 

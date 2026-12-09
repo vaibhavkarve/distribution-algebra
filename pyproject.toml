@@ -1,6 +1,6 @@
 [project]
 name = "distribution_algebra"
-version = "0.1.27"
+version = "0.1.29"
 description = "A calculator for random variables: add, multiply and combine probability distributions like numbers, exactly where possible and by Monte Carlo otherwise."
 authors = [{ name = "Vaibhav Karve", email = "vkarve@protonmail.com" }]
 requires-python = ">=3.11"
@@ -39,8 +39,11 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# Plotting support: `pip install "distribution-algebra[plot]"`.
+# Plotting support. Pick one backend:
+#   matplotlib: `pip install "distribution-algebra[plot]"`, then `distribution_algebra.plotting`.
+#   Altair:     `pip install "distribution-algebra[altair]"`, then `distribution_algebra.altair_plotting`.
 plot = ["matplotlib>=3.10.0"]
+altair = ["altair>=5.5.0"]
 
 [project.urls]
 Homepage = "https://vaibhavkarve.github.io/distribution-algebra/"
@@ -50,6 +53,7 @@ Documentation = "https://vaibhavkarve.github.io/distribution-algebra/"
 [dependency-groups]
 dev = [
     "matplotlib>=3.10.0",
+    "altair>=5.5.0",
     "pytest>=7.2.0",
     "hypothesis>=6.61.0",
     "nptyping[complete]>=2.4.1",
@@ -85,11 +89,6 @@ python-version = "3.11"
 [tool.ty.src]
 include = ["distribution_algebra", "tests"]
 
-[tool.ty.rules]
-# The codebase still carries `# type: ignore` comments written for mypy. Remove
-# them once the in-flight PRs touching the same lines have landed.
-unused-type-ignore-comment = "ignore"
-
 [tool.ruff]
 target-version = "py311"
 line-length = 100
@@ -97,9 +96,6 @@ line-length = 100
 [tool.ruff.lint]
 # pycodestyle errors, pyflakes, isort, bugbear, pyupgrade.
 select = ["E4", "E7", "E9", "F", "I", "B", "UP"]
-# TODO: pass `stacklevel` to the warnings in distribution.py once the open
-# operator fixes have merged, then drop this ignore.
-ignore = ["B028"]
 
 [tool.pytest.ini_options]
 filterwarnings = [

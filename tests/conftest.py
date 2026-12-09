@@ -10,7 +10,7 @@ from distribution_algebra.normal import Normal
 from distribution_algebra.poisson import Poisson
 
 DISTRIBUTIONS: tuple[
-    type[UnivariateDistribution[np.float64]] | type[UnivariateDistribution[np.int_]], ...  # type: ignore
+    type[UnivariateDistribution[np.float64]] | type[UnivariateDistribution[np.int_]], ...
 ] = (
     Normal,
     Lognormal,

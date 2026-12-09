@@ -36,7 +36,7 @@ class Binomial(UnivariateDistribution[np.int_]):
 
         `round(n * p)` is not always a median, so we use scipy's exact value instead.
         """
-        return float(scipy.stats.binom.median(n=self.n, p=self.p))  # pyright: ignore
+        return float(scipy.stats.binom.median(n=self.n, p=self.p))
 
     @property
     def mode(self) -> int:  # type: ignore[return]
@@ -62,11 +62,11 @@ class Binomial(UnivariateDistribution[np.int_]):
         return np.int_(0), np.int_(self.n)
 
     def pdf(self, arange: NDArray[np.int_]) -> NDArray[np.float64]:  # type: ignore
-        return scipy.stats.binom.pmf(k=arange, n=self.n, p=self.p)  # type: ignore
+        return scipy.stats.binom.pmf(k=arange, n=self.n, p=self.p)
 
     def __add__(self, other: Any) -> Any:
         match other:
             case Binomial(n=n2, p=p2) if self.p == p2:
-                return Binomial(n=self.n + n2, p=self.p)  # type: ignore
+                return Binomial(n=self.n + n2, p=self.p)
             case _:
                 return super().__add__(other)

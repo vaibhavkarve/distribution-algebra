@@ -68,10 +68,10 @@ class VectorizedDistribution(Algebra, Generic[T_in]):
 
     """
 
-    sample: NDArray[T_in] = attr.field(eq=attr.cmp_using(eq=np.array_equal))  # type: ignore
+    sample: NDArray[T_in] = attr.field(eq=attr.cmp_using(eq=np.array_equal))
     is_continuous: bool = attr.field(repr=False)
 
-    @is_continuous.validator  # type: ignore
+    @is_continuous.validator
     def check_is_continuous(
         self, _: Literal["is_continuous"], is_continuous_value: bool
     ) -> None:
@@ -163,13 +163,13 @@ class VectorizedDistribution(Algebra, Generic[T_in]):
         """
         match other:
             case VectorizedDistribution():
-                return VectorizedDistribution(  # type: ignore
+                return VectorizedDistribution(
                     sample=self.sample + other.sample,
                     is_continuous=self.is_continuous or other.is_continuous,
                 )
             case float() | int():
                 return VectorizedDistribution(
-                    sample=self.sample + other,  # type: ignore
+                    sample=self.sample + other,
                     is_continuous=self.is_continuous or isinstance(other, float),
                 )
             case _:
@@ -187,12 +187,12 @@ class VectorizedDistribution(Algebra, Generic[T_in]):
         """
         match other:
             case VectorizedDistribution():
-                return VectorizedDistribution(  # type: ignore
+                return VectorizedDistribution(
                     sample=self.sample * other.sample,
                     is_continuous=self.is_continuous or other.is_continuous,
                 )
             case float() | int():
-                return VectorizedDistribution(  # type: ignore
+                return VectorizedDistribution(
                     sample=self.sample * other,
                     is_continuous=self.is_continuous or isinstance(other, float),
                 )
@@ -211,12 +211,12 @@ class VectorizedDistribution(Algebra, Generic[T_in]):
         """
         match other:
             case VectorizedDistribution():
-                return VectorizedDistribution(  # type: ignore
+                return VectorizedDistribution(
                     sample=self.sample - other.sample,
                     is_continuous=self.is_continuous or other.is_continuous,
                 )
             case float() | int():
-                return VectorizedDistribution(  # type: ignore
+                return VectorizedDistribution(
                     sample=self.sample - other,
                     is_continuous=self.is_continuous or isinstance(other, float),
                 )
@@ -242,23 +242,25 @@ class VectorizedDistribution(Algebra, Generic[T_in]):
         match other:
             case VectorizedDistribution():
                 if (self.sample < 0).any():
-                    warnings.warn("All entries in base array should be positive.")
+                    warnings.warn("All entries in base array should be positive.", stacklevel=2)
                 if (other.sample == 0).any() and (self.sample == 0).any():
                     warnings.warn(
-                        "Attempting to compute 0**0 during (base array)**(other array) computation."
+                        "Attempting to compute 0**0 during (base array)**(other array) computation.",
+                        stacklevel=2,
                     )
-                return VectorizedDistribution(  # type: ignore
+                return VectorizedDistribution(
                     sample=self.sample**other.sample,
                     is_continuous=self.is_continuous or other.is_continuous,
                 )
             case float() | int():
                 if (self.sample < 0).any():
-                    warnings.warn("All entries in base array should be positive.")
+                    warnings.warn("All entries in base array should be positive.", stacklevel=2)
                 if not other and (self.sample == 0).any():
                     warnings.warn(
-                        "Attempting to compute 0**0 during (base array)**other computation."
+                        "Attempting to compute 0**0 during (base array)**other computation.",
+                        stacklevel=2,
                     )
-                return VectorizedDistribution(  # type: ignore
+                return VectorizedDistribution(
                     sample=self.sample**other,
                     is_continuous=self.is_continuous or isinstance(other, float),
                 )
@@ -283,17 +285,17 @@ class VectorizedDistribution(Algebra, Generic[T_in]):
             case VectorizedDistribution():
                 if (other.sample == 0).any():
                     warnings.warn(
-                        "All entries in denominator array should be non-zero."
+                        "All entries in denominator array should be non-zero.", stacklevel=2
                     )
-                return VectorizedDistribution(  # type: ignore
+                return VectorizedDistribution(
                     sample=self.sample / other.sample, is_continuous=True
                 )
             case float() | int():
                 if other == 0:
                     warnings.warn(
-                        "Attempting to divide a vectorized distribution by zero."
+                        "Attempting to divide a vectorized distribution by zero.", stacklevel=2
                     )
-                return VectorizedDistribution(  # type: ignore
+                return VectorizedDistribution(
                     sample=self.sample / other, is_continuous=True
                 )
             case _:
@@ -315,9 +317,9 @@ class VectorizedDistribution(Algebra, Generic[T_in]):
             case float() | int():
                 if (self.sample == 0).any():
                     warnings.warn(
-                        "All entries in denominator array should be non-zero."
+                        "All entries in denominator array should be non-zero.", stacklevel=2
                     )
-                return VectorizedDistribution(  # type: ignore
+                return VectorizedDistribution(
                     sample=other / self.sample, is_continuous=True
                 )
             case _:
@@ -339,16 +341,17 @@ class VectorizedDistribution(Algebra, Generic[T_in]):
                 return other ** self
             case float() | int():
                 if other < 0:
-                    warnings.warn("Base should be positive.")
+                    warnings.warn("Base should be positive.", stacklevel=2)
                 if not other and (self.sample == 0).any():
                     warnings.warn(
-                        "Attempting to compute 0**0 during other**(exponent array) computation."
+                        "Attempting to compute 0**0 during other**(exponent array) computation.",
+                        stacklevel=2,
                     )
                 base: float | int = other
                 if not self.is_continuous and (self.sample < 0).any():
                     # numpy refuses integer bases with negative integer exponents.
                     base = float(other)
-                return VectorizedDistribution(  # type: ignore
+                return VectorizedDistribution(
                     sample=base**self.sample,
                     is_continuous=self.is_continuous or isinstance(base, float),
                 )
@@ -363,7 +366,7 @@ class VectorizedDistribution(Algebra, Generic[T_in]):
               negative of the original's.
         """
         return VectorizedDistribution(sample=-self.sample,
-                                      is_continuous=self.is_continuous)  # type: ignore
+                                      is_continuous=self.is_continuous)
 
 
 _SAME_OPERAND_MARKER = "_handles_same_operand"
@@ -419,7 +422,7 @@ def point_mass(value: int) -> VectorizedDistribution[np.int_]:
     """
     if not isinstance(value, int):
         raise TypeError(f"point_mass needs an integer value, not {value!r}.")
-    return VectorizedDistribution(  # type: ignore
+    return VectorizedDistribution(
         sample=np.full(Config.sample_size, value, dtype=np.int_), is_continuous=False
     )
 
@@ -574,7 +577,7 @@ class UnivariateDistribution(Algebra, Generic[T_in]):
            distributions.
 
         """
-        return VectorizedDistribution(  # type: ignore
+        return VectorizedDistribution(
             sample=self.draw(size=Config.sample_size if size is None else size, rng=rng),
             is_continuous=self.is_continuous,
         )

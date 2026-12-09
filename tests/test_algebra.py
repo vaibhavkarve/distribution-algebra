@@ -30,19 +30,19 @@ def randomly_chosen_distributions() -> (
 ):
     return {
         "float": random(),
-        "Normal": Normal(mean=random(), var=random()),  # type: ignore
-        "Lognormal": Lognormal(mean=random(), var=random()),  # type: ignore
-        "Beta": Beta(alpha=random(), beta=random()),  # type: ignore
-        "Poisson": Poisson(lam=random()),  # type: ignore
-        "Beta4": Beta4(alpha=random(), beta=random(), minimum=random(), maximum=random() + 1),  # type: ignore
-        "VectorizedDistribution (continuous)": VectorizedDistribution(  # type: ignore
+        "Normal": Normal(mean=random(), var=random()),
+        "Lognormal": Lognormal(mean=random(), var=random()),
+        "Beta": Beta(alpha=random(), beta=random()),
+        "Poisson": Poisson(lam=random()),
+        "Beta4": Beta4(alpha=random(), beta=random(), minimum=random(), maximum=random() + 1),
+        "VectorizedDistribution (continuous)": VectorizedDistribution(
             sample=Config.rng.random(size=Config.sample_size), is_continuous=True
         ),
-        "VectorizedDistribution (discrete)": VectorizedDistribution(  # type: ignore
+        "VectorizedDistribution (discrete)": VectorizedDistribution(
             sample=Config.rng.integers(100, size=Config.sample_size), # type: ignore[arg-type]
             is_continuous=False
         ),
-        "Binomial": Binomial(n=randint(0, 100), p=random()),  # type: ignore
+        "Binomial": Binomial(n=randint(0, 100), p=random()),
     }
 
 
@@ -60,12 +60,12 @@ def test_operations(data: st.DataObject) -> None:
     # Normal + Normal ~ Normal
     x: Normal = data.draw(st.from_type(Normal))
     y: Normal = data.draw(st.from_type(Normal))
-    assert x + y == Normal(mean=x.mean + y.mean, var=x.var + y.var)  # type: ignore
+    assert x + y == Normal(mean=x.mean + y.mean, var=x.var + y.var)
 
     # Poisson + Poisson ~ Poisson
     z: Poisson = data.draw(st.from_type(Poisson))
     w: Poisson = data.draw(st.from_type(Poisson))
-    assert z + w == Poisson(lam=z.lam + w.lam)  # type: ignore
+    assert z + w == Poisson(lam=z.lam + w.lam)
 
     # Lognormal * Lognormal ~ Lognormal
     a: Lognormal = data.draw(st.from_type(Lognormal))
@@ -76,13 +76,13 @@ def test_operations(data: st.DataObject) -> None:
 
     # 1 - Beta(α, β) ~ Beta(β, α)
     c: Beta = data.draw(st.from_type(Beta))
-    assert 1 - c == Beta(alpha=c.beta, beta=c.alpha)  # type: ignore
+    assert 1 - c == Beta(alpha=c.beta, beta=c.alpha)
     assert 1 - c == 1.0 - c
 
     # Binomial(n, p) + Binomial(m, p) = Binomial(n + m, p)
     n, m = data.draw(st.integers(min_value=1)), data.draw(st.integers(min_value=1))
     p = data.draw(st.floats(min_value=0.0, max_value=1.0))
-    assert Binomial(n=n, p=p) + Binomial(n=m, p=p) == Binomial(n=n + m, p=p)  # type: ignore
+    assert Binomial(n=n, p=p) + Binomial(n=m, p=p) == Binomial(n=n + m, p=p)
 
 
 UnivariateUnion: TypeAlias = (
@@ -110,7 +110,7 @@ DistributionUnion: TypeAlias = UnivariateUnion | VectorizedUnion  # type: ignore
 )
 @pytest.mark.parametrize(
     "dist2",
-    randomly_chosen_distributions().values(),  # type: ignore
+    randomly_chosen_distributions().values(),
     ids=randomly_chosen_distributions().keys(),
 )
 def test_all_pairwise_combinations(

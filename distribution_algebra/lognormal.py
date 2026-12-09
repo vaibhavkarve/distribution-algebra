@@ -15,11 +15,11 @@ from distribution_algebra.distribution import UnivariateDistribution, point_mass
 class Lognormal(UnivariateDistribution[np.float64]):
     mean: float = field(
         validator=validators.gt(0.0),
-        eq=cmp_using(eq=lambda a, b: isclose(a, b, abs_tol=Config.abs_tol)),  # pyright: ignore
+        eq=cmp_using(eq=lambda a, b: isclose(a, b, abs_tol=Config.abs_tol)),
     )
     var: float = field(
         validator=validators.gt(0.0),
-        eq=cmp_using(eq=lambda a, b: isclose(a, b, abs_tol=Config.abs_tol)),  # pyright: ignore
+        eq=cmp_using(eq=lambda a, b: isclose(a, b, abs_tol=Config.abs_tol)),
     )
 
     @property
@@ -50,14 +50,14 @@ class Lognormal(UnivariateDistribution[np.float64]):
             raise OverflowError(
                 f"Lognormal variance overflows for normal mean {μ} and variance {σ̂2}."
             )
-        return cls(mean=exp(μ + σ̂2 / 2), var=var)  # pyright: ignore
+        return cls(mean=exp(μ + σ̂2 / 2), var=var)
 
     def draw(self, size: int, rng: RngLike = None) -> NDArray[np.float64]:
         return resolve_rng(rng).lognormal(
             mean=self.normal_mean, sigma=sqrt(self.normal_var), size=size
         )
 
-    def pdf(self, linspace: NDArray[np.float64]) -> NDArray[np.float64]:  # type: ignore
+    def pdf(self, linspace: NDArray[np.float64]) -> NDArray[np.float64]:
         # Evaluate the density in log space. scipy's lognorm.pdf computes
         # log(s * x), which underflows to log(0) = -inf for tiny x (such as the
         # support minimum) when s < 1, and so returns inf instead of ~0.
