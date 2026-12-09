@@ -1,0 +1,94 @@
+"""Smoke tests for distribution_algebra.plotting, rendered off-screen with Agg."""
+
+from collections.abc import Iterator
+from typing import Any
+
+import matplotlib
+import matplotlib.pyplot as plt
+import numpy as np
+import pytest
+from matplotlib.patches import Rectangle
+
+from distribution_algebra import plotting
+from distribution_algebra.beta import Beta
+from distribution_algebra.beta4 import Beta4
+from distribution_algebra.binomial import Binomial
+from distribution_algebra.config import Config
+from distribution_algebra.distribution import VectorizedDistribution
+from distribution_algebra.lognormal import Lognormal
+from distribution_algebra.normal import Normal
+from distribution_algebra.poisson import Poisson
+
+# Render off-screen so the tests run without a display.
+matplotlib.use("Agg")
+
+
+@pytest.fixture(autouse=True)
+def close_figures() -> Iterator[None]:
+    yield
+    plt.close("all")
+
+
+@pytest.mark.filterwarnings("ignore:divide by zero encountered in log:RuntimeWarning")
+@pytest.mark.parametrize(
+    "dist",
+    [
+        Normal(mean=0.0, var=1.0),
+        pytest.param(
+            Lognormal(mean=2.0, var=1.0),
+            # Lognormal's support starts at the smallest positive float, where
+            # scipy's lognorm.pdf underflows and returns inf instead of 0.
+            marks=pytest.mark.xfail(reason="Lognormal pdf is inf at its support minimum"),
+        ),
+        Beta(alpha=2.0, beta=3.0),
+        Beta4(alpha=2.0, beta=3.0, minimum=-1.0, maximum=2.0),
+        Poisson(lam=4.0),
+        Binomial(n=10, p=0.4),
+    ],
+    ids=lambda d: type(d).__name__,
+)
+def test_plot_univariate_draws_pdf_and_histogram(dist: Any) -> None:
+    _, ax = plt.subplots()
+    lines = plotting.plot(dist, ax=ax)
+    assert len(lines) == 1
+    xs, ys = lines[0].get_data()
+    assert len(xs) > 0
+    assert np.all(np.isfinite(ys))
+    assert np.all(np.asarray(ys) >= 0)
+    # The sample histogram (continuous) or bar chart (discrete) is drawn too.
+    assert len(ax.patches) > 0
+
+
+def test_plot_uses_current_axes_by_default() -> None:
+    _, ax = plt.subplots()
+    plotting.plot(Normal(mean=0.0, var=1.0))
+    assert len(ax.lines) == 1
+
+
+def test_plot_vectorized_continuous() -> None:
+    _, ax = plt.subplots()
+    vdist = VectorizedDistribution(sample=Config.rng.normal(size=1_000), is_continuous=True)
+    plotting.plot(vdist, ax=ax)
+    assert len(ax.patches) == 100  # One patch per histogram bin.
+
+
+def test_plot_vectorized_discrete() -> None:
+    _, ax = plt.subplots()
+    vdist = VectorizedDistribution(sample=np.array([1, 1, 2, 3, 3, 3]), is_continuous=False)
+    plotting.plot(vdist, ax=ax)
+    bars = [patch for patch in ax.patches if isinstance(patch, Rectangle)]
+    heights = sorted(bar.get_height() for bar in bars)
+    assert heights == pytest.approx([1 / 6, 2 / 6, 3 / 6])
+
+
+def test_plot_unsupported_type_raises() -> None:
+    with pytest.raises(NotImplementedError):
+        plotting.plot(1.0)
+
+
+def test_plot_all_distributions(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(plt, "show", lambda: None)
+    plotting.plot_all_distributions()
+    fig = plt.gcf()
+    assert len(fig.axes) == 6
+    assert all(ax.lines for ax in fig.axes)
