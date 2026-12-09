@@ -9,7 +9,7 @@ from attr import cmp_using, field, frozen, validators
 from numpy.typing import NDArray
 
 from distribution_algebra.config import Config, RngLike, resolve_rng
-from distribution_algebra.distribution import UnivariateDistribution
+from distribution_algebra.distribution import UnivariateDistribution, point_mass
 
 
 @frozen(kw_only=True)
@@ -75,6 +75,8 @@ class Lognormal(UnivariateDistribution[np.float64]):
                 return Lognormal.from_normal_mean_var(
                     self.normal_mean + log(other), self.normal_var
                 )
+            case int() | float() if other == 0:
+                return point_mass(0)
             case int() | float():
                 raise ValueError(
                     f"Can only multiply Lognormal distribution {self}"
@@ -116,6 +118,8 @@ class Lognormal(UnivariateDistribution[np.float64]):
 
     def __pow__(self, other: Any) -> Any:
         match other:
+            case int() | float() if other == 0:
+                return point_mass(1)
             case int() | float():
                 return Lognormal.from_normal_mean_var(
                     other * self.normal_mean, other**2 * self.normal_var

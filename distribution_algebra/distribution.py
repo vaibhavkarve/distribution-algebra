@@ -347,6 +347,27 @@ class VectorizedDistribution(Algebra, Generic[T_in]):
                                       is_continuous=self.is_continuous)  # type: ignore
 
 
+def point_mass(value: int) -> VectorizedDistribution[np.int_]:
+    """Return a degenerate distribution that always takes the given integer value.
+
+    Used when an operation collapses a named distribution to a constant, such as
+    `Normal(...) * 0` or `Lognormal(...) ** 0`, whose result has zero variance and
+    so cannot be expressed as the named distribution itself.
+
+    A point mass is discrete (`P(X = value) = 1`; it has a probability mass function
+    but no density), so the result has `is_continuous=False`. Discrete
+    distributions store integer samples, so `value` must be an integer.
+
+    Raises:
+       TypeError: if `value` is not an `int`.
+    """
+    if not isinstance(value, int):
+        raise TypeError(f"point_mass needs an integer value, not {value!r}.")
+    return VectorizedDistribution(  # type: ignore
+        sample=np.full(Config.sample_size, value, dtype=np.int_), is_continuous=False
+    )
+
+
 @attr.frozen(kw_only=True)
 class UnivariateDistribution(Algebra, Generic[T_in]):
     """A univariate probability distribution.
