@@ -5,3 +5,4 @@ typings
 .hypothesis
 dist/
 site/
+__pycache__/
