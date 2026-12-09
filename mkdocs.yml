@@ -70,7 +70,6 @@ nav:
         - config: config.md
         - distribution: distribution.md
         - lognormal: lognormal.md
-        - main: __main__.md
         - normal: normal.md
         - plotting: plotting.md
         - poisson: poisson.md

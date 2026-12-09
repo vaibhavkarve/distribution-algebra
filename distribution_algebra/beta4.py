@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+"""The four-parameter Beta distribution, a Beta stretched onto any interval."""
 from __future__ import annotations
 
 import numpy as np
@@ -12,6 +13,21 @@ from distribution_algebra.distribution import UnivariateDistribution
 
 @frozen(kw_only=True)
 class Beta4(UnivariateDistribution[np.float64]):
+    """A Beta distribution rescaled from [0, 1] to [`minimum`, `maximum`].
+
+    Useful for bounded quantities with a known range, such as a duration that
+    takes at least 5 and at most 8 days. `alpha` and `beta` set the shape as
+    they do for `Beta`.
+
+    Example:
+        ```python
+        from distribution_algebra.beta4 import Beta4
+
+        x = Beta4(alpha=9, beta=3, minimum=5, maximum=8)
+        x.mean  # 7.25
+        ```
+    """
+
     alpha: float = field(validator=validators.gt(0.0))
     beta: float = field(validator=validators.gt(0.0))
     minimum: float = field()

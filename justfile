@@ -45,7 +45,7 @@ _write_md:
     #!/usr/bin/env bash
     for file in `ls distribution_algebra/*.py`; do
       base=$(basename -- $file .py)
-      if [ "$base" = "__init__" ]; then
+      if [ "$base" = "__init__" ] || [ "$base" = "__main__" ]; then
         continue
       fi
       #echo "## $base.py" > docs/$base".md"
