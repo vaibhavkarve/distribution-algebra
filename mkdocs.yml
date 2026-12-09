@@ -45,6 +45,7 @@ nav:
     - Home: index.md
     - API Reference:
         - algebra: algebra.md
+        - altair_plotting: altair_plotting.md
         - beta4: beta4.md
         - beta: beta.md
         - binomial: binomial.md
