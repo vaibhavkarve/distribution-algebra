@@ -10,10 +10,14 @@ name: Release
 #   4. Tag the release commit with the bare version (e.g. 0.1.27).
 #   5. Redeploy the docs to GitHub Pages.
 #
-# The bump commit is pushed with GITHUB_TOKEN, which does not trigger
-# workflows, so it can't loop. The `if:` below guards against it anyway.
+# main is protected by a ruleset that only deploy keys may bypass, so the
+# bump commit is pushed over SSH with the RELEASE_DEPLOY_KEY secret (a deploy
+# key with write access). If that secret is missing, it falls back to
+# GITHUB_TOKEN, which only works while main is unprotected.
 #
-# Note: merging the PR that adds this workflow releases 0.1.27.
+# Deploy-key pushes do trigger workflows, so the bump commit message carries
+# [skip ci] to stop it from starting another release (and a redundant CI
+# run on a commit that only changes the version).
 
 on:
   push:
@@ -45,6 +49,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           ref: main
+          ssh-key: ${{ secrets.RELEASE_DEPLOY_KEY }}
       - uses: astral-sh/setup-uv@v7
       - id: bump
         run: |
@@ -55,7 +60,7 @@ jobs:
             uv version --bump patch
             version="$(uv version --short)"
             git add pyproject.toml uv.lock
-            git commit -m "Release $version"
+            git commit -m "Release $version [skip ci]"
             git push origin HEAD:main
           else
             echo "Version $version is not tagged yet; releasing it without a bump."
