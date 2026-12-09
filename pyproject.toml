@@ -83,9 +83,6 @@ include = ["distribution_algebra", "tests"]
 # The codebase still carries `# type: ignore` comments written for mypy. Remove
 # them once the in-flight PRs touching the same lines have landed.
 unused-type-ignore-comment = "ignore"
-# Only hit by algebra.py's runtime `final(...)` call, which the reflected-operator
-# fix (#64) removes. Drop this line once that has merged.
-ineffective-final = "ignore"
 
 [tool.ruff]
 target-version = "py311"
