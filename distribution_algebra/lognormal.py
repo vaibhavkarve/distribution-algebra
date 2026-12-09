@@ -4,6 +4,7 @@ from math import exp, expm1, inf, isclose, isfinite, log, log1p, nextafter, sqrt
 from typing import Any, Self
 
 import numpy as np
+import scipy
 from attr import cmp_using, field, frozen, validators
 from numpy.typing import NDArray
 
@@ -70,6 +71,12 @@ class Lognormal(UnivariateDistribution[np.float64]):
             - (log_x - self.normal_mean) ** 2 / (2 * self.normal_var)
         )
         return np.where(positive, np.exp(log_pdf), 0.0)
+
+    def _ppf(self, q: float) -> float:
+        # exp of the underlying normal's quantile. At q = 0 this is exp(-inf) = 0,
+        # which `quantile` clips to the support minimum.
+        z = float(scipy.stats.norm.ppf(q))
+        return float(np.exp(self.normal_mean + sqrt(self.normal_var) * z))
 
     def __mul__(self, other: Any) -> Any:
         match other:

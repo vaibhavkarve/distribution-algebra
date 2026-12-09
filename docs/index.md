@@ -135,3 +135,11 @@ print(z.mean, z.std, z.median)
 print(z.quantile(0.9))  # 90th percentile.
 print(z.ci(0.95))       # Central interval holding 95% of the sample.
 ```
+
+Named distributions have the same `quantile` and `ci` methods, computed
+exactly instead of from a sample:
+
+```python
+print(Normal(mean=0.0, var=1.0).ci(0.95))  # (-1.959..., 1.959...)
+print(Poisson(lam=2.0).quantile(0.9))      # 4.0
+```

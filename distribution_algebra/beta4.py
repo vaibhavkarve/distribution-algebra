@@ -37,6 +37,10 @@ class Beta4(UnivariateDistribution[np.float64]):
         linspace = (linspace - self.minimum) / (self.maximum - self.minimum)
         return self.beta_of_alpha_beta().pdf(linspace) / (self.maximum - self.minimum)
 
+    def _ppf(self, q: float) -> float:
+        width = self.maximum - self.minimum
+        return self.minimum + width * self.beta_of_alpha_beta()._ppf(q)
+
     @property
     def mean(self) -> float:
         return (

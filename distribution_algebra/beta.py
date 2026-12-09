@@ -66,6 +66,9 @@ class Beta(UnivariateDistribution[np.float64]):
     def support(self) -> tuple[np.float64, np.float64]:
         return np.float64(0.0), np.float64(1.0)
 
+    def _ppf(self, q: float) -> float:
+        return float(scipy.stats.beta.ppf(q, a=self.alpha, b=self.beta))
+
     def __rsub__(self, other: Any) -> Any:
         match other:
             case 1:

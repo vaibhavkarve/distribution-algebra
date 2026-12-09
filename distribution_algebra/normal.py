@@ -30,6 +30,9 @@ class Normal(UnivariateDistribution[np.float64]):
             ),
         )
 
+    def _ppf(self, q: float) -> float:
+        return float(scipy.stats.norm.ppf(q, loc=self.mean, scale=sqrt(self.var)))
+
     def __add__(self, other: Any) -> Any:
         match other:
             case Normal():
