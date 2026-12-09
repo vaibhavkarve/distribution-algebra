@@ -1,0 +1,52 @@
+"""Invalid parameters raise ValueError (or OverflowError), never AssertionError."""
+
+from collections.abc import Callable
+
+import numpy as np
+import pytest
+
+from distribution_algebra.beta import Beta
+from distribution_algebra.beta4 import Beta4
+from distribution_algebra.binomial import Binomial
+from distribution_algebra.distribution import VectorizedDistribution
+from distribution_algebra.lognormal import Lognormal
+from distribution_algebra.normal import Normal
+from distribution_algebra.poisson import Poisson
+
+
+@pytest.mark.parametrize(
+    "make",
+    [
+        lambda: Normal(mean=0.0, var=0.0),
+        lambda: Normal(mean=0.0, var=-1.0),
+        lambda: Lognormal(mean=0.0, var=1.0),
+        lambda: Lognormal(mean=1.0, var=0.0),
+        lambda: Beta(alpha=0.0, beta=1.0),
+        lambda: Beta(alpha=1.0, beta=-1.0),
+        lambda: Beta4(alpha=1.0, beta=1.0, minimum=1.0, maximum=1.0),
+        lambda: Beta4(alpha=1.0, beta=1.0, minimum=2.0, maximum=1.0),
+        lambda: Poisson(lam=0.0),
+        lambda: Binomial(n=-1, p=0.5),
+        lambda: Binomial(n=1, p=1.5),
+        lambda: VectorizedDistribution(sample=np.array([1, 2]), is_continuous=True),
+        lambda: VectorizedDistribution(sample=np.array([1.0, 2.0]), is_continuous=False),
+    ],
+)
+def test_invalid_parameters_raise_value_error(make: Callable[[], object]) -> None:
+    with pytest.raises(ValueError):
+        make()
+
+
+def test_unsupported_sample_dtype_raises_type_error() -> None:
+    with pytest.raises(TypeError):
+        VectorizedDistribution(sample=np.array(["a"]), is_continuous=False)
+
+
+def test_lognormal_from_normal_overflow_raises() -> None:
+    with pytest.raises(OverflowError):
+        Lognormal.from_normal_mean_var(0.0, 1e4)
+
+
+def test_valid_vectorized_distributions() -> None:
+    VectorizedDistribution(sample=np.array([1, 2]), is_continuous=False)
+    VectorizedDistribution(sample=np.array([1.0, 2.0]), is_continuous=True)

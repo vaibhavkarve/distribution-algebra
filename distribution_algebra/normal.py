@@ -10,7 +10,7 @@ from attr import field, frozen, validators
 from numpy.typing import NDArray
 
 from distribution_algebra.config import RngLike, resolve_rng
-from distribution_algebra.distribution import UnivariateDistribution
+from distribution_algebra.distribution import UnivariateDistribution, point_mass
 from distribution_algebra.lognormal import Lognormal
 
 
@@ -43,6 +43,8 @@ class Normal(UnivariateDistribution[np.float64]):
 
     def __mul__(self, other: Any) -> Any:
         match other:
+            case int() | float() if other == 0:
+                return point_mass(0)
             case int() | float():
                 return Normal(
                     mean=self.mean * other, var=self.var * other**2

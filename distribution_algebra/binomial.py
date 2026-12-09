@@ -32,11 +32,11 @@ class Binomial(UnivariateDistribution[np.int_]):
 
     @property
     def median(self) -> float:
-        if self.p == 0.5 and self.n % 2:
-            return floor((self.n + 1) // 2)
-        if self.p == 0.5 and not (self.n % 2):
-            return self.n // 2
-        return round(self.n * self.p)
+        """Exact median: the smallest k with P(X <= k) >= 1/2.
+
+        `round(n * p)` is not always a median, so we use scipy's exact value instead.
+        """
+        return float(scipy.stats.binom.median(n=self.n, p=self.p))  # pyright: ignore
 
     @property
     def mode(self) -> int:  # type: ignore[return]
@@ -59,7 +59,7 @@ class Binomial(UnivariateDistribution[np.int_]):
 
     @property
     def support(self) -> tuple[np.int_, np.int_]:
-        return np.int_(0), np.int_(np.iinfo(np.int_).max)  # max = np.inf.
+        return np.int_(0), np.int_(self.n)
 
     def pdf(self, arange: NDArray[np.int_]) -> NDArray[np.float64]:  # type: ignore
         return scipy.stats.binom.pmf(k=arange, n=self.n, p=self.p)  # type: ignore

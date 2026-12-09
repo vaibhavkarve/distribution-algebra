@@ -76,10 +76,12 @@ class VectorizedDistribution(Algebra, Generic[T_in]):
         self, _: Literal["is_continuous"], is_continuous_value: bool
     ) -> None:
         match self.sample.dtype:
-            case np.int_:
-                assert not is_continuous_value
-            case np.float64:
-                assert is_continuous_value
+            case np.int_ if is_continuous_value:
+                raise ValueError("An integer sample must have is_continuous=False.")
+            case np.float64 if not is_continuous_value:
+                raise ValueError("A float sample must have is_continuous=True.")
+            case np.int_ | np.float64:
+                pass
             case _:
                 raise TypeError(
                     f"Encountered unknown type {self.sample.dtype} in VectorizedDistribution."
@@ -399,6 +401,27 @@ _BINARY_OPERATORS: tuple[str, ...] = (
     "__truediv__",
     "__pow__",
 )
+
+
+def point_mass(value: int) -> VectorizedDistribution[np.int_]:
+    """Return a degenerate distribution that always takes the given integer value.
+
+    Used when an operation collapses a named distribution to a constant, such as
+    `Normal(...) * 0` or `Lognormal(...) ** 0`, whose result has zero variance and
+    so cannot be expressed as the named distribution itself.
+
+    A point mass is discrete (`P(X = value) = 1`; it has a probability mass function
+    but no density), so the result has `is_continuous=False`. Discrete
+    distributions store integer samples, so `value` must be an integer.
+
+    Raises:
+       TypeError: if `value` is not an `int`.
+    """
+    if not isinstance(value, int):
+        raise TypeError(f"point_mass needs an integer value, not {value!r}.")
+    return VectorizedDistribution(  # type: ignore
+        sample=np.full(Config.sample_size, value, dtype=np.int_), is_continuous=False
+    )
 
 
 @attr.frozen(kw_only=True)

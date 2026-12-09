@@ -9,7 +9,7 @@ from attr import cmp_using, field, frozen, validators
 from numpy.typing import NDArray
 
 from distribution_algebra.config import Config, RngLike, resolve_rng
-from distribution_algebra.distribution import UnivariateDistribution
+from distribution_algebra.distribution import UnivariateDistribution, point_mass
 
 
 @frozen(kw_only=True)
@@ -47,10 +47,11 @@ class Lognormal(UnivariateDistribution[np.float64]):
     @classmethod
     def from_normal_mean_var(cls, μ: float, σ̂2: float) -> Self:
         var = expm1(σ̂2) * exp(2 * μ + σ̂2)
-        assert isfinite(var)
-        return cls(
-            mean=exp(μ + σ̂2 / 2), var=expm1(σ̂2) * exp(2 * μ + σ̂2)
-        )  # pyright: ignore
+        if not isfinite(var):
+            raise OverflowError(
+                f"Lognormal variance overflows for normal mean {μ} and variance {σ̂2}."
+            )
+        return cls(mean=exp(μ + σ̂2 / 2), var=var)  # pyright: ignore
 
     def draw(self, size: int, rng: RngLike = None) -> NDArray[np.float64]:
         return resolve_rng(rng).lognormal(
@@ -74,6 +75,8 @@ class Lognormal(UnivariateDistribution[np.float64]):
                 return Lognormal.from_normal_mean_var(
                     self.normal_mean + log(other), self.normal_var
                 )
+            case int() | float() if other == 0:
+                return point_mass(0)
             case int() | float():
                 raise ValueError(
                     f"Can only multiply Lognormal distribution {self}"
@@ -115,6 +118,8 @@ class Lognormal(UnivariateDistribution[np.float64]):
 
     def __pow__(self, other: Any) -> Any:
         match other:
+            case int() | float() if other == 0:
+                return point_mass(1)
             case int() | float():
                 return Lognormal.from_normal_mean_var(
                     other * self.normal_mean, other**2 * self.normal_var
