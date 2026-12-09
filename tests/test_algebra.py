@@ -101,6 +101,7 @@ DistributionUnion: TypeAlias = UnivariateUnion | VectorizedUnion  # type: ignore
     "ignore:divide by zero encountered in divide:RuntimeWarning"
 )
 @pytest.mark.filterwarnings("ignore:invalid value encountered in divide:RuntimeWarning")
+@pytest.mark.filterwarnings("ignore:overflow encountered in divide:RuntimeWarning")
 @pytest.mark.parametrize(
     "dist1",
     randomly_chosen_distributions().values(),
