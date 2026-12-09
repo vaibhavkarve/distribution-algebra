@@ -40,7 +40,7 @@ z.mean, z.quantile(0.95)
 <p align="center">
   <img src="https://github.com/vaibhavkarve/distribution-algebra/raw/main/docs/assets/algebra.png"
        alt="Closed-form rules: Normal + Normal is Normal, Poisson + Poisson is Poisson, Binomial + Binomial is Binomial, Lognormal times Lognormal is Lognormal, exp of a Normal is Lognormal, and anything else becomes Monte Carlo samples"
-       width="100%">
+       width="520">
 </p>
 
 ## Installation

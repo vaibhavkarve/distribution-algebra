@@ -281,13 +281,12 @@ OP_COLOR = {r"$+$": CORAL, r"$\times$": VIOLET, r"$\exp$": GOLD}
 
 
 def infographic(path: Path) -> None:
-    W, H = 1640, 720
+    W, H = 850, 1330
     fig, ax = canvas(W / 100, H / 100)
-    colx = [60, 860]
-    rowy = [500, 290, 80]
+    x = 60
     for i, (lhs, o, r, res) in enumerate(ROWS):
-        x = colx[i % 2]
-        y = rowy[i // 2]
+        # The last row (no closed form) sits below a hairline, a little apart.
+        y = H - 70 - KEY_H - i * 205 - (25 if i == len(ROWS) - 1 else 0)
         cy = y + KEY_H / 2
         if lhs is not None:
             key(ax, x, y, lhs[0], lhs[1], lhs[2])
@@ -295,7 +294,8 @@ def infographic(path: Path) -> None:
         key(ax, x + KEY_W + 80, y, r[0], r[1], r[2])
         ax.text(x + 2 * KEY_W + 120, cy, r"$=$", ha="center", va="center", fontsize=34, color=INK)
         key(ax, x + 2 * KEY_W + 160, y, res[0], res[1], res[2])
-    ax.plot([W / 2, W / 2], [70, 660], color="#e4e1d8", lw=1.2)
+    rule_y = H - 70 - 5 * 205 + 2
+    ax.plot([x, W - x], [rule_y, rule_y], color="#e4e1d8", lw=1.2)
     save(fig, path, dpi=100 if path.suffix == ".svg" else 150, facecolor=PAPER)
 
 
