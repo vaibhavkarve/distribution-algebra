@@ -32,7 +32,7 @@ class Poisson(UnivariateDistribution[np.int_]):
 
     @property
     def mode(self) -> float:
-        if not self.lam.is_integer():
+        if not float(self.lam).is_integer():
             return floor(self.lam)
         return cast(float, NotImplemented)
 

@@ -3,6 +3,7 @@
 from typing import cast
 
 import matplotlib
+import matplotlib.backend_bases
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.widgets import Button, Slider
@@ -30,7 +31,7 @@ ax.set_ylabel("Probability density")
 fig.subplots_adjust(left=0.1, bottom=0.4)
 
 # Make a horizontal slider to control the frequency.
-axhorizontal1 = fig.add_axes([0.2, 0.2, 0.65, 0.03])
+axhorizontal1 = fig.add_axes((0.2, 0.2, 0.65, 0.03))
 freq_slider = Slider(
     ax=axhorizontal1,
     label="Alpha = 1 + Failures",
@@ -42,7 +43,7 @@ freq_slider = Slider(
 )
 
 # Make a vertically oriented slider to control the amplitude
-axhorizontal2 = fig.add_axes([0.2, 0.1, 0.65, 0.03])
+axhorizontal2 = fig.add_axes((0.2, 0.1, 0.65, 0.03))
 amp_slider = Slider(
     ax=axhorizontal2,
     label="Beta = 1 + Successes",
@@ -70,7 +71,7 @@ freq_slider.on_changed(update)
 amp_slider.on_changed(update)
 
 # Create a `matplotlib.widgets.Button` to reset the sliders to initial values.
-resetax = fig.add_axes([0.8, 0.025, 0.1, 0.04])
+resetax = fig.add_axes((0.8, 0.025, 0.1, 0.04))
 button = Button(resetax, "Reset", hovercolor="0.975")
 
 
