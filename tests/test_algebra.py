@@ -128,24 +128,36 @@ def test_all_pairwise_combinations(
             assert isinstance(subtraction, float)
             assert isinstance(division, float)
             assert isinstance(power, float)
-        case (Normal(), float()) | (float(), Normal()):
+        case Normal(), float():
             assert isinstance(addition, Normal)
             assert isinstance(multiplication, Normal)
             assert isinstance(subtraction, Normal)
             assert isinstance(division, Normal)
             assert isinstance(power, VectorizedDistribution)
+        case float(), Normal():
+            assert isinstance(addition, Normal)
+            assert isinstance(multiplication, Normal)
+            assert isinstance(subtraction, Normal)
+            assert isinstance(division, VectorizedDistribution)  # c / Normal
+            assert isinstance(power, Lognormal)  # c ** Normal
         case Normal(), Normal():
             assert isinstance(addition, Normal)
             assert isinstance(multiplication, VectorizedDistribution)
             assert isinstance(subtraction, Normal)
             assert isinstance(division, VectorizedDistribution)
             assert isinstance(power, VectorizedDistribution)
-        case (Lognormal(), float()) | (float(), Lognormal()):
+        case Lognormal(), float():
             assert isinstance(addition, VectorizedDistribution)
             assert isinstance(multiplication, Lognormal)
             assert isinstance(subtraction, VectorizedDistribution)
             assert isinstance(division, Lognormal)
             assert isinstance(power, Lognormal)
+        case float(), Lognormal():
+            assert isinstance(addition, VectorizedDistribution)
+            assert isinstance(multiplication, Lognormal)
+            assert isinstance(subtraction, VectorizedDistribution)
+            assert isinstance(division, Lognormal)  # c / Lognormal
+            assert isinstance(power, VectorizedDistribution)  # c ** Lognormal
         case Lognormal(), Lognormal():
             assert isinstance(addition, VectorizedDistribution)
             assert isinstance(multiplication, Lognormal)
