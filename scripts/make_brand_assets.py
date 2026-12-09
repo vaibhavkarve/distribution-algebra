@@ -1,0 +1,308 @@
+"""Draw the logo, banner and README infographic into docs/assets/.
+
+Run from the repository root with `just brand`. Needs matplotlib and scipy,
+which the dev dependency group installs. Text is set in Computer Modern
+(matplotlib's mathtext) and saved as outlines, so the SVGs render the same
+everywhere.
+"""
+
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import numpy as np
+from matplotlib.patches import FancyBboxPatch
+from scipy import stats
+
+plt.rcParams.update(
+    {
+        "mathtext.fontset": "cm",
+        "font.family": "serif",
+        "font.serif": ["CMU Serif", "cmr10", "DejaVu Serif"],
+        "axes.unicode_minus": False,
+        "svg.fonttype": "path",
+        "svg.hashsalt": "distribution-algebra",
+    }
+)
+
+INK = "#1d2433"
+PAPER = "#fbfaf6"
+MUTED = "#8a8f9c"
+TEAL = "#2a9d8f"
+CORAL = "#e76f51"
+GOLD = "#e9b949"
+VIOLET = "#6c5ce7"
+BLUE = "#3a7bd5"
+ROSE = "#d6457a"
+
+
+def rounded(ax, x, y, w, h, r, **kw):
+    p = FancyBboxPatch((x, y), w, h, boxstyle=f"round,pad=0,rounding_size={r}", **kw)
+    ax.add_patch(p)
+    return p
+
+
+def bell(ax, x0, x1, y0, h, color, mu=0.0, sd=1.0, fill=0.22, lw=2.2, span=3.2, z=3):
+    t = np.linspace(-span, span, 300)
+    y = np.exp(-0.5 * ((t - mu) / sd) ** 2)
+    xs = x0 + (t + span) / (2 * span) * (x1 - x0)
+    ys = y0 + y * h
+    ax.fill_between(xs, y0, ys, color=color, alpha=fill, lw=0, zorder=z)
+    ax.plot(xs, ys, color=color, lw=lw, solid_capstyle="round", zorder=z + 1)
+
+
+def curve(ax, x0, x1, y0, h, color, f, lo, hi, fill=0.22, lw=2.2, z=3, ref=None):
+    t = np.linspace(lo, hi, 400)
+    y = f(t)
+    y = y / (ref or np.nanmax(y))
+    xs = x0 + (t - lo) / (hi - lo) * (x1 - x0)
+    ys = y0 + y * h
+    ax.fill_between(xs, y0, ys, color=color, alpha=fill, lw=0, zorder=z)
+    ax.plot(xs, ys, color=color, lw=lw, solid_capstyle="round", zorder=z + 1)
+
+
+def bars(ax, x0, x1, y0, h, color, pmf, ks, fill=0.85, gap=0.28, z=3, ref=None):
+    p = np.asarray(pmf(ks), dtype=float)
+    p = p / (ref or p.max())
+    n = len(ks)
+    w = (x1 - x0) / n
+    for i, v in enumerate(p):
+        if v < 0.03:
+            continue
+        ax.add_patch(
+            FancyBboxPatch(
+                (x0 + i * w + w * gap / 2, y0),
+                w * (1 - gap),
+                v * h,
+                boxstyle=f"round,pad=0,rounding_size={min(w * (1 - gap) / 2, v * h / 2) * 0.6}",
+                fc=color,
+                ec="none",
+                alpha=fill,
+                zorder=z,
+            )
+        )
+
+
+def hist(ax, x0, x1, y0, h, color, samples, nbins=28, fill=0.9, z=3):
+    counts, _ = np.histogram(samples, bins=nbins)
+    counts = counts / counts.max()
+    w = (x1 - x0) / nbins
+    for i, v in enumerate(counts):
+        ax.add_patch(
+            plt.Rectangle(
+                (x0 + i * w, y0), w * 0.82, v * h, fc=color, ec="none", alpha=fill, zorder=z
+            )
+        )
+
+
+def save(fig, path, **kw):
+    """Save without a timestamp, so re-running the script gives identical SVGs."""
+    if path.suffix == ".svg":
+        kw["metadata"] = {"Date": None}
+    fig.savefig(path, **kw)
+    plt.close(fig)
+
+
+def canvas(w, h, bg=PAPER):
+    fig = plt.figure(figsize=(w, h), dpi=100)
+    fig.patch.set_facecolor(bg)
+    ax = fig.add_axes([0, 0, 1, 1])
+    ax.set_xlim(0, w * 100)
+    ax.set_ylim(0, h * 100)
+    ax.set_aspect("equal")
+    ax.axis("off")
+    ax.set_facecolor(bg)
+    return fig, ax
+
+
+def logo_c(ax, ox=0, oy=0, s=1.0):
+    """Tiny calculator: screen with a bell curve and four operator keys."""
+    rounded(ax, ox + 60 * s, oy + 20 * s, 280 * s, 360 * s, 44 * s, fc=INK, ec="none", zorder=1)
+    rounded(
+        ax, ox + 88 * s, oy + 222 * s, 224 * s, 130 * s, 22 * s, fc="#eef3ea", ec="none", zorder=2
+    )
+    bell(ax, ox + 104 * s, ox + 296 * s, oy + 240 * s, 92 * s, TEAL, sd=0.9, fill=0.25, lw=6 * s)
+    keys = [(r"$+$", CORAL), (r"$-$", GOLD), (r"$\times$", VIOLET), (r"$\div$", BLUE)]
+    for i, (g, c) in enumerate(keys):
+        col, row = i % 2, i // 2
+        x = ox + 88 * s + col * 120 * s
+        y = oy + 124 * s - row * 92 * s
+        rounded(ax, x, y, 104 * s, 76 * s, 18 * s, fc=c, ec="none", zorder=2)
+        ax.text(
+            x + 52 * s,
+            y + 38 * s,
+            g,
+            color="white",
+            fontsize=40 * s,
+            ha="center",
+            va="center",
+            zorder=3,
+        )
+
+
+def logo(path: Path) -> None:
+    fig, ax = canvas(4, 4, bg="none")
+    logo_c(ax)
+    save(fig, path, dpi=128 if path.suffix == ".png" else 100, transparent=True)
+
+
+def banner(path: Path) -> None:
+    W, H = 1600, 420
+    fig, ax = canvas(W / 100, H / 100)
+    logo_c(ax, 70, 40, 0.85)
+    ax.text(460, 250, "distribution-algebra", fontsize=60, color=INK, va="baseline", ha="left")
+    ax.text(
+        464,
+        178,
+        "a calculator for random variables",
+        fontsize=27,
+        color=MUTED,
+        va="baseline",
+        ha="left",
+    )
+    ax.plot([464, 1530], [140, 140], color="#e4e1d8", lw=1.4)
+    eq = r"$X \sim \mathcal{N}(\mu_1, \sigma_1^2),\ \ Y \sim \mathcal{N}(\mu_2, \sigma_2^2)\ \ \Longrightarrow\ \ X + Y \sim \mathcal{N}(\mu_1 + \mu_2,\ \sigma_1^2 + \sigma_2^2)$"
+    ax.text(464, 86, eq, fontsize=21, color=INK, alpha=0.75, va="baseline", ha="left")
+    save(fig, path, dpi=100 if path.suffix == ".svg" else 200, facecolor=PAPER)
+
+
+rng = np.random.default_rng(3)
+KEY_W, KEY_H = 190, 150
+OP_R = 30
+
+
+def key(ax, x, y, color, draw, label):
+    rounded(ax, x, y - 8, KEY_W, KEY_H, 26, fc="#e4e1d8", ec="none", zorder=1)
+    rounded(ax, x, y, KEY_W, KEY_H, 26, fc="white", ec="#e4e1d8", lw=1.2, zorder=2)
+    draw(ax, x + 22, x + KEY_W - 22, y + 46, KEY_H - 66, color)
+    ax.text(
+        x + KEY_W / 2, y + 24, label, ha="center", va="center", fontsize=17, color=INK, zorder=6
+    )
+
+
+def op(ax, x, y, glyph, color):
+    ax.add_patch(plt.Circle((x, y), OP_R, fc=color, ec="none", zorder=2))
+    ax.text(
+        x,
+        y - 1,
+        glyph,
+        ha="center",
+        va="center",
+        fontsize=17 if "exp" in glyph else 26,
+        color="white",
+        zorder=3,
+    )
+
+
+def normal(mu=0, sd=1, ref=None, lo=-4, hi=4):
+    return lambda ax, a, b, y, h, c: curve(
+        ax, a, b, y, h, c, lambda t: stats.norm.pdf(t, mu, sd), lo, hi, ref=ref
+    )
+
+
+def lognorm(s=0.5, ref=None):
+    return lambda ax, a, b, y, h, c: curve(
+        ax, a, b, y, h, c, lambda t: stats.lognorm.pdf(t, s), 0.001, 3.5, ref=ref
+    )
+
+
+def pois(lam, ref=None):
+    return lambda ax, a, b, y, h, c: bars(
+        ax, a, b, y, h, c, lambda k: stats.poisson.pmf(k, lam), np.arange(0, 12), ref=ref
+    )
+
+
+def binom(n, p, ref=None):
+    return lambda ax, a, b, y, h, c: bars(
+        ax, a, b, y, h, c, lambda k: stats.binom.pmf(k, n, p), np.arange(0, 13), ref=ref
+    )
+
+
+def beta(a_, b_):
+    return lambda ax, a, b, y, h, c: curve(
+        ax, a, b, y, h, c, lambda t: stats.beta.pdf(t, a_, b_), 0.01, 0.99
+    )
+
+
+def samples(ax, a, b, y, h, c):
+    s = stats.beta.rvs(2, 5, size=40000, random_state=rng) * stats.poisson.rvs(
+        4, size=40000, random_state=rng
+    )
+    hist(ax, a, b, y, h, c, s[s < 3.2], nbins=26)
+
+
+NREF = stats.norm.pdf(0, 0, 0.8)
+PREF = stats.poisson.pmf(1, 2)
+BREF = stats.binom.pmf(2, 5, 0.5)
+LREF = stats.lognorm.pdf(np.linspace(0.01, 3, 2000), 0.4).max()
+
+ROWS = [
+    # (left, op, right, result)
+    (
+        (TEAL, normal(-1.2, 0.8, NREF, -4.5, 4.5), r"$\mathcal{N}$"),
+        r"$+$",
+        (TEAL, normal(1.6, 0.9, NREF, -4.5, 4.5), r"$\mathcal{N}$"),
+        (TEAL, normal(0.4, 1.2, NREF, -4.5, 4.5), r"$\mathcal{N}$"),
+    ),
+    (
+        (VIOLET, pois(2, PREF), r"$\mathrm{Pois}$"),
+        r"$+$",
+        (VIOLET, pois(3, PREF), r"$\mathrm{Pois}$"),
+        (VIOLET, pois(5, PREF), r"$\mathrm{Pois}$"),
+    ),
+    (
+        (BLUE, binom(5, 0.5, BREF), r"$\mathrm{Bin}$"),
+        r"$+$",
+        (BLUE, binom(7, 0.5, BREF), r"$\mathrm{Bin}$"),
+        (BLUE, binom(12, 0.5, BREF), r"$\mathrm{Bin}$"),
+    ),
+    (
+        (CORAL, lognorm(0.5, LREF), r"$\mathrm{LogN}$"),
+        r"$\times$",
+        (CORAL, lognorm(0.4, LREF), r"$\mathrm{LogN}$"),
+        (CORAL, lognorm(0.64, LREF), r"$\mathrm{LogN}$"),
+    ),
+    (
+        None,
+        r"$\exp$",
+        (TEAL, normal(), r"$\mathcal{N}$"),
+        (CORAL, lognorm(0.6), r"$\mathrm{LogN}$"),
+    ),
+    (
+        (GOLD, beta(2, 5), r"$\mathrm{Beta}$"),
+        r"$\times$",
+        (VIOLET, pois(4), r"$\mathrm{Pois}$"),
+        (ROSE, samples, r"$\mathrm{samples}$"),
+    ),
+]
+OP_COLOR = {r"$+$": CORAL, r"$\times$": VIOLET, r"$\exp$": GOLD}
+
+
+def infographic(path: Path) -> None:
+    W, H = 1640, 720
+    fig, ax = canvas(W / 100, H / 100)
+    colx = [60, 860]
+    rowy = [500, 290, 80]
+    for i, (lhs, o, r, res) in enumerate(ROWS):
+        x = colx[i % 2]
+        y = rowy[i // 2]
+        cy = y + KEY_H / 2
+        if lhs is not None:
+            key(ax, x, y, lhs[0], lhs[1], lhs[2])
+        op(ax, x + KEY_W + 40, cy, o, OP_COLOR[o])
+        key(ax, x + KEY_W + 80, y, r[0], r[1], r[2])
+        ax.text(x + 2 * KEY_W + 120, cy, r"$=$", ha="center", va="center", fontsize=34, color=INK)
+        key(ax, x + 2 * KEY_W + 160, y, res[0], res[1], res[2])
+    ax.plot([W / 2, W / 2], [70, 660], color="#e4e1d8", lw=1.2)
+    save(fig, path, dpi=100 if path.suffix == ".svg" else 150, facecolor=PAPER)
+
+
+if __name__ == "__main__":
+    out = Path(__file__).resolve().parent.parent / "docs" / "assets"
+    out.mkdir(parents=True, exist_ok=True)
+    for ext in ("svg", "png"):
+        logo(out / f"logo.{ext}")
+        banner(out / f"banner.{ext}")
+        infographic(out / f"algebra.{ext}")

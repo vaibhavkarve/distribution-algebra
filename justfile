@@ -70,3 +70,7 @@ pypi type="patch":
 
 _badges:
     uv run python -m make_badges
+
+# Redraw the logo, banner and README infographic in docs/assets/.
+brand:
+    uv run python scripts/make_brand_assets.py
