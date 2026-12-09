@@ -12,7 +12,7 @@ from hypothesis import strategies as st
 from distribution_algebra.beta import Beta
 from distribution_algebra.beta4 import Beta4
 from distribution_algebra.binomial import Binomial
-from distribution_algebra.distribution import VectorizedDistribution
+from distribution_algebra.distribution import VectorizedDistribution, point_mass
 from distribution_algebra.lognormal import Lognormal
 from distribution_algebra.normal import Normal
 from distribution_algebra.poisson import Poisson
@@ -91,6 +91,7 @@ def test_multiply_by_zero_is_point_mass_at_zero(
         assert isinstance(product, VectorizedDistribution)
         assert (product.sample == 0).all()
         assert product.var == 0
+        assert not product.is_continuous
 
 
 @pytest.mark.parametrize("zero", [0, 0.0])
@@ -98,6 +99,22 @@ def test_lognormal_power_zero_is_point_mass_at_one(zero: float) -> None:
     result = Lognormal(mean=3, var=2) ** zero
     assert isinstance(result, VectorizedDistribution)
     assert (result.sample == 1).all()
+    assert not result.is_continuous
+
+
+def test_point_mass_is_discrete() -> None:
+    x = point_mass(3)
+    assert not x.is_continuous
+    assert x.sample.dtype == np.int_
+    assert (x.sample == 3).all()
+    # Mixing with a float makes the result continuous, as for any discrete sample.
+    assert (x + 0.5).is_continuous
+    assert ((x + 0.5).sample == 3.5).all()
+
+
+def test_point_mass_rejects_non_integer() -> None:
+    with pytest.raises(TypeError):
+        point_mass(2.5)  # ty: ignore[invalid-argument-type]
 
 
 def test_lognormal_times_negative_still_raises() -> None:

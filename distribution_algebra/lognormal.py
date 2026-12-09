@@ -75,7 +75,7 @@ class Lognormal(UnivariateDistribution[np.float64]):
                     self.normal_mean + log(other), self.normal_var
                 )
             case int() | float() if other == 0:
-                return point_mass(0.0)
+                return point_mass(0)
             case int() | float():
                 raise ValueError(
                     f"Can only multiply Lognormal distribution {self}"
@@ -118,7 +118,7 @@ class Lognormal(UnivariateDistribution[np.float64]):
     def __pow__(self, other: Any) -> Any:
         match other:
             case int() | float() if other == 0:
-                return point_mass(1.0)
+                return point_mass(1)
             case int() | float():
                 return Lognormal.from_normal_mean_var(
                     other * self.normal_mean, other**2 * self.normal_var

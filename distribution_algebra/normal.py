@@ -44,7 +44,7 @@ class Normal(UnivariateDistribution[np.float64]):
     def __mul__(self, other: Any) -> Any:
         match other:
             case int() | float() if other == 0:
-                return point_mass(0.0)
+                return point_mass(0)
             case int() | float():
                 return Normal(
                     mean=self.mean * other, var=self.var * other**2
