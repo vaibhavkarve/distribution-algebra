@@ -2,6 +2,8 @@
 
 from math import isclose
 
+import numpy as np
+import scipy
 from hypothesis import given
 from hypothesis import strategies as st
 from numpy import log
@@ -34,3 +36,19 @@ def test_power_and_scaling(x: Lognormal, a: float, b: float) -> None:
     assert isclose(
         scaled_and_powered.normal_var, a**2 * x.normal_var, abs_tol=Config.abs_tol
     ), (scaled_and_powered.var / scaled_and_powered.mean**2)
+
+
+def test_pdf_matches_scipy() -> None:
+    x = Lognormal(mean=2.0, var=1.0)
+    linspace = np.linspace(0.01, 10.0, 1_000)
+    expected = scipy.stats.lognorm.pdf(
+        linspace, s=np.sqrt(x.normal_var), scale=np.exp(x.normal_mean)
+    )
+    np.testing.assert_allclose(x.pdf(linspace), expected, rtol=1e-12)
+
+
+def test_pdf_is_finite_and_zero_at_support_edges() -> None:
+    # scipy's lognorm.pdf returns inf at the smallest positive float when s < 1.
+    x = Lognormal(mean=2.0, var=1.0)
+    pdf = x.pdf(np.array([-1.0, 0.0, x.support[0], 1e-300]))
+    np.testing.assert_array_equal(pdf, np.zeros(4))

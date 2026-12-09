@@ -29,17 +29,11 @@ def close_figures() -> Iterator[None]:
     plt.close("all")
 
 
-@pytest.mark.filterwarnings("ignore:divide by zero encountered in log:RuntimeWarning")
 @pytest.mark.parametrize(
     "dist",
     [
         Normal(mean=0.0, var=1.0),
-        pytest.param(
-            Lognormal(mean=2.0, var=1.0),
-            # Lognormal's support starts at the smallest positive float, where
-            # scipy's lognorm.pdf underflows and returns inf instead of 0.
-            marks=pytest.mark.xfail(reason="Lognormal pdf is inf at its support minimum"),
-        ),
+        Lognormal(mean=2.0, var=1.0),
         Beta(alpha=2.0, beta=3.0),
         Beta4(alpha=2.0, beta=3.0, minimum=-1.0, maximum=2.0),
         Poisson(lam=4.0),
