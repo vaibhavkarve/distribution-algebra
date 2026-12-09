@@ -21,7 +21,7 @@ Additional features include:
 ![Example plot](https://github.com/vaibhavkarve/distribution-algebra/raw/main/docs/example_plot_univariate.png)
 
 
-This package is written in Python v3.10, and is publicly available
+This package is written in Python v3.11, and is publicly available
 under the [GNU-GPL-v3.0
 license](https://github.com/vaibhavkarve/normal-form/blob/main/LICENSE).
 
@@ -30,8 +30,8 @@ license](https://github.com/vaibhavkarve/normal-form/blob/main/LICENSE).
 
 To get started on using this package,
 
-1.  Install Python 3.10 or higher.
-2.  `python3.10 -m pip install distribution-algebra`
+1.  Install Python 3.11 or higher.
+2.  `python3.11 -m pip install distribution-algebra`
 3.  Use it in a python script (or interactive REPL)
 
     ```python

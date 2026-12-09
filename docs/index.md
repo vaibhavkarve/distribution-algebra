@@ -6,10 +6,10 @@ href="https://img.shields.io/github/license/vaibhavkarve/distribution-algebra?st
 <img
 src="https://img.shields.io/github/license/vaibhavkarve/distribution-algebra?style=flat-square"
 alt="License"> </a> <a
-href="https://img.shields.io/badge/Python-v3.10-blue?style=flat-square">
+href="https://img.shields.io/badge/Python-v3.11-blue?style=flat-square">
 <img
-src="https://img.shields.io/badge/Python-v3.10-blue?style=flat-square"
-alt="Python:v3.10"> </a>
+src="https://img.shields.io/badge/Python-v3.11-blue?style=flat-square"
+alt="Python:v3.11"> </a>
 
 This Python package is brought to you by [Vaibhav
 Karve](https://vaibhavkarve.github.io).
@@ -38,7 +38,7 @@ Additional features include:
 plot](https://github.com/vaibhavkarve/distribution-algebra/raw/main/docs/example_plot_univariate.png)
 
 
-This package is written in Python v3.10, and is available for
+This package is written in Python v3.11, and is available for
 installation from
 [PyPI](https://pypi.org/project/distribution-algebra/) under the
 [GNU-GPL-v3.0
@@ -49,8 +49,8 @@ license](https://github.com/vaibhavkarve/normal-form/blob/main/LICENSE).
 
 To get started on using this package,
 
-1.  Install Python 3.10 or higher.
-2.  `python3.10 -m pip install distribution-algebra`
+1.  Install Python 3.11 or higher.
+2.  `python3.11 -m pip install distribution-algebra`
 3.  Use it in a python script (or interactive REPL)
 
 ```python title="Example showing addition of two Normal distributions"

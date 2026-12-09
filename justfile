@@ -7,13 +7,13 @@ list:
 
 # Install the project and its dependencies.
 install:
-    uv python pin 3.10  # Minimal supported python version.
+    uv python pin 3.11  # Minimal supported python version.
     uv sync --all-extras
 
 # Update all packages. Create type-stubs.
 update:
     uv sync --all-extras --upgrade
-    uv run safety scan
+    uv audit --preview-features audit-command
 
 # Typecheck the code using pyright & mypy.
 typecheck:
