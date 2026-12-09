@@ -46,7 +46,7 @@ def randomly_chosen_distributions() -> (
     }
 
 
-def test_distrint_random_choices() -> None:
+def test_distinct_random_choices() -> None:
     for dist1, dist2 in zip(
         randomly_chosen_distributions().values(),
         randomly_chosen_distributions().values(),
@@ -196,7 +196,7 @@ def test_all_unary_operations(dist: DistributionUnion) -> None:
             assert isinstance(negative, VectorizedDistribution)
 
 
-def test_chagees_to_sample_size() -> None:
+def test_changes_to_sample_size() -> None:
     normal = Normal(mean=0, var=1)
     assert normal.to_vectorized().sample.shape == (Config.sample_size,)
     Config.sample_size = 10

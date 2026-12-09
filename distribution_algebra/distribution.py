@@ -156,7 +156,7 @@ class VectorizedDistribution(Algebra, Generic[T_in]):
 
         Types:
            - `VectorizedDistribution + VectorizedDistribution`: the result is also a
-             vectorized-distrubution whose samples parameter is the element-wise sum
+             vectorized-distribution whose samples parameter is the element-wise sum
              of the sample parameters of the summands.
            - `VectorizedDistribution + Number`: the result is a vectorized-distribution
              whose sample values have been shifted.
@@ -180,7 +180,7 @@ class VectorizedDistribution(Algebra, Generic[T_in]):
 
         Types:
            - `VectorizedDistribution * VectorizedDistribution`: the result is also a
-             vectorized-distrubution whose samples parameter is the element-wise product
+             vectorized-distribution whose samples parameter is the element-wise product
              of the sample parameters of the multiplicands.
            - `VectorizedDistribution * Number`: the result is a vectorized-distribution
              whose sample values have been scaled.
@@ -204,7 +204,7 @@ class VectorizedDistribution(Algebra, Generic[T_in]):
 
         Types:
            - `VectorizedDistribution - VectorizedDistribution`: the result is also a
-             vectorized-distrubution whose samples parameter is the element-wise difference
+             vectorized-distribution whose samples parameter is the element-wise difference
              of the sample parameters of the arguments.
            - `VectorizedDistribution - Number`: the result is a vectorized-distribution
              whose sample values have been shifted.
@@ -228,13 +228,13 @@ class VectorizedDistribution(Algebra, Generic[T_in]):
 
         Types:
            - `VectorizedDistribution ** VectorizedDistribution`: the result is also a
-             vectorized-distrubution. Result's i'th sample entry is
+             vectorized-distribution. Result's i'th sample entry is
              `self.sample[i] ** other.sample[i]`.
            - `VectorizedDistribution - Number`: the result is a vectorized-distribution.
              Result's i'th sample entry is `self.sample[i] ** other`.
 
         Warns:
-           - UserWarning: if computing `VectorizedDistribution ** (VectorizedDistrion | Number)`
+           - UserWarning: if computing `VectorizedDistribution ** (VectorizedDistribution | Number)`
              would result in raising a negative number to any power.
            - UserWarning: if computing `VectorizedDistribution ** (VectorizedDistribution | Number)`
              would result in a `0 ** 0` computation.
@@ -270,13 +270,13 @@ class VectorizedDistribution(Algebra, Generic[T_in]):
 
         Types:
            - `VectorizedDistribution / VectorizedDistribution`: the result is also a
-             vectorized-distrubution whose sample parameter is the element-wise ratio
+             vectorized-distribution whose sample parameter is the element-wise ratio
              of the sample parameters of the arguments.
            - `VectorizedDistribution / Number`: the result is a vectorized-distribution
              whose sample parameter has been scaled down.
 
         Warns:
-           - UserWarning: if computing `VectorizedDistribution / (VectorizedDistrion | Number)`
+           - UserWarning: if computing `VectorizedDistribution / (VectorizedDistribution | Number)`
              would result in a `x / 0` calculation, for any x.
         """
         match other:
@@ -484,7 +484,7 @@ class UnivariateDistribution(Algebra, Generic[T_in]):
     def is_continuous(self) -> bool:
         """Return True if the distribution is continuous, else return False.
 
-        Continuity (or distcreteness) of the distribution is the
+        Continuity (or discreteness) of the distribution is the
         continuity (or discreteness) of its support space. This is
         captured by the Generic type variable `T_in`. If the
         distribution is continuous (like `Normal <:
@@ -511,7 +511,7 @@ class UnivariateDistribution(Algebra, Generic[T_in]):
     @property
     @abstractmethod
     def mode(self) -> float:
-        """Return the mode (most-liekely) value of the distribution if it is defined."""
+        """Return the mode (most-likely) value of the distribution if it is defined."""
 
     @property
     @abstractmethod
@@ -597,7 +597,7 @@ class UnivariateDistribution(Algebra, Generic[T_in]):
         """
 
     def __add__(self, other: Any) -> Any:
-        """Return the left-sum of a UnivatiateDistribution with any other type.
+        """Return the left-sum of a UnivariateDistribution with any other type.
 
         Types:
            - `UnivariateDistribution + UnivariateDistribution`: the result is the sum of
