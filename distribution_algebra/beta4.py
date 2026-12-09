@@ -17,7 +17,7 @@ class Beta4(UnivariateDistribution[np.float64]):
     minimum: float = field()
     maximum: float = field()
 
-    @maximum.validator  # type: ignore
+    @maximum.validator
     def maximum_gt_minimum(self, _: Attribute[float], maximum_value: float) -> None:
         if not maximum_value > self.minimum:
             raise ValueError(
@@ -25,7 +25,7 @@ class Beta4(UnivariateDistribution[np.float64]):
             )
 
     def beta_of_alpha_beta(self) -> Beta:
-        return Beta(alpha=self.alpha, beta=self.beta)  # pyright: ignore
+        return Beta(alpha=self.alpha, beta=self.beta)
 
     def draw(self, size: int, rng: RngLike = None) -> NDArray[np.float64]:
         return (
@@ -33,7 +33,7 @@ class Beta4(UnivariateDistribution[np.float64]):
             + self.minimum
         )
 
-    def pdf(self, linspace: NDArray[np.float64]) -> NDArray[np.float64]:  # type: ignore
+    def pdf(self, linspace: NDArray[np.float64]) -> NDArray[np.float64]:
         linspace = (linspace - self.minimum) / (self.maximum - self.minimum)
         return self.beta_of_alpha_beta().pdf(linspace) / (self.maximum - self.minimum)
 

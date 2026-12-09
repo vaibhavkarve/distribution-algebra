@@ -21,7 +21,7 @@ positive = st.floats(min_value=1e-2, max_value=1e2)
 
 
 def vec(values: list[float]) -> VectorizedDistribution[np.float64]:
-    return VectorizedDistribution(sample=np.array(values, dtype=np.float64), is_continuous=True)  # type: ignore
+    return VectorizedDistribution(sample=np.array(values, dtype=np.float64), is_continuous=True)
 
 
 # Vectorized: exact, element-wise checks.
@@ -50,7 +50,7 @@ def test_vectorized_radd_rmul() -> None:
 
 
 def test_discrete_vectorized_rpow_with_negative_exponents() -> None:
-    x: VectorizedDistribution[np.int_] = VectorizedDistribution(  # type: ignore
+    x: VectorizedDistribution[np.int_] = VectorizedDistribution(
         sample=np.array([-1, 0, 2]), is_continuous=False
     )
     result = 2 ** x
@@ -59,7 +59,7 @@ def test_discrete_vectorized_rpow_with_negative_exponents() -> None:
 
 
 def test_discrete_vectorized_rsub_stays_discrete() -> None:
-    x: VectorizedDistribution[np.int_] = VectorizedDistribution(  # type: ignore
+    x: VectorizedDistribution[np.int_] = VectorizedDistribution(
         sample=np.array([1, 2, 3]), is_continuous=False
     )
     result = 10 - x
@@ -92,34 +92,34 @@ def test_vectorized_rpow_warns_on_negative_base() -> None:
 
 @given(mu=finite, var=positive, c=finite)
 def test_normal_rsub(mu: float, var: float, c: float) -> None:
-    assert c - Normal(mean=mu, var=var) == Normal(mean=c - mu, var=var)  # type: ignore
+    assert c - Normal(mean=mu, var=var) == Normal(mean=c - mu, var=var)
 
 
 @given(mu=st.floats(-5, 5), var=st.floats(1e-2, 5), c=st.floats(0.1, 10).filter(lambda c: c != 1))
 def test_normal_rpow_is_lognormal(mu: float, var: float, c: float) -> None:
-    result = c ** Normal(mean=mu, var=var)  # type: ignore
+    result = c ** Normal(mean=mu, var=var)
     assert result == Lognormal.from_normal_mean_var(mu * log(c), var * log(c) ** 2)
 
 
 def test_normal_rpow_with_base_one_or_negative_is_vectorized() -> None:
-    x = Normal(mean=0, var=1)  # type: ignore
+    x = Normal(mean=0, var=1)
     assert isinstance(1 ** x, VectorizedDistribution)
     assert np.all((1 ** x).sample == 1.0)
 
 
 @given(mean=st.floats(0.1, 10), var=st.floats(0.1, 10), c=st.floats(0.1, 10))
 def test_lognormal_rtruediv(mean: float, var: float, c: float) -> None:
-    x = Lognormal(mean=mean, var=var)  # type: ignore
+    x = Lognormal(mean=mean, var=var)
     assert c / x == Lognormal.from_normal_mean_var(log(c) - x.normal_mean, x.normal_var)
 
 
 def test_lognormal_rtruediv_nonpositive_is_vectorized() -> None:
-    assert isinstance(-1 / Lognormal(mean=1, var=1), VectorizedDistribution)  # type: ignore
+    assert isinstance(-1 / Lognormal(mean=1, var=1), VectorizedDistribution)
 
 
 def test_beta_one_minus_still_closed_form() -> None:
-    assert 1 - Beta(alpha=2, beta=5) == Beta(alpha=5, beta=2)  # type: ignore
-    assert isinstance(2 - Beta(alpha=2, beta=5), VectorizedDistribution)  # type: ignore
+    assert 1 - Beta(alpha=2, beta=5) == Beta(alpha=5, beta=2)
+    assert isinstance(2 - Beta(alpha=2, beta=5), VectorizedDistribution)
 
 
 # Sampling-based checks against known moments (these were wrong before the fix).
@@ -127,27 +127,27 @@ def test_beta_one_minus_still_closed_form() -> None:
 
 def test_reflected_ops_match_moments(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(Config, "sample_size", 200_000)
-    x = Normal(mean=1, var=1)  # type: ignore
+    x = Normal(mean=1, var=1)
     assert (5 - x).mean == 4  # was -4
 
-    p = 10 - Poisson(lam=3)  # type: ignore
+    p = 10 - Poisson(lam=3)
     assert abs(p.mean - 7) < 0.1  # was -7
 
-    b = 10 - Binomial(n=10, p=0.5)  # type: ignore
+    b = 10 - Binomial(n=10, p=0.5)
     assert abs(b.mean - 5) < 0.1
 
     # E[2 ** N(1, 1)] = exp(log 2 + log(2)**2 / 2)
     assert abs((2 ** x).mean - exp(log(2) + log(2) ** 2 / 2)) < 1e-9
 
     # 2 / Lognormal has mean 2 * E[1/X] = 2 * exp(-μ + σ² / 2)
-    ln = Lognormal(mean=2, var=1)  # type: ignore
+    ln = Lognormal(mean=2, var=1)
     expected = 2 * exp(-ln.normal_mean + ln.normal_var / 2)
     assert abs((2 / ln).mean - expected) < 1e-9
 
     # E[1/X] for X ~ Beta(α, β) is (α+β-1)/(α-1)
-    beta_ratio = 2 / Beta(alpha=5, beta=5)  # type: ignore
+    beta_ratio = 2 / Beta(alpha=5, beta=5)
     assert abs(beta_ratio.mean - 2 * 9 / 4) < 0.1
 
     # 2 ** Poisson(λ) has mean exp(λ (2 - 1)) = e^λ
-    pp = 2 ** Poisson(lam=1)  # type: ignore
+    pp = 2 ** Poisson(lam=1)
     assert abs(pp.mean - exp(1)) < 0.1
