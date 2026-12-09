@@ -57,10 +57,12 @@ class VectorizedDistribution(Algebra, Generic[T_in]):
         self, _: Literal["is_continuous"], is_continuous_value: bool
     ) -> None:
         match self.sample.dtype:
-            case np.int_:
-                assert not is_continuous_value
-            case np.float64:
-                assert is_continuous_value
+            case np.int_ if is_continuous_value:
+                raise ValueError("An integer sample must have is_continuous=False.")
+            case np.float64 if not is_continuous_value:
+                raise ValueError("A float sample must have is_continuous=True.")
+            case np.int_ | np.float64:
+                pass
             case _:
                 raise TypeError(
                     f"Encountered unknown type {self.sample.dtype} in VectorizedDistribution."

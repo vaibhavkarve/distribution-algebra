@@ -18,7 +18,10 @@ class Beta4(UnivariateDistribution[np.float64]):
 
     @maximum.validator  # type: ignore
     def maximum_gt_minimum(self, _: Attribute["float"], maximum_value: float) -> None:
-        assert maximum_value > self.minimum
+        if not maximum_value > self.minimum:
+            raise ValueError(
+                f"'maximum' must be greater than 'minimum', got {maximum_value=}, {self.minimum=}"
+            )
 
     def beta_of_alpha_beta(self) -> Beta:
         return Beta(alpha=self.alpha, beta=self.beta)  # pyright: ignore
