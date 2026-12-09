@@ -1,5 +1,4 @@
 set dotenv-load := true
-files    := "distribution_algebra tests"
 
 # List all recipes.
 list:
@@ -15,20 +14,18 @@ update:
     uv sync --all-extras --upgrade
     uv audit --preview-features audit-command
 
-# Typecheck the code using pyright & mypy.
+# Typecheck the code using ty.
 typecheck:
-    uv run ty check --color never .
-    uv run pyright {{ files }}
-    uv run -m mypy --config-file pyproject.toml {{ files }}
+    uv run ty check .
 
 # Run tests.
 test flags="-v --cov=distribution_algebra":
     uv run pytest tests {{ flags }}
     uv run tox run
 
-# Lint the files.
-lint:
-    uv run isort {{ files }}
+# Lint the files with ruff. Pass `--fix` to apply safe fixes.
+lint flags="":
+    uv run ruff check {{ flags }} .
 
 # Create website docs and serve on localhost.
 docs:
