@@ -39,8 +39,8 @@ z.mean, z.quantile(0.95)
 
 <p align="center">
   <img src="https://github.com/vaibhavkarve/distribution-algebra/raw/main/docs/assets/algebra.png"
-       alt="Closed-form rules: Normal + Normal is Normal, Poisson + Poisson is Poisson, Binomial + Binomial is Binomial, Lognormal times Lognormal is Lognormal, exp of a Normal is Lognormal, and anything else becomes Monte Carlo samples"
-       width="520">
+       alt="Every exact rule: Normal plus or minus Normal is Normal; Poisson plus Poisson is Poisson; Binomial plus Binomial with the same p is Binomial; Lognormal times or divided by Lognormal is Lognormal; aX+b of a Normal is Normal; c to the power of a Normal is Lognormal; cX, c/X and X to the c of a Lognormal are Lognormal; 1 minus a Beta is a Beta; 0 times anything is 0; X+X is 2X and X-X is 0 for the same variable; anything else becomes Monte Carlo samples"
+       width="760">
 </p>
 
 ## Installation

@@ -190,7 +190,7 @@ def op(ax, x, y, glyph, color):
         glyph,
         ha="center",
         va="center",
-        fontsize=17 if "exp" in glyph else 26,
+        fontsize=26,
         color="white",
         zorder=3,
     )
@@ -238,65 +238,176 @@ PREF = stats.poisson.pmf(1, 2)
 BREF = stats.binom.pmf(2, 5, 0.5)
 LREF = stats.lognorm.pdf(np.linspace(0.01, 3, 2000), 0.4).max()
 
-ROWS = [
-    # (left, op, right, result)
+
+def point(ax, a, b, y, h, c):
+    """A point mass: one bar in the middle of an empty axis."""
+    mid = (a + b) / 2
+    rounded(ax, mid - 7, y, 14, h, 5, fc=c, ec="none", zorder=3)
+    ax.plot([a, b], [y, y], color=c, lw=1.2, alpha=0.4, zorder=3)
+
+
+def scaled_lognorm(s_, scale):
+    ref = stats.lognorm.pdf(np.linspace(0.01, 4, 2000), s_, scale=0.7).max()
+    return lambda ax, a, b, y, h, c: curve(
+        ax, a, b, y, h, c, lambda t: stats.lognorm.pdf(t, s_, scale=scale), 0.001, 4, ref=ref
+    )
+
+
+def fn_key(ax, cx, cy, text, color, w=124):
+    """A calculator function key (such as `cX` or `1 - X`), shown as a pill."""
+    rounded(ax, cx - w / 2, cy - 28, w, 56, 28, fc=color, ec="none", zorder=2)
+    ax.text(cx, cy - 1, text, ha="center", va="center", fontsize=19, color="white", zorder=3)
+
+
+def _n(mu, sd):
+    return normal(mu, sd, NREF, -4.5, 4.5)
+
+
+LABEL = {
+    "N": r"$\mathcal{N}$",
+    "L": r"$\mathrm{LogN}$",
+    "P": r"$\mathrm{Pois}$",
+    "B": r"$\mathrm{Bin}$",
+    "G": r"$\mathrm{Beta}$",
+}
+
+# Rows are ("op", left key, operator, operator color, right key, result key) for
+# two distributions, or ("fn", function key, key, result key) for one. Each key
+# is (color, drawing function, label). Shapes in a row share one scale.
+SUMS = [
     (
-        (TEAL, normal(-1.2, 0.8, NREF, -4.5, 4.5), r"$\mathcal{N}$"),
+        "op",
+        (TEAL, _n(-1.2, 0.8), LABEL["N"]),
         r"$+$",
-        (TEAL, normal(1.6, 0.9, NREF, -4.5, 4.5), r"$\mathcal{N}$"),
-        (TEAL, normal(0.4, 1.2, NREF, -4.5, 4.5), r"$\mathcal{N}$"),
+        CORAL,
+        (TEAL, _n(1.6, 0.9), LABEL["N"]),
+        (TEAL, _n(0.4, 1.2), LABEL["N"]),
     ),
     (
-        (VIOLET, pois(2, PREF), r"$\mathrm{Pois}$"),
-        r"$+$",
-        (VIOLET, pois(3, PREF), r"$\mathrm{Pois}$"),
-        (VIOLET, pois(5, PREF), r"$\mathrm{Pois}$"),
+        "op",
+        (TEAL, _n(1.2, 0.8), LABEL["N"]),
+        r"$-$",
+        GOLD,
+        (TEAL, _n(0.4, 0.9), LABEL["N"]),
+        (TEAL, _n(0.8, 1.2), LABEL["N"]),
     ),
     (
-        (BLUE, binom(5, 0.5, BREF), r"$\mathrm{Bin}$"),
+        "op",
+        (VIOLET, pois(2, PREF), LABEL["P"]),
         r"$+$",
-        (BLUE, binom(7, 0.5, BREF), r"$\mathrm{Bin}$"),
-        (BLUE, binom(12, 0.5, BREF), r"$\mathrm{Bin}$"),
+        CORAL,
+        (VIOLET, pois(3, PREF), LABEL["P"]),
+        (VIOLET, pois(5, PREF), LABEL["P"]),
     ),
     (
-        (CORAL, lognorm(0.5, LREF), r"$\mathrm{LogN}$"),
+        "op",
+        (BLUE, binom(5, 0.5, BREF), LABEL["B"]),
+        r"$+$",
+        CORAL,
+        (BLUE, binom(7, 0.5, BREF), LABEL["B"]),
+        (BLUE, binom(12, 0.5, BREF), LABEL["B"]),
+    ),
+]
+PRODUCTS = [
+    (
+        "op",
+        (CORAL, lognorm(0.5, LREF), LABEL["L"]),
         r"$\times$",
-        (CORAL, lognorm(0.4, LREF), r"$\mathrm{LogN}$"),
-        (CORAL, lognorm(0.64, LREF), r"$\mathrm{LogN}$"),
+        VIOLET,
+        (CORAL, lognorm(0.4, LREF), LABEL["L"]),
+        (CORAL, lognorm(0.64, LREF), LABEL["L"]),
     ),
     (
-        None,
-        r"$\exp$",
-        (TEAL, normal(), r"$\mathcal{N}$"),
-        (CORAL, lognorm(0.6), r"$\mathrm{LogN}$"),
+        "op",
+        (CORAL, lognorm(0.5, LREF), LABEL["L"]),
+        r"$\div$",
+        BLUE,
+        (CORAL, lognorm(0.4, LREF), LABEL["L"]),
+        (CORAL, lognorm(0.64, LREF), LABEL["L"]),
+    ),
+]
+SAME = [
+    ("fn", r"$X\!+\!X$", (TEAL, _n(0, 0.8), r"$X$"), (TEAL, _n(0, 1.6), r"$2X$")),
+    ("fn", r"$X\!-\!X$", (TEAL, _n(0, 0.8), r"$X$"), (INK, point, r"$0$")),
+]
+CONSTANT = [
+    ("fn", r"$aX\!+\!b$", (TEAL, _n(-1, 0.8), LABEL["N"]), (TEAL, _n(1.2, 1.3), LABEL["N"])),
+    ("fn", r"$c^{X}$", (TEAL, normal(), LABEL["N"]), (CORAL, lognorm(0.6), LABEL["L"])),
+    (
+        "fn",
+        r"$cX$",
+        (CORAL, scaled_lognorm(0.5, 0.8), LABEL["L"]),
+        (CORAL, scaled_lognorm(0.5, 1.6), LABEL["L"]),
     ),
     (
-        (GOLD, beta(2, 5), r"$\mathrm{Beta}$"),
+        "fn",
+        r"$c\,/X$",
+        (CORAL, scaled_lognorm(0.5, 1.4), LABEL["L"]),
+        (CORAL, scaled_lognorm(0.5, 0.7), LABEL["L"]),
+    ),
+    ("fn", r"$X^{c}$", (CORAL, lognorm(0.4), LABEL["L"]), (CORAL, lognorm(0.8), LABEL["L"])),
+    ("fn", r"$1\!-\!X$", (GOLD, beta(2, 5), LABEL["G"]), (GOLD, beta(5, 2), LABEL["G"])),
+    ("fn", r"$0\cdot X$", (TEAL, normal(), r"$X$"), (INK, point, r"$0$")),
+]
+FALLBACK = [
+    (
+        "op",
+        (GOLD, beta(2, 5), LABEL["G"]),
         r"$\times$",
-        (VIOLET, pois(4), r"$\mathrm{Pois}$"),
+        VIOLET,
+        (VIOLET, pois(4), LABEL["P"]),
         (ROSE, samples, r"$\mathrm{samples}$"),
     ),
 ]
-OP_COLOR = {r"$+$": CORAL, r"$\times$": VIOLET, r"$\exp$": GOLD}
+COLUMNS = [
+    [
+        ("Sums and differences", SUMS),
+        ("Products and quotients", PRODUCTS),
+        ("The same variable twice", SAME),
+    ],
+    [("With a constant", CONSTANT), ("Everything else", FALLBACK)],
+]
 
 
 def infographic(path: Path) -> None:
-    W, H = 850, 1330
+    pitch, head = 190, 78
+    colw = 2 * 60 + 3 * KEY_W + 160
+    W = 2 * colw + 40
+    H = max(sum(head + len(rows) * pitch for _, rows in col) for col in COLUMNS) + 90
     fig, ax = canvas(W / 100, H / 100)
-    x = 60
-    for i, (lhs, o, r, res) in enumerate(ROWS):
-        # The last row (no closed form) sits below a hairline, a little apart.
-        y = H - 70 - KEY_H - i * 205 - (25 if i == len(ROWS) - 1 else 0)
-        cy = y + KEY_H / 2
-        if lhs is not None:
-            key(ax, x, y, lhs[0], lhs[1], lhs[2])
-        op(ax, x + KEY_W + 40, cy, o, OP_COLOR[o])
-        key(ax, x + KEY_W + 80, y, r[0], r[1], r[2])
-        ax.text(x + 2 * KEY_W + 120, cy, r"$=$", ha="center", va="center", fontsize=34, color=INK)
-        key(ax, x + 2 * KEY_W + 160, y, res[0], res[1], res[2])
-    rule_y = H - 70 - 5 * 205 + 2
-    ax.plot([x, W - x], [rule_y, rule_y], color="#e4e1d8", lw=1.2)
-    save(fig, path, dpi=100 if path.suffix == ".svg" else 150, facecolor=PAPER)
+    for ci, col in enumerate(COLUMNS):
+        x0 = 20 + ci * colw
+        x = x0 + 60
+        y = H - 50
+        for title, rows in col:
+            ax.text(x, y - 34, title, ha="left", va="baseline", fontsize=19, color=MUTED)
+            ax.plot([x, x0 + colw - 60], [y - 50, y - 50], color="#e4e1d8", lw=1.2)
+            y -= head
+            for row in rows:
+                ky = y - KEY_H - 10
+                cy = ky + KEY_H / 2
+                if row[0] == "op":
+                    _, lhs, glyph, glyph_color, rhs, res = row
+                    key(ax, x, ky, *lhs)
+                    op(ax, x + KEY_W + 40, cy, glyph, glyph_color)
+                else:
+                    _, text, rhs, res = row
+                    has_constant = "a" in text or "c" in text
+                    fn_key(ax, x + KEY_W - 10, cy, text, GOLD if has_constant else VIOLET)
+                key(ax, x + KEY_W + 80, ky, *rhs)
+                ax.text(
+                    x + 2 * KEY_W + 120,
+                    cy,
+                    r"$=$",
+                    ha="center",
+                    va="center",
+                    fontsize=34,
+                    color=INK,
+                )
+                key(ax, x + 2 * KEY_W + 160, ky, *res)
+                y -= pitch
+    ax.plot([20 + colw, 20 + colw], [60, H - 60], color="#e4e1d8", lw=1.2)
+    save(fig, path, dpi=100 if path.suffix == ".svg" else 110, facecolor=PAPER)
 
 
 if __name__ == "__main__":
