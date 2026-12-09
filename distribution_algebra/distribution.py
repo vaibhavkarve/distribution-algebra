@@ -48,6 +48,23 @@ from distribution_algebra.config import Config, RngLike
 T_in = TypeVar("T_in", np.float64, np.int_)
 
 
+def _check_quantile(q: float) -> None:
+    """Raise ValueError unless `q` is a probability in [0, 1]."""
+    if not 0.0 <= q <= 1.0:
+        raise ValueError(f"Quantile must be in [0, 1], got {q}.")
+
+
+def _tail(level: float) -> float:
+    """Return the probability in each tail of a central interval of the given `level`.
+
+    Raises:
+       ValueError: if `level` is outside (0, 1).
+    """
+    if not 0.0 < level < 1.0:
+        raise ValueError(f"Interval level must be in (0, 1), got {level}.")
+    return (1.0 - level) / 2.0
+
+
 @attr.frozen(kw_only=True)
 class VectorizedDistribution(Algebra, Generic[T_in]):
     """A Vectorized form of a probability distribution.
@@ -129,8 +146,7 @@ class VectorizedDistribution(Algebra, Generic[T_in]):
         Raises:
            ValueError: if `q` is outside [0, 1].
         """
-        if not 0.0 <= q <= 1.0:
-            raise ValueError(f"Quantile must be in [0, 1], got {q}.")
+        _check_quantile(q)
         return np.float64(np.quantile(self.sample, q))
 
     def ci(self, level: float = 0.95) -> tuple[np.float64, np.float64]:
@@ -145,9 +161,7 @@ class VectorizedDistribution(Algebra, Generic[T_in]):
         Raises:
            ValueError: if `level` is outside (0, 1).
         """
-        if not 0.0 < level < 1.0:
-            raise ValueError(f"Interval level must be in (0, 1), got {level}.")
-        tail = (1.0 - level) / 2.0
+        tail = _tail(level)
         low, high = np.quantile(self.sample, [tail, 1.0 - tail])
         return np.float64(low), np.float64(high)
 
@@ -552,6 +566,48 @@ class UnivariateDistribution(Algebra, Generic[T_in]):
            distributions.
 
         """
+
+    def _ppf(self, q: float) -> float:
+        """Return the exact inverse of the cumulative distribution function at `q`.
+
+        Subclasses override this with a closed form (usually scipy's `ppf`). The
+        default estimates it from a fresh sample, so that user-defined subclasses
+        still get `quantile` and `ci`.
+        """
+        return float(self.to_vectorized().quantile(q))
+
+    def quantile(self, q: float) -> np.float64:
+        """Return the `q`-th quantile of the distribution.
+
+        This is the smallest value `x` with `P(X <= x) >= q`, computed exactly
+        (no sampling) for every named distribution in this library. Results are
+        clipped to `support`, so `quantile(0)` and `quantile(1)` are the support
+        ends rather than infinities.
+
+        Params:
+           q: probability in the closed interval [0, 1]. For example 0.5 gives the
+              median and 0.95 gives the value below which 95% of the mass lies.
+
+        Raises:
+           ValueError: if `q` is outside [0, 1].
+        """
+        _check_quantile(q)
+        low, high = self.support
+        return np.float64(np.clip(self._ppf(q), low, high))
+
+    def ci(self, level: float = 0.95) -> tuple[np.float64, np.float64]:
+        """Return the central (equal-tailed) interval holding `level` of the probability.
+
+        For `level=0.95` this is the pair of 2.5% and 97.5% quantiles.
+
+        Params:
+           level: coverage probability in the open interval (0, 1).
+
+        Raises:
+           ValueError: if `level` is outside (0, 1).
+        """
+        tail = _tail(level)
+        return self.quantile(tail), self.quantile(1.0 - tail)
 
     def to_vectorized(
         self, size: int | None = None, rng: RngLike = None

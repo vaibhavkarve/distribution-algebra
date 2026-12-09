@@ -64,6 +64,10 @@ class Binomial(UnivariateDistribution[np.int_]):
     def pdf(self, arange: NDArray[np.int_]) -> NDArray[np.float64]:  # type: ignore
         return scipy.stats.binom.pmf(k=arange, n=self.n, p=self.p)
 
+    def _ppf(self, q: float) -> float:
+        # scipy returns -1 at q = 0; `quantile` clips that to the support minimum.
+        return float(scipy.stats.binom.ppf(q, n=self.n, p=self.p))
+
     def __add__(self, other: Any) -> Any:
         match other:
             case Binomial(n=n2, p=p2) if self.p == p2:

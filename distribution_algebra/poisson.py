@@ -46,6 +46,10 @@ class Poisson(UnivariateDistribution[np.int_]):
     def pdf(self, arange: NDArray[np.int_]) -> NDArray[np.float64]:  # type: ignore
         return scipy.stats.poisson.pmf(arange, mu=self.lam)
 
+    def _ppf(self, q: float) -> float:
+        # scipy returns -1 at q = 0 and inf at q = 1; `quantile` clips both to the support.
+        return float(scipy.stats.poisson.ppf(q, mu=self.lam))
+
     def __add__(self, other: Any) -> Any:
         match other:
             case Poisson():
