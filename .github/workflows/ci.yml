@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: pytest (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+      - name: Install dependencies
+        run: uv sync --locked --python ${{ matrix.python-version }}
+      - name: Run tests
+        run: uv run --locked pytest tests -v --cov=distribution_algebra
+
+  typecheck:
+    name: Type checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+      - name: Install dependencies
+        run: uv sync --locked --python 3.11
+      - name: mypy
+        run: uv run --locked -m mypy --config-file pyproject.toml distribution_algebra tests
+      # pyright and ty report pre-existing errors on main. They run so the
+      # results are visible, but don't fail the build until those are fixed.
+      - name: pyright (advisory)
+        continue-on-error: true
+        run: uv run --locked pyright distribution_algebra tests
+      - name: ty (advisory)
+        continue-on-error: true
+        run: uv run --locked ty check --color never .

@@ -96,6 +96,7 @@ DistributionUnion: TypeAlias = UnivariateUnion | VectorizedUnion  # type: ignore
 @pytest.mark.filterwarnings("ignore::UserWarning")
 @pytest.mark.filterwarnings("ignore:invalid value encountered in power:RuntimeWarning")
 @pytest.mark.filterwarnings("ignore:divide by zero encountered in power:RuntimeWarning")
+@pytest.mark.filterwarnings("ignore:overflow encountered in power:RuntimeWarning")
 @pytest.mark.filterwarnings(
     "ignore:divide by zero encountered in divide:RuntimeWarning"
 )

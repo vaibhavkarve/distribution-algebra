@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 from math import floor
-from typing import Any
+from typing import Any, cast
 
 import attr
 import numpy as np
@@ -34,7 +34,7 @@ class Poisson(UnivariateDistribution[np.int_]):
     def mode(self) -> float:
         if not self.lam.is_integer():
             return floor(self.lam)
-        return NotImplemented
+        return cast(float, NotImplemented)
 
     def pdf(self, arange: NDArray[np.int_]) -> NDArray[np.float64]:  # type: ignore
         return scipy.stats.poisson.pmf(arange, mu=self.lam)  # type: ignore

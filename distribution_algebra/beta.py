@@ -41,7 +41,7 @@ class Beta(UnivariateDistribution[np.float64]):
     def median(self) -> float:
         if self.alpha >= 1 and self.beta >= 1:
             return (self.alpha - 1 / 3) * (self.alpha + self.beta - 2 / 3)
-        return NotImplemented
+        return cast(float, NotImplemented)
 
     @property
     def mode(self) -> float:
@@ -51,7 +51,7 @@ class Beta(UnivariateDistribution[np.float64]):
             return 0
         if self.alpha > 1 and self.beta <= 1:
             return 1
-        return NotImplemented
+        return cast(float, NotImplemented)
 
     @property
     def support(self) -> tuple[np.float64, np.float64]:
