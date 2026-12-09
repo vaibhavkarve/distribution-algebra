@@ -87,10 +87,10 @@ def test_poisson_mode_and_median(lam: float) -> None:
 def test_multiply_by_zero_is_point_mass_at_zero(
     x: Normal | Lognormal, zero: float
 ) -> None:
-    product = x * zero
-    assert isinstance(product, VectorizedDistribution)
-    assert (product.sample == 0).all()
-    assert product.var == 0
+    for product in (x * zero, zero * x):
+        assert isinstance(product, VectorizedDistribution)
+        assert (product.sample == 0).all()
+        assert product.var == 0
 
 
 @pytest.mark.parametrize("zero", [0, 0.0])

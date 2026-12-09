@@ -24,7 +24,7 @@ import numpy as np
 from numpy.typing import NDArray
 
 from distribution_algebra.algebra import Algebra
-from distribution_algebra.config import Config
+from distribution_algebra.config import Config, RngLike
 
 T_in = TypeVar("T_in", np.float64, np.int_)
 
@@ -83,6 +83,52 @@ class VectorizedDistribution(Algebra, Generic[T_in]):
            variance of the distribution, defined as the variance of the sample.
         """
         return np.float64(self.sample.var())
+
+    @property
+    def std(self) -> np.float64:
+        """Standard deviation of the distribution, defined as that of the sample.
+
+        Returns:
+           square root of `var`.
+        """
+        return np.float64(self.sample.std())
+
+    @property
+    def median(self) -> np.float64:
+        """Median of the distribution, defined as the median of the sample."""
+        return np.float64(np.median(self.sample))
+
+    def quantile(self, q: float) -> np.float64:
+        """Return the `q`-th quantile of the sample.
+
+        Params:
+           q: probability in the closed interval [0, 1]. For example 0.5 gives the
+              median and 0.95 gives the value below which 95% of the sample lies.
+
+        Raises:
+           ValueError: if `q` is outside [0, 1].
+        """
+        if not 0.0 <= q <= 1.0:
+            raise ValueError(f"Quantile must be in [0, 1], got {q}.")
+        return np.float64(np.quantile(self.sample, q))
+
+    def ci(self, level: float = 0.95) -> tuple[np.float64, np.float64]:
+        """Return the central (equal-tailed) interval holding `level` of the sample.
+
+        For `level=0.95` this is the pair of 2.5% and 97.5% quantiles, so 95% of the
+        sample lies between them.
+
+        Params:
+           level: coverage probability in the open interval (0, 1).
+
+        Raises:
+           ValueError: if `level` is outside (0, 1).
+        """
+        if not 0.0 < level < 1.0:
+            raise ValueError(f"Interval level must be in (0, 1), got {level}.")
+        tail = (1.0 - level) / 2.0
+        low, high = np.quantile(self.sample, [tail, 1.0 - tail])
+        return np.float64(low), np.float64(high)
 
     def __add__(self, other: Any) -> Any:
         """Return the left-sum of a VectorDistribution with any other type.
@@ -232,6 +278,62 @@ class VectorizedDistribution(Algebra, Generic[T_in]):
             case _:
                 return NotImplemented
 
+    def __rtruediv__(self, other: Any) -> Any:
+        """Return the right-division `other / self` of a number by a VectorizedDistribution.
+
+        Types:
+           - `Number / VectorizedDistribution`: the result is a vectorized-distribution
+             whose i'th sample entry is `other / self.sample[i]`.
+
+        Warns:
+           - UserWarning: if any entry of the sample is zero.
+        """
+        match other:
+            case VectorizedDistribution():
+                return other / self
+            case float() | int():
+                if (self.sample == 0).any():
+                    warnings.warn(
+                        "All entries in denominator array should be non-zero."
+                    )
+                return VectorizedDistribution(  # type: ignore
+                    sample=other / self.sample, is_continuous=True
+                )
+            case _:
+                return NotImplemented
+
+    def __rpow__(self, other: Any) -> Any:
+        """Return the right-power `other ** self` of a number and a VectorizedDistribution.
+
+        Types:
+           - `Number ** VectorizedDistribution`: the result is a vectorized-distribution
+             whose i'th sample entry is `other ** self.sample[i]`.
+
+        Warns:
+           - UserWarning: if the base `other` is negative.
+           - UserWarning: if the computation would involve `0 ** 0`.
+        """
+        match other:
+            case VectorizedDistribution():
+                return other ** self
+            case float() | int():
+                if other < 0:
+                    warnings.warn("Base should be positive.")
+                if not other and (self.sample == 0).any():
+                    warnings.warn(
+                        "Attempting to compute 0**0 during other**(exponent array) computation."
+                    )
+                base: float | int = other
+                if not self.is_continuous and (self.sample < 0).any():
+                    # numpy refuses integer bases with negative integer exponents.
+                    base = float(other)
+                return VectorizedDistribution(  # type: ignore
+                    sample=base**self.sample,
+                    is_continuous=self.is_continuous or isinstance(base, float),
+                )
+            case _:
+                return NotImplemented
+
     def __neg__(self) -> Any:
         """Return the negative of a VectorizedDistribution.
 
@@ -322,8 +424,14 @@ class UnivariateDistribution(Algebra, Generic[T_in]):
         """
 
     @abstractmethod
-    def draw(self, size: int) -> NDArray[T_in]:
+    def draw(self, size: int, rng: RngLike = None) -> NDArray[T_in]:
         """Draw a random sample of given `size` from the distribution.
+
+        Params:
+           size: number of values to draw.
+           rng: generator to draw from. `None` (the default) uses the library-wide
+              `Config.rng`, which `distribution_algebra.seed` reseeds. An int seeds a
+              fresh generator, so the same int always gives the same sample.
 
         For efficiently drawing many random numbers from a
         distribution with fixed parameters, it is recommended that
@@ -341,12 +449,19 @@ class UnivariateDistribution(Algebra, Generic[T_in]):
 
         """
 
-    def to_vectorized(self) -> VectorizedDistribution[T_in]:
+    def to_vectorized(
+        self, size: int | None = None, rng: RngLike = None
+    ) -> VectorizedDistribution[T_in]:
         """Convert to a `VectorizedDistribution`.
 
         This method is called internally when we perform algebraic
         operations on distributions whose closed-form expressions are
         not known.
+
+        Params:
+           size: number of sample values. Defaults to `Config.sample_size`.
+           rng: generator to draw from, as in `draw`. Pass an int or a seeded
+              `numpy.random.Generator` for a reproducible sample.
 
         Note:
            In most cases, if using `(x:
@@ -359,7 +474,8 @@ class UnivariateDistribution(Algebra, Generic[T_in]):
 
         """
         return VectorizedDistribution(  # type: ignore
-            sample=self.draw(size=Config.sample_size), is_continuous=self.is_continuous
+            sample=self.draw(size=Config.sample_size if size is None else size, rng=rng),
+            is_continuous=self.is_continuous,
         )
 
     @abstractmethod
@@ -457,6 +573,20 @@ class UnivariateDistribution(Algebra, Generic[T_in]):
                 return self.to_vectorized() ** other.to_vectorized()
             case _:
                 return self.to_vectorized() ** other
+
+    def __rtruediv__(self, other: Any) -> Any:
+        """Return the right-division `other / self` of any type by a UnivariateDistribution.
+
+        The distribution is vectorized and `other` is divided by it.
+        """
+        return self.to_vectorized().__rtruediv__(other)
+
+    def __rpow__(self, other: Any) -> Any:
+        """Return the right-power `other ** self` of any type and a UnivariateDistribution.
+
+        The distribution is vectorized and `other` is raised to it.
+        """
+        return self.to_vectorized().__rpow__(other)
 
     def __neg__(self) -> Any:
         return -self.to_vectorized()

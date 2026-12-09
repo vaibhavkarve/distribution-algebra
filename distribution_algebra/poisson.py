@@ -7,7 +7,7 @@ import numpy as np
 import scipy
 from numpy.typing import NDArray
 
-from distribution_algebra.config import Config
+from distribution_algebra.config import RngLike, resolve_rng
 from distribution_algebra.distribution import UnivariateDistribution
 
 
@@ -15,8 +15,8 @@ from distribution_algebra.distribution import UnivariateDistribution
 class Poisson(UnivariateDistribution[np.int_]):
     lam: float = attr.field(validator=attr.validators.gt(0.0))  # rate parameter.
 
-    def draw(self, size: int) -> NDArray[np.int_]:
-        return Config.rng.poisson(lam=self.lam, size=size)
+    def draw(self, size: int, rng: RngLike = None) -> NDArray[np.int_]:
+        return resolve_rng(rng).poisson(lam=self.lam, size=size)
 
     @property
     def mean(self) -> float:
