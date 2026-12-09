@@ -1,0 +1,161 @@
+# Use cases
+
+`distribution-algebra` is for any problem where the inputs are uncertain and
+you care about the whole range of outcomes, not just a single best guess. If you
+can write your answer as a formula, you can replace each uncertain number in it
+with a distribution and the library will carry that uncertainty through to the
+result.
+
+This page is about *what* the library is good for. Each section is a short,
+self-contained example you can paste into a Python session.
+
+## The pattern
+
+Almost every use follows the same three steps:
+
+1. **Describe each uncertain input** as a distribution: a `Normal` for a
+   quantity that varies symmetrically around a typical value, a `Lognormal` for
+   a positive quantity with a long right tail (costs, durations, sizes), a
+   `Poisson` or `Binomial` for counts, and a `Beta` for a probability or a
+   fraction.
+2. **Combine them with ordinary arithmetic** (`+`, `-`, `*`, `/`, `**`).
+3. **Summarize the result** with `mean`, `median`, `quantile(q)` for a
+   percentile, or `ci(level)` for the range that holds a given share of
+   outcomes.
+
+When a combination has a known formula, such as a sum of Normals or a product
+of Lognormals, the result is that exact distribution. Otherwise the result is a
+large random sample of possible outcomes. You summarize both kinds the same way.
+
+## Risk estimation
+
+Risk is usually *how often something goes wrong* times *how much it costs when
+it does*. The same model applies to equipment failures, insurance claims,
+supply-chain disruptions, security incidents and fraud.
+
+```python
+from distribution_algebra import Lognormal, Poisson, seed
+
+seed(0)
+incidents_per_year = Poisson(lam=3.0)                  # About 3 a year.
+cost_per_incident = Lognormal(mean=20_000, var=15_000**2)  # Usually modest, sometimes huge.
+
+annual_loss = incidents_per_year * cost_per_incident
+
+annual_loss.mean            # Expected annual loss.
+annual_loss.quantile(0.95)  # A bad year: the 95th percentile.
+```
+
+The tail percentiles are what make this useful: two risks with the same expected
+loss can have very different worst cases.
+
+## Monte Carlo simulation, minus the loops
+
+A typical Monte Carlo script draws samples for every input, pushes them through
+a formula in a loop or with array code, and then summarizes. Here, the formula
+*is* the simulation.
+
+```python
+from distribution_algebra import Normal, Lognormal, seed
+
+seed(1)
+units = Normal(mean=10_000, var=1_500**2)
+price = Lognormal(mean=12.0, var=2.0**2)
+fixed_costs = Normal(mean=80_000, var=10_000**2)
+
+profit = units * price - fixed_costs
+
+profit.ci(0.9)  # The range that holds 90% of outcomes.
+```
+
+## Forecasting and planning
+
+Project schedules, budgets and capacity plans are sums of uncertain parts. When
+the parts are Normal, the total is exactly Normal, so there is no sampling noise
+at all.
+
+```python
+from distribution_algebra import Normal
+
+design = Normal(mean=10.0, var=2.0**2)  # Days.
+build = Normal(mean=25.0, var=5.0**2)
+test = Normal(mean=8.0, var=3.0**2)
+
+total = design + build + test  # Normal(mean=43.0, var=38.0), exact.
+
+total.quantile(0.8)  # A date you can commit to with 80% confidence.
+```
+
+## Counting events
+
+Arrivals, defects, failures and requests are counts. Sums of independent Poisson
+counts are Poisson, and sums of Binomial counts with the same success rate are
+Binomial, so totals across days, sites or teams stay exact.
+
+```python
+from distribution_algebra import Binomial, Poisson
+
+tickets = Poisson(lam=40.0) + Poisson(lam=25.0) + Poisson(lam=15.0)  # Three queues.
+tickets  # Poisson(lam=80.0)
+
+passed = Binomial(n=200, p=0.97) + Binomial(n=300, p=0.97)  # Two production batches.
+passed  # Binomial(n=500, p=0.97)
+```
+
+## Growth and compounding
+
+Quantities that multiply, such as yearly growth factors, returns or scaling
+ratios, are naturally Lognormal, and the product of independent Lognormals is
+Lognormal again.
+
+```python
+from distribution_algebra import Lognormal
+
+year_1 = Lognormal(mean=1.07, var=0.10**2)
+year_2 = Lognormal(mean=1.05, var=0.12**2)
+year_3 = Lognormal(mean=1.06, var=0.08**2)
+
+growth = year_1 * year_2 * year_3  # Exact Lognormal.
+
+growth.median, growth.quantile(0.05)
+```
+
+## Probabilities that are themselves uncertain
+
+When a rate is only known roughly, a `Beta` distribution can describe it, and
+you can push that uncertainty into the counts it produces.
+
+```python
+from distribution_algebra import Beta, Normal, seed
+
+seed(2)
+conversion_rate = Beta(alpha=30, beta=970)        # Roughly 3%, from past data.
+visitors = Normal(mean=50_000, var=5_000**2)
+
+signups = visitors * conversion_rate
+
+signups.mean, signups.ci(0.9)
+```
+
+## Teaching and exploring probability
+
+Because results are ordinary objects with a `plot` method (install the `plot`
+extra), the library is also a quick way to *see* probability: what adding two
+distributions does to the spread, why products of positive quantities skew right,
+and how a sample-based result approximates an exact one.
+
+```python
+from distribution_algebra import Normal
+from distribution_algebra.plotting import plot
+
+x = Normal(mean=0.0, var=1.0)
+plot(x)
+plot(x + Normal(mean=3.0, var=4.0))
+```
+
+## When not to use it
+
+Every operation assumes its two operands are independent, except when both are
+the same Python object (see [Independence](index.md#independence)). If your
+inputs are strongly correlated, or you need conditioning or inference from data,
+a probabilistic-programming library is a better fit.

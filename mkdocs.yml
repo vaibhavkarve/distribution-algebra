@@ -1,12 +1,29 @@
 # yaml-language-server: $schema=https://squidfunk.github.io/mkdocs-material/schema.json
 
 site_name: distribution-algebra
+site_description: A calculator for random variables. Add, multiply and combine probability distributions like numbers.
+site_url: https://vaibhavkarve.github.io/distribution-algebra/
 
 repo_url: https://github.com/vaibhavkarve/distribution-algebra
 repo_name: vaibhavkarve/distribution-algebra
 
 theme:
   name: material
+  logo: assets/logo.svg
+  favicon: assets/logo.svg
+  palette:
+    - scheme: default
+      primary: blue grey
+      accent: teal
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - scheme: slate
+      primary: blue grey
+      accent: teal
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
   features:
     - navigation.expand
     - navigation.top
@@ -43,6 +60,7 @@ markdown_extensions:
 
 nav:
     - Home: index.md
+    - Use cases: use-cases.md
     - API Reference:
         - algebra: algebra.md
         - altair_plotting: altair_plotting.md
