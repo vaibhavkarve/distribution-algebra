@@ -63,6 +63,9 @@ dev = [
 ]
 
 [tool.uv]
+# pymdown-extensions < 11.0.1 has known vulnerabilities, and >= 12 breaks
+# the mkdocstrings highlighter (Highlight.__init__ needs `md`).
+constraint-dependencies = ["pymdown-extensions>=11.0.1,<12"]
 
 [tool.uv.build-backend]
 module-name = [
