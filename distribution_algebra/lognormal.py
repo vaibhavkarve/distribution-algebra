@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
 
 from math import exp, expm1, inf, isclose, isfinite, log, log1p, nextafter, sqrt
-from typing import Any, Self, cast
+from typing import Any, Self
 
 import numpy as np
-import scipy
 from attr import cmp_using, field, frozen, validators
 from numpy.typing import NDArray
 
@@ -59,15 +58,18 @@ class Lognormal(UnivariateDistribution[np.float64]):
         )
 
     def pdf(self, linspace: NDArray[np.float64]) -> NDArray[np.float64]:
-        return cast(
-            NDArray[np.float64],
-            scipy.stats.lognorm.pdf(
-                x=linspace,
-                s=sqrt(self.normal_var),
-                loc=0.0,
-                scale=self.mean**2 / sqrt(self.mean**2 + self.var),
-            ),
+        # Evaluate the density in log space. scipy's lognorm.pdf computes
+        # log(s * x), which underflows to log(0) = -inf for tiny x (such as the
+        # support minimum) when s < 1, and so returns inf instead of ~0.
+        x = np.asarray(linspace, dtype=np.float64)
+        positive = x > 0
+        log_x = np.log(np.where(positive, x, 1.0))
+        log_pdf = (
+            -log_x
+            - 0.5 * log(2 * np.pi * self.normal_var)
+            - (log_x - self.normal_mean) ** 2 / (2 * self.normal_var)
         )
+        return np.where(positive, np.exp(log_pdf), 0.0)
 
     def __mul__(self, other: Any) -> Any:
         match other:
