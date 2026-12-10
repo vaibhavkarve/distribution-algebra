@@ -164,22 +164,26 @@ p_edge_bin = bin_.pdf(np.array([0]))[0]    # 1/1024: almost never.
 
 Reference: [Standard error, Wikipedia](https://en.wikipedia.org/wiki/Standard_error)
 
-The average of $n$ independent measurements has variance $\sigma^2/n$, so its
-spread is only $\sigma/\sqrt{n}$: averaging $n = 100$ readings cuts the noise by
-$\sqrt{100} = 10$, not by 100. A sum of `Normal` distributions is an exact
-`Normal`, so the spread of the average is exact. As with the Galton board, each
-reading must be its own instance; `sum` is fine here because `0 + Normal` stays
-a `Normal`.
+The average of $n$ independent measurements with spread $\sigma$ has variance
+$\sigma^2/n$, so its spread is only $\sigma/\sqrt{n}$: averaging $n = 100$ readings
+cuts the noise by $\sqrt{100} = 10$, not by 100. This holds for any distribution
+with a finite variance, not just the Normal. The code shows it twice. For
+`Normal` readings the library knows that a sum of Normals is Normal, so the
+answer is exact. For skewed `Lognormal` readings with the same mean and spread
+there is no closed form, so the library samples, and gets the same answer. As
+with the Galton board, each reading must be its own instance.
 
 ```python
-from distribution_algebra import Normal
+from distribution_algebra import Lognormal, Normal, seed
 
+seed(0)
 n = 100
-readings = [Normal(mean=5, var=4) for _ in range(n)]  # Each reading: spread 2.
-average = sum(readings) / n                          # Still an exact Normal.
+normal_average = sum(Normal(mean=5, var=4) for _ in range(n)) / n       # Exact.
+skewed_average = sum(Lognormal(mean=5, var=4) for _ in range(n)) / n    # Sampled.
 
-spread_one = readings[0].var ** 0.5  # 2.
-spread_average = average.var ** 0.5  # 0.2: 10 times smaller, not 100.
+spread_one = Normal(mean=5, var=4).var ** 0.5  # 2, for either kind of reading.
+spread_normal = normal_average.var ** 0.5      # 0.2: 10 times smaller, not 100.
+spread_skewed = skewed_average.var ** 0.5      # About 0.2 as well.
 ```
 
 ### Merging Poisson streams

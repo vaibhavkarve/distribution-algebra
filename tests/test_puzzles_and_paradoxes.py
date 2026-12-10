@@ -76,7 +76,8 @@ EXPECTED: dict[str, dict[str, tuple[float, float]]] = {
     },
     "Square-root law": {
         "spread_one": (2, EXACT),
-        "spread_average": (0.2, EXACT),
+        "spread_normal": (0.2, EXACT),
+        "spread_skewed": (0.2, 0.005),
     },
     "Merging Poisson streams": {
         "rate": (5, EXACT),
