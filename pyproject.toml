@@ -1,6 +1,6 @@
 [project]
 name = "distribution_algebra"
-version = "0.1.36"
+version = "0.1.37"
 description = "A calculator for random variables: add, multiply and combine probability distributions like numbers, exactly where possible and by Monte Carlo otherwise."
 authors = [{ name = "Vaibhav Karve", email = "vkarve@protonmail.com" }]
 requires-python = ">=3.11"
