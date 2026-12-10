@@ -152,7 +152,7 @@ def glyph(ax, cx, cy, kind, r, color, lw, z=3):
         ax.plot([cx - d, cx + d], [cy + d, cy - d], **style)
     if kind == "/":
         for dy in (-0.62 * r, 0.62 * r):
-            ax.add_patch(plt.Circle((cx, cy + dy), r * 0.17, fc=color, ec="none", zorder=z))
+            ax.add_patch(plt.Circle((cx, cy + dy), r * 0.24, fc=color, ec="none", zorder=z))
     if kind == "=":
         for dy in (-0.3 * r, 0.3 * r):
             ax.plot([cx - r, cx + r], [cy + dy, cy + dy], **style)
