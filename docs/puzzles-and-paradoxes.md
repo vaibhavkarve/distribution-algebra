@@ -20,7 +20,7 @@ the one step of reasoning that makes the puzzle work is done by hand: the host
 always opens an empty door, so switching wins exactly when your first pick was
 wrong. With that, "your first pick is right" is a `Binomial(n=1, p=1/3)` and
 "switching wins" is one minus it. The answer is a sampled estimate of the exact
-2/3, so it moves slightly with the seed.
+$2/3$, so it moves slightly with the seed.
 
 ```python
 from distribution_algebra import Binomial, seed
@@ -63,7 +63,7 @@ Two players stop a fair game early, when the first needs 2 more wins and the
 second needs 3. Fermat's trick is to imagine the game played out for the
 4 rounds that would settle it for certain. The first player takes the match if
 they win at least 2 of those 4 rounds, so their share of the stakes is the
-upper tail of a `Binomial(n=4, p=0.5)`. The answer, 11/16, is exact.
+upper tail of a `Binomial(n=4, p=0.5)`. The answer, $11/16$, is exact.
 
 ```python
 import numpy as np
@@ -83,9 +83,9 @@ share_b = 1 - share_a                                            # 5/16 = 0.3125
 Reference: [Birthday Problem, Wolfram MathWorld](https://mathworld.wolfram.com/BirthdayProblem.html)
 
 This uses the classic Poisson approximation rather than the exact product
-formula. Among 23 people there are 253 pairs, and each pair shares a birthday
-with probability 1/365, so the number of matching pairs is close to a `Poisson`
-with mean 253/365. The chance that nobody shares is then its mass at zero. The
+formula. Among 23 people there are $\binom{23}{2} = 253$ pairs, and each pair shares a
+birthday with probability $1/365$, so the number of matching pairs is close to a `Poisson`
+with mean $\lambda = 253/365$. The chance that nobody shares is then its mass at zero, $e^{-\lambda}$. The
 pairs are not quite independent, so this gives 0.500 where the exact answer is
 0.493; the code computes both for comparison. Birthdays are taken as uniform
 over 365 days, ignoring leap years.
@@ -113,8 +113,8 @@ The library has no conditioning, so the conditional probability is written out
 by hand from the probability mass of `Binomial(n=2, p=0.5)`, the number of boys
 in a two-child family. The answer depends on how you learned there is a boy.
 If you only know the family has at least one boy, both are boys with
-probability 1/3. If you know the older child is a boy, the younger is a boy
-with probability 1/2. Both answers are exact.
+probability $1/3$. If you know the older child is a boy, the younger is a boy
+with probability $1/2$. Both answers are exact.
 
 ```python
 import numpy as np
@@ -164,9 +164,9 @@ p_edge_bin = bin_.pdf(np.array([0]))[0]    # 1/1024: almost never.
 
 Reference: [Standard error, Wikipedia](https://en.wikipedia.org/wiki/Standard_error)
 
-The average of n independent measurements has 1/n of the variance of a single
-one, so only 1/√n of the spread: averaging 100 readings cuts the noise by 10,
-not by 100. A sum of `Normal` distributions is an exact
+The average of $n$ independent measurements has variance $\sigma^2/n$, so its
+spread is only $\sigma/\sqrt{n}$: averaging $n = 100$ readings cuts the noise by
+$\sqrt{100} = 10$, not by 100. A sum of `Normal` distributions is an exact
 `Normal`, so the spread of the average is exact. As with the Galton board, each
 reading must be its own instance; `sum` is fine here because `0 + Normal` stays
 a `Normal`.
@@ -209,7 +209,8 @@ Reference: [Central Limit Theorem, Wolfram MathWorld](https://mathworld.wolfram.
 
 Adding up many independent random numbers gives something close to a bell
 curve, whatever their own shape. The classic demonstration adds 12 uniform
-numbers on [0, 1] and subtracts 6, which has mean 0 and variance 1. `Beta(1, 1)`
+numbers on $[0, 1]$ and subtracts 6, which has mean 0 and variance
+$12 \cdot \tfrac{1}{12} = 1$. `Beta(1, 1)`
 is the uniform distribution. There is no closed form for a sum of `Beta`
 distributions, so the library samples it, and the answers are close to, not
 exactly, the standard normal's.
@@ -230,10 +231,10 @@ normal_upper = Normal(mean=0, var=1).quantile(0.975)  # ... as for a true Normal
 
 Reference: [Donsker's theorem, Wikipedia](https://en.wikipedia.org/wiki/Donsker%27s_theorem)
 
-Take n coin-flip steps of size ±1/√n in one unit of time. As n grows, the
+Take $n$ coin-flip steps of size $\pm 1/\sqrt{n}$ in one unit of time. As $n$ grows, the
 position at time 1 approaches a standard normal, which is where Brownian motion
-sits at time 1. The number of up-steps is a `Binomial`, so the position is
-`(2 * ups - n) / √n`. The up-steps variable appears once, so this avoids the
+sits at time 1. The number of up-steps is a `Binomial`, so with $U$ up-steps the position is
+$(2U - n)/\sqrt{n}$. The up-steps variable appears once, so this avoids the
 reused-variable limitation (#95). The arithmetic on it is sampled.
 
 ```python
@@ -302,10 +303,10 @@ Reference: [Volatility tax, Wikipedia](https://en.wikipedia.org/wiki/Volatility_
 
 A bet that gains 50% or loses 40% on a coin flip has a positive average return
 of 5% per round, yet over many rounds the typical player loses money. After 20
-rounds with K wins, wealth is `1.5**K * 0.6**(20 - K)`. Written that way, `K`
+rounds with $K$ wins, wealth is $1.5^K \cdot 0.6^{20 - K}$. Written that way, $K$
 appears twice and the library would draw it twice independently (#95), so it
-is rewritten as `0.6**20 * 2.5**K`, where `K` appears once. The mean is sampled
-from a long-tailed distribution, so it is only close to the exact 1.05²⁰.
+is rewritten as $0.6^{20} \cdot 2.5^K$, where $K$ appears once. The mean is sampled
+from a long-tailed distribution, so it is only close to the exact $1.05^{20} \approx 2.65$.
 
 ```python
 from distribution_algebra import Binomial, seed
@@ -328,8 +329,8 @@ reliable, but when the condition is rare most positives are false. Here the
 prevalence itself is uncertain, about 1%, so it is a `Beta`. The chance that a
 positive is real is usually written with the prevalence in two places, which
 would draw it twice independently (#95). Dividing through gives
-`1 / (1 + c * (1 / p - 1))` with `c` = false-positive rate / sensitivity,
-where the prevalence appears once. The result is sampled.
+$1 / \bigl(1 + c\,(1/p - 1)\bigr)$, with prevalence $p$ and
+$c = \text{false-positive rate} / \text{sensitivity}$, where $p$ appears once. The result is sampled.
 
 ```python
 from distribution_algebra import Beta, seed
@@ -392,7 +393,7 @@ p_value = 2 * if_fair.pdf(np.arange(heads, flips + 1)).sum()  # 0.057: not quite
 Reference: [Checking whether a coin is fair, Wikipedia](https://en.wikipedia.org/wiki/Checking_whether_a_coin_is_fair)
 
 Starting from a uniform prior on the coin's heads probability, `Beta(1, 1)`,
-seeing 60 heads and 40 tails gives the posterior `Beta(1 + 60, 1 + 40)`. The
+seeing 60 heads and 40 tails gives the posterior $\mathrm{Beta}(1 + 60,\ 1 + 40)$. The
 library does not do the Bayesian update itself, so that step is written by
 hand, but the summaries of the posterior, including its credible interval, are
 exact.
@@ -413,10 +414,11 @@ Reference: [Fair coin, Wikipedia](https://en.wikipedia.org/wiki/Fair_coin)
 
 Von Neumann's trick: flip the biased coin twice, call heads-tails "heads" and
 tails-heads "tails", and start again on two of a kind. The difference of the two
-flips, as two separate `Binomial(n=1, p)` instances, is +1, −1 or 0, and its
+flips, as two separate `Binomial(n=1, p)` instances, is $+1$, $-1$ or $0$, and its
 mean is 0, showing the two kept outcomes are equally likely (sampled). The
 library has no Geometric distribution yet (#80), so the number of tries is
-worked out from the chance a pair is kept, which is exact.
+worked out from the chance a pair is kept, $2p(1-p)$, which is exact:
+on average $2 / \bigl(2p(1-p)\bigr)$ flips per fair bit.
 
 ```python
 import numpy as np
@@ -435,13 +437,13 @@ flips_per_bit = 2 / p_keep  # 4.76 flips per fair bit, on average.
 
 ## Random walks
 
-### Position after n steps
+### Position after $n$ steps
 
 Reference: [1-Dimensional Random Walk, Wolfram MathWorld](https://mathworld.wolfram.com/1-DimensionalRandomWalk.html)
 
-A walker takes n steps of +1 or −1 with equal chance. With `ups` steps up, the
-position is `ups - (n - ups)`, which repeats `ups` (#95), so it is written as
-`2 * ups - n`. The library has no stopping times yet (#97), so questions such
+A walker takes $n$ steps of $+1$ or $-1$ with equal chance. With $U$ steps up,
+the position is $U - (n - U)$, which repeats $U$ (#95), so it is written as
+$2U - n$. The library has no stopping times yet (#97), so questions such
 as "when does the walker first reach +10?" are out of reach; the position at a
 fixed time is fine. The arithmetic is sampled.
 
@@ -458,11 +460,11 @@ var = position.var              # About 100 = n.
 low, high = position.ci(0.95)   # About -20 to 20.
 ```
 
-### √n spread
+### $\sqrt{n}$ spread
 
 Reference: [1-Dimensional Random Walk, Wolfram MathWorld](https://mathworld.wolfram.com/1-DimensionalRandomWalk.html)
 
-A random walk's typical distance from the start grows like √n, not n: four
+A random walk's typical distance from the start grows like $\sqrt{n}$, not $n$: four
 times as many steps only doubles the spread. The code builds the walk for
 several lengths, as in the previous example, and measures its sampled spread.
 
@@ -479,9 +481,10 @@ spread = {n: (2 * Binomial(n=n, p=0.5) - n).std for n in (100, 400, 1600)}
 Reference: [1-Dimensional Random Walk, Wolfram MathWorld](https://mathworld.wolfram.com/1-DimensionalRandomWalk.html)
 
 If each step goes up with probability 0.6, the walk drifts upward by
-0.2 per step, while its spread still grows only like √n. Over 100 steps the
-drift (20) is about twice the spread (√96 ≈ 9.8), so the walker almost always
-ends up ahead. The position is written with `ups` once, as before, and is
+$2p - 1 = 0.2$ per step, while its spread still grows only like $\sqrt{n}$.
+Over 100 steps the drift (20) is about twice the spread
+($\sqrt{4np(1-p)} = \sqrt{96} \approx 9.8$), so the walker almost always
+ends up ahead. The position is written with $U$ once, as before, and is
 sampled.
 
 ```python
@@ -496,13 +499,14 @@ var = position.var                 # About 96 = 4 * n * p * (1 - p).
 fifth_percentile = position.quantile(0.05)  # About 4: ahead 95% of the time.
 ```
 
-### Back at the start after n steps
+### Back at the start after $n$ steps
 
 Reference: [1-Dimensional Random Walk, Wolfram MathWorld](https://mathworld.wolfram.com/1-DimensionalRandomWalk.html)
 
-A symmetric walk is back at 0 after 2n steps exactly when n of them went up,
-so the chance is the `Binomial(2n, 1/2)` mass at n. It is exact, and for large n
-it is close to 1/√(πn), so returns get rarer, but only slowly. This is the
+A symmetric walk is back at 0 after $2n$ steps exactly when $n$ of them went
+up, so the chance is the $\mathrm{Binomial}(2n, 1/2)$ mass at $n$,
+$\binom{2n}{n} / 4^n$. It is exact, and for large $n$ it is close to
+$1/\sqrt{\pi n}$, so returns get rarer, but only slowly. This is the
 chance of being at the start at that moment; "ever returns" needs stopping
 times (#97).
 
@@ -526,10 +530,10 @@ Reference: [Random walk, Wikipedia](https://en.wikipedia.org/wiki/Random_walk)
 
 A walker on a grid steps diagonally, one unit left or right and one unit up or
 down at random, so the east-west and north-south positions are two independent
-1D walks. The squared distance from the start is `x * x + y * y`. Here `x * x`
+1D walks. The squared distance from the start is $D^2 = x^2 + y^2$, written `x * x + y * y`. Here `x * x`
 is a variable multiplied by itself, which the library does treat as `x ** 2`
 (only reuse inside a longer formula is a problem, #95). The mean squared
-distance is 2n, so the typical distance grows like √n. The result is sampled.
+distance is $E[D^2] = 2n$, so the typical distance grows like $\sqrt{2n}$. The result is sampled.
 
 ```python
 from distribution_algebra import Binomial, seed
@@ -550,7 +554,7 @@ rms_distance = mean_squared**0.5      # About 14 = √(2n).
 
 Reference: [Algorithms for calculating variance, Wikipedia](https://en.wikipedia.org/wiki/Algorithms_for_calculating_variance)
 
-The textbook variance formula E[X²] − E[X]² subtracts two huge, nearly equal
+The textbook variance formula $E[X^2] - E[X]^2$ subtracts two huge, nearly equal
 numbers when the mean is large and the spread small, and the floating-point
 rounding swamps the answer. For a sample around one billion with variance 1 it
 even comes out negative. The library's `var` on a sample uses numpy's two-pass
@@ -574,7 +578,7 @@ exact_var = reading.var                              # 1, exact.
 Reference: [Monte Carlo integration, Wikipedia](https://en.wikipedia.org/wiki/Monte_Carlo_integration)
 
 When there is no closed form, the library answers from a random sample, and a
-sampled answer is off by about σ/√N for a sample of size N. A named
+sampled answer is off by about $\sigma/\sqrt{N}$ for a sample of size $N$. A named
 distribution's summaries are exact, so we can measure that error directly:
 repeat the sampled mean many times and see how far it typically lands from the
 exact mean. It shrinks 10 times for every 100 times more samples. The library's

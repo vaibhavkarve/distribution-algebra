@@ -76,10 +76,11 @@ class Normal(UnivariateDistribution[np.float64]):
                 return super().__truediv__(other)
 
     def __rpow__(self, other: Any) -> Any:
-        """Return `other ** self`.
+        r"""Return `other ** self`.
 
-        For a positive base `c != 1`, `c ** Normal(μ, σ²)` is
-        `exp(Normal(μ log c, σ² log² c))`, which is a Lognormal distribution.
+        For a positive base $c \ne 1$, $c^{\mathcal{N}(\mu, \sigma^2)}$ is
+        $\exp\bigl(\mathcal{N}(\mu \log c,\ \sigma^2 \log^2 c)\bigr)$, which is a Lognormal
+        distribution.
         Other bases fall back to the vectorized computation.
         """
         match other:

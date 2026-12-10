@@ -32,7 +32,7 @@ class Binomial(UnivariateDistribution[np.int_]):
 
     @property
     def median(self) -> float:
-        """Exact median: the smallest k with P(X <= k) >= 1/2.
+        r"""Exact median: the smallest $k$ with $P(X \le k) \ge 1/2$.
 
         `round(n * p)` is not always a median, so we use scipy's exact value instead.
         """

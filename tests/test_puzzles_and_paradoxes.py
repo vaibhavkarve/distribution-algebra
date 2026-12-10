@@ -134,13 +134,13 @@ EXPECTED: dict[str, dict[str, tuple[float, float]]] = {
         "flips_per_bit": (1 / (0.3 * 0.7), EXACT),
     },
     # Random walks.
-    "Position after n steps": {
+    "Position after $n$ steps": {
         "mean": (0, 0.2),
         "var": (100, 2),
         "low": (-20, 2),
         "high": (20, 2),
     },
-    "√n spread": {
+    r"$\sqrt{n}$ spread": {
         "spread[100]": (10, 0.2),
         "spread[400]": (20, 0.4),
         "spread[1600]": (40, 0.8),
@@ -150,7 +150,7 @@ EXPECTED: dict[str, dict[str, tuple[float, float]]] = {
         "var": (96, 2),
         "fifth_percentile": (2 * stats.binom.ppf(0.05, 100, 0.6) - 100, EXACT),
     },
-    "Back at the start after n steps": {
+    "Back at the start after $n$ steps": {
         "p_back": (comb(100, 50) / 2**100, EXACT),
         "approx": (1 / sqrt(pi * 50), EXACT),
     },

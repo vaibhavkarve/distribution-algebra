@@ -28,18 +28,19 @@ class Poisson(UnivariateDistribution[np.int_]):
 
     @property
     def median(self) -> float:
-        """Exact median, computed from the inverse CDF.
+        r"""Exact median, computed from the inverse CDF.
 
-        The closed-form `floor(λ + 1/3 - 1/(50λ))` is only an approximation and goes
-        negative for small λ, so we use scipy's exact value instead.
+        The closed form $\lfloor \lambda + 1/3 - 1/(50\lambda) \rfloor$ is only an
+        approximation and goes negative for small $\lambda$, so we use scipy's exact value instead.
         """
         return float(scipy.stats.poisson.median(mu=self.lam))
 
     @property
     def mode(self) -> float:
-        """Mode of the distribution.
+        r"""Mode of the distribution.
 
-        For integer λ both λ and λ - 1 are modes; we return the larger one, λ.
+        For integer $\lambda$ both $\lambda$ and $\lambda - 1$ are modes; we return the larger
+        one, $\lambda$.
         """
         return floor(self.lam)
 
