@@ -142,19 +142,19 @@ its bin is the number of rightward bounces: a sum of 10 coin flips. Adding
 library returns the exact bin distribution, `Binomial(n=10, p=0.5)`. Two
 things to watch. Each peg must be its own instance, because adding a
 distribution to itself (`X + X`) means `2 * X`, not two independent bounces.
-And use `reduce` rather than `sum`: `sum` starts from the number 0, which drops
-the result to a sampled approximation.
+And give `sum` a starting value of `Binomial(n=0, p=0.5)`: by default it starts
+from the number 0, and `0 + Binomial` drops to a sampled approximation.
 
 ```python
-from functools import reduce
-from operator import add
-
 import numpy as np
 
 from distribution_algebra import Binomial
 
 rows = 10
-bin_ = reduce(add, (Binomial(n=1, p=0.5) for _ in range(rows)))  # One instance per peg.
+pegs = (Binomial(n=1, p=0.5) for _ in range(rows))  # One instance per peg.
+bin_ = sum(pegs, start=Binomial(n=0, p=0.5))         # Start from "no bounces yet".
+
+is_exact = bin_ == Binomial(n=rows, p=0.5)  # True: an exact Binomial, not a sample.
 
 p_middle_bin = bin_.pdf(np.array([5]))[0]  # 252/1024 = 0.246, exact.
 p_edge_bin = bin_.pdf(np.array([0]))[0]    # 1/1024: almost never.

@@ -72,6 +72,7 @@ EXPECTED: dict[str, dict[str, tuple[float, float]]] = {
     "Galton board": {
         "p_middle_bin": (comb(10, 5) / 2**10, EXACT),
         "p_edge_bin": (1 / 2**10, EXACT),
+        "is_exact": (1, 0),
     },
     "Square-root law": {
         "spread_one": (2, EXACT),
