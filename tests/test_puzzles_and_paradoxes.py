@@ -74,15 +74,6 @@ EXPECTED: dict[str, dict[str, tuple[float, float]]] = {
         "p_edge_bin": (1 / 2**10, EXACT),
         "is_exact": (1, 0),
     },
-    "Square-root law": {
-        "spread_one": (2, EXACT),
-        "spread_normal": (0.2, EXACT),
-        "spread_skewed": (0.2, 0.005),
-    },
-    "Merging Poisson streams": {
-        "rate": (5, EXACT),
-        "p_quiet_hour": (exp(-5), EXACT),
-    },
     "Central limit theorem": {
         "mean": (0, SAMPLED),
         "var": (1, 0.02),

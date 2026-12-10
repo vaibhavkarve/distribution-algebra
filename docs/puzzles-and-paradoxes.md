@@ -160,53 +160,6 @@ p_middle_bin = bin_.pdf(np.array([5]))[0]  # 252/1024 = 0.246, exact.
 p_edge_bin = bin_.pdf(np.array([0]))[0]    # 1/1024: almost never.
 ```
 
-### Square-root law
-
-Reference: [Standard error, Wikipedia](https://en.wikipedia.org/wiki/Standard_error)
-
-The average of $n$ independent measurements with spread $\sigma$ has variance
-$\sigma^2/n$, so its spread is only $\sigma/\sqrt{n}$: averaging $n = 100$ readings
-cuts the noise by $\sqrt{100} = 10$, not by 100. This holds for any distribution
-with a finite variance, not just the Normal. The code shows it twice. For
-`Normal` readings the library knows that a sum of Normals is Normal, so the
-answer is exact. For skewed `Lognormal` readings with the same mean and spread
-there is no closed form, so the library samples, and gets the same answer. As
-with the Galton board, each reading must be its own instance.
-
-```python
-from distribution_algebra import Lognormal, Normal, seed
-
-seed(0)
-n = 100
-normal_average = sum(Normal(mean=5, var=4) for _ in range(n)) / n       # Exact.
-skewed_average = sum(Lognormal(mean=5, var=4) for _ in range(n)) / n    # Sampled.
-
-spread_one = Normal(mean=5, var=4).var ** 0.5  # 2, for either kind of reading.
-spread_normal = normal_average.var ** 0.5      # 0.2: 10 times smaller, not 100.
-spread_skewed = skewed_average.var ** 0.5      # About 0.2 as well.
-```
-
-### Merging Poisson streams
-
-Reference: [Poisson point process, Wikipedia](https://en.wikipedia.org/wiki/Poisson_point_process)
-
-Two independent Poisson streams merge into one Poisson stream whose rate is
-the sum of the two. The library applies this rule directly: adding two
-`Poisson` distributions gives a `Poisson`, so everything below is exact.
-
-```python
-import numpy as np
-
-from distribution_algebra import Poisson
-
-line_a = Poisson(lam=2)  # Calls per hour on one line.
-line_b = Poisson(lam=3)  # Calls per hour on another.
-both = line_a + line_b   # Poisson(lam=5), exact.
-
-rate = both.mean                             # 5 calls per hour.
-p_quiet_hour = both.pdf(np.array([0]))[0]    # e^-5 = 0.0067.
-```
-
 ### Central limit theorem
 
 Reference: [Central Limit Theorem, Wolfram MathWorld](https://mathworld.wolfram.com/CentralLimitTheorem.html)
