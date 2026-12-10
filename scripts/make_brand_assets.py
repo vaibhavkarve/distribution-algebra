@@ -29,13 +29,30 @@ plt.rcParams.update(
 
 INK = "#1d2433"
 PAPER = "#fbfaf6"
-MUTED = "#8a8f9c"
-TEAL = "#2a9d8f"
-CORAL = "#e76f51"
-GOLD = "#e9b949"
-VIOLET = "#6c5ce7"
-BLUE = "#3a7bd5"
-ROSE = "#d6457a"
+# Secondary text: 5.9:1 on PAPER (WCAG AA for body text).
+MUTED = "#5b6170"
+HAIRLINE = "#e4e1d8"
+
+# One color per distribution family, drawn from the Okabe-Ito colorblind-safe
+# palette and darkened where needed so every curve has at least 3:1 contrast
+# on white (WCAG 1.4.11). Families that share a row stay distinguishable under
+# protan, deutan and tritan simulation, and every key also carries a text label,
+# so color is never the only cue.
+NORMAL = "#009e73"  # Bluish green.
+LOGNORMAL = "#d55e00"  # Vermillion.
+BINOMIAL = "#0072b2"  # Blue.
+BETA = "#b07a00"  # Dark yellow.
+POISSON = "#b04e8d"  # Reddish purple.
+SAMPLES = "#4b5563"  # Slate: no family, just a sample.
+
+# Operator and function keys carry white glyphs, so each has at least 5:1
+# contrast with white. The glyph itself, not the color, says which operator.
+OP_ADD = "#b8430b"
+OP_SUB = "#8a5a00"
+OP_MUL = "#6b3fa0"
+OP_DIV = "#005a8c"
+FN_CONSTANT = OP_SUB
+FN_SAME = OP_MUL
 
 
 def rounded(ax, x, y, w, h, r, **kw):
@@ -63,7 +80,7 @@ def curve(ax, x0, x1, y0, h, color, f, lo, hi, fill=0.22, lw=2.2, z=3, ref=None)
     ax.plot(xs, ys, color=color, lw=lw, solid_capstyle="round", zorder=z + 1)
 
 
-def bars(ax, x0, x1, y0, h, color, pmf, ks, fill=0.85, gap=0.28, z=3, ref=None):
+def bars(ax, x0, x1, y0, h, color, pmf, ks, fill=1.0, gap=0.28, z=3, ref=None):
     p = np.asarray(pmf(ks), dtype=float)
     p = p / (ref or p.max())
     n = len(ks)
@@ -85,7 +102,7 @@ def bars(ax, x0, x1, y0, h, color, pmf, ks, fill=0.85, gap=0.28, z=3, ref=None):
         )
 
 
-def hist(ax, x0, x1, y0, h, color, samples, nbins=28, fill=0.9, z=3):
+def hist(ax, x0, x1, y0, h, color, samples, nbins=28, fill=1.0, z=3):
     counts, _ = np.histogram(samples, bins=nbins)
     counts = counts / counts.max()
     w = (x1 - x0) / nbins
@@ -117,15 +134,48 @@ def canvas(w, h, bg=PAPER):
     return fig, ax
 
 
+# The logo's keys sit on the dark calculator body, so they use light tints with
+# ink glyphs instead: at least 6:1 against the body and against their glyphs.
+LOGO_KEYS = [
+    (r"$+$", "#f28c4e"),
+    (r"$-$", "#e9b44c"),
+    (r"$\times$", "#b9a2ef"),
+    (r"$\div$", "#6fbbef"),
+]
+LOGO_SCREEN = "#eef3ea"
+LOGO_CURVE = "#007a5a"  # NORMAL, darkened to 4.7:1 on the screen.
+
+
 def logo_c(ax, ox=0, oy=0, s=1.0):
     """Tiny calculator: screen with a bell curve and four operator keys."""
-    rounded(ax, ox + 60 * s, oy + 20 * s, 280 * s, 360 * s, 44 * s, fc=INK, ec="none", zorder=1)
+    # A light rim keeps the dark body visible on dark backgrounds too.
     rounded(
-        ax, ox + 88 * s, oy + 222 * s, 224 * s, 130 * s, 22 * s, fc="#eef3ea", ec="none", zorder=2
+        ax,
+        ox + 60 * s,
+        oy + 20 * s,
+        280 * s,
+        360 * s,
+        44 * s,
+        fc=INK,
+        ec="#aab1bf",  # 3:1+ on GitHub's dark background, quiet on light ones.
+        lw=2 * s,
+        zorder=1,
     )
-    bell(ax, ox + 104 * s, ox + 296 * s, oy + 240 * s, 92 * s, TEAL, sd=0.9, fill=0.25, lw=6 * s)
-    keys = [(r"$+$", CORAL), (r"$-$", GOLD), (r"$\times$", VIOLET), (r"$\div$", BLUE)]
-    for i, (g, c) in enumerate(keys):
+    rounded(
+        ax, ox + 88 * s, oy + 222 * s, 224 * s, 130 * s, 22 * s, fc=LOGO_SCREEN, ec="none", zorder=2
+    )
+    bell(
+        ax,
+        ox + 104 * s,
+        ox + 296 * s,
+        oy + 240 * s,
+        92 * s,
+        LOGO_CURVE,
+        sd=0.9,
+        fill=0.25,
+        lw=6 * s,
+    )
+    for i, (g, c) in enumerate(LOGO_KEYS):
         col, row = i % 2, i // 2
         x = ox + 88 * s + col * 120 * s
         y = oy + 124 * s - row * 92 * s
@@ -134,7 +184,7 @@ def logo_c(ax, ox=0, oy=0, s=1.0):
             x + 52 * s,
             y + 38 * s,
             g,
-            color="white",
+            color=INK,
             fontsize=40 * s,
             ha="center",
             va="center",
@@ -162,7 +212,7 @@ def banner(path: Path) -> None:
         va="baseline",
         ha="left",
     )
-    ax.plot([464, 1530], [140, 140], color="#e4e1d8", lw=1.4)
+    ax.plot([464, 1530], [140, 140], color=HAIRLINE, lw=1.4)
     eq = r"$X \sim \mathcal{N}(\mu_1, \sigma_1^2),\ \ Y \sim \mathcal{N}(\mu_2, \sigma_2^2)\ \ \Longrightarrow\ \ X + Y \sim \mathcal{N}(\mu_1 + \mu_2,\ \sigma_1^2 + \sigma_2^2)$"
     ax.text(464, 86, eq, fontsize=21, color=INK, alpha=0.75, va="baseline", ha="left")
     save(fig, path, dpi=100 if path.suffix == ".svg" else 200, facecolor=PAPER)
@@ -174,8 +224,8 @@ OP_R = 30
 
 
 def key(ax, x, y, color, draw, label):
-    rounded(ax, x, y - 8, KEY_W, KEY_H, 26, fc="#e4e1d8", ec="none", zorder=1)
-    rounded(ax, x, y, KEY_W, KEY_H, 26, fc="white", ec="#e4e1d8", lw=1.2, zorder=2)
+    rounded(ax, x, y - 8, KEY_W, KEY_H, 26, fc=HAIRLINE, ec="none", zorder=1)
+    rounded(ax, x, y, KEY_W, KEY_H, 26, fc="white", ec=HAIRLINE, lw=1.2, zorder=2)
     draw(ax, x + 22, x + KEY_W - 22, y + 46, KEY_H - 66, color)
     ax.text(
         x + KEY_W / 2, y + 24, label, ha="center", va="center", fontsize=17, color=INK, zorder=6
@@ -277,86 +327,91 @@ LABEL = {
 SUMS = [
     (
         "op",
-        (TEAL, _n(-1.2, 0.8), LABEL["N"]),
+        (NORMAL, _n(-1.2, 0.8), LABEL["N"]),
         r"$+$",
-        CORAL,
-        (TEAL, _n(1.6, 0.9), LABEL["N"]),
-        (TEAL, _n(0.4, 1.2), LABEL["N"]),
+        OP_ADD,
+        (NORMAL, _n(1.6, 0.9), LABEL["N"]),
+        (NORMAL, _n(0.4, 1.2), LABEL["N"]),
     ),
     (
         "op",
-        (TEAL, _n(1.2, 0.8), LABEL["N"]),
+        (NORMAL, _n(1.2, 0.8), LABEL["N"]),
         r"$-$",
-        GOLD,
-        (TEAL, _n(0.4, 0.9), LABEL["N"]),
-        (TEAL, _n(0.8, 1.2), LABEL["N"]),
+        OP_SUB,
+        (NORMAL, _n(0.4, 0.9), LABEL["N"]),
+        (NORMAL, _n(0.8, 1.2), LABEL["N"]),
     ),
     (
         "op",
-        (VIOLET, pois(2, PREF), LABEL["P"]),
+        (POISSON, pois(2, PREF), LABEL["P"]),
         r"$+$",
-        CORAL,
-        (VIOLET, pois(3, PREF), LABEL["P"]),
-        (VIOLET, pois(5, PREF), LABEL["P"]),
+        OP_ADD,
+        (POISSON, pois(3, PREF), LABEL["P"]),
+        (POISSON, pois(5, PREF), LABEL["P"]),
     ),
     (
         "op",
-        (BLUE, binom(5, 0.5, BREF), LABEL["B"]),
+        (BINOMIAL, binom(5, 0.5, BREF), LABEL["B"]),
         r"$+$",
-        CORAL,
-        (BLUE, binom(7, 0.5, BREF), LABEL["B"]),
-        (BLUE, binom(12, 0.5, BREF), LABEL["B"]),
+        OP_ADD,
+        (BINOMIAL, binom(7, 0.5, BREF), LABEL["B"]),
+        (BINOMIAL, binom(12, 0.5, BREF), LABEL["B"]),
     ),
 ]
 PRODUCTS = [
     (
         "op",
-        (CORAL, lognorm(0.5, LREF), LABEL["L"]),
+        (LOGNORMAL, lognorm(0.5, LREF), LABEL["L"]),
         r"$\times$",
-        VIOLET,
-        (CORAL, lognorm(0.4, LREF), LABEL["L"]),
-        (CORAL, lognorm(0.64, LREF), LABEL["L"]),
+        OP_MUL,
+        (LOGNORMAL, lognorm(0.4, LREF), LABEL["L"]),
+        (LOGNORMAL, lognorm(0.64, LREF), LABEL["L"]),
     ),
     (
         "op",
-        (CORAL, lognorm(0.5, LREF), LABEL["L"]),
+        (LOGNORMAL, lognorm(0.5, LREF), LABEL["L"]),
         r"$\div$",
-        BLUE,
-        (CORAL, lognorm(0.4, LREF), LABEL["L"]),
-        (CORAL, lognorm(0.64, LREF), LABEL["L"]),
+        OP_DIV,
+        (LOGNORMAL, lognorm(0.4, LREF), LABEL["L"]),
+        (LOGNORMAL, lognorm(0.64, LREF), LABEL["L"]),
     ),
 ]
 SAME = [
-    ("fn", r"$X\!+\!X$", (TEAL, _n(0, 0.8), r"$X$"), (TEAL, _n(0, 1.6), r"$2X$")),
-    ("fn", r"$X\!-\!X$", (TEAL, _n(0, 0.8), r"$X$"), (INK, point, r"$0$")),
+    ("fn", r"$X\!+\!X$", (NORMAL, _n(0, 0.8), r"$X$"), (NORMAL, _n(0, 1.6), r"$2X$")),
+    ("fn", r"$X\!-\!X$", (NORMAL, _n(0, 0.8), r"$X$"), (INK, point, r"$0$")),
 ]
 CONSTANT = [
-    ("fn", r"$aX\!+\!b$", (TEAL, _n(-1, 0.8), LABEL["N"]), (TEAL, _n(1.2, 1.3), LABEL["N"])),
-    ("fn", r"$c^{X}$", (TEAL, normal(), LABEL["N"]), (CORAL, lognorm(0.6), LABEL["L"])),
+    ("fn", r"$aX\!+\!b$", (NORMAL, _n(-1, 0.8), LABEL["N"]), (NORMAL, _n(1.2, 1.3), LABEL["N"])),
+    ("fn", r"$c^{X}$", (NORMAL, normal(), LABEL["N"]), (LOGNORMAL, lognorm(0.6), LABEL["L"])),
     (
         "fn",
         r"$cX$",
-        (CORAL, scaled_lognorm(0.5, 0.8), LABEL["L"]),
-        (CORAL, scaled_lognorm(0.5, 1.6), LABEL["L"]),
+        (LOGNORMAL, scaled_lognorm(0.5, 0.8), LABEL["L"]),
+        (LOGNORMAL, scaled_lognorm(0.5, 1.6), LABEL["L"]),
     ),
     (
         "fn",
         r"$c\,/X$",
-        (CORAL, scaled_lognorm(0.5, 1.4), LABEL["L"]),
-        (CORAL, scaled_lognorm(0.5, 0.7), LABEL["L"]),
+        (LOGNORMAL, scaled_lognorm(0.5, 1.4), LABEL["L"]),
+        (LOGNORMAL, scaled_lognorm(0.5, 0.7), LABEL["L"]),
     ),
-    ("fn", r"$X^{c}$", (CORAL, lognorm(0.4), LABEL["L"]), (CORAL, lognorm(0.8), LABEL["L"])),
-    ("fn", r"$1\!-\!X$", (GOLD, beta(2, 5), LABEL["G"]), (GOLD, beta(5, 2), LABEL["G"])),
-    ("fn", r"$0\cdot X$", (TEAL, normal(), r"$X$"), (INK, point, r"$0$")),
+    (
+        "fn",
+        r"$X^{c}$",
+        (LOGNORMAL, lognorm(0.4), LABEL["L"]),
+        (LOGNORMAL, lognorm(0.8), LABEL["L"]),
+    ),
+    ("fn", r"$1\!-\!X$", (BETA, beta(2, 5), LABEL["G"]), (BETA, beta(5, 2), LABEL["G"])),
+    ("fn", r"$0\cdot X$", (NORMAL, normal(), r"$X$"), (INK, point, r"$0$")),
 ]
 FALLBACK = [
     (
         "op",
-        (GOLD, beta(2, 5), LABEL["G"]),
+        (BETA, beta(2, 5), LABEL["G"]),
         r"$\times$",
-        VIOLET,
-        (VIOLET, pois(4), LABEL["P"]),
-        (ROSE, samples, r"$\mathrm{samples}$"),
+        OP_MUL,
+        (POISSON, pois(4), LABEL["P"]),
+        (SAMPLES, samples, r"$\mathrm{samples}$"),
     ),
 ]
 COLUMNS = [
@@ -381,7 +436,7 @@ def infographic(path: Path) -> None:
         y = H - 50
         for title, rows in col:
             ax.text(x, y - 34, title, ha="left", va="baseline", fontsize=19, color=MUTED)
-            ax.plot([x, x0 + colw - 60], [y - 50, y - 50], color="#e4e1d8", lw=1.2)
+            ax.plot([x, x0 + colw - 60], [y - 50, y - 50], color=HAIRLINE, lw=1.2)
             y -= head
             for row in rows:
                 ky = y - KEY_H - 10
@@ -393,7 +448,7 @@ def infographic(path: Path) -> None:
                 else:
                     _, text, rhs, res = row
                     has_constant = "a" in text or "c" in text
-                    fn_key(ax, x + KEY_W - 10, cy, text, GOLD if has_constant else VIOLET)
+                    fn_key(ax, x + KEY_W - 10, cy, text, FN_CONSTANT if has_constant else FN_SAME)
                 key(ax, x + KEY_W + 80, ky, *rhs)
                 ax.text(
                     x + 2 * KEY_W + 120,
@@ -406,7 +461,7 @@ def infographic(path: Path) -> None:
                 )
                 key(ax, x + 2 * KEY_W + 160, ky, *res)
                 y -= pitch
-    ax.plot([20 + colw, 20 + colw], [60, H - 60], color="#e4e1d8", lw=1.2)
+    ax.plot([20 + colw, 20 + colw], [60, H - 60], color=HAIRLINE, lw=1.2)
     save(fig, path, dpi=100 if path.suffix == ".svg" else 110, facecolor=PAPER)
 
 

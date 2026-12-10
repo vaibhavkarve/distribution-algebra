@@ -39,7 +39,7 @@ Q 87.12 41.04 87.12 67.968
 L 87.12 234.432 
 Q 87.12 261.36 114.048 261.36 
 z
-" clip-path="url(#p562288780a)" style="fill: #1d2433"/>
+" clip-path="url(#p562288780a)" style="fill: #1d2433; stroke: #aab1bf; stroke-width: 1.7; stroke-linejoin: miter"/>
    </g>
    <g id="patch_3">
     <path d="M 117.72 137.736 
@@ -65,7 +65,7 @@ Q 104.256 151.2 104.256 162.216
 L 104.256 186.696 
 Q 104.256 197.712 115.272 197.712 
 z
-" clip-path="url(#p562288780a)" style="fill: #e76f51"/>
+" clip-path="url(#p562288780a)" style="fill: #f28c4e"/>
    </g>
    <g id="patch_5">
     <path d="M 188.712 197.712 
@@ -78,7 +78,7 @@ Q 177.696 151.2 177.696 162.216
 L 177.696 186.696 
 Q 177.696 197.712 188.712 197.712 
 z
-" clip-path="url(#p562288780a)" style="fill: #e9b949"/>
+" clip-path="url(#p562288780a)" style="fill: #e9b44c"/>
    </g>
    <g id="patch_6">
     <path d="M 115.272 254.016 
@@ -91,7 +91,7 @@ Q 104.256 207.504 104.256 218.52
 L 104.256 243 
 Q 104.256 254.016 115.272 254.016 
 z
-" clip-path="url(#p562288780a)" style="fill: #6c5ce7"/>
+" clip-path="url(#p562288780a)" style="fill: #b9a2ef"/>
    </g>
    <g id="patch_7">
     <path d="M 188.712 254.016 
@@ -104,7 +104,7 @@ Q 177.696 207.504 177.696 218.52
 L 177.696 243 
 Q 177.696 254.016 188.712 254.016 
 z
-" clip-path="url(#p562288780a)" style="fill: #3a7bd5"/>
+" clip-path="url(#p562288780a)" style="fill: #6fbbef"/>
    </g>
    <g id="line2d_1">
     <path d="M 334.08 201.6 
@@ -113,7 +113,7 @@ L 1101.6 201.6
    </g>
    <g id="FillBetweenPolyCollection_1">
     <defs>
-     <path id="md2ec4f120e" d="M 114.048 -175.781244 
+     <path id="m31efd7b796" d="M 114.048 -175.781244 
 L 114.048 -175.68 
 L 114.44099 -175.68 
 L 114.83398 -175.68 
@@ -719,12 +719,12 @@ z
 "/>
     </defs>
     <g clip-path="url(#p562288780a)">
-     <use xlink:href="#md2ec4f120e" x="0" y="302.4" style="fill: #2a9d8f; fill-opacity: 0.25"/>
+     <use xlink:href="#m31efd7b796" x="0" y="302.4" style="fill: #007a5a; fill-opacity: 0.25"/>
     </g>
    </g>
    <g id="text_1">
     <!-- $+$ -->
-    <g style="fill: #ffffff" transform="translate(122.82 182.956) scale(0.34 -0.34)">
+    <g style="fill: #1d2433" transform="translate(122.82 182.956) scale(0.34 -0.34)">
      <defs>
       <path id="Cmr10-2b" d="M 481 1472 
 Q 428 1472 393 1512 
@@ -759,7 +759,7 @@ z
    </g>
    <g id="text_2">
     <!-- $-$ -->
-    <g style="fill: #ffffff" transform="translate(196.26 182.956) scale(0.34 -0.34)">
+    <g style="fill: #1d2433" transform="translate(196.26 182.956) scale(0.34 -0.34)">
      <defs>
       <path id="Cmsy10-a1" d="M 653 1472 
 Q 600 1472 565 1512 
@@ -780,7 +780,7 @@ z
    </g>
    <g id="text_3">
     <!-- $\times$ -->
-    <g style="fill: #ffffff" transform="translate(122.82 239.26) scale(0.34 -0.34)">
+    <g style="fill: #1d2433" transform="translate(122.82 239.26) scale(0.34 -0.34)">
      <defs>
       <path id="Cmsy10-a3" d="M 941 184 
 Q 941 234 972 275 
@@ -815,7 +815,7 @@ z
    </g>
    <g id="text_4">
     <!-- $\div$ -->
-    <g style="fill: #ffffff" transform="translate(196.26 239.26) scale(0.34 -0.34)">
+    <g style="fill: #1d2433" transform="translate(196.26 239.26) scale(0.34 -0.34)">
      <defs>
       <path id="Cmsy10-a5" d="M 2075 219 
 Q 2075 388 2195 514 
@@ -1369,7 +1369,7 @@ z
    </g>
    <g id="text_6">
     <!-- a calculator for random variables -->
-    <g style="fill: #8a8f9c" transform="translate(334.08 174.24) scale(0.27 -0.27)">
+    <g style="fill: #5b6170" transform="translate(334.08 174.24) scale(0.27 -0.27)">
      <defs>
       <path id="Cmr10-20" transform="scale(0.015625)"/>
       <path id="Cmr10-63" d="M 1594 -72 
@@ -2101,7 +2101,7 @@ L 222.906221 126.152632
 L 226.83612 126.45185 
 L 231.552 126.618756 
 L 231.552 126.618756 
-" clip-path="url(#p562288780a)" style="fill: none; stroke: #2a9d8f; stroke-width: 5.1; stroke-linecap: round"/>
+" clip-path="url(#p562288780a)" style="fill: none; stroke: #007a5a; stroke-width: 5.1; stroke-linecap: round"/>
    </g>
   </g>
  </g>
