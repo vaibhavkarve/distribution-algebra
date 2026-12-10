@@ -1,4 +1,4 @@
-# Worked examples
+# Puzzles and paradoxes
 
 Well-known probability problems, solved with `distribution-algebra`. Each one
 links to an authoritative write-up of the problem and its standard solution,
@@ -6,7 +6,7 @@ says how the library approaches it (and where it needs a helping hand), and
 gives a short code block you can paste into a Python session as is.
 
 Every code block on this page is run by the test suite
-(`tests/test_worked_examples.py`), which checks its answer against the known
+(`tests/test_puzzles_and_paradoxes.py`), which checks its answer against the known
 exact value.
 
 ## Classic puzzles
