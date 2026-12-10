@@ -61,7 +61,7 @@ markdown_extensions:
 nav:
     - Home: index.md
     - Use cases: use-cases.md
-    - Famous problems: famous-problems.md
+    - Worked examples: worked-examples.md
     - API Reference:
         - algebra: algebra.md
         - altair_plotting: altair_plotting.md

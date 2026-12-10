@@ -1,6 +1,6 @@
-"""Run every worked example on the Famous problems docs page and check its answers.
+"""Run every worked example on the Worked examples docs page and check its answers.
 
-Each `###` section of `docs/famous-problems.md` is one problem: a heading, a
+Each `###` section of `docs/worked-examples.md` is one problem: a heading, a
 reference link, a paragraph and one Python code block. These tests run each code
 block exactly as written on the page, in a fresh namespace, and compare the
 variables it defines against the known answers in `EXPECTED`.
@@ -18,7 +18,7 @@ import pytest
 
 from distribution_algebra.config import Config
 
-PAGE = Path(__file__).resolve().parent.parent / "docs" / "famous-problems.md"
+PAGE = Path(__file__).resolve().parent.parent / "docs" / "worked-examples.md"
 
 # Sampled answers use the library's default sample size, so allow a few
 # standard errors. Exact answers get a float tolerance.

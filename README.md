@@ -81,7 +81,7 @@ A few common shapes of problem:
 
 For worked examples of each, see [Use cases](https://vaibhavkarve.github.io/distribution-algebra/use-cases/).
 For classic probability puzzles solved with the library, see
-[Famous problems](https://vaibhavkarve.github.io/distribution-algebra/famous-problems/).
+[Worked examples](https://vaibhavkarve.github.io/distribution-algebra/worked-examples/).
 
 ## Features
 
