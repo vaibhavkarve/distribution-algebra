@@ -80,6 +80,8 @@ A few common shapes of problem:
   shape, mean and spread when you add, scale or multiply it, and plot the result.
 
 For worked examples of each, see [Use cases](https://vaibhavkarve.github.io/distribution-algebra/use-cases/).
+For classic probability puzzles solved with the library, see
+[Puzzles and paradoxes](https://vaibhavkarve.github.io/distribution-algebra/puzzles-and-paradoxes/).
 
 ## Features
 
