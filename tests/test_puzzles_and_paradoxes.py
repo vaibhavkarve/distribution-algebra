@@ -3,18 +3,20 @@
 Each `###` section of `docs/puzzles-and-paradoxes.md` is one problem: a heading, a
 reference link, a paragraph and one Python code block. These tests run each code
 block exactly as written on the page, in a fresh namespace, and compare the
-variables it defines against the known answers in `EXPECTED`.
+variables it defines against the known answers in `EXPECTED`. A key there is
+a Python expression evaluated in that namespace, such as `spread[100]`.
 
 To add a problem to the page, add its expected answers to `EXPECTED` too:
 `test_every_problem_is_checked` fails until you do.
 """
 
 import re
-from math import comb, exp, prod
+from math import comb, exp, pi, prod, sqrt, tan
 from pathlib import Path
 from typing import Any
 
 import pytest
+from scipy import integrate, stats
 
 from distribution_algebra.config import Config
 
@@ -25,7 +27,25 @@ PAGE = Path(__file__).resolve().parent.parent / "docs" / "puzzles-and-paradoxes.
 EXACT = 1e-9
 SAMPLED = 0.01
 
-# Problem heading -> {variable defined by the code block: (expected value, tolerance)}.
+
+
+def _lognormal_median(mean: float, var: float) -> float:
+    return mean / sqrt(1 + var / mean**2)
+
+
+def _lognormal_mean_of_reciprocal(mean: float, var: float) -> float:
+    return (1 + var / mean**2) / mean
+
+
+def _mean_ppv() -> float:
+    """E[1 / (1 + c (1/p - 1))] for p ~ Beta(2, 198), by numerical integration."""
+    c = 0.05 / 0.99
+    prior = stats.beta(2, 198)
+    value, _ = integrate.quad(lambda p: prior.pdf(p) / (1 + c * (1 / p - 1)), 0, 1)
+    return value
+
+
+# Problem heading -> {expression in the code block's namespace: (expected, tolerance)}.
 EXPECTED: dict[str, dict[str, tuple[float, float]]] = {
     "Monty Hall problem": {
         "p_stay": (1 / 3, EXACT),
@@ -47,6 +67,105 @@ EXPECTED: dict[str, dict[str, tuple[float, float]]] = {
     "Two-child paradox": {
         "p_two_given_at_least_one": (1 / 3, EXACT),
         "p_two_given_older_is_boy": (1 / 2, EXACT),
+    },
+    # Sums and limits.
+    "Galton board": {
+        "p_middle_bin": (comb(10, 5) / 2**10, EXACT),
+        "p_edge_bin": (1 / 2**10, EXACT),
+    },
+    "Square-root law": {
+        "spread_one": (2, EXACT),
+        "spread_average": (0.2, EXACT),
+    },
+    "Merging Poisson streams": {
+        "rate": (5, EXACT),
+        "p_quiet_hour": (exp(-5), EXACT),
+    },
+    "Central limit theorem": {
+        "mean": (0, SAMPLED),
+        "var": (1, 0.02),
+        "upper": (1.959964, 0.05),
+        "normal_upper": (1.959964, 1e-6),
+    },
+    "Brownian motion as the limit of small steps": {
+        "var": (1, 0.02),
+        "upper": (1.959964, 0.05),
+        "normal_upper": (1.959964, 1e-6),
+    },
+    # Surprising results.
+    "Fermi estimate": {
+        "typical": (
+            _lognormal_median(3e6, 1e6**2)
+            / 2
+            * _lognormal_median(0.05, 0.02**2)
+            / _lognormal_median(1000, 250**2),
+            1e-6,
+        ),
+        "average": (3e6 / 2 * 0.05 * _lognormal_mean_of_reciprocal(1000, 250**2), 1e-6),
+    },
+    "Jensen's inequality": {
+        "naive_hours": (1, EXACT),
+        "mean_hours": (60 * _lognormal_mean_of_reciprocal(60, 20**2), EXACT),
+    },
+    "Volatility drag": {
+        "average": (1.05**20, 0.15),  # Long-tailed, so a looser tolerance.
+        "typical": (0.9**10, EXACT),
+    },
+    "Base-rate fallacy with uncertain prevalence": {
+        "average": (_mean_ppv(), SAMPLED),
+    },
+    "Ratio of Normals is heavy-tailed": {
+        "upper_quartile": (tan(pi * 0.25), 0.05),  # Cauchy quantiles.
+        "upper_tail": (tan(pi * 0.45), 0.3),
+    },
+    # Coins.
+    "Is this coin fair?": {
+        "p_value": (2 * stats.binom.sf(59, 100, 0.5), EXACT),
+    },
+    "Estimating a coin's bias": {
+        "estimate": (61 / 102, EXACT),
+        "low": (stats.beta.ppf(0.025, 61, 41), EXACT),
+        "high": (stats.beta.ppf(0.975, 61, 41), EXACT),
+    },
+    "Fair coin from a biased coin": {
+        "bias_of_output": (0, SAMPLED),
+        "p_keep": (2 * 0.3 * 0.7, EXACT),
+        "flips_per_bit": (1 / (0.3 * 0.7), EXACT),
+    },
+    # Random walks.
+    "Position after n steps": {
+        "mean": (0, 0.2),
+        "var": (100, 2),
+        "low": (-20, 2),
+        "high": (20, 2),
+    },
+    "√n spread": {
+        "spread[100]": (10, 0.2),
+        "spread[400]": (20, 0.4),
+        "spread[1600]": (40, 0.8),
+    },
+    "Walk with drift": {
+        "mean": (20, 0.2),
+        "var": (96, 2),
+        "fifth_percentile": (2 * stats.binom.ppf(0.05, 100, 0.6) - 100, EXACT),
+    },
+    "Back at the start after n steps": {
+        "p_back": (comb(100, 50) / 2**100, EXACT),
+        "approx": (1 / sqrt(pi * 50), EXACT),
+    },
+    "Drunkard's walk in 2D": {
+        "mean_squared": (200, 4),
+        "rms_distance": (sqrt(200), 0.15),
+    },
+    # Numerical precision.
+    "Catastrophic cancellation": {
+        "library_var": (1, 0.02),
+        "exact_var": (1, EXACT),
+        "abs(naive_var - 1) > 10": (1, 0),  # The naive formula is far off.
+    },
+    "Sampling error vs the exact answer": {
+        "typical_error[100]": (0.1, 0.03),
+        "typical_error[10_000]": (0.01, 0.003),
     },
 }
 
@@ -91,6 +210,7 @@ def test_problem_code_gives_known_answer(heading: str, monkeypatch: pytest.Monke
     (code,) = _code_blocks(PROBLEMS[heading])
     namespace: dict[str, Any] = {}
     exec(compile(code, f"{PAGE.name}: {heading}", "exec"), namespace)  # noqa: S102
-    for name, (expected, tolerance) in EXPECTED[heading].items():
-        assert float(namespace[name]) == pytest.approx(expected, abs=tolerance), name
+    for expression, (expected, tolerance) in EXPECTED[heading].items():
+        value = float(eval(expression, namespace))  # noqa: S307
+        assert value == pytest.approx(expected, abs=tolerance), expression
 
