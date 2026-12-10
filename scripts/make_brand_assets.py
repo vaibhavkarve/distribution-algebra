@@ -13,6 +13,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
+from matplotlib import patheffects
 from matplotlib.patches import FancyBboxPatch
 from scipy import stats
 
@@ -61,7 +62,7 @@ def rounded(ax, x, y, w, h, r, **kw):
     return p
 
 
-def bell(ax, x0, x1, y0, h, color, mu=0.0, sd=1.0, fill=0.22, lw=2.2, span=3.2, z=3):
+def bell(ax, x0, x1, y0, h, color, mu=0.0, sd=1.0, fill=0.22, lw=3.0, span=3.2, z=3):
     t = np.linspace(-span, span, 300)
     y = np.exp(-0.5 * ((t - mu) / sd) ** 2)
     xs = x0 + (t + span) / (2 * span) * (x1 - x0)
@@ -70,7 +71,7 @@ def bell(ax, x0, x1, y0, h, color, mu=0.0, sd=1.0, fill=0.22, lw=2.2, span=3.2, 
     ax.plot(xs, ys, color=color, lw=lw, solid_capstyle="round", zorder=z + 1)
 
 
-def curve(ax, x0, x1, y0, h, color, f, lo, hi, fill=0.22, lw=2.2, z=3, ref=None):
+def curve(ax, x0, x1, y0, h, color, f, lo, hi, fill=0.22, lw=3.0, z=3, ref=None):
     t = np.linspace(lo, hi, 400)
     y = f(t)
     y = y / (ref or np.nanmax(y))
@@ -120,6 +121,44 @@ def save(fig, path, **kw):
         kw["metadata"] = {"Date": None}
     fig.savefig(path, **kw)
     plt.close(fig)
+
+
+def label(ax, x, y, text, color, size, weight=0.8, **kw):
+    """Text with a thin outline in its own color, to thicken Computer Modern's
+    hairline strokes so small labels stay legible."""
+    kw.setdefault("ha", "center")
+    kw.setdefault("va", "center")
+    return ax.text(
+        x,
+        y,
+        text,
+        fontsize=size,
+        color=color,
+        path_effects=[patheffects.withStroke(linewidth=weight, foreground=color)],
+        **kw,
+    )
+
+
+def glyph(ax, cx, cy, kind, r, color, lw, z=3):
+    """Draw an operator as solid strokes (bolder than any font's glyph)."""
+    style = dict(color=color, lw=lw, solid_capstyle="round", zorder=z)
+    if kind in ("+", "-", "/"):
+        ax.plot([cx - r, cx + r], [cy, cy], **style)
+    if kind == "+":
+        ax.plot([cx, cx], [cy - r, cy + r], **style)
+    if kind == "*":
+        d = r * 0.75
+        ax.plot([cx - d, cx + d], [cy - d, cy + d], **style)
+        ax.plot([cx - d, cx + d], [cy + d, cy - d], **style)
+    if kind == "/":
+        for dy in (-0.62 * r, 0.62 * r):
+            ax.add_patch(plt.Circle((cx, cy + dy), r * 0.17, fc=color, ec="none", zorder=z))
+    if kind == "=":
+        for dy in (-0.3 * r, 0.3 * r):
+            ax.plot([cx - r, cx + r], [cy + dy, cy + dy], **style)
+
+
+GLYPH_KIND = {r"$+$": "+", r"$-$": "-", r"$\times$": "*", r"$\div$": "/"}
 
 
 def canvas(w, h, bg=PAPER):
@@ -180,16 +219,7 @@ def logo_c(ax, ox=0, oy=0, s=1.0):
         x = ox + 88 * s + col * 120 * s
         y = oy + 124 * s - row * 92 * s
         rounded(ax, x, y, 104 * s, 76 * s, 18 * s, fc=c, ec="none", zorder=2)
-        ax.text(
-            x + 52 * s,
-            y + 38 * s,
-            g,
-            color=INK,
-            fontsize=40 * s,
-            ha="center",
-            va="center",
-            zorder=3,
-        )
+        glyph(ax, x + 52 * s, y + 38 * s, GLYPH_KIND[g], 17 * s, INK, 5.5 * s)
 
 
 def logo(path: Path) -> None:
@@ -202,19 +232,13 @@ def banner(path: Path) -> None:
     W, H = 1600, 420
     fig, ax = canvas(W / 100, H / 100)
     logo_c(ax, 70, 40, 0.85)
-    ax.text(460, 250, "distribution-algebra", fontsize=60, color=INK, va="baseline", ha="left")
-    ax.text(
-        464,
-        178,
-        "a calculator for random variables",
-        fontsize=27,
-        color=MUTED,
-        va="baseline",
-        ha="left",
+    label(ax, 460, 250, "distribution-algebra", INK, 60, 1.2, va="baseline", ha="left")
+    label(
+        ax, 464, 178, "a calculator for random variables", MUTED, 28, 0.8, va="baseline", ha="left"
     )
     ax.plot([464, 1530], [140, 140], color=HAIRLINE, lw=1.4)
     eq = r"$X \sim \mathcal{N}(\mu_1, \sigma_1^2),\ \ Y \sim \mathcal{N}(\mu_2, \sigma_2^2)\ \ \Longrightarrow\ \ X + Y \sim \mathcal{N}(\mu_1 + \mu_2,\ \sigma_1^2 + \sigma_2^2)$"
-    ax.text(464, 86, eq, fontsize=21, color=INK, alpha=0.75, va="baseline", ha="left")
+    label(ax, 464, 86, eq, INK, 21, 0.5, va="baseline", ha="left")
     save(fig, path, dpi=100 if path.suffix == ".svg" else 200, facecolor=PAPER)
 
 
@@ -223,27 +247,16 @@ KEY_W, KEY_H = 190, 150
 OP_R = 30
 
 
-def key(ax, x, y, color, draw, label):
+def key(ax, x, y, color, draw, text):
     rounded(ax, x, y - 8, KEY_W, KEY_H, 26, fc=HAIRLINE, ec="none", zorder=1)
     rounded(ax, x, y, KEY_W, KEY_H, 26, fc="white", ec=HAIRLINE, lw=1.2, zorder=2)
     draw(ax, x + 22, x + KEY_W - 22, y + 46, KEY_H - 66, color)
-    ax.text(
-        x + KEY_W / 2, y + 24, label, ha="center", va="center", fontsize=17, color=INK, zorder=6
-    )
+    label(ax, x + KEY_W / 2, y + 24, text, INK, 20, 0.8, zorder=6)
 
 
-def op(ax, x, y, glyph, color):
+def op(ax, x, y, symbol, color):
     ax.add_patch(plt.Circle((x, y), OP_R, fc=color, ec="none", zorder=2))
-    ax.text(
-        x,
-        y - 1,
-        glyph,
-        ha="center",
-        va="center",
-        fontsize=26,
-        color="white",
-        zorder=3,
-    )
+    glyph(ax, x, y, GLYPH_KIND[symbol], 13, "white", 3.6)
 
 
 def normal(mu=0, sd=1, ref=None, lo=-4, hi=4):
@@ -306,7 +319,7 @@ def scaled_lognorm(s_, scale):
 def fn_key(ax, cx, cy, text, color, w=124):
     """A calculator function key (such as `cX` or `1 - X`), shown as a pill."""
     rounded(ax, cx - w / 2, cy - 28, w, 56, 28, fc=color, ec="none", zorder=2)
-    ax.text(cx, cy - 1, text, ha="center", va="center", fontsize=19, color="white", zorder=3)
+    label(ax, cx, cy - 1, text, "white", 22, 1.0, zorder=3)
 
 
 def _n(mu, sd):
@@ -435,30 +448,22 @@ def infographic(path: Path) -> None:
         x = x0 + 60
         y = H - 50
         for title, rows in col:
-            ax.text(x, y - 34, title, ha="left", va="baseline", fontsize=19, color=MUTED)
+            label(ax, x, y - 34, title, INK, 22, 0.7, ha="left", va="baseline")
             ax.plot([x, x0 + colw - 60], [y - 50, y - 50], color=HAIRLINE, lw=1.2)
             y -= head
             for row in rows:
                 ky = y - KEY_H - 10
                 cy = ky + KEY_H / 2
                 if row[0] == "op":
-                    _, lhs, glyph, glyph_color, rhs, res = row
+                    _, lhs, symbol, symbol_color, rhs, res = row
                     key(ax, x, ky, *lhs)
-                    op(ax, x + KEY_W + 40, cy, glyph, glyph_color)
+                    op(ax, x + KEY_W + 40, cy, symbol, symbol_color)
                 else:
                     _, text, rhs, res = row
                     has_constant = "a" in text or "c" in text
                     fn_key(ax, x + KEY_W - 10, cy, text, FN_CONSTANT if has_constant else FN_SAME)
                 key(ax, x + KEY_W + 80, ky, *rhs)
-                ax.text(
-                    x + 2 * KEY_W + 120,
-                    cy,
-                    r"$=$",
-                    ha="center",
-                    va="center",
-                    fontsize=34,
-                    color=INK,
-                )
+                glyph(ax, x + 2 * KEY_W + 120, cy, "=", 16, INK, 3.6)
                 key(ax, x + 2 * KEY_W + 160, ky, *res)
                 y -= pitch
     ax.plot([20 + colw, 20 + colw], [60, H - 60], color=HAIRLINE, lw=1.2)
