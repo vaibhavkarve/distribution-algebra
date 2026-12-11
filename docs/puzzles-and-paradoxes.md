@@ -26,11 +26,22 @@ $2/3$, so it moves slightly with the seed.
 from distribution_algebra import Binomial, seed
 
 seed(0)
-first_pick_right = Binomial(n=1, p=1 / 3)  # 1 if your first door hides the car.
-switch_wins = 1 - first_pick_right         # The host's reveal makes this exact.
 
+# The game: a car hides behind one of 3 doors. You pick a door, the host (who
+# knows where the car is) opens one of the other two to show it's empty, and
+# you may switch to the last closed door.
+
+# Your first pick is right with probability 1/3: 1 if it hides the car, else 0.
+first_pick_right = Binomial(n=1, p=1 / 3)
+
+# The host never reveals the car, so if your first pick was wrong, the car is
+# behind the one door left and switching wins. Switching wins exactly when
+# your first pick was wrong: 1 - first_pick_right.
+switch_wins = 1 - first_pick_right
+
+# The mean of a 0/1 variable is the probability that it is 1.
 p_stay = first_pick_right.mean  # 1/3, exact.
-p_switch = switch_wins.mean     # About 0.667, sampled.
+p_switch = switch_wins.mean     # About 0.667, sampled: switching doubles your chances.
 ```
 
 ### de Méré's dice bets
@@ -48,11 +59,21 @@ import numpy as np
 
 from distribution_algebra import Binomial
 
-sixes = Binomial(n=4, p=1 / 6)          # Sixes in 4 rolls of one die.
-double_sixes = Binomial(n=24, p=1 / 36)  # Double sixes in 24 rolls of two dice.
+# Bet 1: at least one six in 4 rolls of one die. Each roll is a six with
+# probability 1/6, so the number of sixes in 4 rolls is a Binomial.
+sixes = Binomial(n=4, p=1 / 6)
 
+# Bet 2: at least one double six in 24 rolls of two dice. A double six has
+# probability 1/36 per roll.
+double_sixes = Binomial(n=24, p=1 / 36)
+
+# "At least one" is the total probability of 1, 2, ... successes: add up the
+# probability mass over those counts. Both answers are exact.
 p_first_bet = sixes.pdf(np.arange(1, 5)).sum()           # 0.5177: a winning bet.
 p_second_bet = double_sixes.pdf(np.arange(1, 25)).sum()  # 0.4914: a losing bet.
+
+# De Méré reasoned that 4 * 1/6 = 24 * 1/36 = 2/3, so the bets were equal. That
+# is the expected number of successes, not the chance of at least one.
 ```
 
 ### Problem of points
@@ -70,10 +91,19 @@ import numpy as np
 
 from distribution_algebra import Binomial
 
+# A fair game is stopped early. Player A needs 2 more wins, player B needs 3.
 needs_a, needs_b = 2, 3
-rounds_left = needs_a + needs_b - 1  # 4 rounds always settle the match.
+
+# Fermat's trick: imagine playing on for needs_a + needs_b - 1 = 4 more rounds.
+# That is always enough to decide the match, and playing extra rounds after
+# it is decided doesn't change who won.
+rounds_left = needs_a + needs_b - 1
+
+# Over those 4 imagined rounds, A's number of wins is a Binomial.
 wins_a = Binomial(n=rounds_left, p=0.5)
 
+# A takes the match if they win at least 2 of the 4 rounds. A fair split of the
+# stakes gives each player their chance of winning. Both answers are exact.
 share_a = wins_a.pdf(np.arange(needs_a, rounds_left + 1)).sum()  # 11/16 = 0.6875.
 share_b = 1 - share_a                                            # 5/16 = 0.3125.
 ```
@@ -98,10 +128,18 @@ import numpy as np
 from distribution_algebra import Poisson
 
 people = 23
+
+# There are comb(23, 2) = 253 pairs of people, and each pair shares a birthday
+# with probability 1/365. Many unlikely events, each rare: the number of
+# matching pairs is close to a Poisson with mean 253/365.
 matching_pairs = Poisson(lam=comb(people, 2) / 365)
 
+# Nobody shares a birthday when there are zero matching pairs.
 p_no_match = matching_pairs.pdf(np.array([0]))[0]  # 0.4999, approximate.
 p_match = 1 - p_no_match                           # 0.5001: better than even.
+
+# For comparison, the exact answer: the chance that all 23 birthdays differ is
+# 365/365 * 364/365 * ... * 343/365.
 p_match_exact = 1 - prod((365 - i) / 365 for i in range(people))  # 0.5073.
 ```
 
@@ -121,12 +159,19 @@ import numpy as np
 
 from distribution_algebra import Binomial
 
+# A family has two children, each a boy or a girl with equal chance. The
+# number of boys is a Binomial.
 boys = Binomial(n=2, p=0.5)
 p_none, p_one, p_two = boys.pdf(np.arange(3))  # 1/4, 1/2, 1/4.
 
+# Reading 1: you learn the family has at least one boy. That rules out "no
+# boys", so among the remaining cases, two boys has probability
+# P(two) / (P(one) + P(two)).
 p_two_given_at_least_one = p_two / (p_one + p_two)  # 1/3.
 
-younger_is_boy = Binomial(n=1, p=0.5)  # Once the older is known to be a boy.
+# Reading 2: you learn the older child is a boy. Now only the younger child is
+# unknown, and it is a fair coin.
+younger_is_boy = Binomial(n=1, p=0.5)
 p_two_given_older_is_boy = younger_is_boy.mean  # 1/2.
 ```
 
@@ -148,11 +193,19 @@ exactly, the standard normal's.
 from distribution_algebra import Beta, Normal, seed
 
 seed(0)
-total = sum(Beta(alpha=1, beta=1) for _ in range(12)) - 6  # 12 uniforms, centred.
 
-mean = total.mean                # About 0.
-var = total.var                  # About 1.
-upper = total.quantile(0.975)    # About 1.96 ...
+# Beta(1, 1) is the uniform distribution on [0, 1]: flat, nothing like a bell
+# curve. It has mean 1/2 and variance 1/12.
+# Add 12 independent ones (a separate instance each) and subtract 6. The result
+# has mean 12 * 1/2 - 6 = 0 and variance 12 * 1/12 = 1.
+total = sum(Beta(alpha=1, beta=1) for _ in range(12)) - 6  # Sampled.
+
+mean = total.mean  # About 0.
+var = total.var    # About 1.
+
+# The CLT says the shape is close to a standard Normal too, not just the mean
+# and variance. Compare a tail quantile: 97.5% of a standard Normal lies below 1.96.
+upper = total.quantile(0.975)                         # About 1.96 ...
 normal_upper = Normal(mean=0, var=1).quantile(0.975)  # ... as for a true Normal.
 ```
 
@@ -170,12 +223,23 @@ reused-variable limitation (#95). The arithmetic on it is sampled.
 from distribution_algebra import Binomial, Normal, seed
 
 seed(0)
-n = 10_000
-ups = Binomial(n=n, p=0.5)
-position = (2 * ups - n) / n**0.5  # n steps of size ±1/√n.
 
-var = position.var                     # About 1.
-upper = position.quantile(0.975)       # About 1.96 ...
+# Split one unit of time into n tiny steps. Each step moves up or down by
+# 1/sqrt(n) with equal chance, so each step has variance 1/n and the n steps
+# together have variance 1.
+n = 10_000
+
+# Only the number of up-steps matters for where the walker ends up.
+ups = Binomial(n=n, p=0.5)
+
+# Position = (ups - downs) / sqrt(n) = (2 * ups - n) / sqrt(n). Written with
+# `ups` once, so the library doesn't draw it twice (#95).
+position = (2 * ups - n) / n**0.5  # Sampled.
+
+# Brownian motion at time 1 is a standard Normal. As n grows, the walk's
+# position matches it, in variance and in shape.
+var = position.var                                    # About 1.
+upper = position.quantile(0.975)                      # About 1.96 ...
 normal_upper = Normal(mean=0, var=1).quantile(0.975)  # ... as for Brownian motion.
 ```
 
@@ -195,16 +259,21 @@ the uncertainties multiply, and so does the long right tail.
 ```python
 from distribution_algebra import Lognormal
 
-people = Lognormal(mean=3e6, var=1e6**2)            # People in Chicago.
-piano_share = Lognormal(mean=0.05, var=0.02**2)     # Households with a piano.
-tunings_per_tuner = Lognormal(mean=1000, var=250**2)  # Tunings per tuner per year.
+# Fermi's question: how many piano tuners work in Chicago? Each rough guess
+# becomes a Lognormal: positive, with a typical value and a spread.
+people = Lognormal(mean=3e6, var=1e6**2)              # People in Chicago.
+piano_share = Lognormal(mean=0.05, var=0.02**2)       # Households with a piano.
+tunings_per_tuner = Lognormal(mean=1000, var=250**2)  # Per tuner per year.
 
-# Two people per household, each piano tuned once a year.
-tuners = people / 2 * piano_share / tunings_per_tuner  # An exact Lognormal.
+# Pianos = people / 2 (two people per household) * piano share. Each piano is
+# tuned once a year, so tuners needed = pianos / tunings per tuner. Products and
+# quotients of Lognormals are Lognormal, so the answer is exact.
+tuners = people / 2 * piano_share / tunings_per_tuner
 
-typical = tuners.median        # About 68 tuners.
-average = tuners.mean          # About 80: pulled up by the long tail.
-low, high = tuners.ci(0.9)     # About 27 to 171.
+# The answer is a range, not one number.
+typical = tuners.median     # About 68 tuners.
+average = tuners.mean       # About 80: the long right tail pulls the mean up.
+low, high = tuners.ci(0.9)  # About 27 to 171: a 90% range.
 ```
 
 ### Jensen's inequality
@@ -226,10 +295,18 @@ from distribution_algebra import Lognormal, seed
 from distribution_algebra.beta4 import Beta4
 
 seed(0)
-skewed_speed = Lognormal(mean=60, var=20**2)                    # km/h, averaging 60.
-bounded_speed = Beta4(alpha=2, beta=2, minimum=30, maximum=90)  # km/h, averaging 60.
 
-naive_hours = 60 / skewed_speed.mean       # 1.0 hour: plugging in the average speed.
+# A 60 km trip. The speed varies from day to day but averages 60 km/h.
+# Two different speed distributions with the same average:
+skewed_speed = Lognormal(mean=60, var=20**2)                    # Long right tail.
+bounded_speed = Beta4(alpha=2, beta=2, minimum=30, maximum=90)  # Symmetric.
+
+# The tempting answer: plug the average speed into time = distance / speed.
+naive_hours = 60 / skewed_speed.mean  # 1.0 hour.
+
+# The right answer: average the trip time over all days. A slow day adds more
+# time than a fast day saves, so the average trip takes longer than an hour.
+# 60 / Lognormal is again a Lognormal, so the first answer is exact.
 skewed_hours = (60 / skewed_speed).mean    # 1.11 hours, exact.
 bounded_hours = (60 / bounded_speed).mean  # About 1.06 hours, sampled.
 ```
@@ -305,14 +382,25 @@ $c = \text{false-positive rate} / \text{sensitivity}$, where $p$ appears once. T
 from distribution_algebra import Beta, seed
 
 seed(0)
-prevalence = Beta(alpha=2, beta=198)  # About 1%, give or take.
+
+# A test for a rare condition. The prevalence p (the share of people who have
+# it) is only roughly known, about 1%, so it is a Beta distribution.
+prevalence = Beta(alpha=2, beta=198)
+
+# The test catches 99% of real cases, and wrongly flags 5% of healthy people.
 sensitivity, false_positive_rate = 0.99, 0.05
 
+# Bayes' rule: P(real | positive) = sensitivity * p / (sensitivity * p + fpr * (1 - p)).
+# That writes p three times, which the library would draw independently (#95).
+# Dividing top and bottom by sensitivity * p gives the same value with p once:
+# 1 / (1 + c * (1/p - 1)), where c = fpr / sensitivity.
 c = false_positive_rate / sensitivity
-p_real = 1 / (1 + c * (1 / prevalence - 1))  # Chance a positive result is real.
+p_real = 1 / (1 + c * (1 / prevalence - 1))  # Sampled.
 
-average = p_real.mean     # About 0.16: most positives are false.
-low, high = p_real.ci()   # About 0.02 to 0.36.
+# A 99%-sensitive test, yet a positive result is usually a false alarm, and
+# the uncertainty about prevalence makes the answer itself uncertain.
+average = p_real.mean    # About 0.16.
+low, high = p_real.ci()  # About 0.02 to 0.36: a 95% range.
 ```
 
 ### Ratio of Normals is heavy-tailed
@@ -329,10 +417,16 @@ reliable, so they are what we compare with the exact Cauchy values. The sampled
 from distribution_algebra import Normal, seed
 
 seed(0)
-ratio = Normal(mean=0, var=1) / Normal(mean=0, var=1)  # Two separate instances.
 
+# Divide one standard Normal by another, independent one (two separate
+# instances). The result is a Cauchy distribution: whenever the denominator
+# lands near 0, the ratio is huge, so the tails are very heavy.
+ratio = Normal(mean=0, var=1) / Normal(mean=0, var=1)  # Sampled.
+
+# A Cauchy has no mean or variance, so `ratio.mean` would be meaningless and
+# change wildly with the seed. Quantiles are well defined, so compare those.
 upper_quartile = ratio.quantile(0.75)  # About 1, as for a Cauchy.
-upper_tail = ratio.quantile(0.95)      # About 6.3: a Normal would give 1.6.
+upper_tail = ratio.quantile(0.95)      # About 6.3: a standard Normal would give 1.6.
 ```
 
 ### Back at the start after $n$ steps
@@ -353,11 +447,18 @@ import numpy as np
 
 from distribution_algebra import Binomial
 
+# A walker takes 2n steps, each +1 or -1 with equal chance.
 n = 50
+
+# The walker is back at 0 exactly when n of the 2n steps went up, so we need
+# the number of up-steps to be exactly n.
 ups = Binomial(n=2 * n, p=0.5)
 
 p_back = ups.pdf(np.array([n]))[0]  # 0.0796, exact.
-approx = 1 / (pi * n) ** 0.5        # 0.0798.
+
+# For large n this is close to 1 / sqrt(pi * n): returns get rarer as the walk
+# gets longer, but only slowly.
+approx = 1 / (pi * n) ** 0.5  # 0.0798.
 ```
 
 ### Drunkard's walk in 2D
@@ -378,13 +479,25 @@ $n$ steps walked. The result is sampled.
 from distribution_algebra import Binomial, seed
 
 seed(0)
+
+# A walker on a grid takes n diagonal steps: each step moves 1 east or west
+# and 1 north or south, at random. So the two coordinates are two independent
+# 1D walks of n steps.
 n = 100
-x = 2 * Binomial(n=n, p=0.5) - n  # East-west position.
-y = 2 * Binomial(n=n, p=0.5) - n  # North-south position.
+
+# A 1D walk with `ups` steps up out of n ends at ups - (n - ups) = 2 * ups - n.
+# Each coordinate gets its own Binomial, so they are independent.
+x = 2 * Binomial(n=n, p=0.5) - n  # East-west position. Sampled.
+y = 2 * Binomial(n=n, p=0.5) - n  # North-south position. Sampled.
+
+# Squared distance from the start. `x * x` is a variable times itself, which
+# the library treats as x**2 (it does not draw x twice).
 squared_distance = x * x + y * y
 
+# Each coordinate has variance n, so the mean squared distance is 2n, and the
+# typical distance is only sqrt(2n): about 14 after 100 steps, not 100.
 mean_squared = squared_distance.mean  # About 200 = 2n.
-rms_distance = mean_squared**0.5      # About 14 = √(2n).
+rms_distance = mean_squared**0.5      # About 14 = sqrt(2n).
 ```
 
 ### Catastrophic cancellation
@@ -402,12 +515,22 @@ sampling at all.
 from distribution_algebra import Normal, seed
 
 seed(0)
-reading = Normal(mean=1e9, var=1)
-sample = reading.to_vectorized()
 
-naive_var = (sample * sample).mean - sample.mean**2  # Wrong: about -256.
-library_var = sample.var                             # About 1.
-exact_var = reading.var                              # 1, exact.
+# Readings around one billion, varying by about 1. The true variance is 1.
+reading = Normal(mean=1e9, var=1)
+sample = reading.to_vectorized()  # 100,000 sampled readings.
+
+# The textbook formula Var = E[X^2] - E[X]^2 subtracts two numbers near 1e18
+# that agree in almost every digit. A float only keeps about 16 digits, so the
+# rounding error in each (about 100) swamps the true answer of 1.
+naive_var = (sample * sample).mean - sample.mean**2  # About -256: negative!
+
+# The library's sample variance subtracts the mean first, then squares (two
+# passes), so it never forms the huge numbers.
+library_var = sample.var  # About 1.
+
+# A named distribution's variance comes from its parameters, with no sampling.
+exact_var = reading.var  # 1, exact.
 ```
 
 ## Coins
@@ -426,10 +549,19 @@ import numpy as np
 
 from distribution_algebra import Binomial
 
+# A coin lands heads 60 times in 100 flips. Is it fair?
 flips, heads = 100, 60
+
+# Suppose it is fair. Then the number of heads is Binomial(100, 0.5).
 if_fair = Binomial(n=flips, p=0.5)
 
-p_value = 2 * if_fair.pdf(np.arange(heads, flips + 1)).sum()  # 0.057: not quite 5%.
+# The p-value is the chance a fair coin gives a result at least this far from
+# 50, in either direction: 60 or more heads, or 40 or fewer. The two tails are
+# equal by symmetry, so it is twice the upper tail.
+p_value = 2 * if_fair.pdf(np.arange(heads, flips + 1)).sum()  # 0.057, exact.
+
+# 0.057 is just above the usual 0.05 cutoff: 60 heads in 100 is suspicious,
+# but not conclusive.
 ```
 
 ### Fair coin from a biased coin
@@ -450,11 +582,23 @@ import numpy as np
 from distribution_algebra import Binomial, seed
 
 seed(0)
-p = 0.3  # Heads probability of the biased coin.
-first, second = Binomial(n=1, p=p), Binomial(n=1, p=p)
-diff = first - second  # +1 heads-tails, -1 tails-heads, 0 start again.
 
-bias_of_output = diff.mean  # About 0: the output coin is fair.
-p_keep = Binomial(n=2, p=p).pdf(np.array([1]))[0]  # 2p(1-p) = 0.42, exact.
-flips_per_bit = 2 / p_keep  # 4.76 flips per fair bit, on average.
+# A biased coin lands heads with probability 0.3. Von Neumann's trick: flip it
+# twice. Heads-tails means "heads", tails-heads means "tails", and a matching
+# pair means flip twice again.
+p = 0.3
+
+# Two separate flips, each 1 for heads and 0 for tails.
+first, second = Binomial(n=1, p=p), Binomial(n=1, p=p)
+
+# Their difference is +1 for heads-tails, -1 for tails-heads, and 0 for a
+# matching pair. Both mixed pairs have probability p * (1 - p), so +1 and -1
+# are equally likely and the difference averages 0.
+diff = first - second
+bias_of_output = diff.mean  # About 0, sampled: the output coin is fair.
+
+# The price: a pair is kept only with probability 2p(1 - p), the chance of
+# exactly one head in two flips. Each try costs 2 flips.
+p_keep = Binomial(n=2, p=p).pdf(np.array([1]))[0]  # 0.42, exact.
+flips_per_bit = 2 / p_keep                         # 4.76 flips per fair bit.
 ```
