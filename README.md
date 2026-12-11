@@ -55,7 +55,7 @@ z.mean, z.quantile(0.95)
 
 <p align="center">
   <img src="https://github.com/vaibhavkarve/distribution-algebra/raw/main/docs/assets/algebra.png"
-       alt="Every exact rule: Normal plus or minus Normal is Normal; Poisson plus Poisson is Poisson; Binomial plus Binomial with the same p is Binomial; Lognormal times or divided by Lognormal is Lognormal; aX+b of a Normal is Normal; c to the power of a Normal is Lognormal; cX, c/X and X to the c of a Lognormal are Lognormal; 1 minus a Beta is a Beta; 0 times anything is 0; X+X is 2X and X-X is 0 for the same variable; anything else becomes Monte Carlo samples"
+       alt="Every exact rule: Normal plus or minus Normal is Normal; Poisson plus Poisson is Poisson; Binomial plus Binomial with the same p is Binomial; Gamma plus Gamma with the same scale is Gamma; Lognormal times or divided by Lognormal is Lognormal; aX+b of a Normal is Normal; c to the power of a Normal is Lognormal; cX, c/X and X to the c of a Lognormal are Lognormal; cX of a Gamma is Gamma; 1 minus a Beta is a Beta; 0 times anything is 0; X+X is 2X and X-X is 0 for the same variable; anything else becomes Monte Carlo samples"
        width="760">
 </p>
 
@@ -101,13 +101,14 @@ For classic probability puzzles solved with the library, see
 
 ## Features
 
-- **Distributions:** `Normal`, `Lognormal`, `Beta`, `Poisson` and `Binomial` (and a
+- **Distributions:** `Normal`, `Lognormal`, `Gamma`, `Beta`, `Poisson` and `Binomial` (and a
   four-parameter `Beta4` in `distribution_algebra.beta4`), as well as user-defined univariate distributions and sample-based `Vectorized`
   distributions.
 - **Exact algebra where it exists:**
   - Normal ± Normal is Normal, and so is any affine transform `a * X + b`.
   - Poisson + Poisson is Poisson.
   - Binomial + Binomial with the same success probability `p` is Binomial.
+  - Gamma + Gamma with the same scale is Gamma, and so is `c * Gamma` for `c > 0`.
   - Lognormal × Lognormal and Lognormal ÷ Lognormal are Lognormal, as are
     `Lognormal ** c` and `c ** Normal`.
 - **Monte Carlo everywhere else:** any other combination becomes a `Vectorized`

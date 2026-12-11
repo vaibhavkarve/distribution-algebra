@@ -46,6 +46,7 @@ LOGNORMAL = "#d55e00"  # Vermillion.
 BINOMIAL = "#0072b2"  # Blue.
 BETA = "#b07a00"  # Dark yellow.
 POISSON = "#b04e8d"  # Reddish purple.
+GAMMA = "#2c7fb8"  # Sky blue, darkened.
 SAMPLES = "#4b5563"  # Slate: no family, just a sample.
 
 # Operator and function keys carry white glyphs, so each has at least 5:1
@@ -291,6 +292,12 @@ def beta(a_, b_):
     )
 
 
+def gamma(k, theta, ref=None):
+    return lambda ax, a, b, y, h, c: curve(
+        ax, a, b, y, h, c, lambda t: stats.gamma.pdf(t, k, scale=theta), 0.001, 9, ref=ref
+    )
+
+
 def samples(ax, a, b, y, h, c):
     s = stats.beta.rvs(2, 5, size=40000, random_state=rng) * stats.poisson.rvs(
         4, size=40000, random_state=rng
@@ -301,6 +308,7 @@ def samples(ax, a, b, y, h, c):
 NREF = stats.norm.pdf(0, 0, 0.8)
 PREF = stats.poisson.pmf(1, 2)
 BREF = stats.binom.pmf(2, 5, 0.5)
+GREF = stats.gamma.pdf(0.8, 2, scale=0.8)
 LREF = stats.lognorm.pdf(np.linspace(0.01, 3, 2000), 0.4).max()
 
 
@@ -334,6 +342,7 @@ LABEL = {
     "P": r"$\mathrm{Pois}$",
     "B": r"$\mathrm{Bin}$",
     "G": r"$\mathrm{Beta}$",
+    "Ga": r"$\mathrm{Gamma}$",
 }
 
 # Rows are ("op", left key, operator, operator color, right key, result key) for
@@ -371,6 +380,14 @@ SUMS = [
         OP_ADD,
         (BINOMIAL, binom(7, 0.5, BREF), LABEL["B"]),
         (BINOMIAL, binom(12, 0.5, BREF), LABEL["B"]),
+    ),
+    (
+        "op",
+        (GAMMA, gamma(2, 0.8, GREF), LABEL["Ga"]),
+        r"$+$",
+        OP_ADD,
+        (GAMMA, gamma(3, 0.8, GREF), LABEL["Ga"]),
+        (GAMMA, gamma(5, 0.8, GREF), LABEL["Ga"]),
     ),
 ]
 PRODUCTS = [
@@ -415,6 +432,12 @@ CONSTANT = [
         r"$X^{c}$",
         (LOGNORMAL, lognorm(0.4), LABEL["L"]),
         (LOGNORMAL, lognorm(0.8), LABEL["L"]),
+    ),
+    (
+        "fn",
+        r"$cX$",
+        (GAMMA, gamma(2, 0.8), LABEL["Ga"]),
+        (GAMMA, gamma(2, 1.6, GREF), LABEL["Ga"]),
     ),
     ("fn", r"$1\!-\!X$", (BETA, beta(2, 5), LABEL["G"]), (BETA, beta(5, 2), LABEL["G"])),
     ("fn", r"$0\cdot X$", (NORMAL, normal(), r"$X$"), (INK, point, r"$0$")),

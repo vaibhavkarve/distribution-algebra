@@ -72,6 +72,7 @@ nav:
         - binomial: binomial.md
         - config: config.md
         - distribution: distribution.md
+        - gamma: gamma.md
         - lognormal: lognormal.md
         - normal: normal.md
         - plotting: plotting.md

@@ -15,6 +15,7 @@ from distribution_algebra.beta4 import Beta4
 from distribution_algebra.binomial import Binomial
 from distribution_algebra.config import Config
 from distribution_algebra.distribution import VectorizedDistribution
+from distribution_algebra.gamma import Gamma
 from distribution_algebra.lognormal import Lognormal
 from distribution_algebra.normal import Normal
 from distribution_algebra.poisson import Poisson
@@ -36,6 +37,7 @@ def close_figures() -> Iterator[None]:
         Lognormal(mean=2.0, var=1.0),
         Beta(alpha=2.0, beta=3.0),
         Beta4(alpha=2.0, beta=3.0, minimum=-1.0, maximum=2.0),
+        Gamma(shape=2.0, scale=1.5),
         Poisson(lam=4.0),
         Binomial(n=10, p=0.4),
     ],
