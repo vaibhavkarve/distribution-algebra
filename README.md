@@ -18,7 +18,23 @@
   <a href="https://github.com/astral-sh/ty"><img src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ty/main/assets/badge/v0.json" alt="Checked with ty"></a>
   <a href="https://github.com/astral-sh/ruff"><img src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json" alt="Linted with Ruff"></a>
   <a href="https://github.com/astral-sh/uv"><img src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/uv/main/assets/badge/v0.json" alt="Managed with uv"></a>
+  <a href="https://0rwx.com/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://0rwx.com/static/AI-W-dark.svg"><img src="https://0rwx.com/static/AI-W-light.svg" height="20" alt="AI:W, AI collaboration"></picture></a>
 </p>
+
+<div align="center">
+<table>
+  <tr>
+    <td align="center" width="96">
+      <a href="https://0rwx.com/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://0rwx.com/static/AI-W-dark.svg"><img src="https://0rwx.com/static/AI-W-light.svg" width="80" alt="AI:W, AI collaboration"></picture></a>
+    </td>
+    <td>
+      <b>Written by AI, directed and reviewed by a human.</b><br>
+      Every feature and idea in this library is chosen and shaped by a person.<br>
+      AI writes the code, and a person reviews every line before it is merged.
+    </td>
+  </tr>
+</table>
+</div>
 
 **distribution-algebra is a calculator for random variables.** Write uncertain
 quantities as probability distributions, then add, subtract, multiply, divide
