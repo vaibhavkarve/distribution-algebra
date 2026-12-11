@@ -112,9 +112,9 @@ class Lognormal(UnivariateDistribution[np.float64]):
                 return super().__truediv__(other)
 
     def __rtruediv__(self, other: Any) -> Any:
-        """Return `other / self`.
+        r"""Return `other / self`.
 
-        For a positive number `c`, `c / Lognormal` is `exp(log c - Normal(μ, σ²))`,
+        For a positive number $c$, `c / Lognormal` is $\exp\bigl(\log c - \mathcal{N}(\mu, \sigma^2)\bigr)$,
         which is again Lognormal. Other values fall back to the vectorized computation.
         """
         match other:

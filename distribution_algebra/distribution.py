@@ -421,13 +421,13 @@ _BINARY_OPERATORS: tuple[str, ...] = (
 
 
 def point_mass(value: int) -> VectorizedDistribution[np.int_]:
-    """Return a degenerate distribution that always takes the given integer value.
+    r"""Return a degenerate distribution that always takes the given integer value.
 
     Used when an operation collapses a named distribution to a constant, such as
     `Normal(...) * 0` or `Lognormal(...) ** 0`, whose result has zero variance and
     so cannot be expressed as the named distribution itself.
 
-    A point mass is discrete (`P(X = value) = 1`; it has a probability mass function
+    A point mass is discrete ($P(X = \text{value}) = 1$; it has a probability mass function
     but no density), so the result has `is_continuous=False`. Discrete
     distributions store integer samples, so `value` must be an integer.
 
@@ -577,9 +577,9 @@ class UnivariateDistribution(Algebra, Generic[T_in]):
         return float(self.to_vectorized().quantile(q))
 
     def quantile(self, q: float) -> np.float64:
-        """Return the `q`-th quantile of the distribution.
+        r"""Return the `q`-th quantile of the distribution.
 
-        This is the smallest value `x` with `P(X <= x) >= q`, computed exactly
+        This is the smallest value $x$ with $P(X \le x) \ge q$, computed exactly
         (no sampling) for every named distribution in this library. Results are
         clipped to `support`, so `quantile(0)` and `quantile(1)` are the support
         ends rather than infinities.
