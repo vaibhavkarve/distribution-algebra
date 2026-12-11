@@ -6,6 +6,7 @@ which the dev dependency group installs. Text is set in Computer Modern
 everywhere.
 """
 
+import re
 from pathlib import Path
 
 import matplotlib
@@ -14,7 +15,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib import patheffects
-from matplotlib.patches import FancyBboxPatch
+from matplotlib.patches import FancyBboxPatch, PathPatch
+from matplotlib.path import Path as MplPath
 from scipy import stats
 
 plt.rcParams.update(
@@ -470,6 +472,44 @@ def infographic(path: Path) -> None:
     save(fig, path, dpi=100 if path.suffix == ".svg" else 110, facecolor=PAPER)
 
 
+# The AI:W mark from https://0rwx.com/ (CC0), copied from its SVG. Its letters
+# use only M, L and Z commands, in a 1000 x 1000 box with y pointing down.
+AI_W_LETTERS = (
+    "M239.1 415.6L214.53 523.6L263.85 523.6L239.1 415.6Z"
+    "M207.29 367.88L271.1 367.88L342.33 631.78L290.19 631.78L273.92 566.56"
+    "L204.11 566.56L188.2 631.78L136.05 631.78L207.29 367.88Z"
+    "M377.01 413.84L377.01 367.88L534.14 367.88L534.14 413.84L481.65 413.84"
+    "L481.65 585.83L534.14 585.83L534.14 631.78L377.01 631.78L377.01 585.83"
+    "L429.5 585.83L429.5 413.84L377.01 413.84Z"
+    "M568.88 406.05L627.74 406.05L627.74 470.57L568.88 470.57L568.88 406.05"
+    "Z"
+    "M568.88 529.08L627.74 529.08L627.74 593.95L568.88 593.95L568.88 529.08"
+    "Z"
+    "M640.74 367.88L686.34 367.88L705.25 561.61L728.05 436.29L771.36 436.29"
+    "L797.87 561.61L812.72 367.88L858.68 367.88L828.28 631.78L779.67 631.78"
+    "L749.62 493.2L721.51 631.78L673.26 631.78L640.74 367.88Z"
+)
+
+
+def ai_w(path: Path) -> None:
+    """The AI:W mark on a paper disc, so one image reads on light and dark pages."""
+    fig, ax = canvas(10, 10)
+    fig.patch.set_alpha(0)
+    ax.add_patch(plt.Circle((500, 500), 500, fc=PAPER, ec="none"))
+    ax.add_patch(plt.Circle((500, 500), 452.3, fc="none", ec=INK, lw=48.7 * 0.72))
+    verts, codes = [], []
+    for cmd, nums in re.findall(r"([MLZ])([^MLZ]*)", AI_W_LETTERS):
+        if cmd == "Z":
+            verts.append(verts[-1])
+            codes.append(MplPath.CLOSEPOLY)
+            continue
+        xy = [float(v) for v in nums.split()]
+        verts.append((xy[0], 1000 - xy[1]))
+        codes.append(MplPath.MOVETO if cmd == "M" else MplPath.LINETO)
+    ax.add_patch(PathPatch(MplPath(verts, codes), fc=INK, ec="none"))
+    save(fig, path, dpi=100 if path.suffix == ".svg" else 32, transparent=True)
+
+
 if __name__ == "__main__":
     out = Path(__file__).resolve().parent.parent / "docs" / "assets"
     out.mkdir(parents=True, exist_ok=True)
@@ -477,3 +517,4 @@ if __name__ == "__main__":
         logo(out / f"logo.{ext}")
         banner(out / f"banner.{ext}")
         infographic(out / f"algebra.{ext}")
+        ai_w(out / f"ai-w.{ext}")
