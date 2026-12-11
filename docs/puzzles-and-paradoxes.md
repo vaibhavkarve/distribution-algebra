@@ -212,7 +212,8 @@ low, high = tuners.ci(0.9)     # About 27 to 171.
 Reference: [Jensen's inequality, Wikipedia](https://en.wikipedia.org/wiki/Jensen%27s_inequality)
 
 For a 60 km trip at an uncertain speed that averages 60 km/h, the average trip
-takes longer than an hour, because time is a convex function of speed: slow
+takes longer than an hour, because time is a convex function of speed
+($\text{time} \propto 1/\text{speed}$): slow
 days cost more than fast days save. This holds whatever the distribution of the
 speed, as long as it varies at all and stays positive. Below, the speed is
 first a skewed `Lognormal` and then a symmetric `Beta4` between 30 and 90 km/h,
