@@ -26,6 +26,7 @@ from distribution_algebra.beta4 import Beta4
 from distribution_algebra.binomial import Binomial
 from distribution_algebra.config import Config
 from distribution_algebra.distribution import UnivariateDistribution, VectorizedDistribution
+from distribution_algebra.gamma import Gamma
 from distribution_algebra.lognormal import Lognormal
 from distribution_algebra.normal import Normal
 from distribution_algebra.poisson import Poisson
@@ -61,10 +62,12 @@ CASES: dict[str, tuple[Any, Any]] = {
         Beta4(alpha=2.5, beta=4.0, minimum=-1.0, maximum=3.0),
         scipy.stats.beta(a=2.5, b=4.0, loc=-1.0, scale=4.0),
     ),
+    "Gamma": (Gamma(shape=2.5, scale=1.5), scipy.stats.gamma(a=2.5, scale=1.5)),
+    "Gamma (shape < 1)": (Gamma(shape=0.6, scale=2.0), scipy.stats.gamma(a=0.6, scale=2.0)),
     "Poisson": (Poisson(lam=3.7), scipy.stats.poisson(mu=3.7)),
     "Binomial": (Binomial(n=12, p=0.3), scipy.stats.binom(n=12, p=0.3)),
 }
-CONTINUOUS = ["Normal", "Lognormal", "Beta", "Beta4"]
+CONTINUOUS = ["Normal", "Lognormal", "Beta", "Beta4", "Gamma", "Gamma (shape < 1)"]
 DISCRETE = ["Poisson", "Binomial"]
 
 
@@ -141,6 +144,8 @@ L: Any = Lognormal(mean=2.0, var=1.5)
 M: Any = Lognormal(mean=0.5, var=0.1)
 B: Any = Beta(alpha=2.5, beta=4.0)
 B2: Any = Beta(alpha=2.5, beta=4.0)  # Same law as B, but an independent variable.
+G: Any = Gamma(shape=2.5, scale=1.5)
+H: Any = Gamma(shape=0.6, scale=1.5)  # Same scale as G.
 P: Any = Poisson(lam=3.7)
 Q: Any = Poisson(lam=1.2)
 BIN1: Any = Binomial(n=12, p=0.3)
@@ -175,6 +180,12 @@ RULES: list[Any] = [
     pytest.param(lambda: 2.5 / L, lambda: 2.5 / _d(L), id="c/Lognormal"),
     # Beta
     pytest.param(lambda: 1 - B, lambda: 1 - _d(B), id="1-Beta"),
+    # Gamma
+    pytest.param(lambda: G + H, lambda: _d(G) + _d(H), id="Gamma+Gamma"),
+    pytest.param(lambda: G * 2.5, lambda: _d(G) * 2.5, id="Gamma*c"),
+    pytest.param(lambda: 2.5 * G, lambda: 2.5 * _d(G), id="c*Gamma"),
+    pytest.param(lambda: G / 4.0, lambda: _d(G) / 4.0, id="Gamma/c"),
+    pytest.param(lambda: G + G, lambda: 2 * _d(G), id="Gamma+itself"),
     # Discrete
     pytest.param(lambda: P + Q, lambda: _d(P) + _d(Q), id="Poisson+Poisson"),
     pytest.param(lambda: BIN1 + BIN2, lambda: _d(BIN1) + _d(BIN2), id="Binomial+Binomial"),
