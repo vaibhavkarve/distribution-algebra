@@ -238,12 +238,19 @@ bounded_hours = (60 / bounded_speed).mean  # About 1.06 hours, sampled.
 
 Reference: [Volatility tax, Wikipedia](https://en.wikipedia.org/wiki/Volatility_tax)
 
-A bet that gains 50% or loses 40% on a coin flip has a positive average return
-of 5% per round, yet over many rounds the typical player loses money. After 20
-rounds with $K$ wins, wealth is $1.5^K \cdot 0.6^{20 - K}$. Written that way, $K$
-appears twice and the library would draw it twice independently (#95), so it
-is rewritten as $0.6^{20} \cdot 2.5^K$, where $K$ appears once. The mean is sampled
-from a long-tailed distribution, so it is only close to the exact $1.05^{20} \approx 2.65$.
+A bet that gains 50% or loses 40% on a coin flip has an arithmetic mean return
+of $+5\%$ per round, but wealth compounds, so what matters over many rounds is
+the geometric mean growth factor, $\sqrt{1.5 \times 0.6} \approx 0.949$, a loss of
+about $5.1\%$ per round. The gap is the volatility drag, roughly $\sigma^2/2$: the
+return's standard deviation is $\sigma = 0.45$, and
+$0.05 - 0.45^2/2 \approx -0.051$. It shows up as a gap between the mean and the
+median of wealth. The mean grows at the arithmetic rate, carried by a few lucky
+players. The median player wins half the rounds and shrinks at the geometric
+rate. After 20 rounds with $K$ wins, wealth is $1.5^K \cdot 0.6^{20 - K}$.
+Written that way, $K$ appears twice and the library would draw it twice
+independently (#95), so it is rewritten as $0.6^{20} \cdot 2.5^K$, where $K$
+appears once. The mean is sampled from a long-tailed distribution, so it is only
+close to the exact $1.05^{20} \approx 2.65$.
 
 ```python
 from distribution_algebra import Binomial, seed
@@ -253,8 +260,9 @@ rounds = 20
 wins = Binomial(n=rounds, p=0.5)
 wealth = 0.6**rounds * 2.5**wins  # Same as 1.5**wins * 0.6**(rounds - wins).
 
-average = wealth.mean    # About 2.65 = 1.05**20: the average player gains.
+average = wealth.mean    # About 2.65 = 1.05**20: grows at the arithmetic +5%.
 typical = wealth.median  # 0.35 = 0.9**10: the typical player loses 65%.
+typical_growth = typical ** (1 / rounds)  # 0.949 per round: the geometric mean.
 ```
 
 ### Base-rate fallacy with uncertain prevalence
