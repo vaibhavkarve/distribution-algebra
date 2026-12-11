@@ -132,34 +132,6 @@ p_two_given_older_is_boy = younger_is_boy.mean  # 1/2.
 
 ## Sums and limits
 
-### Galton board
-
-Reference: [Galton Board, Wolfram MathWorld](https://mathworld.wolfram.com/GaltonBoard.html)
-
-A ball falling through 10 rows of pegs bounces left or right at each one, so
-its bin is the number of rightward bounces: a sum of 10 coin flips. Adding
-`Binomial` distributions with the same `p` gives a `Binomial` again, so the
-library returns the exact bin distribution, `Binomial(n=10, p=0.5)`. Two
-things to watch. Each peg must be its own instance, because adding a
-distribution to itself (`X + X`) means `2 * X`, not two independent bounces.
-And give `sum` a starting value of `Binomial(n=0, p=0.5)`: by default it starts
-from the number 0, and `0 + Binomial` drops to a sampled approximation.
-
-```python
-import numpy as np
-
-from distribution_algebra import Binomial
-
-rows = 10
-pegs = (Binomial(n=1, p=0.5) for _ in range(rows))  # One instance per peg.
-bin_ = sum(pegs, start=Binomial(n=0, p=0.5))         # Start from "no bounces yet".
-
-is_exact = bin_ == Binomial(n=rows, p=0.5)  # True: an exact Binomial, not a sample.
-
-p_middle_bin = bin_.pdf(np.array([5]))[0]  # 252/1024 = 0.246, exact.
-p_edge_bin = bin_.pdf(np.array([0]))[0]    # 1/1024: almost never.
-```
-
 ### Central limit theorem
 
 Reference: [Central Limit Theorem, Wolfram MathWorld](https://mathworld.wolfram.com/CentralLimitTheorem.html)
@@ -323,139 +295,6 @@ upper_quartile = ratio.quantile(0.75)  # About 1, as for a Cauchy.
 upper_tail = ratio.quantile(0.95)      # About 6.3: a Normal would give 1.6.
 ```
 
-## Coins
-
-### Is this coin fair?
-
-Reference: [Checking whether a coin is fair, Wikipedia](https://en.wikipedia.org/wiki/Checking_whether_a_coin_is_fair)
-
-A coin lands heads 60 times in 100 flips. If it were fair, the number of heads
-would be `Binomial(n=100, p=0.5)`, and the two-sided p-value is the chance of a
-result at least as far from 50 as this one, in either direction. Both tails are
-equal by symmetry, so it is twice the upper tail. The answer is exact.
-
-```python
-import numpy as np
-
-from distribution_algebra import Binomial
-
-flips, heads = 100, 60
-if_fair = Binomial(n=flips, p=0.5)
-
-p_value = 2 * if_fair.pdf(np.arange(heads, flips + 1)).sum()  # 0.057: not quite 5%.
-```
-
-### Estimating a coin's bias
-
-Reference: [Checking whether a coin is fair, Wikipedia](https://en.wikipedia.org/wiki/Checking_whether_a_coin_is_fair)
-
-Starting from a uniform prior on the coin's heads probability, `Beta(1, 1)`,
-seeing 60 heads and 40 tails gives the posterior $\mathrm{Beta}(1 + 60,\ 1 + 40)$. The
-library does not do the Bayesian update itself, so that step is written by
-hand, but the summaries of the posterior, including its credible interval, are
-exact.
-
-```python
-from distribution_algebra import Beta
-
-heads, tails = 60, 40
-bias = Beta(alpha=1 + heads, beta=1 + tails)  # Posterior after a uniform prior.
-
-estimate = bias.mean      # 61/102 = 0.598.
-low, high = bias.ci()     # About 0.50 to 0.69: 0.5 is just inside.
-```
-
-### Fair coin from a biased coin
-
-Reference: [Fair coin, Wikipedia](https://en.wikipedia.org/wiki/Fair_coin)
-
-Von Neumann's trick: flip the biased coin twice, call heads-tails "heads" and
-tails-heads "tails", and start again on two of a kind. The difference of the two
-flips, as two separate `Binomial(n=1, p)` instances, is $+1$, $-1$ or $0$, and its
-mean is 0, showing the two kept outcomes are equally likely (sampled). The
-library has no Geometric distribution yet (#80), so the number of tries is
-worked out from the chance a pair is kept, $2p(1-p)$, which is exact:
-on average $2 / \bigl(2p(1-p)\bigr)$ flips per fair bit.
-
-```python
-import numpy as np
-
-from distribution_algebra import Binomial, seed
-
-seed(0)
-p = 0.3  # Heads probability of the biased coin.
-first, second = Binomial(n=1, p=p), Binomial(n=1, p=p)
-diff = first - second  # +1 heads-tails, -1 tails-heads, 0 start again.
-
-bias_of_output = diff.mean  # About 0: the output coin is fair.
-p_keep = Binomial(n=2, p=p).pdf(np.array([1]))[0]  # 2p(1-p) = 0.42, exact.
-flips_per_bit = 2 / p_keep  # 4.76 flips per fair bit, on average.
-```
-
-## Random walks
-
-### Position after $n$ steps
-
-Reference: [1-Dimensional Random Walk, Wolfram MathWorld](https://mathworld.wolfram.com/1-DimensionalRandomWalk.html)
-
-A walker takes $n$ steps of $+1$ or $-1$ with equal chance. With $U$ steps up,
-the position is $U - (n - U)$, which repeats $U$ (#95), so it is written as
-$2U - n$. The library has no stopping times yet (#97), so questions such
-as "when does the walker first reach +10?" are out of reach; the position at a
-fixed time is fine. The arithmetic is sampled.
-
-```python
-from distribution_algebra import Binomial, seed
-
-seed(0)
-n = 100
-ups = Binomial(n=n, p=0.5)
-position = 2 * ups - n  # Not ups - (n - ups), which would draw ups twice.
-
-mean = position.mean            # About 0.
-var = position.var              # About 100 = n.
-low, high = position.ci(0.95)   # About -20 to 20.
-```
-
-### $\sqrt{n}$ spread
-
-Reference: [1-Dimensional Random Walk, Wolfram MathWorld](https://mathworld.wolfram.com/1-DimensionalRandomWalk.html)
-
-A random walk's typical distance from the start grows like $\sqrt{n}$, not $n$: four
-times as many steps only doubles the spread. The code builds the walk for
-several lengths, as in the previous example, and measures its sampled spread.
-
-```python
-from distribution_algebra import Binomial, seed
-
-seed(0)
-spread = {n: (2 * Binomial(n=n, p=0.5) - n).std for n in (100, 400, 1600)}
-# About {100: 10, 400: 20, 1600: 40}: 4x the steps, 2x the spread.
-```
-
-### Walk with drift
-
-Reference: [1-Dimensional Random Walk, Wolfram MathWorld](https://mathworld.wolfram.com/1-DimensionalRandomWalk.html)
-
-If each step goes up with probability 0.6, the walk drifts upward by
-$2p - 1 = 0.2$ per step, while its spread still grows only like $\sqrt{n}$.
-Over 100 steps the drift (20) is about twice the spread
-($\sqrt{4np(1-p)} = \sqrt{96} \approx 9.8$), so the walker almost always
-ends up ahead. The position is written with $U$ once, as before, and is
-sampled.
-
-```python
-from distribution_algebra import Binomial, seed
-
-seed(0)
-n, p_up = 100, 0.6
-position = 2 * Binomial(n=n, p=p_up) - n
-
-mean = position.mean               # About 20 = n * (2p - 1).
-var = position.var                 # About 96 = 4 * n * p * (1 - p).
-fifth_percentile = position.quantile(0.05)  # About 4: ahead 95% of the time.
-```
-
 ### Back at the start after $n$ steps
 
 Reference: [1-Dimensional Random Walk, Wolfram MathWorld](https://mathworld.wolfram.com/1-DimensionalRandomWalk.html)
@@ -487,10 +326,13 @@ Reference: [Random walk, Wikipedia](https://en.wikipedia.org/wiki/Random_walk)
 
 A walker on a grid steps diagonally, one unit left or right and one unit up or
 down at random, so the east-west and north-south positions are two independent
-1D walks. The squared distance from the start is $D^2 = x^2 + y^2$, written `x * x + y * y`. Here `x * x`
-is a variable multiplied by itself, which the library does treat as `x ** 2`
-(only reuse inside a longer formula is a problem, #95). The mean squared
-distance is $E[D^2] = 2n$, so the typical distance grows like $\sqrt{2n}$. The result is sampled.
+1D walks. With $U$ steps up out of $n$, a 1D position is $U - (n - U)$, which
+repeats $U$ (#95), so it is written $2U - n$. The squared distance from the
+start is $D^2 = x^2 + y^2$, written `x * x + y * y`. Here `x * x` is a variable
+multiplied by itself, which the library does treat as `x ** 2`; only reuse
+inside a longer formula is a problem. The mean squared distance is
+$E[D^2] = 2n$, so the typical distance grows like $\sqrt{2n}$, far less than the
+$n$ steps walked. The result is sampled.
 
 ```python
 from distribution_algebra import Binomial, seed
@@ -504,8 +346,6 @@ squared_distance = x * x + y * y
 mean_squared = squared_distance.mean  # About 200 = 2n.
 rms_distance = mean_squared**0.5      # About 14 = √(2n).
 ```
-
-## Numerical precision
 
 ### Catastrophic cancellation
 
@@ -530,28 +370,51 @@ library_var = sample.var                             # About 1.
 exact_var = reading.var                              # 1, exact.
 ```
 
-### Sampling error vs the exact answer
+## Coins
 
-Reference: [Monte Carlo integration, Wikipedia](https://en.wikipedia.org/wiki/Monte_Carlo_integration)
+### Is this coin fair?
 
-When there is no closed form, the library answers from a random sample, and a
-sampled answer is off by about $\sigma/\sqrt{N}$ for a sample of size $N$. A named
-distribution's summaries are exact, so we can measure that error directly:
-repeat the sampled mean many times and see how far it typically lands from the
-exact mean. It shrinks 10 times for every 100 times more samples. The library's
-default sample size is 100,000.
+Reference: [Checking whether a coin is fair, Wikipedia](https://en.wikipedia.org/wiki/Checking_whether_a_coin_is_fair)
+
+A coin lands heads 60 times in 100 flips. If it were fair, the number of heads
+would be `Binomial(n=100, p=0.5)`, and the two-sided p-value is the chance of a
+result at least as far from 50 as this one, in either direction. Both tails are
+equal by symmetry, so it is twice the upper tail. The answer is exact.
 
 ```python
 import numpy as np
 
-from distribution_algebra import Lognormal, seed
+from distribution_algebra import Binomial
+
+flips, heads = 100, 60
+if_fair = Binomial(n=flips, p=0.5)
+
+p_value = 2 * if_fair.pdf(np.arange(heads, flips + 1)).sum()  # 0.057: not quite 5%.
+```
+
+### Fair coin from a biased coin
+
+Reference: [Fair coin, Wikipedia](https://en.wikipedia.org/wiki/Fair_coin)
+
+Von Neumann's trick: flip the biased coin twice, call heads-tails "heads" and
+tails-heads "tails", and start again on two of a kind. The difference of the two
+flips, as two separate `Binomial(n=1, p)` instances, is $+1$, $-1$ or $0$, and its
+mean is 0, showing the two kept outcomes are equally likely (sampled). The
+library has no Geometric distribution yet (#80), so the number of tries is
+worked out from the chance a pair is kept, $2p(1-p)$, which is exact:
+on average $2 / \bigl(2p(1-p)\bigr)$ flips per fair bit.
+
+```python
+import numpy as np
+
+from distribution_algebra import Binomial, seed
 
 seed(0)
-skewed = Lognormal(mean=1, var=1)  # Spread σ = 1.
-exact = skewed.mean                # 1, exact.
+p = 0.3  # Heads probability of the biased coin.
+first, second = Binomial(n=1, p=p), Binomial(n=1, p=p)
+diff = first - second  # +1 heads-tails, -1 tails-heads, 0 start again.
 
-typical_error = {
-    n: np.sqrt(np.mean([(skewed.to_vectorized(size=n).mean - exact) ** 2 for _ in range(200)]))
-    for n in (100, 10_000)
-}  # About {100: 0.1, 10_000: 0.01}: σ/√n.
+bias_of_output = diff.mean  # About 0: the output coin is fair.
+p_keep = Binomial(n=2, p=p).pdf(np.array([1]))[0]  # 2p(1-p) = 0.42, exact.
+flips_per_bit = 2 / p_keep  # 4.76 flips per fair bit, on average.
 ```

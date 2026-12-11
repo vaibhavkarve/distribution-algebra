@@ -69,11 +69,6 @@ EXPECTED: dict[str, dict[str, tuple[float, float]]] = {
         "p_two_given_older_is_boy": (1 / 2, EXACT),
     },
     # Sums and limits.
-    "Galton board": {
-        "p_middle_bin": (comb(10, 5) / 2**10, EXACT),
-        "p_edge_bin": (1 / 2**10, EXACT),
-        "is_exact": (1, 0),
-    },
     "Central limit theorem": {
         "mean": (0, SAMPLED),
         "var": (1, 0.02),
@@ -111,37 +106,6 @@ EXPECTED: dict[str, dict[str, tuple[float, float]]] = {
         "upper_quartile": (tan(pi * 0.25), 0.05),  # Cauchy quantiles.
         "upper_tail": (tan(pi * 0.45), 0.3),
     },
-    # Coins.
-    "Is this coin fair?": {
-        "p_value": (2 * stats.binom.sf(59, 100, 0.5), EXACT),
-    },
-    "Estimating a coin's bias": {
-        "estimate": (61 / 102, EXACT),
-        "low": (stats.beta.ppf(0.025, 61, 41), EXACT),
-        "high": (stats.beta.ppf(0.975, 61, 41), EXACT),
-    },
-    "Fair coin from a biased coin": {
-        "bias_of_output": (0, SAMPLED),
-        "p_keep": (2 * 0.3 * 0.7, EXACT),
-        "flips_per_bit": (1 / (0.3 * 0.7), EXACT),
-    },
-    # Random walks.
-    "Position after $n$ steps": {
-        "mean": (0, 0.2),
-        "var": (100, 2),
-        "low": (-20, 2),
-        "high": (20, 2),
-    },
-    r"$\sqrt{n}$ spread": {
-        "spread[100]": (10, 0.2),
-        "spread[400]": (20, 0.4),
-        "spread[1600]": (40, 0.8),
-    },
-    "Walk with drift": {
-        "mean": (20, 0.2),
-        "var": (96, 2),
-        "fifth_percentile": (2 * stats.binom.ppf(0.05, 100, 0.6) - 100, EXACT),
-    },
     "Back at the start after $n$ steps": {
         "p_back": (comb(100, 50) / 2**100, EXACT),
         "approx": (1 / sqrt(pi * 50), EXACT),
@@ -150,15 +114,19 @@ EXPECTED: dict[str, dict[str, tuple[float, float]]] = {
         "mean_squared": (200, 4),
         "rms_distance": (sqrt(200), 0.15),
     },
-    # Numerical precision.
     "Catastrophic cancellation": {
         "library_var": (1, 0.02),
         "exact_var": (1, EXACT),
         "abs(naive_var - 1) > 10": (1, 0),  # The naive formula is far off.
     },
-    "Sampling error vs the exact answer": {
-        "typical_error[100]": (0.1, 0.03),
-        "typical_error[10_000]": (0.01, 0.003),
+    # Coins.
+    "Is this coin fair?": {
+        "p_value": (2 * stats.binom.sf(59, 100, 0.5), EXACT),
+    },
+    "Fair coin from a biased coin": {
+        "bias_of_output": (0, SAMPLED),
+        "p_keep": (2 * 0.3 * 0.7, EXACT),
+        "flips_per_bit": (1 / (0.3 * 0.7), EXACT),
     },
 }
 
