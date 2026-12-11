@@ -256,15 +256,37 @@ close to the exact $1.05^{20} \approx 2.65$.
 from distribution_algebra import Binomial, seed
 
 seed(0)
+
+# The game: start with $1. Each round, flip a fair coin. Heads multiplies your
+# wealth by 1.5 (+50%), tails by 0.6 (-40%). Play 20 rounds.
 rounds = 20
+
+# All that matters at the end is how many rounds you won, not their order, so
+# the number of wins is a Binomial. This is exact.
 wins = Binomial(n=rounds, p=0.5)
-wealth = 0.6**rounds * 2.5**wins  # Same as 1.5**wins * 0.6**(rounds - wins).
 
-average = wealth.mean    # About 2.65 = 1.05**20: the average gains 165%.
-typical = wealth.median  # 0.35 = 0.9**10: the typical player loses 65%.
+# Wealth after 20 rounds is 1.5**wins * 0.6**(rounds - wins). That writes `wins`
+# twice, which the library would draw independently (#95), so the same
+# quantity is written with `wins` once: 0.6**rounds * (1.5 / 0.6)**wins.
+wealth = 0.6**rounds * 2.5**wins  # Sampled: one value of wealth per player.
 
-average_rate = average ** (1 / rounds) - 1  # About +0.05 per round: arithmetic.
-typical_rate = typical ** (1 / rounds) - 1  # -0.051 per round: geometric.
+# Across many players, the average wealth grows by the average return each
+# round, 1.05 (+5%), so after 20 rounds it is 1.05**20.
+average = wealth.mean    # About 2.65: the average player more than doubles.
+
+# The median player wins exactly 10 of 20 rounds, so their wealth is
+# 1.5**10 * 0.6**10 = (1.5 * 0.6)**10 = 0.9**10.
+typical = wealth.median  # 0.35: the typical player loses 65%.
+
+# Convert both to an equivalent steady per-round rate, r, where
+# (1 + r)**20 equals the final wealth.
+average_rate = average ** (1 / rounds) - 1  # About +0.05: the arithmetic mean return.
+typical_rate = typical ** (1 / rounds) - 1  # -0.051: the geometric mean return.
+
+# The gap between the two rates, about 0.10, is the volatility drag, close to
+# sigma**2 / 2 = 0.45**2 / 2. A positive average return and a shrinking
+# typical fortune are both true at once: a few lucky players with many wins
+# hold most of the money and pull the mean up.
 ```
 
 ### Base-rate fallacy with uncertain prevalence
