@@ -461,45 +461,6 @@ p_back = ups.pdf(np.array([n]))[0]  # 0.0796, exact.
 approx = 1 / (pi * n) ** 0.5  # 0.0798.
 ```
 
-### Drunkard's walk in 2D
-
-Reference: [Random walk, Wikipedia](https://en.wikipedia.org/wiki/Random_walk)
-
-A walker on a grid steps diagonally, one unit left or right and one unit up or
-down at random, so the east-west and north-south positions are two independent
-1D walks. With $U$ steps up out of $n$, a 1D position is $U - (n - U)$, which
-repeats $U$ (#95), so it is written $2U - n$. The squared distance from the
-start is $D^2 = x^2 + y^2$, written `x * x + y * y`. Here `x * x` is a variable
-multiplied by itself, which the library does treat as `x ** 2`; only reuse
-inside a longer formula is a problem. The mean squared distance is
-$E[D^2] = 2n$, so the typical distance grows like $\sqrt{2n}$, far less than the
-$n$ steps walked. The result is sampled.
-
-```python
-from distribution_algebra import Binomial, seed
-
-seed(0)
-
-# A walker on a grid takes n diagonal steps: each step moves 1 east or west
-# and 1 north or south, at random. So the two coordinates are two independent
-# 1D walks of n steps.
-n = 100
-
-# A 1D walk with `ups` steps up out of n ends at ups - (n - ups) = 2 * ups - n.
-# Each coordinate gets its own Binomial, so they are independent.
-x = 2 * Binomial(n=n, p=0.5) - n  # East-west position. Sampled.
-y = 2 * Binomial(n=n, p=0.5) - n  # North-south position. Sampled.
-
-# Squared distance from the start. `x * x` is a variable times itself, which
-# the library treats as x**2 (it does not draw x twice).
-squared_distance = x * x + y * y
-
-# Each coordinate has variance n, so the mean squared distance is 2n, and the
-# typical distance is only sqrt(2n): about 14 after 100 steps, not 100.
-mean_squared = squared_distance.mean  # About 200 = 2n.
-rms_distance = mean_squared**0.5      # About 14 = sqrt(2n).
-```
-
 ### Catastrophic cancellation
 
 Reference: [Algorithms for calculating variance, Wikipedia](https://en.wikipedia.org/wiki/Algorithms_for_calculating_variance)

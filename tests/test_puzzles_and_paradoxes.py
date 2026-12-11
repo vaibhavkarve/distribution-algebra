@@ -120,10 +120,6 @@ EXPECTED: dict[str, dict[str, tuple[float, float]]] = {
         "p_back": (comb(100, 50) / 2**100, EXACT),
         "approx": (1 / sqrt(pi * 50), EXACT),
     },
-    "Drunkard's walk in 2D": {
-        "mean_squared": (200, 4),
-        "rms_distance": (sqrt(200), 0.15),
-    },
     "Catastrophic cancellation": {
         "library_var": (1, 0.02),
         "exact_var": (1, EXACT),
