@@ -45,6 +45,13 @@ def _mean_ppv() -> float:
     return value
 
 
+def _mean_hours_beta4_speed() -> float:
+    """E[60 / S] for S ~ Beta(2, 2) scaled to [30, 90], by numerical integration."""
+    speed = stats.beta(2, 2, loc=30, scale=60)
+    value, _ = integrate.quad(lambda s: speed.pdf(s) * 60 / s, 30, 90)
+    return value
+
+
 # Problem heading -> {expression in the code block's namespace: (expected, tolerance)}.
 EXPECTED: dict[str, dict[str, tuple[float, float]]] = {
     "Monty Hall problem": {
@@ -93,7 +100,8 @@ EXPECTED: dict[str, dict[str, tuple[float, float]]] = {
     },
     "Jensen's inequality": {
         "naive_hours": (1, EXACT),
-        "mean_hours": (60 * _lognormal_mean_of_reciprocal(60, 20**2), EXACT),
+        "skewed_hours": (60 * _lognormal_mean_of_reciprocal(60, 20**2), EXACT),
+        "bounded_hours": (_mean_hours_beta4_speed(), SAMPLED),
     },
     "Volatility drag": {
         "average": (1.05**20, 0.15),  # Long-tailed, so a looser tolerance.

@@ -213,17 +213,24 @@ Reference: [Jensen's inequality, Wikipedia](https://en.wikipedia.org/wiki/Jensen
 
 For a 60 km trip at an uncertain speed that averages 60 km/h, the average trip
 takes longer than an hour, because time is a convex function of speed: slow
-days cost more than fast days save. With speed as a `Lognormal`, `60 / speed` is
-an exact `Lognormal` too, so both numbers are exact.
+days cost more than fast days save. This holds whatever the distribution of the
+speed, as long as it varies at all and stays positive. The code shows two. With
+a `Lognormal` speed, `60 / speed` is an exact `Lognormal` too, so its mean is
+exact. With a symmetric speed between 30 and 90 km/h, a `Beta4`, there is no
+closed form, so the library samples, and the average trip is again longer than
+an hour.
 
 ```python
-from distribution_algebra import Lognormal
+from distribution_algebra import Lognormal, seed
+from distribution_algebra.beta4 import Beta4
 
-speed = Lognormal(mean=60, var=20**2)  # km/h, averaging 60.
-hours = 60 / speed                     # An exact Lognormal.
+seed(0)
+skewed_speed = Lognormal(mean=60, var=20**2)                    # km/h, averaging 60.
+bounded_speed = Beta4(alpha=2, beta=2, minimum=30, maximum=90)  # km/h, averaging 60.
 
-naive_hours = 60 / speed.mean  # 1.0 hour: plugging in the average speed.
-mean_hours = hours.mean        # 1.11 hours: the true average trip.
+naive_hours = 60 / skewed_speed.mean       # 1.0 hour: plugging in the average speed.
+skewed_hours = (60 / skewed_speed).mean    # 1.11 hours, exact.
+bounded_hours = (60 / bounded_speed).mean  # About 1.06 hours, sampled.
 ```
 
 ### Volatility drag
