@@ -112,6 +112,13 @@ EXPECTED: dict[str, dict[str, tuple[float, float]]] = {
     "Base-rate fallacy with uncertain prevalence": {
         "average": (_mean_ppv(), SAMPLED),
     },
+    "Inspection paradox": {
+        "landed_gap": (20, EXACT),
+        "wait": (10, EXACT),
+        "memoryless_wait": (10, EXACT),
+        "regular_landed_gap": (12.5, EXACT),
+        "regular_wait": (6.25, EXACT),
+    },
     "Ratio of Normals is heavy-tailed": {
         "upper_quartile": (tan(pi * 0.25), 0.05),  # Cauchy quantiles.
         "upper_tail": (tan(pi * 0.45), 0.3),

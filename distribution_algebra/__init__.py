@@ -6,6 +6,7 @@ from distribution_algebra.beta import Beta
 from distribution_algebra.binomial import Binomial
 from distribution_algebra.config import seed
 from distribution_algebra.distribution import UnivariateDistribution, VectorizedDistribution
+from distribution_algebra.exponential import Exponential
 from distribution_algebra.gamma import Gamma
 from distribution_algebra.lognormal import Lognormal
 from distribution_algebra.normal import Normal
@@ -19,6 +20,7 @@ __all__ = [
     "Poisson",
     "Binomial",
     "Gamma",
+    "Exponential",
     "UnivariateDistribution",
     "VectorizedDistribution",
     "seed",

@@ -311,6 +311,45 @@ skewed_hours = (60 / skewed_speed).mean    # 1.11 hours, exact.
 bounded_hours = (60 / bounded_speed).mean  # About 1.06 hours, sampled.
 ```
 
+### Inspection paradox
+
+Reference: [Inspection paradox, Wikipedia](https://en.wikipedia.org/wiki/Inspection_paradox)
+
+Buses arrive at random, on average every 10 minutes. A rider who turns up at a
+random time waits 10 minutes on average, not 5, and the gap between the bus
+before and the bus after is 20 minutes on average, not 10. Long gaps cover more
+of the clock, so a random moment is more likely to fall in one: a gap twice as
+long is twice as likely to be the one you land in. That makes the mean of the
+gap you land in $E[G^2] / E[G] = E[G] + \mathrm{Var}(G) / E[G]$, which the
+library computes exactly from a distribution's mean and variance. The gaps of
+a Poisson process are `Exponential`. The effect holds for any gaps that vary at
+all: below, more regular `Gamma` gaps with the same 10-minute mean shrink it
+but don't remove it. Only perfectly evenly spaced buses give the naive answer.
+
+```python
+from distribution_algebra import Exponential, Gamma
+
+# Buses arrive at random times, 6 per hour on average: the gaps between them
+# are Exponential with rate 0.1 per minute, so the mean gap is 10 minutes.
+gap = Exponential(rate=0.1)
+
+# A gap of length g contains a random moment with chance proportional to g, so
+# the gap you land in has mean E[G^2] / E[G]. E[G^2] = Var(G) + E[G]^2 is exact.
+landed_gap = (gap.var + gap.mean**2) / gap.mean  # 20 minutes, not 10.
+
+# You arrive at a uniform point in that gap, so on average halfway through it.
+wait = landed_gap / 2  # 10 minutes, not 5: a whole mean gap.
+
+# Memorylessness explains the 10: however long ago the last bus left, the wait
+# for the next one is still Exponential(0.1), with mean 10 minutes.
+memoryless_wait = gap.mean  # 10 minutes.
+
+# More regular buses: Gamma gaps with the same 10-minute mean, less spread.
+regular_gap = Gamma(shape=4, scale=2.5)
+regular_landed_gap = (regular_gap.var + regular_gap.mean**2) / regular_gap.mean
+regular_wait = regular_landed_gap / 2  # 6.25 minutes: still more than 5.
+```
+
 ### Volatility drag
 
 Reference: [Volatility tax, Wikipedia](https://en.wikipedia.org/wiki/Volatility_tax)
