@@ -2158,9 +2158,9 @@ lots of properties and methods be defined for each concrete subclass.</p>
 <a id="distribution_algebra.distribution.UnivariateDistribution--source--__codelineno-0-577" name="distribution_algebra.distribution.UnivariateDistribution--source--__codelineno-0-577"></a>        <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">to_vectorized</span><span class="p">()</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="n">q</span><span class="p">))</span>
 <a id="distribution_algebra.distribution.UnivariateDistribution--source--__codelineno-0-578" name="distribution_algebra.distribution.UnivariateDistribution--source--__codelineno-0-578"></a>
 <a id="distribution_algebra.distribution.UnivariateDistribution--source--__codelineno-0-579" name="distribution_algebra.distribution.UnivariateDistribution--source--__codelineno-0-579"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">quantile</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">q</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">:</span>
-<a id="distribution_algebra.distribution.UnivariateDistribution--source--__codelineno-0-580" name="distribution_algebra.distribution.UnivariateDistribution--source--__codelineno-0-580"></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;Return the `q`-th quantile of the distribution.</span>
+<a id="distribution_algebra.distribution.UnivariateDistribution--source--__codelineno-0-580" name="distribution_algebra.distribution.UnivariateDistribution--source--__codelineno-0-580"></a><span class="w">        </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;Return the `q`-th quantile of the distribution.</span>
 <a id="distribution_algebra.distribution.UnivariateDistribution--source--__codelineno-0-581" name="distribution_algebra.distribution.UnivariateDistribution--source--__codelineno-0-581"></a>
-<a id="distribution_algebra.distribution.UnivariateDistribution--source--__codelineno-0-582" name="distribution_algebra.distribution.UnivariateDistribution--source--__codelineno-0-582"></a><span class="sd">        This is the smallest value `x` with `P(X &lt;= x) &gt;= q`, computed exactly</span>
+<a id="distribution_algebra.distribution.UnivariateDistribution--source--__codelineno-0-582" name="distribution_algebra.distribution.UnivariateDistribution--source--__codelineno-0-582"></a><span class="sd">        This is the smallest value $x$ with $P(X \le x) \ge q$, computed exactly</span>
 <a id="distribution_algebra.distribution.UnivariateDistribution--source--__codelineno-0-583" name="distribution_algebra.distribution.UnivariateDistribution--source--__codelineno-0-583"></a><span class="sd">        (no sampling) for every named distribution in this library. Results are</span>
 <a id="distribution_algebra.distribution.UnivariateDistribution--source--__codelineno-0-584" name="distribution_algebra.distribution.UnivariateDistribution--source--__codelineno-0-584"></a><span class="sd">        clipped to `support`, so `quantile(0)` and `quantile(1)` are the support</span>
 <a id="distribution_algebra.distribution.UnivariateDistribution--source--__codelineno-0-585" name="distribution_algebra.distribution.UnivariateDistribution--source--__codelineno-0-585"></a><span class="sd">        ends rather than infinities.</span>
@@ -3245,7 +3245,7 @@ using <code>numpy.linspace</code> or <code>numpy.arange</code>.</p>
     <div class="doc doc-contents ">
 
         <p>Return the <code>q</code>-th quantile of the distribution.</p>
-<p>This is the smallest value <code>x</code> with <code>P(X &lt;= x) &gt;= q</code>, computed exactly
+<p>This is the smallest value <span class="arithmatex">\(x\)</span> with <span class="arithmatex">\(P(X \le x) \ge q\)</span>, computed exactly
 (no sampling) for every named distribution in this library. Results are
 clipped to <code>support</code>, so <code>quantile(0)</code> and <code>quantile(1)</code> are the support
 ends rather than infinities.</p>
@@ -3326,9 +3326,9 @@ median and 0.95 gives the value below which 95% of the mass lies.</p>
 <span class="normal"><a href="#distribution_algebra.distribution.UnivariateDistribution.quantile--source--__codelineno-0-594">594</a></span>
 <span class="normal"><a href="#distribution_algebra.distribution.UnivariateDistribution.quantile--source--__codelineno-0-595">595</a></span>
 <span class="normal"><a href="#distribution_algebra.distribution.UnivariateDistribution.quantile--source--__codelineno-0-596">596</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="distribution_algebra.distribution.UnivariateDistribution.quantile--source--__codelineno-0-579" name="distribution_algebra.distribution.UnivariateDistribution.quantile--source--__codelineno-0-579"></a><span class="k">def</span><span class="w"> </span><span class="nf">quantile</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">q</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">:</span>
-<a id="distribution_algebra.distribution.UnivariateDistribution.quantile--source--__codelineno-0-580" name="distribution_algebra.distribution.UnivariateDistribution.quantile--source--__codelineno-0-580"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;Return the `q`-th quantile of the distribution.</span>
+<a id="distribution_algebra.distribution.UnivariateDistribution.quantile--source--__codelineno-0-580" name="distribution_algebra.distribution.UnivariateDistribution.quantile--source--__codelineno-0-580"></a><span class="w">    </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;Return the `q`-th quantile of the distribution.</span>
 <a id="distribution_algebra.distribution.UnivariateDistribution.quantile--source--__codelineno-0-581" name="distribution_algebra.distribution.UnivariateDistribution.quantile--source--__codelineno-0-581"></a>
-<a id="distribution_algebra.distribution.UnivariateDistribution.quantile--source--__codelineno-0-582" name="distribution_algebra.distribution.UnivariateDistribution.quantile--source--__codelineno-0-582"></a><span class="sd">    This is the smallest value `x` with `P(X &lt;= x) &gt;= q`, computed exactly</span>
+<a id="distribution_algebra.distribution.UnivariateDistribution.quantile--source--__codelineno-0-582" name="distribution_algebra.distribution.UnivariateDistribution.quantile--source--__codelineno-0-582"></a><span class="sd">    This is the smallest value $x$ with $P(X \le x) \ge q$, computed exactly</span>
 <a id="distribution_algebra.distribution.UnivariateDistribution.quantile--source--__codelineno-0-583" name="distribution_algebra.distribution.UnivariateDistribution.quantile--source--__codelineno-0-583"></a><span class="sd">    (no sampling) for every named distribution in this library. Results are</span>
 <a id="distribution_algebra.distribution.UnivariateDistribution.quantile--source--__codelineno-0-584" name="distribution_algebra.distribution.UnivariateDistribution.quantile--source--__codelineno-0-584"></a><span class="sd">    clipped to `support`, so `quantile(0)` and `quantile(1)` are the support</span>
 <a id="distribution_algebra.distribution.UnivariateDistribution.quantile--source--__codelineno-0-585" name="distribution_algebra.distribution.UnivariateDistribution.quantile--source--__codelineno-0-585"></a><span class="sd">    ends rather than infinities.</span>
@@ -5440,7 +5440,7 @@ median and 0.95 gives the value below which 95% of the sample lies.</p>
 <p>Used when an operation collapses a named distribution to a constant, such as
 <code>Normal(...) * 0</code> or <code>Lognormal(...) ** 0</code>, whose result has zero variance and
 so cannot be expressed as the named distribution itself.</p>
-<p>A point mass is discrete (<code>P(X = value) = 1</code>; it has a probability mass function
+<p>A point mass is discrete (<span class="arithmatex">\(P(X = \text{value}) = 1\)</span>; it has a probability mass function
 but no density), so the result has <code>is_continuous=False</code>. Discrete
 distributions store integer samples, so <code>value</code> must be an integer.</p>
 
@@ -5489,13 +5489,13 @@ distributions store integer samples, so <code>value</code> must be an integer.</
 <span class="normal"><a href="#distribution_algebra.distribution.point_mass--source--__codelineno-0-439">439</a></span>
 <span class="normal"><a href="#distribution_algebra.distribution.point_mass--source--__codelineno-0-440">440</a></span>
 <span class="normal"><a href="#distribution_algebra.distribution.point_mass--source--__codelineno-0-441">441</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="distribution_algebra.distribution.point_mass--source--__codelineno-0-423" name="distribution_algebra.distribution.point_mass--source--__codelineno-0-423"></a><span class="k">def</span><span class="w"> </span><span class="nf">point_mass</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">VectorizedDistribution</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">int_</span><span class="p">]:</span>
-<a id="distribution_algebra.distribution.point_mass--source--__codelineno-0-424" name="distribution_algebra.distribution.point_mass--source--__codelineno-0-424"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;Return a degenerate distribution that always takes the given integer value.</span>
+<a id="distribution_algebra.distribution.point_mass--source--__codelineno-0-424" name="distribution_algebra.distribution.point_mass--source--__codelineno-0-424"></a><span class="w">    </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;Return a degenerate distribution that always takes the given integer value.</span>
 <a id="distribution_algebra.distribution.point_mass--source--__codelineno-0-425" name="distribution_algebra.distribution.point_mass--source--__codelineno-0-425"></a>
 <a id="distribution_algebra.distribution.point_mass--source--__codelineno-0-426" name="distribution_algebra.distribution.point_mass--source--__codelineno-0-426"></a><span class="sd">    Used when an operation collapses a named distribution to a constant, such as</span>
 <a id="distribution_algebra.distribution.point_mass--source--__codelineno-0-427" name="distribution_algebra.distribution.point_mass--source--__codelineno-0-427"></a><span class="sd">    `Normal(...) * 0` or `Lognormal(...) ** 0`, whose result has zero variance and</span>
 <a id="distribution_algebra.distribution.point_mass--source--__codelineno-0-428" name="distribution_algebra.distribution.point_mass--source--__codelineno-0-428"></a><span class="sd">    so cannot be expressed as the named distribution itself.</span>
 <a id="distribution_algebra.distribution.point_mass--source--__codelineno-0-429" name="distribution_algebra.distribution.point_mass--source--__codelineno-0-429"></a>
-<a id="distribution_algebra.distribution.point_mass--source--__codelineno-0-430" name="distribution_algebra.distribution.point_mass--source--__codelineno-0-430"></a><span class="sd">    A point mass is discrete (`P(X = value) = 1`; it has a probability mass function</span>
+<a id="distribution_algebra.distribution.point_mass--source--__codelineno-0-430" name="distribution_algebra.distribution.point_mass--source--__codelineno-0-430"></a><span class="sd">    A point mass is discrete ($P(X = \text{value}) = 1$; it has a probability mass function</span>
 <a id="distribution_algebra.distribution.point_mass--source--__codelineno-0-431" name="distribution_algebra.distribution.point_mass--source--__codelineno-0-431"></a><span class="sd">    but no density), so the result has `is_continuous=False`. Discrete</span>
 <a id="distribution_algebra.distribution.point_mass--source--__codelineno-0-432" name="distribution_algebra.distribution.point_mass--source--__codelineno-0-432"></a><span class="sd">    distributions store integer samples, so `value` must be an integer.</span>
 <a id="distribution_algebra.distribution.point_mass--source--__codelineno-0-433" name="distribution_algebra.distribution.point_mass--source--__codelineno-0-433"></a>
@@ -5633,6 +5633,10 @@ distributions store integer samples, so <code>value</code> must be an integer.</
     
     
       <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../javascripts/mathjax.js"></script>
+      
+        <script src="https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js"></script>
       
     
   </body>

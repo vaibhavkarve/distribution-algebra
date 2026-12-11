@@ -998,7 +998,7 @@
 <a id="distribution_algebra.binomial.Binomial--source--__codelineno-0-32" name="distribution_algebra.binomial.Binomial--source--__codelineno-0-32"></a>
 <a id="distribution_algebra.binomial.Binomial--source--__codelineno-0-33" name="distribution_algebra.binomial.Binomial--source--__codelineno-0-33"></a>    <span class="nd">@property</span>
 <a id="distribution_algebra.binomial.Binomial--source--__codelineno-0-34" name="distribution_algebra.binomial.Binomial--source--__codelineno-0-34"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">median</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-<a id="distribution_algebra.binomial.Binomial--source--__codelineno-0-35" name="distribution_algebra.binomial.Binomial--source--__codelineno-0-35"></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;Exact median: the smallest k with P(X &lt;= k) &gt;= 1/2.</span>
+<a id="distribution_algebra.binomial.Binomial--source--__codelineno-0-35" name="distribution_algebra.binomial.Binomial--source--__codelineno-0-35"></a><span class="w">        </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;Exact median: the smallest $k$ with $P(X \le k) \ge 1/2$.</span>
 <a id="distribution_algebra.binomial.Binomial--source--__codelineno-0-36" name="distribution_algebra.binomial.Binomial--source--__codelineno-0-36"></a>
 <a id="distribution_algebra.binomial.Binomial--source--__codelineno-0-37" name="distribution_algebra.binomial.Binomial--source--__codelineno-0-37"></a><span class="sd">        `round(n * p)` is not always a median, so we use scipy&#39;s exact value instead.</span>
 <a id="distribution_algebra.binomial.Binomial--source--__codelineno-0-38" name="distribution_algebra.binomial.Binomial--source--__codelineno-0-38"></a><span class="sd">        &quot;&quot;&quot;</span>
@@ -1071,7 +1071,7 @@
 
     <div class="doc doc-contents ">
 
-        <p>Exact median: the smallest k with P(X &lt;= k) &gt;= 1/2.</p>
+        <p>Exact median: the smallest <span class="arithmatex">\(k\)</span> with <span class="arithmatex">\(P(X \le k) \ge 1/2\)</span>.</p>
 <p><code>round(n * p)</code> is not always a median, so we use scipy's exact value instead.</p>
 
     </div>
@@ -1210,6 +1210,10 @@
     
     
       <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../javascripts/mathjax.js"></script>
+      
+        <script src="https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js"></script>
       
     
   </body>

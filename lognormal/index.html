@@ -1139,9 +1139,9 @@
 <a id="distribution_algebra.lognormal.Lognormal--source--__codelineno-0-112" name="distribution_algebra.lognormal.Lognormal--source--__codelineno-0-112"></a>                <span class="k">return</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__truediv__</span><span class="p">(</span><span class="n">other</span><span class="p">)</span>
 <a id="distribution_algebra.lognormal.Lognormal--source--__codelineno-0-113" name="distribution_algebra.lognormal.Lognormal--source--__codelineno-0-113"></a>
 <a id="distribution_algebra.lognormal.Lognormal--source--__codelineno-0-114" name="distribution_algebra.lognormal.Lognormal--source--__codelineno-0-114"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__rtruediv__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
-<a id="distribution_algebra.lognormal.Lognormal--source--__codelineno-0-115" name="distribution_algebra.lognormal.Lognormal--source--__codelineno-0-115"></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;Return `other / self`.</span>
+<a id="distribution_algebra.lognormal.Lognormal--source--__codelineno-0-115" name="distribution_algebra.lognormal.Lognormal--source--__codelineno-0-115"></a><span class="w">        </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;Return `other / self`.</span>
 <a id="distribution_algebra.lognormal.Lognormal--source--__codelineno-0-116" name="distribution_algebra.lognormal.Lognormal--source--__codelineno-0-116"></a>
-<a id="distribution_algebra.lognormal.Lognormal--source--__codelineno-0-117" name="distribution_algebra.lognormal.Lognormal--source--__codelineno-0-117"></a><span class="sd">        For a positive number `c`, `c / Lognormal` is `exp(log c - Normal(μ, σ²))`,</span>
+<a id="distribution_algebra.lognormal.Lognormal--source--__codelineno-0-117" name="distribution_algebra.lognormal.Lognormal--source--__codelineno-0-117"></a><span class="sd">        For a positive number $c$, `c / Lognormal` is $\exp\bigl(\log c - \mathcal{N}(\mu, \sigma^2)\bigr)$,</span>
 <a id="distribution_algebra.lognormal.Lognormal--source--__codelineno-0-118" name="distribution_algebra.lognormal.Lognormal--source--__codelineno-0-118"></a><span class="sd">        which is again Lognormal. Other values fall back to the vectorized computation.</span>
 <a id="distribution_algebra.lognormal.Lognormal--source--__codelineno-0-119" name="distribution_algebra.lognormal.Lognormal--source--__codelineno-0-119"></a><span class="sd">        &quot;&quot;&quot;</span>
 <a id="distribution_algebra.lognormal.Lognormal--source--__codelineno-0-120" name="distribution_algebra.lognormal.Lognormal--source--__codelineno-0-120"></a>        <span class="k">match</span> <span class="n">other</span><span class="p">:</span>
@@ -1192,7 +1192,7 @@
     <div class="doc doc-contents ">
 
         <p>Return <code>other / self</code>.</p>
-<p>For a positive number <code>c</code>, <code>c / Lognormal</code> is <code>exp(log c - Normal(μ, σ²))</code>,
+<p>For a positive number <span class="arithmatex">\(c\)</span>, <code>c / Lognormal</code> is <span class="arithmatex">\(\exp\bigl(\log c - \mathcal{N}(\mu, \sigma^2)\bigr)\)</span>,
 which is again Lognormal. Other values fall back to the vectorized computation.</p>
 
 
@@ -1211,9 +1211,9 @@ which is again Lognormal. Other values fall back to the vectorized computation.<
 <span class="normal"><a href="#distribution_algebra.lognormal.Lognormal.__rtruediv__--source--__codelineno-0-124">124</a></span>
 <span class="normal"><a href="#distribution_algebra.lognormal.Lognormal.__rtruediv__--source--__codelineno-0-125">125</a></span>
 <span class="normal"><a href="#distribution_algebra.lognormal.Lognormal.__rtruediv__--source--__codelineno-0-126">126</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="distribution_algebra.lognormal.Lognormal.__rtruediv__--source--__codelineno-0-114" name="distribution_algebra.lognormal.Lognormal.__rtruediv__--source--__codelineno-0-114"></a><span class="k">def</span><span class="w"> </span><span class="fm">__rtruediv__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
-<a id="distribution_algebra.lognormal.Lognormal.__rtruediv__--source--__codelineno-0-115" name="distribution_algebra.lognormal.Lognormal.__rtruediv__--source--__codelineno-0-115"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;Return `other / self`.</span>
+<a id="distribution_algebra.lognormal.Lognormal.__rtruediv__--source--__codelineno-0-115" name="distribution_algebra.lognormal.Lognormal.__rtruediv__--source--__codelineno-0-115"></a><span class="w">    </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;Return `other / self`.</span>
 <a id="distribution_algebra.lognormal.Lognormal.__rtruediv__--source--__codelineno-0-116" name="distribution_algebra.lognormal.Lognormal.__rtruediv__--source--__codelineno-0-116"></a>
-<a id="distribution_algebra.lognormal.Lognormal.__rtruediv__--source--__codelineno-0-117" name="distribution_algebra.lognormal.Lognormal.__rtruediv__--source--__codelineno-0-117"></a><span class="sd">    For a positive number `c`, `c / Lognormal` is `exp(log c - Normal(μ, σ²))`,</span>
+<a id="distribution_algebra.lognormal.Lognormal.__rtruediv__--source--__codelineno-0-117" name="distribution_algebra.lognormal.Lognormal.__rtruediv__--source--__codelineno-0-117"></a><span class="sd">    For a positive number $c$, `c / Lognormal` is $\exp\bigl(\log c - \mathcal{N}(\mu, \sigma^2)\bigr)$,</span>
 <a id="distribution_algebra.lognormal.Lognormal.__rtruediv__--source--__codelineno-0-118" name="distribution_algebra.lognormal.Lognormal.__rtruediv__--source--__codelineno-0-118"></a><span class="sd">    which is again Lognormal. Other values fall back to the vectorized computation.</span>
 <a id="distribution_algebra.lognormal.Lognormal.__rtruediv__--source--__codelineno-0-119" name="distribution_algebra.lognormal.Lognormal.__rtruediv__--source--__codelineno-0-119"></a><span class="sd">    &quot;&quot;&quot;</span>
 <a id="distribution_algebra.lognormal.Lognormal.__rtruediv__--source--__codelineno-0-120" name="distribution_algebra.lognormal.Lognormal.__rtruediv__--source--__codelineno-0-120"></a>    <span class="k">match</span> <span class="n">other</span><span class="p">:</span>
@@ -1358,6 +1358,10 @@ which is again Lognormal. Other values fall back to the vectorized computation.<
     
     
       <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../javascripts/mathjax.js"></script>
+      
+        <script src="https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js"></script>
       
     
   </body>

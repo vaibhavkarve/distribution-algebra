@@ -1029,19 +1029,19 @@
 <a id="distribution_algebra.beta.Beta--source--__codelineno-0-40" name="distribution_algebra.beta.Beta--source--__codelineno-0-40"></a>
 <a id="distribution_algebra.beta.Beta--source--__codelineno-0-41" name="distribution_algebra.beta.Beta--source--__codelineno-0-41"></a>    <span class="nd">@property</span>
 <a id="distribution_algebra.beta.Beta--source--__codelineno-0-42" name="distribution_algebra.beta.Beta--source--__codelineno-0-42"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">median</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-<a id="distribution_algebra.beta.Beta--source--__codelineno-0-43" name="distribution_algebra.beta.Beta--source--__codelineno-0-43"></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;Exact median, computed from the inverse CDF.</span>
+<a id="distribution_algebra.beta.Beta--source--__codelineno-0-43" name="distribution_algebra.beta.Beta--source--__codelineno-0-43"></a><span class="w">        </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;Exact median, computed from the inverse CDF.</span>
 <a id="distribution_algebra.beta.Beta--source--__codelineno-0-44" name="distribution_algebra.beta.Beta--source--__codelineno-0-44"></a>
-<a id="distribution_algebra.beta.Beta--source--__codelineno-0-45" name="distribution_algebra.beta.Beta--source--__codelineno-0-45"></a><span class="sd">        The closed-form `(α - 1/3) / (α + β - 2/3)` is only an approximation, so we</span>
+<a id="distribution_algebra.beta.Beta--source--__codelineno-0-45" name="distribution_algebra.beta.Beta--source--__codelineno-0-45"></a><span class="sd">        The closed form $(\alpha - 1/3) / (\alpha + \beta - 2/3)$ is only an approximation, so we</span>
 <a id="distribution_algebra.beta.Beta--source--__codelineno-0-46" name="distribution_algebra.beta.Beta--source--__codelineno-0-46"></a><span class="sd">        use scipy&#39;s exact value instead.</span>
 <a id="distribution_algebra.beta.Beta--source--__codelineno-0-47" name="distribution_algebra.beta.Beta--source--__codelineno-0-47"></a><span class="sd">        &quot;&quot;&quot;</span>
 <a id="distribution_algebra.beta.Beta--source--__codelineno-0-48" name="distribution_algebra.beta.Beta--source--__codelineno-0-48"></a>        <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">scipy</span><span class="o">.</span><span class="n">stats</span><span class="o">.</span><span class="n">beta</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">a</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">alpha</span><span class="p">,</span> <span class="n">b</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">beta</span><span class="p">))</span>
 <a id="distribution_algebra.beta.Beta--source--__codelineno-0-49" name="distribution_algebra.beta.Beta--source--__codelineno-0-49"></a>
 <a id="distribution_algebra.beta.Beta--source--__codelineno-0-50" name="distribution_algebra.beta.Beta--source--__codelineno-0-50"></a>    <span class="nd">@property</span>
 <a id="distribution_algebra.beta.Beta--source--__codelineno-0-51" name="distribution_algebra.beta.Beta--source--__codelineno-0-51"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">mode</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-<a id="distribution_algebra.beta.Beta--source--__codelineno-0-52" name="distribution_algebra.beta.Beta--source--__codelineno-0-52"></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;Mode of the distribution, or `nan` when it is not unique.</span>
+<a id="distribution_algebra.beta.Beta--source--__codelineno-0-52" name="distribution_algebra.beta.Beta--source--__codelineno-0-52"></a><span class="w">        </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;Mode of the distribution, or `nan` when it is not unique.</span>
 <a id="distribution_algebra.beta.Beta--source--__codelineno-0-53" name="distribution_algebra.beta.Beta--source--__codelineno-0-53"></a>
-<a id="distribution_algebra.beta.Beta--source--__codelineno-0-54" name="distribution_algebra.beta.Beta--source--__codelineno-0-54"></a><span class="sd">        When α, β ≤ 1 the density is either flat (α = β = 1) or has two peaks at</span>
-<a id="distribution_algebra.beta.Beta--source--__codelineno-0-55" name="distribution_algebra.beta.Beta--source--__codelineno-0-55"></a><span class="sd">        0 and 1, so there is no single mode and we return `nan`.</span>
+<a id="distribution_algebra.beta.Beta--source--__codelineno-0-54" name="distribution_algebra.beta.Beta--source--__codelineno-0-54"></a><span class="sd">        When $\alpha, \beta \le 1$ the density is either flat ($\alpha = \beta = 1$) or</span>
+<a id="distribution_algebra.beta.Beta--source--__codelineno-0-55" name="distribution_algebra.beta.Beta--source--__codelineno-0-55"></a><span class="sd">        has two peaks at $0$ and $1$, so there is no single mode and we return `nan`.</span>
 <a id="distribution_algebra.beta.Beta--source--__codelineno-0-56" name="distribution_algebra.beta.Beta--source--__codelineno-0-56"></a><span class="sd">        &quot;&quot;&quot;</span>
 <a id="distribution_algebra.beta.Beta--source--__codelineno-0-57" name="distribution_algebra.beta.Beta--source--__codelineno-0-57"></a>        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">alpha</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">beta</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
 <a id="distribution_algebra.beta.Beta--source--__codelineno-0-58" name="distribution_algebra.beta.Beta--source--__codelineno-0-58"></a>            <span class="k">return</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">alpha</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">alpha</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">beta</span> <span class="o">-</span> <span class="mi">2</span><span class="p">)</span>
@@ -1096,7 +1096,7 @@
     <div class="doc doc-contents ">
 
         <p>Exact median, computed from the inverse CDF.</p>
-<p>The closed-form <code>(α - 1/3) / (α + β - 2/3)</code> is only an approximation, so we
+<p>The closed form <span class="arithmatex">\((\alpha - 1/3) / (\alpha + \beta - 2/3)\)</span> is only an approximation, so we
 use scipy's exact value instead.</p>
 
     </div>
@@ -1122,8 +1122,8 @@ use scipy's exact value instead.</p>
     <div class="doc doc-contents ">
 
         <p>Mode of the distribution, or <code>nan</code> when it is not unique.</p>
-<p>When α, β ≤ 1 the density is either flat (α = β = 1) or has two peaks at
-0 and 1, so there is no single mode and we return <code>nan</code>.</p>
+<p>When <span class="arithmatex">\(\alpha, \beta \le 1\)</span> the density is either flat (<span class="arithmatex">\(\alpha = \beta = 1\)</span>) or
+has two peaks at <span class="arithmatex">\(0\)</span> and <span class="arithmatex">\(1\)</span>, so there is no single mode and we return <code>nan</code>.</p>
 
     </div>
 
@@ -1261,6 +1261,10 @@ use scipy's exact value instead.</p>
     
     
       <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../javascripts/mathjax.js"></script>
+      
+        <script src="https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js"></script>
       
     
   </body>
