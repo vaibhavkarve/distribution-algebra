@@ -21,6 +21,21 @@
   <a href="https://0rwx.com/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://0rwx.com/static/AI-W-dark.svg"><img src="https://0rwx.com/static/AI-W-light.svg" height="20" alt="AI:W, AI collaboration"></picture></a>
 </p>
 
+<div align="center">
+<table>
+  <tr>
+    <td align="center" width="96">
+      <a href="https://0rwx.com/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://0rwx.com/static/AI-W-dark.svg"><img src="https://0rwx.com/static/AI-W-light.svg" width="80" alt="AI:W, AI collaboration"></picture></a>
+    </td>
+    <td>
+      <b>Written by AI, directed and reviewed by a human.</b><br>
+      Every feature and idea in this library is chosen and shaped by a person.<br>
+      AI writes the code, and a person reviews every line before it is merged.
+    </td>
+  </tr>
+</table>
+</div>
+
 **distribution-algebra is a calculator for random variables.** Write uncertain
 quantities as probability distributions, then add, subtract, multiply, divide
 and exponentiate them like ordinary numbers. Where a sum or product has an exact
