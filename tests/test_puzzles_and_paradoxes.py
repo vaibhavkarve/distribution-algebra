@@ -106,7 +106,8 @@ EXPECTED: dict[str, dict[str, tuple[float, float]]] = {
     "Volatility drag": {
         "average": (1.05**20, 0.15),  # Long-tailed, so a looser tolerance.
         "typical": (0.9**10, EXACT),
-        "typical_growth": (sqrt(1.5 * 0.6), EXACT),
+        "average_rate": (0.05, 0.003),
+        "typical_rate": (sqrt(1.5 * 0.6) - 1, EXACT),
     },
     "Base-rate fallacy with uncertain prevalence": {
         "average": (_mean_ppv(), SAMPLED),

@@ -260,9 +260,11 @@ rounds = 20
 wins = Binomial(n=rounds, p=0.5)
 wealth = 0.6**rounds * 2.5**wins  # Same as 1.5**wins * 0.6**(rounds - wins).
 
-average = wealth.mean    # About 2.65 = 1.05**20: grows at the arithmetic +5%.
+average = wealth.mean    # About 2.65 = 1.05**20: the average gains 165%.
 typical = wealth.median  # 0.35 = 0.9**10: the typical player loses 65%.
-typical_growth = typical ** (1 / rounds)  # 0.949 per round: the geometric mean.
+
+average_rate = average ** (1 / rounds) - 1  # About +0.05 per round: arithmetic.
+typical_rate = typical ** (1 / rounds) - 1  # -0.051 per round: geometric.
 ```
 
 ### Base-rate fallacy with uncertain prevalence
