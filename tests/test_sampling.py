@@ -100,11 +100,6 @@ def test_to_vectorized_size() -> None:
     assert normal.to_vectorized().sample.shape == (Config.sample_size,)
 
 
-def test_draw_rejects_other_rng_types() -> None:
-    with pytest.raises(TypeError):
-        Normal(mean=0.0, var=1.0).draw(3, rng="not a generator")  # ty: ignore[invalid-argument-type]
-
-
 def test_summary_helpers_on_known_sample() -> None:
     vd = VectorizedDistribution(
         sample=np.arange(101, dtype=np.float64), is_continuous=True

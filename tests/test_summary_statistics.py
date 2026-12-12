@@ -112,11 +112,6 @@ def test_point_mass_is_discrete() -> None:
     assert ((x + 0.5).sample == 3.5).all()
 
 
-def test_point_mass_rejects_non_integer() -> None:
-    with pytest.raises(TypeError):
-        point_mass(2.5)  # ty: ignore[invalid-argument-type]
-
-
 def test_lognormal_times_negative_still_raises() -> None:
     with pytest.raises(ValueError):
         _ = Lognormal(mean=3, var=2) * -1

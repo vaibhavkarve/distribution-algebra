@@ -512,7 +512,7 @@ def truncate(
             )
         case UnivariateDistribution():
             return Truncated(base=distribution, low=low, high=high)
-        case VectorizedDistribution():
+        case _:
             sample = distribution.sample
             kept = sample[(sample >= low) & (sample <= high)]
             if len(kept) == 0:
@@ -521,5 +521,3 @@ def truncate(
                 sample=Config.rng.choice(kept, size=len(sample), replace=True),
                 is_continuous=distribution.is_continuous,
             )
-        case _:
-            raise TypeError(f"Cannot truncate {distribution!r}.")

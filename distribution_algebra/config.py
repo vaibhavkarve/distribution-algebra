@@ -76,7 +76,5 @@ def resolve_rng(rng: RngLike = None) -> np.random.Generator:
             return Config.rng
         case np.random.Generator():
             return rng
-        case int():
-            return np.random.default_rng(rng)
         case _:
-            raise TypeError(f"Expected a numpy Generator, an int or None, got {rng!r}.")
+            return np.random.default_rng(rng)

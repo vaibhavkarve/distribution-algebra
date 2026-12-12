@@ -50,6 +50,7 @@ def test_invalid_parameters_raise_value_error(make: Callable[[], object]) -> Non
 
 
 def test_unsupported_sample_dtype_raises_type_error() -> None:
+    # A string array type-checks as an NDArray, so only this runtime check catches it.
     with pytest.raises(TypeError):
         VectorizedDistribution(sample=np.array(["a"]), is_continuous=False)
 

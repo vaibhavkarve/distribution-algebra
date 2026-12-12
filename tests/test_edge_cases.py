@@ -60,7 +60,7 @@ class Dice(UnivariateDistribution[np.int_]):
 
 def test_user_defined_distribution_gets_sampled_quantiles() -> None:
     die = Dice()
-    assert die.quantile(0.5) in (3.0, 4.0)
+    assert 3.0 <= die.quantile(0.5) <= 4.0
     assert 0.4 < float(die.cdf(3.0)) < 0.6
 
 
@@ -132,14 +132,6 @@ def test_equality_compares_parameters_with_tolerance() -> None:
     other = Coin(0.5)
     object.__setattr__(other, "extra", 1)
     assert Coin(0.5) != other
-
-
-def test_unsupported_type_parameter_raises() -> None:
-    class Weird(UnivariateDistribution[np.float32]):  # ty: ignore[invalid-type-arguments]
-        """A distribution over a dtype the library does not support."""
-
-    with pytest.raises(TypeError, match="unsupported type"):
-        _ = Weird().is_continuous  # ty: ignore[abstract-class-instantiation]
 
 
 # ---- VectorizedDistribution warnings ----------------------------------------

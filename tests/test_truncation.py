@@ -308,11 +308,6 @@ def test_impossible_truncations_raise(make: Any) -> None:
         make()
 
 
-def test_truncate_rejects_other_types() -> None:
-    with pytest.raises(TypeError):
-        truncate(3.0, low=0.0)  # ty: ignore[invalid-argument-type]
-
-
 # ---- truncate on samples ---------------------------------------------------------
 
 
