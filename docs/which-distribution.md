@@ -19,7 +19,7 @@ it.
 
 ## Normal
 
-![Normal(0, 1) and Normal(2, 4)](assets/distributions/normal.png){ width="600" }
+![Normal(0, 1) and Normal(2, 4)](assets/distributions/normal.png)
 
 `Normal(mean, var)`: the bell curve, set by its mean $\mu$ and variance
 $\sigma^2$.
@@ -58,7 +58,7 @@ low, high = average.ci(0.95)  # About 69.31 to 70.69 kg.
 
 ## Binomial
 
-![Binomial(10, 0.5) and Binomial(20, 0.15)](assets/distributions/binomial.png){ width="600" }
+![Binomial(10, 0.5) and Binomial(20, 0.15)](assets/distributions/binomial.png)
 
 `Binomial(n, p)`: the number of successes in $n$ independent tries that each
 succeed with probability $p$.
@@ -93,7 +93,7 @@ p_reject = defects.pdf(np.arange(6, 21)).sum()  # About 0.067.
 
 ## Poisson
 
-![Poisson(1.5) and Poisson(6)](assets/distributions/poisson.png){ width="600" }
+![Poisson(1.5) and Poisson(6)](assets/distributions/poisson.png)
 
 `Poisson(lam)`: the number of events in a fixed window when events happen
 independently at an average rate of $\lambda$ per window.
@@ -129,7 +129,7 @@ staffing = calls.quantile(0.9)  # 9 calls.
 
 ## Lognormal
 
-![Two Lognormals with mean 1](assets/distributions/lognormal.png){ width="600" }
+![Two Lognormals with mean 1](assets/distributions/lognormal.png)
 
 `Lognormal(mean, var)`: a positive variable whose logarithm is Normal. The
 library takes the Lognormal's own mean and variance, not those of its
@@ -170,7 +170,7 @@ bad_case = next_year.quantile(0.95)  # About 5,300: the heavy right tail.
 
 ## Exponential
 
-![Exponential(0.5), Exponential(1) and Exponential(2)](assets/distributions/exponential.png){ width="600" }
+![Exponential(0.5), Exponential(1) and Exponential(2)](assets/distributions/exponential.png)
 
 `Exponential(rate)`: the waiting time until the next event when events happen
 independently at an average rate of $\lambda$ per unit of time. Its mean is
@@ -214,7 +214,7 @@ long_wait = wait_minutes.quantile(0.95)  # About 30 minutes, 1 time in 20.
 
 ## Gamma
 
-![Gamma(1, 2), Gamma(3, 1) and Gamma(9, 0.5)](assets/distributions/gamma.png){ width="600" }
+![Gamma(1, 2), Gamma(3, 1) and Gamma(9, 0.5)](assets/distributions/gamma.png)
 
 `Gamma(shape, scale)`: with shape $k$ and scale $\theta$, a positive variable
 with mean $k\theta$. For whole-number $k$ it is the total of $k$ independent
@@ -261,7 +261,7 @@ slow = third_arrival.quantile(0.95)  # About 12.6 minutes.
 
 ## Beta
 
-![Beta(2, 5), Beta(5, 5) and Beta(0.5, 0.5)](assets/distributions/beta.png){ width="600" }
+![Beta(2, 5), Beta(5, 5) and Beta(0.5, 0.5)](assets/distributions/beta.png)
 
 `Beta(alpha, beta)`: a variable between $0$ and $1$, with mean
 $\alpha / (\alpha + \beta)$. Think of $\alpha$ and $\beta$ as counts of
@@ -296,7 +296,7 @@ low, high = rate.ci(0.95)    # About 0.035 to 0.101: still quite uncertain.
 
 ## Beta4
 
-![Two Beta4s on 3 to 10](assets/distributions/beta4.png){ width="600" }
+![Two Beta4s on 3 to 10](assets/distributions/beta4.png)
 
 `Beta4(alpha, beta, minimum, maximum)`: a Beta stretched from $[0, 1]$ onto
 any interval $[a, b]$. It is not exported at the top level; import it from
