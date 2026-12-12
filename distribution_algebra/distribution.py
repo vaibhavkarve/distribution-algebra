@@ -405,11 +405,12 @@ def _same_operand_aware(
     single draw instead of being passed on to `method`, which would treat
     the two operands as independent.
 
+    Callers skip methods that are already wrapped (they carry the
+    `_SAME_OPERAND_MARKER` attribute), so a method is never wrapped twice.
+
     Note:
        This function is for internal use only.
     """
-    if getattr(method, _SAME_OPERAND_MARKER, False):
-        return method
 
     @functools.wraps(method)
     def wrapper(self: Any, other: Any) -> Any:

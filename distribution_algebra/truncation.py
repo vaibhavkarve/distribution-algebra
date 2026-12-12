@@ -136,9 +136,10 @@ class Truncated(UnivariateDistribution[T_in]):
 
     @property
     def _sf_from(self) -> float:
-        r"""$P(X \ge low)$ for the base distribution $X$."""
-        if self.low == -inf:
-            return 1.0
+        r"""$P(X \ge low)$ for the base distribution $X$.
+
+        Only used in the upper tail, where `low` is always finite.
+        """
         if self.is_continuous:
             return float(self.base._sf(self.low))
         return float(self.base._sf(ceil(self.low) - 1))
@@ -203,6 +204,7 @@ class Truncated(UnivariateDistribution[T_in]):
             # Skip a lower tail of negligible probability, such as the first few
             # million values of Binomial(n=10**7, p=0.5).
             start = self.base._ppf(self._cdf_below + _DISCRETE_TAIL * self.mass)
+            # scipy's inverse cdf can return nan for very large Poisson rates.
             if isfinite(start):
                 low = max(low, int(start) - 1)
         width = 1024
@@ -272,6 +274,14 @@ class Truncated(UnivariateDistribution[T_in]):
             values, probabilities = table
             index = np.searchsorted(np.cumsum(probabilities), q - 1e-12, side="left")
             return float(values[min(int(index), len(values) - 1)])
+        return self._ppf_from_base(q)
+
+    def _ppf_from_base(self, q: float) -> float:
+        """Return the inverse cdf at `q` by inverting the base distribution directly.
+
+        This skips the probability table that `_ppf` uses for discrete bases, so it
+        is cheap to call many times, and it is exact up to rounding to whole numbers.
+        """
         if self._in_upper_tail:
             value = self.base._isf(self._sf_above + (1.0 - q) * self.mass)
         else:
@@ -318,7 +328,8 @@ class Truncated(UnivariateDistribution[T_in]):
         """
         # Midpoints of 4096 equal-probability bins, to stay off the infinite ends.
         grid = (np.arange(4096) + 0.5) / 4096
-        quantiles = np.array([float(self.quantile(q)) for q in grid])
+        low, high = self.support
+        quantiles = np.clip([self._ppf_from_base(q) for q in grid], low, high)
         sample = np.interp(rng.uniform(size=size), grid, quantiles)
         if not self.is_continuous:
             sample = np.round(sample).astype(np.int_)

@@ -21,7 +21,7 @@ from distribution_algebra import (
     seed,
 )
 from distribution_algebra.beta4 import Beta4
-from distribution_algebra.config import Config, resolve_rng
+from distribution_algebra.config import Config
 from distribution_algebra.distribution import UnivariateDistribution
 
 DISTS: list[UnivariateDistribution[Any]] = [
@@ -100,9 +100,9 @@ def test_to_vectorized_size() -> None:
     assert normal.to_vectorized().sample.shape == (Config.sample_size,)
 
 
-def test_resolve_rng_rejects_other_types() -> None:
+def test_draw_rejects_other_rng_types() -> None:
     with pytest.raises(TypeError):
-        resolve_rng("not a generator")  # ty: ignore[invalid-argument-type]
+        Normal(mean=0.0, var=1.0).draw(3, rng="not a generator")  # ty: ignore[invalid-argument-type]
 
 
 def test_summary_helpers_on_known_sample() -> None:

@@ -87,12 +87,6 @@ class Normal(UnivariateDistribution[np.float64]):
             dtype=np.float64,
         )
 
-    def _isf(self, q: float) -> float:
-        """Return scipy's exact inverse survival function at `q`."""
-        return float(
-            scipy.stats.norm.isf(q, loc=self.mean, scale=sqrt(self.var))
-        )
-
     def _ppf(self, q: float) -> float:
         """Return scipy's exact inverse CDF at `q`."""
         return float(scipy.stats.norm.ppf(q, loc=self.mean, scale=sqrt(self.var)))
