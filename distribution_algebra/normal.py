@@ -74,18 +74,21 @@ class Normal(UnivariateDistribution[np.float64]):
         )
 
     def cdf(self, x: Any) -> NDArray[np.float64]:
+        r"""Return scipy's exact cumulative distribution function $P(X \le x)$ at each point of `x`."""
         return np.asarray(
             scipy.stats.norm.cdf(x, loc=self.mean, scale=sqrt(self.var)),
             dtype=np.float64,
         )
 
     def _sf(self, x: Any) -> NDArray[np.float64]:
+        """Return scipy's exact survival function $P(X > x)$, accurate far into the upper tail."""
         return np.asarray(
             scipy.stats.norm.sf(x, loc=self.mean, scale=sqrt(self.var)),
             dtype=np.float64,
         )
 
     def _isf(self, q: float) -> float:
+        """Return scipy's exact inverse survival function at `q`."""
         return float(
             scipy.stats.norm.isf(q, loc=self.mean, scale=sqrt(self.var))
         )

@@ -78,18 +78,21 @@ class Gamma(UnivariateDistribution[np.float64]):
         )
 
     def cdf(self, x: Any) -> NDArray[np.float64]:
+        r"""Return scipy's exact cumulative distribution function $P(X \le x)$ at each point of `x`."""
         return np.asarray(
             scipy.stats.gamma.cdf(x, a=self.shape, scale=self.scale),
             dtype=np.float64,
         )
 
     def _sf(self, x: Any) -> NDArray[np.float64]:
+        """Return scipy's exact survival function $P(X > x)$, accurate far into the upper tail."""
         return np.asarray(
             scipy.stats.gamma.sf(x, a=self.shape, scale=self.scale),
             dtype=np.float64,
         )
 
     def _isf(self, q: float) -> float:
+        """Return scipy's exact inverse survival function at `q`."""
         return float(
             scipy.stats.gamma.isf(q, a=self.shape, scale=self.scale)
         )

@@ -89,12 +89,14 @@ class Uniform(UnivariateDistribution[np.float64]):
         )
 
     def cdf(self, x: Any) -> NDArray[np.float64]:
+        r"""Return $P(X \le x) = (x - a) / (b - a)$, clipped to 0 below the interval and 1 above it."""
         return np.asarray(
             scipy.stats.uniform.cdf(x, loc=self.low, scale=self.width),
             dtype=np.float64,
         )
 
     def _isf(self, q: float) -> float:
+        """Return the exact inverse survival function $b - q (b - a)$."""
         return self.high - q * self.width
 
     def _ppf(self, q: float) -> float:

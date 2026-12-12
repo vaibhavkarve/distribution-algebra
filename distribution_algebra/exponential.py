@@ -83,18 +83,21 @@ class Exponential(UnivariateDistribution[np.float64]):
         return cast(NDArray[np.float64], scipy.stats.expon.pdf(linspace, scale=self.scale))
 
     def cdf(self, x: Any) -> NDArray[np.float64]:
+        r"""Return scipy's exact cumulative distribution function $P(X \le x)$ at each point of `x`."""
         return np.asarray(
             scipy.stats.expon.cdf(x, scale=self.scale),
             dtype=np.float64,
         )
 
     def _sf(self, x: Any) -> NDArray[np.float64]:
+        """Return scipy's exact survival function $P(X > x)$, accurate far into the upper tail."""
         return np.asarray(
             scipy.stats.expon.sf(x, scale=self.scale),
             dtype=np.float64,
         )
 
     def _isf(self, q: float) -> float:
+        """Return scipy's exact inverse survival function at `q`."""
         return float(
             scipy.stats.expon.isf(q, scale=self.scale)
         )

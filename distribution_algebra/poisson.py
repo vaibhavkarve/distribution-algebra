@@ -83,18 +83,21 @@ class Poisson(UnivariateDistribution[np.int_]):
         return scipy.stats.poisson.pmf(arange, mu=self.lam)
 
     def cdf(self, x: Any) -> NDArray[np.float64]:
+        r"""Return scipy's exact cumulative distribution function $P(X \le x)$ at each point of `x`."""
         return np.asarray(
             scipy.stats.poisson.cdf(x, mu=self.lam),
             dtype=np.float64,
         )
 
     def _sf(self, x: Any) -> NDArray[np.float64]:
+        """Return scipy's exact survival function $P(X > x)$, accurate far into the upper tail."""
         return np.asarray(
             scipy.stats.poisson.sf(x, mu=self.lam),
             dtype=np.float64,
         )
 
     def _isf(self, q: float) -> float:
+        """Return scipy's exact inverse survival function at `q`."""
         return float(
             scipy.stats.poisson.isf(q, mu=self.lam)
         )

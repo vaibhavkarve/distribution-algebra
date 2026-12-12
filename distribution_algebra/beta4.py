@@ -72,6 +72,7 @@ class Beta4(UnivariateDistribution[np.float64]):
         return self.beta_of_alpha_beta().pdf(linspace) / (self.maximum - self.minimum)
 
     def cdf(self, x: Any) -> NDArray[np.float64]:
+        r"""Return $P(X \le x)$: the standard Beta's cdf at the points rescaled onto [0, 1]."""
         return np.asarray(
             self.beta_of_alpha_beta().cdf(
                 (np.asarray(x, dtype=np.float64) - self.minimum) / (self.maximum - self.minimum)
@@ -80,10 +81,12 @@ class Beta4(UnivariateDistribution[np.float64]):
         )
 
     def _sf(self, x: Any) -> NDArray[np.float64]:
+        """Return $P(X > x)$: the standard Beta's survival function at the rescaled points."""
         width = self.maximum - self.minimum
         return self.beta_of_alpha_beta()._sf((np.asarray(x, dtype=np.float64) - self.minimum) / width)
 
     def _isf(self, q: float) -> float:
+        """Return the standard Beta's inverse survival function at `q`, stretched onto [`minimum`, `maximum`]."""
         width = self.maximum - self.minimum
         return self.minimum + width * self.beta_of_alpha_beta()._isf(q)
 

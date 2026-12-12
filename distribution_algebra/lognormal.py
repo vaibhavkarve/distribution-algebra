@@ -135,6 +135,7 @@ class Lognormal(UnivariateDistribution[np.float64]):
         return np.where(positive, np.exp(log_pdf), 0.0)
 
     def cdf(self, x: Any) -> NDArray[np.float64]:
+        r"""Return scipy's exact cumulative distribution function $P(X \le x)$ at each point of `x`."""
         return np.asarray(
             scipy.stats.lognorm.cdf(
                 x, s=sqrt(self.normal_var), scale=exp(self.normal_mean)
@@ -143,12 +144,14 @@ class Lognormal(UnivariateDistribution[np.float64]):
         )
 
     def _sf(self, x: Any) -> NDArray[np.float64]:
+        """Return scipy's exact survival function $P(X > x)$, accurate far into the upper tail."""
         return np.asarray(
             scipy.stats.lognorm.sf(x, s=sqrt(self.normal_var), scale=exp(self.normal_mean)),
             dtype=np.float64,
         )
 
     def _isf(self, q: float) -> float:
+        """Return scipy's exact inverse survival function at `q`."""
         return float(
             scipy.stats.lognorm.isf(q, s=sqrt(self.normal_var), scale=exp(self.normal_mean))
         )

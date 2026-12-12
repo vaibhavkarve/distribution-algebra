@@ -78,12 +78,15 @@ class ChiSquared(UnivariateDistribution[np.float64]):
         return cast(NDArray[np.float64], scipy.stats.chi2.pdf(linspace, df=self.df))
 
     def cdf(self, x: Any) -> NDArray[np.float64]:
+        r"""Return scipy's exact cumulative distribution function $P(X \le x)$ at each point of `x`."""
         return np.asarray(scipy.stats.chi2.cdf(x, df=self.df), dtype=np.float64)
 
     def _sf(self, x: Any) -> NDArray[np.float64]:
+        """Return scipy's exact survival function $P(X > x)$, accurate far into the upper tail."""
         return np.asarray(scipy.stats.chi2.sf(x, df=self.df), dtype=np.float64)
 
     def _isf(self, q: float) -> float:
+        """Return scipy's exact inverse survival function at `q`."""
         return float(scipy.stats.chi2.isf(q, df=self.df))
 
     def _ppf(self, q: float) -> float:
