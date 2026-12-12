@@ -16,6 +16,7 @@ from distribution_algebra.gamma import Gamma
 from distribution_algebra.lognormal import Lognormal
 from distribution_algebra.normal import Normal
 from distribution_algebra.poisson import Poisson
+from distribution_algebra.uniform import Uniform
 
 NAMED: list[UnivariateDistribution[np.float64] | UnivariateDistribution[np.int_]] = [
     Normal(mean=1.0, var=4.0),
@@ -24,6 +25,7 @@ NAMED: list[UnivariateDistribution[np.float64] | UnivariateDistribution[np.int_]
     Beta4(alpha=2.0, beta=5.0, minimum=-3.0, maximum=7.0),
     Gamma(shape=2.0, scale=1.5),
     Exponential(rate=0.5),
+    Uniform(low=-1.0, high=3.0),
     Binomial(n=20, p=0.3),
     Poisson(lam=4.5),
 ]
