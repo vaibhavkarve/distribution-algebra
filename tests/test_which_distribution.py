@@ -1,0 +1,126 @@
+"""Check the "Which distribution?" docs page covers every distribution and is right.
+
+Each `##` section of `docs/which-distribution.md` (other than "At a glance")
+describes one distribution class: a plot, its typical quantities, what to keep
+in mind, and one Python code block. These tests check that every distribution
+the library exports has a section and a plot, then run each code block as
+written and compare its variables against values computed independently with
+scipy. A key in `EXPECTED` is a Python expression evaluated in the block's
+namespace.
+"""
+
+import re
+from math import exp, log, sqrt
+from pathlib import Path
+from typing import Any
+
+import pytest
+from scipy import stats
+
+import distribution_algebra
+from distribution_algebra.beta4 import Beta4
+from distribution_algebra.config import Config
+from distribution_algebra.distribution import UnivariateDistribution
+
+ROOT = Path(__file__).resolve().parent.parent
+DOCS = ROOT / "docs"
+PAGE = DOCS / "which-distribution.md"
+
+EXACT = 1e-9
+SAMPLED = 0.01  # Relative, for answers computed from a sample.
+
+
+def _repair_next_year() -> Any:
+    """Cost * inflation: the product of two Lognormals, via their log-moments."""
+
+    def log_moments(mean: float, var: float) -> tuple[float, float]:
+        s2 = log(1 + var / mean**2)
+        return log(mean) - s2 / 2, s2
+
+    m1, v1 = log_moments(2_000, 1_500**2)
+    m2, v2 = log_moments(1.10, 0.05**2)
+    return stats.lognorm(s=sqrt(v1 + v2), scale=exp(m1 + m2))
+
+
+_AVERAGE = stats.norm(loc=70, scale=sqrt(0.125))
+_REPAIR = _repair_next_year()
+_GAMMA = stats.gamma(a=3, scale=2)
+_RATE = stats.beta(13, 189)
+
+EXPECTED: dict[str, dict[str, tuple[float, float]]] = {
+    "Normal": {
+        "low": (_AVERAGE.ppf(0.025), EXACT),
+        "high": (_AVERAGE.ppf(0.975), EXACT),
+    },
+    "Binomial": {"p_reject": (stats.binom(20, 0.15).sf(5), EXACT)},
+    "Poisson": {"staffing": (stats.poisson(6).ppf(0.9), EXACT)},
+    "Lognormal": {
+        "typical": (_REPAIR.median(), 1e-6),
+        "average": (_REPAIR.mean(), 1e-6),
+        "bad_case": (_REPAIR.ppf(0.95), 1e-6),
+    },
+    "Gamma": {
+        "average": (_GAMMA.mean(), EXACT),
+        "slow": (_GAMMA.ppf(0.95), EXACT),
+    },
+    "Beta": {
+        "best_guess": (_RATE.mean(), EXACT),
+        "low": (_RATE.ppf(0.025), EXACT),
+        "high": (_RATE.ppf(0.975), EXACT),
+    },
+    "Beta4": {
+        # Means add, even when the sum itself is sampled.
+        "average": (3 + 7 * 2 / 6 + 5 + 10 * 2 / 5, SAMPLED),
+    },
+}
+
+
+def _sections() -> dict[str, str]:
+    """Return each `##` section of the page, keyed by its heading."""
+    parts = re.split(r"^## (.+)$", PAGE.read_text(), flags=re.MULTILINE)
+    return {h.strip(): body for h, body in zip(parts[1::2], parts[2::2], strict=True)}
+
+
+SECTIONS = {k: v for k, v in _sections().items() if k != "At a glance"}
+
+
+def _code_blocks(body: str) -> list[str]:
+    return re.findall(r"^```python\n(.*?)^```$", body, flags=re.MULTILINE | re.DOTALL)
+
+
+def test_every_distribution_has_a_section() -> None:
+    exported = {
+        name
+        for name in distribution_algebra.__all__
+        if isinstance(cls := getattr(distribution_algebra, name), type)
+        and issubclass(cls, UnivariateDistribution)
+        and cls is not UnivariateDistribution
+    }
+    assert exported | {Beta4.__name__} == set(SECTIONS)
+
+
+def test_every_section_is_checked() -> None:
+    assert set(SECTIONS) == set(EXPECTED)
+
+
+@pytest.mark.parametrize("heading", sorted(SECTIONS))
+def test_section_follows_page_format(heading: str) -> None:
+    body = SECTIONS[heading]
+    images = re.findall(r"!\[[^\]]*\]\((\S+?)\)", body)
+    assert len(images) == 1, f"{heading!r} should have one plot."
+    assert (DOCS / images[0]).is_file(), f"{images[0]} is missing: run `just distribution-plots`."
+    assert "**Typical quantities.**" in body
+    assert "**Keep in mind.**" in body
+    assert len(_code_blocks(body)) == 1, f"{heading!r} should have one python code block."
+
+
+@pytest.mark.parametrize("heading", sorted(EXPECTED))
+def test_section_code_gives_known_answer(heading: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    # Run with the default sample size a reader gets, whatever other tests set.
+    monkeypatch.setattr(Config, "sample_size", 100_000)
+    (code,) = _code_blocks(SECTIONS[heading])
+    namespace: dict[str, Any] = {}
+    exec(compile(code, f"{PAGE.name}: {heading}", "exec"), namespace)  # noqa: S102
+    for expression, (expected, tolerance) in EXPECTED[heading].items():
+        value = float(eval(expression, namespace))  # noqa: S307
+        assert value == pytest.approx(expected, rel=tolerance), expression

@@ -1,0 +1,177 @@
+#!/usr/bin/env python3
+"""Draw the plots on the "Which distribution?" docs page.
+
+Each plot is made with the library's own matplotlib backend
+(`distribution_algebra.plotting.plot`): a histogram of a sample, with the exact
+pdf or pmf on top. Each distribution gets its brand family color, and its
+parameter settings are told apart by line style. The output is deterministic:
+the sample is seeded and the PNG metadata carries no version or date.
+
+Run `just distribution-plots` to redraw them into docs/assets/distributions/.
+"""
+
+from collections.abc import Callable
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+
+from distribution_algebra import Beta, Binomial, Gamma, Lognormal, Normal, Poisson, seed
+from distribution_algebra.beta4 import Beta4
+from distribution_algebra.distribution import UnivariateDistribution
+from distribution_algebra.plotting import plot
+
+OUT = Path(__file__).resolve().parent.parent / "docs" / "assets" / "distributions"
+
+# Colors match scripts/make_brand_assets.py.
+INK = "#1d2433"
+PAPER = "#fbfaf6"
+MUTED = "#5b6170"
+HAIRLINE = "#e4e1d8"
+NORMAL = "#009e73"
+LOGNORMAL = "#d55e00"
+BINOMIAL = "#0072b2"
+BETA = "#b07a00"
+POISSON = "#b04e8d"
+GAMMA = "#2c7fb8"
+
+STYLES = ["-", "--", ":"]
+MARKERS = ["o", "s", "^"]
+
+plt.rcParams.update(
+    {
+        "mathtext.fontset": "cm",
+        "font.family": "serif",
+        "font.serif": ["DejaVu Serif"],
+        "axes.edgecolor": MUTED,
+        "axes.labelcolor": INK,
+        "xtick.color": MUTED,
+        "ytick.color": MUTED,
+        "text.color": INK,
+        "axes.spines.top": False,
+        "axes.spines.right": False,
+    }
+)
+
+
+def draw(
+    name: str,
+    color: str,
+    dists: list[tuple[str, UnivariateDistribution]],
+    xlim: tuple[float, float],
+    discrete: bool = False,
+    ymax: float | None = None,
+    legend_loc: str = "best",
+) -> None:
+    """Plot each (label, distribution) pair on one axis and save it as `name`.png."""
+    fig, ax = plt.subplots(figsize=(6.4, 3.2), dpi=150)
+    fig.patch.set_facecolor(PAPER)
+    ax.set_facecolor(PAPER)
+    ax.grid(axis="y", color=HAIRLINE, linewidth=0.8)
+    ax.set_axisbelow(True)
+    for i, (label, dist) in enumerate(dists):
+        seed(i)
+        if discrete:
+            lines = plot(dist, ax=ax, color=color)
+            for line in lines:
+                line.set(
+                    color=color,
+                    marker=MARKERS[i],
+                    markersize=4.5,
+                    linestyle=STYLES[i],
+                    linewidth=1.2,
+                    label=label,
+                )
+        else:
+            lines = plot(dist, ax=ax, color=color)
+            for line in lines:
+                line.set(color=color, linestyle=STYLES[i], linewidth=2.0, label=label)
+    ax.set_xlim(*xlim)
+    # Headroom above the tallest curve keeps the legend clear of the plot.
+    ax.set_ylim(0, ymax or ax.get_ylim()[1] * 1.3)
+    ax.legend(frameon=False, fontsize=9, loc=legend_loc)
+    fig.tight_layout()
+    OUT.mkdir(parents=True, exist_ok=True)
+    fig.savefig(OUT / f"{name}.png", facecolor=PAPER, metadata={"Software": None})
+    plt.close(fig)
+
+
+PLOTS: dict[str, Callable[[], None]] = {
+    "normal": lambda: draw(
+        "normal",
+        NORMAL,
+        [
+            (r"$\mathrm{Normal}(0, 1)$", Normal(mean=0, var=1)),
+            (r"$\mathrm{Normal}(2, 4)$", Normal(mean=2, var=4)),
+        ],
+        xlim=(-5, 9),
+    ),
+    "binomial": lambda: draw(
+        "binomial",
+        BINOMIAL,
+        [
+            (r"$\mathrm{Binomial}(10, 0.5)$", Binomial(n=10, p=0.5)),
+            (r"$\mathrm{Binomial}(20, 0.15)$", Binomial(n=20, p=0.15)),
+        ],
+        xlim=(-0.5, 12.5),
+        discrete=True,
+    ),
+    "poisson": lambda: draw(
+        "poisson",
+        POISSON,
+        [
+            (r"$\mathrm{Poisson}(1.5)$", Poisson(lam=1.5)),
+            (r"$\mathrm{Poisson}(6)$", Poisson(lam=6)),
+        ],
+        xlim=(-0.5, 14.5),
+        discrete=True,
+    ),
+    "lognormal": lambda: draw(
+        "lognormal",
+        LOGNORMAL,
+        [
+            (r"mean $1$, variance $0.1$", Lognormal(mean=1, var=0.1)),
+            (r"mean $1$, variance $0.5$", Lognormal(mean=1, var=0.5)),
+        ],
+        xlim=(0, 4),
+    ),
+    "gamma": lambda: draw(
+        "gamma",
+        GAMMA,
+        [
+            (r"$\mathrm{Gamma}(1, 2)$, the Exponential", Gamma(shape=1, scale=2)),
+            (r"$\mathrm{Gamma}(3, 1)$", Gamma(shape=3, scale=1)),
+            (r"$\mathrm{Gamma}(9, 0.5)$", Gamma(shape=9, scale=0.5)),
+        ],
+        xlim=(0, 10),
+    ),
+    "beta": lambda: draw(
+        "beta",
+        BETA,
+        [
+            (r"$\mathrm{Beta}(2, 5)$", Beta(alpha=2, beta=5)),
+            (r"$\mathrm{Beta}(5, 5)$", Beta(alpha=5, beta=5)),
+            (r"$\mathrm{Beta}(0.5, 0.5)$", Beta(alpha=0.5, beta=0.5)),
+        ],
+        xlim=(0, 1),
+        # Beta(0.5, 0.5) goes to infinity at both ends, so cap the y-axis.
+        ymax=4.5,
+        legend_loc="upper center",
+    ),
+    "beta4": lambda: draw(
+        "beta4",
+        BETA,
+        [
+            (r"$\alpha=2,\ \beta=4$ on $[3, 10]$", Beta4(alpha=2, beta=4, minimum=3, maximum=10)),
+            (r"$\alpha=4,\ \beta=2$ on $[3, 10]$", Beta4(alpha=4, beta=2, minimum=3, maximum=10)),
+        ],
+        xlim=(2, 11),
+    ),
+}
+
+
+if __name__ == "__main__":
+    for make in PLOTS.values():
+        make()

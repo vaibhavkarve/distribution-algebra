@@ -1,0 +1,294 @@
+# Which distribution?
+
+Every distribution the library ships, with a picture of its shape, the kind of
+quantity it usually describes, and the properties worth checking before you
+pick it. The common ones come first and the more specialised ones later.
+
+Each plot is drawn with the library's own `distribution_algebra.plotting.plot`:
+the shaded bars are a histogram of a random sample, and the line on top is the
+exact density (or, for counts, the exact probability of each value). Each code
+block can be pasted into a Python session as is, and the test suite
+(`tests/test_which_distribution.py`) runs all of them.
+
+## At a glance
+
+| Your quantity is… | Reach for | Values |
+| --- | --- | --- |
+| A measurement that varies symmetrically around a typical value | [Normal](#normal) | any real number |
+| The number of successes out of a fixed number of tries | [Binomial](#binomial) | $0, 1, \dots, n$ |
+| The number of events in a stretch of time or space, with no fixed cap | [Poisson](#poisson) | $0, 1, 2, \dots$ |
+| A positive amount with a long right tail, built up by multiplying factors | [Lognormal](#lognormal) | $x > 0$ |
+| A waiting time, or a total of several waiting times | [Gamma](#gamma) | $x > 0$ |
+| A probability, rate or fraction | [Beta](#beta) | $0 \le x \le 1$ |
+| A quantity with a known minimum and maximum, such as an expert's estimate | [Beta4](#beta4) | $a \le x \le b$ |
+
+## Normal
+
+![Normal(0, 1) and Normal(2, 4)](assets/distributions/normal.png){ width="600" }
+
+`Normal(mean, var)`: the bell curve, set by its mean $\mu$ and variance
+$\sigma^2$.
+
+**Typical quantities.** Measurement errors, heights and weights in a population,
+test scores, the daily change in a temperature or a price, manufacturing
+tolerances, and any total or average of many small independent effects (the
+central limit theorem is why it shows up so often).
+
+**Keep in mind.**
+
+* It takes every real value, negative ones included. A Normal for something
+  that can't be negative, such as a duration or a price, gives impossible
+  values whenever the mean is less than about 3 standard deviations above 0.
+* Symmetric, with thin tails: a value more than 3 standard deviations from the
+  mean has probability about $0.3\%$, and more than 5 about one in 3.5 million.
+  If extreme values matter, check that the data really are this well behaved.
+* Exact rules: sums and differences of independent Normals, and adding or
+  multiplying by a number, are Normal again. $e^{X}$ (or `c ** X`) of a Normal
+  $X$ is Lognormal.
+
+```python
+from distribution_algebra import Normal
+
+# One reading from a scale has a true weight of 70 kg plus a measurement error
+# with a standard deviation of 0.5 kg, so a variance of 0.25.
+reading = Normal(mean=70, var=0.25)
+
+# Two independent readings averaged: Normal stays Normal, and the variance
+# halves to 0.125. Distinct instances, because these are separate readings.
+average = (Normal(mean=70, var=0.25) + Normal(mean=70, var=0.25)) / 2
+
+# The range that holds 95% of averaged readings. Exact, no sampling.
+low, high = average.ci(0.95)  # About 69.31 to 70.69 kg.
+```
+
+## Binomial
+
+![Binomial(10, 0.5) and Binomial(20, 0.15)](assets/distributions/binomial.png){ width="600" }
+
+`Binomial(n, p)`: the number of successes in $n$ independent tries that each
+succeed with probability $p$.
+
+**Typical quantities.** Heads in $n$ coin flips, defective items in a batch,
+patients who respond to a treatment, customers who convert out of $n$ visitors,
+votes for a candidate in a poll, servers that are up out of a cluster.
+
+**Keep in mind.**
+
+* Discrete: whole numbers from $0$ to $n$ only, never more than $n$.
+* Assumes every try is independent with the same $p$. Contagion, batches from
+  one faulty machine or customers who influence each other all break this, and
+  the real spread is then wider than Binomial.
+* Skewed when $p$ is near $0$ or $1$, roughly symmetric near $p = 1/2$.
+  `Binomial(n=1, p=p)` is a single yes/no (Bernoulli) trial.
+* Exact rule: independent Binomials with the same $p$ add up,
+  $\mathrm{Binomial}(n_1, p) + \mathrm{Binomial}(n_2, p) = \mathrm{Binomial}(n_1 + n_2, p)$.
+
+```python
+import numpy as np
+
+from distribution_algebra import Binomial
+
+# A batch of 20 parts, each defective with probability 15%, independently.
+defects = Binomial(n=20, p=0.15)
+
+# The batch is rejected with 6 or more defects: add up the probability of
+# 6, 7, ..., 20 defects. Exact, no sampling.
+p_reject = defects.pdf(np.arange(6, 21)).sum()  # About 0.067.
+```
+
+## Poisson
+
+![Poisson(1.5) and Poisson(6)](assets/distributions/poisson.png){ width="600" }
+
+`Poisson(lam)`: the number of events in a fixed window when events happen
+independently at an average rate of $\lambda$ per window.
+
+**Typical quantities.** Calls to a support line per hour, website requests per
+second, insurance claims or security incidents per year, typos per page,
+radioactive decays per second, goals in a football match.
+
+**Keep in mind.**
+
+* Discrete: $0, 1, 2, \dots$ with no upper limit.
+* The variance equals the mean, $\lambda$. Real counts are often more spread
+  out than that (overdispersed), for example when events come in bursts. If your
+  data's variance is well above its mean, Poisson will understate the risk of a
+  bad period.
+* Skewed to the right for small $\lambda$, close to Normal for large $\lambda$.
+* Exact rule: independent Poissons add up,
+  $\mathrm{Poisson}(\lambda_1) + \mathrm{Poisson}(\lambda_2) = \mathrm{Poisson}(\lambda_1 + \lambda_2)$.
+
+```python
+from distribution_algebra import Poisson
+
+# A help desk gets 4 calls an hour by phone and 2 by chat, on average.
+phone = Poisson(lam=4)
+chat = Poisson(lam=2)
+
+# Independent Poissons add up exactly: Poisson(6) for all calls in an hour.
+calls = phone + chat
+
+# Enough staff for 9 out of 10 hours: the 90th percentile of the count.
+staffing = calls.quantile(0.9)  # 9 calls.
+```
+
+## Lognormal
+
+![Two Lognormals with mean 1](assets/distributions/lognormal.png){ width="600" }
+
+`Lognormal(mean, var)`: a positive variable whose logarithm is Normal. The
+library takes the Lognormal's own mean and variance, not those of its
+logarithm (use `Lognormal.from_normal_mean_var` for those).
+
+**Typical quantities.** Incomes, house prices, the cost of an incident or a
+claim, project and repair durations, file sizes, city populations, the size of
+particles, and stock prices over time. Anything that grows by multiplying many
+small independent factors.
+
+**Keep in mind.**
+
+* Positive values only.
+* Skewed to the right with a heavy tail: the mean is above the median, so a
+  typical value is smaller than the average, and rare large values carry much
+  of the total. Report a median and a high percentile, not just the mean.
+* The larger the variance relative to the mean, the heavier the tail.
+* Exact rules: products and quotients of independent Lognormals, multiplying by
+  a positive number, and powers are Lognormal again. Sums are not, and fall back
+  to sampling.
+
+```python
+from distribution_algebra import Lognormal
+
+# A repair costs 2,000 on average with a standard deviation of 1,500, and the
+# price level rises by a Lognormal factor of about 10% (give or take 5%).
+cost = Lognormal(mean=2_000, var=1_500**2)
+inflation = Lognormal(mean=1.10, var=0.05**2)
+
+# Product of independent Lognormals: exactly Lognormal again.
+next_year = cost * inflation
+
+# All three are exact, no sampling.
+typical = next_year.median  # About 1,760: less than the mean.
+average = next_year.mean    # 2,200.
+bad_case = next_year.quantile(0.95)  # About 5,300: the heavy right tail.
+```
+
+## Gamma
+
+![Gamma(1, 2), Gamma(3, 1) and Gamma(9, 0.5)](assets/distributions/gamma.png){ width="600" }
+
+`Gamma(shape, scale)`: with shape $k$ and scale $\theta$, a positive variable
+with mean $k\theta$. For whole-number $k$ it is the total of $k$ independent
+Exponential waiting times, each with mean $\theta$.
+
+**Typical quantities.** The time until the next event in a Poisson stream
+(shape 1, the Exponential distribution), the time until the $k$-th event,
+service and repair times, rainfall totals, insurance claim sizes, and the
+lifetime of a part. In Bayesian work it is the standard prior for a positive
+rate, such as a Poisson $\lambda$.
+
+**Keep in mind.**
+
+* Positive values only.
+* Skewed to the right. Small shapes are very skewed: shape 1 (the Exponential)
+  peaks at $0$ and is memoryless, and shape below 1 goes to infinity at $0$. As
+  the shape grows the Gamma looks more and more Normal.
+* Its tail is exponential, lighter than a Lognormal's. For costs where a few
+  huge values dominate, a Lognormal is often the safer choice.
+* The Exponential distribution with mean $\theta$ is $\mathrm{Gamma}(1, \theta)$,
+  and the Chi-squared distribution with $\nu$ degrees of freedom is
+  $\mathrm{Gamma}(\nu / 2, 2)$.
+* Exact rules: multiplying by a positive number scales $\theta$, and
+  independent Gammas with the same scale add up,
+  $\mathrm{Gamma}(k_1, \theta) + \mathrm{Gamma}(k_2, \theta) = \mathrm{Gamma}(k_1 + k_2, \theta)$.
+
+```python
+from distribution_algebra import Gamma
+
+# Customers arrive at random, on average every 2 minutes, so each gap is
+# Exponential with mean 2: Gamma(shape=1, scale=2).
+first_gap = Gamma(shape=1, scale=2)
+second_gap = Gamma(shape=1, scale=2)
+third_gap = Gamma(shape=1, scale=2)
+
+# The time until the third customer: same scale, so the shapes add up to
+# exactly Gamma(3, 2).
+third_arrival = first_gap + second_gap + third_gap
+
+average = third_arrival.mean         # 6 minutes.
+slow = third_arrival.quantile(0.95)  # About 12.6 minutes.
+```
+
+## Beta
+
+![Beta(2, 5), Beta(5, 5) and Beta(0.5, 0.5)](assets/distributions/beta.png){ width="600" }
+
+`Beta(alpha, beta)`: a variable between $0$ and $1$, with mean
+$\alpha / (\alpha + \beta)$. Think of $\alpha$ and $\beta$ as counts of
+successes and failures already seen.
+
+**Typical quantities.** An unknown probability or rate: a conversion rate, a
+click-through rate, a defect rate, the prevalence of a disease, a batting
+average. Also fractions and proportions, such as the share of a budget spent or
+the fraction of a task completed. It is the standard prior for a Binomial's
+$p$.
+
+**Keep in mind.**
+
+* Bounded: values lie between $0$ and $1$ only.
+* Very flexible in shape: $\mathrm{Beta}(1, 1)$ is flat (uniform), equal
+  $\alpha$ and $\beta$ are symmetric, and $\alpha, \beta < 1$ pile up at both
+  ends (U-shaped).
+* Larger $\alpha + \beta$ means a narrower distribution, the way more data
+  means more certainty.
+* No exact rules for arithmetic between Betas: results fall back to sampling.
+
+```python
+from distribution_algebra import Beta
+
+# 12 sign-ups out of 200 visitors. Starting from a flat Beta(1, 1), the
+# uncertainty about the true sign-up rate is Beta(1 + 12, 1 + 188).
+rate = Beta(alpha=13, beta=189)
+
+best_guess = rate.mean       # About 0.064.
+low, high = rate.ci(0.95)    # About 0.035 to 0.101: still quite uncertain.
+```
+
+## Beta4
+
+![Two Beta4s on 3 to 10](assets/distributions/beta4.png){ width="600" }
+
+`Beta4(alpha, beta, minimum, maximum)`: a Beta stretched from $[0, 1]$ onto
+any interval $[a, b]$. It is not exported at the top level; import it from
+`distribution_algebra.beta4`.
+
+**Typical quantities.** Expert estimates given as "at least, most likely, at
+most": task durations in a project plan (as in PERT), costs with a contractual
+ceiling, the time a trip takes on a known route, a percentage that has
+practical floor and ceiling values.
+
+**Keep in mind.**
+
+* Bounded: values never fall outside $[a, b]$, so outcomes beyond the stated
+  range have probability zero. Pick the bounds wide enough.
+* Skewed toward whichever end is more likely: $\alpha < \beta$ leans toward the
+  minimum, $\alpha > \beta$ toward the maximum.
+* No exact rules for arithmetic: results fall back to sampling.
+
+```python
+from distribution_algebra import seed
+from distribution_algebra.beta4 import Beta4
+
+seed(0)
+
+# Two project tasks: design takes 3 to 10 days, most likely about 5, and
+# build takes 5 to 15 days, most likely about 8.
+design = Beta4(alpha=2, beta=4, minimum=3, maximum=10)
+build = Beta4(alpha=2, beta=3, minimum=5, maximum=15)
+
+# The total has no exact formula, so it is sampled.
+total = design + build
+
+average = total.mean               # About 14.3 days.
+deadline = total.quantile(0.9)     # About 17.5 days covers 9 projects in 10.
+```

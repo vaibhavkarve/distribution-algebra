@@ -17,7 +17,8 @@ Almost every use follows the same three steps:
    quantity that varies symmetrically around a typical value, a `Lognormal` for
    a positive quantity with a long right tail (costs, durations, sizes), a
    `Poisson` or `Binomial` for counts, and a `Beta` for a probability or a
-   fraction.
+   fraction. [Which distribution?](which-distribution.md) goes through every
+   distribution the library has, with plots.
 2. **Combine them with ordinary arithmetic** (`+`, `-`, `*`, `/`, `**`).
 3. **Summarize the result** with `mean`, `median`, `quantile(q)` for a
    percentile, or `ci(level)` for the range that holds a given share of
