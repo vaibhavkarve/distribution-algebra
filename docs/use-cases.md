@@ -50,35 +50,27 @@ annual_loss.quantile(0.95)  # A bad year: the 95th percentile.
 The tail percentiles are what make this useful: two risks with the same expected
 loss can have very different worst cases.
 
-## Caps, deductibles and conditions
+## Conditioning on what you observe
 
-Real quantities often have limits. An insurer pays nothing below the deductible
-and nothing above the policy limit. A measurement you only see when it crosses a
-threshold follows a different distribution from the one behind it. `clip` handles
-the first kind and `truncate` the second.
+Sometimes you only see an outcome when it crosses a threshold. Losses under an
+insurance deductible are never reported, so the claims an insurer sees follow a
+different distribution from the losses behind them. `truncate` gives that
+distribution: the original, given that it lies in a range.
 
 ```python
-from distribution_algebra import Lognormal, clip, seed, truncate
+from distribution_algebra import Lognormal, truncate
 
-seed(0)
 loss = Lognormal(mean=20_000, var=15_000**2)
 
-# The insurer pays the loss above a 5,000 deductible, up to a 50,000 limit.
-payout = clip(loss - 5_000, low=0, high=50_000)
-payout.mean                  # Expected payout per loss.
-payout.quantile(0.95)        # A large payout.
-
-# Losses under the deductible are never reported, so the claims an insurer
-# sees are losses given that they exceed 5,000.
+# Claims are losses given that they exceed the 5,000 deductible.
 reported = truncate(loss, low=5_000)
 reported.mean                # Higher than loss.mean: the small ones are missing.
+reported.quantile(0.95)      # A large claim.
 ```
 
-`clip` keeps every outcome and moves the ones outside the range onto its ends,
-so `payout` is exactly 0 for small losses and exactly 50,000 for large ones.
-`truncate` drops the outcomes outside the range and rescales the rest, and for
-a named distribution like this Lognormal its mean, variance and percentiles are
-exact.
+Outcomes outside the range are dropped and the rest are rescaled, and for a
+named distribution like this Lognormal the result's mean, variance and
+percentiles are exact.
 
 ## Monte Carlo simulation, minus the loops
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check `truncate`, `clip`, the `Truncated` distribution and every `cdf`."""
+"""Check `truncate`, the `Truncated` distribution and every `cdf`."""
 
 from math import exp, inf, isclose, sqrt
 from typing import Any
@@ -21,7 +21,6 @@ from distribution_algebra import (
     Uniform,
     UnivariateDistribution,
     VectorizedDistribution,
-    clip,
     truncate,
 )
 from distribution_algebra.config import Config
@@ -322,51 +321,3 @@ def test_truncating_a_discrete_sample_keeps_it_discrete() -> None:
     kept = truncate(sampled, 1, 4)
     assert not kept.is_continuous
     assert set(kept.sample) <= {1, 2, 3, 4}
-
-
-# ---- clip ------------------------------------------------------------------------
-
-
-def test_clip_puts_point_masses_at_the_ends() -> None:
-    x = Normal(mean=0.0, var=1.0)
-    clipped = clip(x, -1.0, 1.0)
-    assert clipped.sample.min() == -1.0
-    assert clipped.sample.max() == 1.0
-    assert isclose(np.mean(clipped.sample == 1.0), scipy.stats.norm.sf(1.0), abs_tol=0.01)
-    assert isclose(clipped.mean, 0.0, abs_tol=0.01)
-
-
-def test_insurance_payout() -> None:
-    # Loss ~ Exponential with mean 1000, deductible 250, limit 1500.
-    loss = Exponential(rate=1 / 1000)
-    payout = clip(loss - 250, low=0, high=1500)
-    # E[min(max(L - d, 0), u)] = mean * (exp(-d / mean) - exp(-(d + u) / mean)).
-    expected = 1000 * (exp(-0.25) - exp(-1.75))
-    assert isclose(payout.mean, expected, rel_tol=0.02)
-
-
-def test_clip_with_one_end() -> None:
-    x = Normal(mean=0.0, var=1.0).to_vectorized(rng=SEED)
-    assert clip(x, low=0.0).sample.min() == 0.0
-    assert clip(x, high=0.0).sample.max() == 0.0
-    assert clip(x) is x
-
-
-def test_clip_keeps_integer_bounds_discrete() -> None:
-    capped = clip(Poisson(lam=3.0), high=4)
-    assert not capped.is_continuous
-    assert capped.sample.max() == 4
-    assert clip(Poisson(lam=3.0), high=4.0).sample.dtype == np.int_
-
-
-def test_clip_with_a_fractional_bound_becomes_continuous() -> None:
-    capped = clip(Poisson(lam=3.0), high=4.5)
-    assert capped.is_continuous
-    assert capped.sample.max() == 4.5
-
-
-def test_clip_validation() -> None:
-    with pytest.raises(ValueError):
-        clip(Normal(mean=0.0, var=1.0), 1.0, 0.0)
-    with pytest.raises(TypeError):
-        clip(3.0, 0.0, 1.0)  # ty: ignore[invalid-argument-type]

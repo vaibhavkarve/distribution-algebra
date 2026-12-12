@@ -1,32 +1,21 @@
 #!/usr/bin/env python3
-r"""Truncation ("X given X in [a, b]") and clipping (caps and floors).
+r"""Truncation: a random variable given that it lies in a range.
 
-Two ways to keep a random variable inside a range:
+`truncate(X, low, high)` is $X$ *given* $low \le X \le high$. Values outside the
+range are thrown away and the rest is rescaled so that it still adds up to 1:
 
-* `truncate(X, low, high)` is $X$ *given* $low \le X \le high$. Values outside the
-  range are thrown away and the rest is rescaled so that it still adds up to 1:
+$$f_{T}(x) = \frac{f_X(x)}{P(low \le X \le high)} \text{ for } low \le x \le high.$$
 
-    $$f_{T}(x) = \frac{f_X(x)}{P(low \le X \le high)} \text{ for } low \le x \le high.$$
-
-  For a named distribution the result is an exact `Truncated` distribution with its
-  own `pdf`, `cdf`, `quantile`, `mean` and `var`. A truncated Normal has closed-form
-  moments.
-
-* `clip(X, low, high)` is $\min(\max(X, low), high)$. Values outside the range are
-  moved onto the nearest end, so the result has point masses at `low` and `high`.
-  This is how an insurance deductible or a policy limit acts on a loss. The result
-  is a sampled `VectorizedDistribution`.
+For a named distribution the result is an exact `Truncated` distribution with its
+own `pdf`, `cdf`, `quantile`, `mean` and `var`. A truncated Normal has closed-form
+moments.
 
 ```python
-from distribution_algebra import Normal, clip, truncate
+from distribution_algebra import Normal, truncate
 
 height = Normal(mean=170, var=100)
 tall = truncate(height, low=185)   # Height of someone known to be over 185.
 tall.mean                          # About 189.4, exact.
-
-loss = Normal(mean=1000, var=500**2)
-payout = clip(loss - 250, low=0, high=1500)  # 250 deductible, 1500 limit.
-payout.mean
 ```
 """
 
@@ -472,50 +461,3 @@ def truncate(
             )
         case _:
             raise TypeError(f"Cannot truncate {distribution!r}.")
-
-
-def _clip_bound(value: float, discrete: bool) -> float | int | None:
-    """Return a bound in the form `numpy.clip` needs to keep integer samples integer."""
-    if not isfinite(value):
-        return None
-    if discrete and float(value).is_integer():
-        return int(value)
-    return value
-
-
-def clip(
-    distribution: UnivariateDistribution[Any] | VectorizedDistribution[Any],
-    low: float = -inf,
-    high: float = inf,
-) -> VectorizedDistribution[Any]:
-    r"""Return $\min(\max(X, low), high)$, with values outside moved onto the nearest end.
-
-    Unlike `truncate`, nothing is thrown away: the probability outside the range
-    becomes a point mass at `low` or `high`. The result is a sampled distribution.
-
-    Insurance terms map directly onto it. With a deductible $d$ and a limit $L$, the
-    insurer pays `clip(loss - d, low=0, high=L)`.
-
-    Params:
-       distribution: a named or sampled distribution.
-       low: floor. Defaults to minus infinity (no floor).
-       high: cap. Defaults to plus infinity (no cap).
-
-    Raises:
-       ValueError: if `low > high`.
-    """
-    if not low <= high:
-        raise ValueError(f"Clipping needs low <= high, got [{low}, {high}].")
-    match distribution:
-        case UnivariateDistribution():
-            vectorized = distribution.to_vectorized()
-        case VectorizedDistribution():
-            vectorized = distribution
-        case _:
-            raise TypeError(f"Cannot clip {distribution!r}.")
-    discrete = not vectorized.is_continuous
-    lo, hi = _clip_bound(low, discrete), _clip_bound(high, discrete)
-    if lo is None and hi is None:
-        return vectorized
-    sample = np.clip(vectorized.sample, lo, hi)
-    return VectorizedDistribution(sample=sample, is_continuous=sample.dtype == np.float64)
