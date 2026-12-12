@@ -18,7 +18,6 @@ import pytest
 from scipy import stats
 
 import distribution_algebra
-from distribution_algebra.beta4 import Beta4
 from distribution_algebra.config import Config
 from distribution_algebra.distribution import UnivariateDistribution
 
@@ -102,7 +101,7 @@ def test_every_distribution_has_a_section() -> None:
         and issubclass(cls, UnivariateDistribution)
         and cls is not UnivariateDistribution
     }
-    assert exported | {Beta4.__name__} == set(SECTIONS)
+    assert exported == set(SECTIONS)
 
 
 def test_every_section_is_checked() -> None:

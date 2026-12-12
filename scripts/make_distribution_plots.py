@@ -20,6 +20,7 @@ import matplotlib.pyplot as plt
 
 from distribution_algebra import (
     Beta,
+    Beta4,
     Binomial,
     Exponential,
     Gamma,
@@ -28,7 +29,6 @@ from distribution_algebra import (
     Poisson,
     seed,
 )
-from distribution_algebra.beta4 import Beta4
 from distribution_algebra.distribution import UnivariateDistribution
 from distribution_algebra.plotting import plot
 
