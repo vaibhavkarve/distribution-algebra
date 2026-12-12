@@ -184,21 +184,20 @@ Reference: [Central Limit Theorem, Wolfram MathWorld](https://mathworld.wolfram.
 Adding up many independent random numbers gives something close to a bell
 curve, whatever their own shape. The classic demonstration adds 12 uniform
 numbers on $[0, 1]$ and subtracts 6, which has mean 0 and variance
-$12 \cdot \tfrac{1}{12} = 1$. `Beta(1, 1)`
-is the uniform distribution. There is no closed form for a sum of `Beta`
-distributions, so the library samples it, and the answers are close to, not
-exactly, the standard normal's.
+$12 \cdot \tfrac{1}{12} = 1$. There is no closed form for a sum of
+`Uniform` distributions, so the library samples it, and the answers are close
+to, not exactly, the standard normal's.
 
 ```python
-from distribution_algebra import Beta, Normal, seed
+from distribution_algebra import Normal, Uniform, seed
 
 seed(0)
 
-# Beta(1, 1) is the uniform distribution on [0, 1]: flat, nothing like a bell
-# curve. It has mean 1/2 and variance 1/12.
+# Uniform(0, 1) is flat, nothing like a bell curve. It has mean 1/2 and
+# variance 1/12.
 # Add 12 independent ones (a separate instance each) and subtract 6. The result
 # has mean 12 * 1/2 - 6 = 0 and variance 12 * 1/12 = 1.
-total = sum(Beta(alpha=1, beta=1) for _ in range(12)) - 6  # Sampled.
+total = sum(Uniform(low=0, high=1) for _ in range(12)) - 6  # Sampled.
 
 mean = total.mean  # About 0.
 var = total.var    # About 1.

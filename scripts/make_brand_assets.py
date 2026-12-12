@@ -49,6 +49,7 @@ POISSON = "#b04e8d"  # Reddish purple.
 GAMMA = "#2c7fb8"  # Sky blue, darkened.
 EXPON = "#007a7a"  # Teal.
 CHI2 = "#b2182b"  # Crimson: vermillion shifted toward red and darkened.
+UNIFORM = "#857f00"  # Yellow, darkened to olive.
 SAMPLES = "#4b5563"  # Slate: no family, just a sample.
 
 # Operator and function keys carry white glyphs, so each has at least 5:1
@@ -323,6 +324,12 @@ def chi2(k, ref=None, hi=12, cap=None):
     )
 
 
+def uniform(lo_, hi_, ref=None):
+    return lambda ax, a, b, y, h, c: curve(
+        ax, a, b, y, h, c, lambda t: stats.uniform.pdf(t, lo_, hi_ - lo_), -0.5, 6.5, ref=ref
+    )
+
+
 def samples(ax, a, b, y, h, c):
     s = stats.beta.rvs(2, 5, size=40000, random_state=rng) * stats.poisson.rvs(
         4, size=40000, random_state=rng
@@ -336,6 +343,7 @@ BREF = stats.binom.pmf(2, 5, 0.5)
 GREF = stats.gamma.pdf(0.8, 2, scale=0.8)
 EREF = stats.expon.pdf(0.0, scale=1.0)
 CREF = stats.chi2.pdf(1.0, 3)
+UREF = stats.uniform.pdf(0.5, 0, 2)
 LREF = stats.lognorm.pdf(np.linspace(0.01, 3, 2000), 0.4).max()
 
 
@@ -372,6 +380,7 @@ LABEL = {
     "Ga": r"$\mathrm{Gamma}$",
     "E": r"$\mathrm{Exp}$",
     "C": r"$\chi^2$",
+    "U": r"$\mathrm{Unif}$",
 }
 
 # Rows are ("op", left key, operator, operator color, right key, result key) for
@@ -508,6 +517,12 @@ CONSTANT = [
         r"$X^{2}$",
         (NORMAL, normal(), r"$\mathcal{N}(0,1)$"),
         (CHI2, chi2(1, hi=5, cap=stats.chi2.pdf(0.12, 1)), LABEL["C"]),
+    ),
+    (
+        "fn",
+        r"$aX\!+\!b$",
+        (UNIFORM, uniform(0, 2, UREF), LABEL["U"]),
+        (UNIFORM, uniform(1, 4, UREF), LABEL["U"]),
     ),
     ("fn", r"$1\!-\!X$", (BETA, beta(2, 5), LABEL["G"]), (BETA, beta(5, 2), LABEL["G"])),
     ("fn", r"$0\cdot X$", (NORMAL, normal(), r"$X$"), (INK, point, r"$0$")),

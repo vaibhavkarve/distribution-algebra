@@ -47,6 +47,7 @@ _WAIT = stats.expon(scale=10)
 _GAMMA = stats.gamma(a=3, scale=2)
 _SQUARED_DISTANCE = stats.chi2(df=3)
 _RATE = stats.beta(13, 189)
+_TRIP = stats.uniform(loc=25, scale=12)
 
 EXPECTED: dict[str, dict[str, tuple[float, float]]] = {
     "Normal": {
@@ -79,6 +80,10 @@ EXPECTED: dict[str, dict[str, tuple[float, float]]] = {
         "best_guess": (_RATE.mean(), EXACT),
         "low": (_RATE.ppf(0.025), EXACT),
         "high": (_RATE.ppf(0.975), EXACT),
+    },
+    "Uniform": {
+        "average": (_TRIP.mean(), EXACT),
+        "on_time": (_TRIP.ppf(0.9), EXACT),
     },
     "Beta4": {
         # Means add, even when the sum itself is sampled.

@@ -16,6 +16,7 @@ from distribution_algebra import (
     Lognormal,
     Normal,
     Poisson,
+    Uniform,
     VectorizedDistribution,
     seed,
 )
@@ -31,6 +32,7 @@ DISTS: list[UnivariateDistribution[Any]] = [
     Gamma(shape=2.0, scale=1.5),
     Exponential(rate=0.5),
     ChiSquared(df=3.0),
+    Uniform(low=-1.0, high=3.0),
     Poisson(lam=3.0),
     Binomial(n=10, p=0.3),
 ]

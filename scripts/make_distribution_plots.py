@@ -28,6 +28,7 @@ from distribution_algebra import (
     Lognormal,
     Normal,
     Poisson,
+    Uniform,
     seed,
 )
 from distribution_algebra.distribution import UnivariateDistribution
@@ -48,6 +49,7 @@ POISSON = "#b04e8d"
 GAMMA = "#2c7fb8"
 EXPON = "#007a7a"
 CHI2 = "#b2182b"
+UNIFORM = "#857f00"
 
 STYLES = ["-", "--", ":"]
 MARKERS = ["o", "s", "^"]
@@ -193,6 +195,16 @@ PLOTS: dict[str, Callable[[], None]] = {
         # Beta(0.5, 0.5) goes to infinity at both ends, so cap the y-axis.
         ymax=4.5,
         legend_loc="upper center",
+    ),
+    "uniform": lambda: draw(
+        "uniform",
+        UNIFORM,
+        [
+            (r"$\mathrm{Uniform}(0, 1)$", Uniform(low=0, high=1)),
+            (r"$\mathrm{Uniform}(1, 3)$", Uniform(low=1, high=3)),
+            (r"$\mathrm{Uniform}(-1, 4)$", Uniform(low=-1, high=4)),
+        ],
+        xlim=(-2, 5),
     ),
     "beta4": lambda: draw(
         "beta4",

@@ -1,0 +1,177 @@
+#!/usr/bin/env python3
+r"""The continuous Uniform distribution, equally likely anywhere in an interval.
+
+A Uniform variable on $[a, b]$ with $a < b$ has density
+
+$$
+f(x) = \frac{1}{b - a}, \qquad a \le x \le b,
+$$
+
+mean $(a + b) / 2$ and variance $(b - a)^2 / 12$. Every stretch of the interval
+of the same length is equally likely. $\mathrm{Uniform}(0, 1)$ is the Beta
+distribution $\mathrm{Beta}(1, 1)$.
+
+Exact rules:
+
+* $a \cdot \mathrm{Uniform}(l, h) + b = \mathrm{Uniform}(a l + b,\ a h + b)$ for numbers
+  $a \ne 0$ and $b$. When $a < 0$ the endpoints swap, so
+  $-\mathrm{Uniform}(l, h) = \mathrm{Uniform}(-h, -l)$. Division by a nonzero number and
+  subtraction of or from a number are covered too.
+
+Sums of independent Uniforms are not Uniform (two of them give a triangular
+distribution), so they fall back to Monte Carlo sampling, like every other operation.
+"""
+
+from __future__ import annotations
+
+from typing import Any, cast
+
+import numpy as np
+import scipy
+from attr import Attribute, field, frozen
+from numpy.typing import NDArray
+
+from distribution_algebra.config import RngLike, resolve_rng
+from distribution_algebra.distribution import UnivariateDistribution, point_mass
+
+
+@frozen(kw_only=True)
+class Uniform(UnivariateDistribution[np.float64]):
+    r"""Continuous Uniform distribution on the interval $[a, b]$.
+
+    Params:
+       low: the lower end $a$ of the interval.
+       high: the upper end $b$ of the interval. Must be greater than `low`.
+
+    Example:
+       ```python
+       from distribution_algebra import Uniform
+
+       # A bus comes every 12 minutes and you reach the stop at a random moment,
+       # so your wait is equally likely to be anything from 0 to 12 minutes.
+       wait = Uniform(low=0.0, high=12.0)
+
+       # Adding a fixed 25-minute ride shifts the interval: Uniform(25, 37).
+       trip = wait + 25
+
+       # Converting to hours scales it: Uniform(0, 0.2).
+       hours = wait / 60
+       ```
+    """
+
+    low: float = field()
+    high: float = field()
+
+    @high.validator
+    def _high_gt_low(self, _: Attribute[float], high: float) -> None:
+        if not high > self.low:
+            raise ValueError(f"'high' must be greater than 'low', got {high=}, {self.low=}")
+
+    @property
+    def width(self) -> float:
+        r"""Width $b - a$ of the interval."""
+        return self.high - self.low
+
+    def draw(self, size: int, rng: RngLike = None) -> NDArray[np.float64]:
+        return resolve_rng(rng).uniform(low=self.low, high=self.high, size=size)
+
+    def pdf(self, linspace: NDArray[np.float64]) -> NDArray[np.float64]:
+        return cast(
+            NDArray[np.float64],
+            scipy.stats.uniform.pdf(linspace, loc=self.low, scale=self.width),
+        )
+
+    def _ppf(self, q: float) -> float:
+        return self.low + q * self.width
+
+    @property
+    def mean(self) -> float:
+        r"""Mean $(a + b) / 2$, the midpoint of the interval."""
+        return (self.low + self.high) / 2
+
+    @property
+    def var(self) -> float:
+        r"""Variance $(b - a)^2 / 12$."""
+        return self.width**2 / 12
+
+    @property
+    def median(self) -> float:
+        r"""Median $(a + b) / 2$, the midpoint of the interval."""
+        return self.mean
+
+    @property
+    def mode(self) -> float:
+        r"""The midpoint $(a + b) / 2$.
+
+        The density is the same everywhere in $[a, b]$, so every point of the
+        interval is a mode. The midpoint is returned as a representative.
+        """
+        return self.mean
+
+    @property
+    def support(self) -> tuple[np.float64, np.float64]:
+        return np.float64(self.low), np.float64(self.high)
+
+    def _affine(self, scale: float, shift: float) -> Uniform:
+        """Return `scale * self + shift` for a nonzero number `scale`."""
+        ends = sorted((scale * self.low + shift, scale * self.high + shift))
+        return Uniform(low=ends[0], high=ends[1])
+
+    def __add__(self, other: Any) -> Any:
+        r"""Return `self + other`.
+
+        Adding a number $b$ shifts the interval:
+        $\mathrm{Uniform}(l, h) + b = \mathrm{Uniform}(l + b, h + b)$. Anything else,
+        including another Uniform, falls back to sampling.
+        """
+        match other:
+            case int() | float():
+                return self._affine(1.0, other)
+            case _:
+                return super().__add__(other)
+
+    def __sub__(self, other: Any) -> Any:
+        r"""Return `self - other`.
+
+        Subtracting a number $b$ shifts the interval:
+        $\mathrm{Uniform}(l, h) - b = \mathrm{Uniform}(l - b, h - b)$. Anything else
+        falls back to sampling.
+        """
+        match other:
+            case int() | float():
+                return self._affine(1.0, -other)
+            case _:
+                return super().__sub__(other)
+
+    def __mul__(self, other: Any) -> Any:
+        r"""Return `self * other`.
+
+        For a number $c \ne 0$, $c \cdot \mathrm{Uniform}(l, h)$ is Uniform on the
+        interval from $c l$ to $c h$, with the endpoints swapped when $c < 0$.
+        Multiplying by $0$ gives the constant $0$. Anything else falls back to sampling.
+        """
+        match other:
+            case int() | float() if other == 0:
+                return point_mass(0)
+            case int() | float():
+                return self._affine(other, 0.0)
+            case _:
+                return super().__mul__(other)
+
+    def __truediv__(self, other: Any) -> Any:
+        r"""Return `self / other`.
+
+        For a number $c \ne 0$, $\mathrm{Uniform}(l, h) / c$ is Uniform on the
+        interval from $l / c$ to $h / c$, with the endpoints swapped when $c < 0$.
+        Anything else falls back to sampling.
+        """
+        match other:
+            case int() | float() if other != 0:
+                ends = sorted((self.low / other, self.high / other))
+                return Uniform(low=ends[0], high=ends[1])
+            case _:
+                return super().__truediv__(other)
+
+    def __neg__(self) -> Uniform:
+        r"""Return $-\mathrm{Uniform}(l, h) = \mathrm{Uniform}(-h, -l)$."""
+        return self._affine(-1.0, 0.0)

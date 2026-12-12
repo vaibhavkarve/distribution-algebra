@@ -16,6 +16,7 @@ it.
 | A total of several waiting times, or a skewed positive amount | [Gamma](#gamma) | $x > 0$ |
 | A sum of squared standard Normal errors, such as a squared distance | [ChiSquared](#chisquared) | $x \ge 0$ |
 | A probability, rate or fraction | [Beta](#beta) | $0 \le x \le 1$ |
+| A quantity known only to lie in a range, with no value in it more likely than another | [Uniform](#uniform) | $a \le x \le b$ |
 | A quantity with a known minimum and maximum, such as an expert's estimate | [Beta4](#beta4) | $a \le x \le b$ |
 
 ## Normal
@@ -341,6 +342,47 @@ rate = Beta(alpha=13, beta=189)
 
 best_guess = rate.mean       # About 0.064.
 low, high = rate.ci(0.95)    # About 0.035 to 0.101: still quite uncertain.
+```
+
+## Uniform
+
+![Uniform(0, 1), Uniform(1, 3) and Uniform(-1, 4)](assets/distributions/uniform.png)
+
+`Uniform(low, high)`: a variable equally likely to be anywhere between $a$ and
+$b$, with mean $(a + b) / 2$ and variance $(b - a)^2 / 12$.
+
+**Typical quantities.** The wait for a bus or train that runs on a fixed
+timetable when you arrive at a random moment, the position of a break along a
+cable, the rounding error of a measurement (between $-0.5$ and $0.5$ of the
+last digit), the phase of a wave, a random arrival time within a time slot. It
+is also the honest choice when all you know is a range.
+
+**Keep in mind.**
+
+* Bounded: values lie between $a$ and $b$ only, and every stretch of the same
+  length is equally likely. Real quantities usually cluster somewhere inside
+  their range; if you have a "most likely" value, use a Beta4 instead.
+* Symmetric, so the mean and median are both the midpoint. It has no single
+  most likely value.
+* $\mathrm{Uniform}(0, 1)$ is $\mathrm{Beta}(1, 1)$.
+* Exact rule: adding or multiplying by a number gives a Uniform again,
+  $a \cdot \mathrm{Uniform}(l, h) + b = \mathrm{Uniform}(a l + b,\ a h + b)$, with the
+  ends swapped when $a < 0$. Sums of independent Uniforms are not Uniform (two of
+  them make a triangle), so they fall back to sampling.
+
+```python
+from distribution_algebra import Uniform
+
+# A bus comes every 12 minutes and you reach the stop at a random moment, so
+# your wait is equally likely to be anything from 0 to 12 minutes.
+wait = Uniform(low=0, high=12)
+
+# Then a 25-minute ride. Adding a number shifts the interval: exactly
+# Uniform(25, 37).
+trip = wait + 25
+
+average = trip.mean          # 31 minutes.
+on_time = trip.quantile(0.9)  # 35.8 minutes: leave that early, late 1 day in 10.
 ```
 
 ## Beta4
