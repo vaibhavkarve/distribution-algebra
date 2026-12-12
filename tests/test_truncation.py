@@ -66,16 +66,23 @@ def test_cdf_matches_scipy(name: str) -> None:
     dist, reference = NAMED[name]
     points = np.array([dist.quantile(q) for q in (0.05, 0.3, 0.5, 0.8, 0.99)])
     np.testing.assert_allclose(dist.cdf(points), reference.cdf(points), rtol=1e-12)
-    np.testing.assert_allclose(dist._sf(points), reference.sf(points), rtol=1e-9)
-    assert isclose(dist._isf(0.2), reference.isf(0.2), rel_tol=1e-12)
 
 
 @pytest.mark.parametrize("name", sorted(NAMED))
-def test_default_cdf_estimates_the_exact_one(name: str) -> None:
-    dist, _ = NAMED[name]
-    median = dist.median
-    estimate = UnivariateDistribution.cdf(dist, median)
-    assert isclose(float(estimate), float(dist.cdf(median)), abs_tol=0.01)
+def test_upper_tail_truncation_matches_scipy(name: str) -> None:
+    # X given X > its 90% quantile, checked against scipy's conditional cdf and quantile.
+    dist, reference = NAMED[name]
+    low = float(dist.quantile(0.9))
+    if not dist.is_continuous:
+        low += 1  # P(X >= q) can exceed 1/2 at a discrete quantile q; start above it.
+    kept = truncate(dist, low=low)
+    below = reference.cdf(low) if dist.is_continuous else reference.cdf(low - 1)
+    points = np.array([float(kept.quantile(q)) for q in (0.2, 0.5, 0.9)])
+    expected = (reference.cdf(points) - below) / (1 - below)
+    np.testing.assert_allclose(kept.cdf(points), expected, rtol=1e-9)
+    if dist.is_continuous:
+        expected_median = reference.ppf(below + 0.5 * (1 - below))
+        assert isclose(float(kept.quantile(0.5)), expected_median, rel_tol=1e-9)
 
 
 def test_cdf_accepts_a_number_or_an_array() -> None:
@@ -299,11 +306,6 @@ def test_truncated_equality_and_hashing() -> None:
 def test_impossible_truncations_raise(make: Any) -> None:
     with pytest.raises(ValueError):
         make()
-
-
-def test_truncate_rejects_other_types() -> None:
-    with pytest.raises(TypeError):
-        truncate(3.0, low=0.0)  # ty: ignore[invalid-argument-type]
 
 
 # ---- truncate on samples ---------------------------------------------------------

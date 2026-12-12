@@ -92,6 +92,14 @@ class VectorizedDistribution(Algebra, Generic[T_in]):
     def check_is_continuous(
         self, _: Literal["is_continuous"], is_continuous_value: bool
     ) -> None:
+        """Check that `is_continuous` matches the dtype of `sample`.
+
+        Raises:
+           ValueError: if an integer sample is marked continuous, or a float sample
+              is marked discrete.
+           TypeError: if the sample is neither integer nor float. ty cannot catch
+              this, because numpy arrays do not carry their dtype in their static type.
+        """
         match self.sample.dtype:
             case np.int_ if is_continuous_value:
                 raise ValueError("An integer sample must have is_continuous=False.")
@@ -331,7 +339,7 @@ class VectorizedDistribution(Algebra, Generic[T_in]):
         match other:
             case VectorizedDistribution():
                 return other / self
-            case float() | int():
+            case _:
                 if (self.sample == 0).any():
                     warnings.warn(
                         "All entries in denominator array should be non-zero.", stacklevel=2
@@ -339,8 +347,6 @@ class VectorizedDistribution(Algebra, Generic[T_in]):
                 return VectorizedDistribution(
                     sample=other / self.sample, is_continuous=True
                 )
-            case _:
-                return NotImplemented
 
     def __rpow__(self, other: Any) -> Any:
         """Return the right-power `other ** self` of a number and a VectorizedDistribution.
@@ -356,7 +362,7 @@ class VectorizedDistribution(Algebra, Generic[T_in]):
         match other:
             case VectorizedDistribution():
                 return other ** self
-            case float() | int():
+            case _:
                 if other < 0:
                     warnings.warn("Base should be positive.", stacklevel=2)
                 if not other and (self.sample == 0).any():
@@ -372,8 +378,6 @@ class VectorizedDistribution(Algebra, Generic[T_in]):
                     sample=base**self.sample,
                     is_continuous=self.is_continuous or isinstance(base, float),
                 )
-            case _:
-                return NotImplemented
 
     def __neg__(self) -> Any:
         """Return the negative of a VectorizedDistribution.
@@ -398,14 +402,16 @@ def _same_operand_aware(
     single draw instead of being passed on to `method`, which would treat
     the two operands as independent.
 
+    Callers skip methods that are already wrapped (they carry the
+    `_SAME_OPERAND_MARKER` attribute), so a method is never wrapped twice.
+
     Note:
        This function is for internal use only.
     """
-    if getattr(method, _SAME_OPERAND_MARKER, False):
-        return method
 
     @functools.wraps(method)
     def wrapper(self: Any, other: Any) -> Any:
+        """Compute `self op other`, using a single draw when `other is self`."""
         if other is self:
             return self._self_op(op_name)
         return method(self, other)
@@ -433,12 +439,7 @@ def point_mass(value: int) -> VectorizedDistribution[np.int_]:
     A point mass is discrete ($P(X = \text{value}) = 1$; it has a probability mass function
     but no density), so the result has `is_continuous=False`. Discrete
     distributions store integer samples, so `value` must be an integer.
-
-    Raises:
-       TypeError: if `value` is not an `int`.
     """
-    if not isinstance(value, int):
-        raise TypeError(f"point_mass needs an integer value, not {value!r}.")
     return VectorizedDistribution(
         sample=np.full(Config.sample_size, value, dtype=np.int_), is_continuous=False
     )
@@ -515,13 +516,8 @@ class UnivariateDistribution(Algebra, Generic[T_in]):
         """
         orig_bases: tuple[Any, ...] = getattr(self, "__orig_bases__")  # noqa: B009 (not visible to type checkers)
         T_in_at_runtime: type = get_args(orig_bases[0])[0]
-        match T_in_at_runtime:
-            case np.int_ | np.int_:
-                return False
-            case np.float64:
-                return True
-            case _:
-                raise TypeError(f"Found unsupported type {T_in_at_runtime}")
+        # `T_in` is constrained to these two types, which ty checks.
+        return T_in_at_runtime is not np.int_
 
     @property
     @abstractmethod
@@ -780,12 +776,25 @@ class UnivariateDistribution(Algebra, Generic[T_in]):
         return self.to_vectorized().__rpow__(other)
 
     def __neg__(self) -> Any:
+        """Return `-self`, computed by sampling unless a subclass knows a closed form."""
         return -self.to_vectorized()
 
     def __repr__(self) -> str:
+        """Show the class name and a dict of its parameters.
+
+        This is only a fallback: `attr.frozen` subclasses, which include every named
+        distribution here, get their own `Normal(mean=0, var=1)` style repr instead.
+        """
         return f"{self.__class__.__name__}({vars(self)})"
 
     def __eq__(self, other: Any) -> bool:
+        """Return True if `other` is the same kind of distribution with matching parameters.
+
+        Parameters are compared with an absolute tolerance of `Config.abs_tol`, so
+        results of floating-point arithmetic still compare equal to the exact value.
+        Distributions of different classes are never equal, even when they describe
+        the same law (such as `ChiSquared(df=2)` and `Exponential(rate=0.5)`).
+        """
         match other:
             case UnivariateDistribution():
                 if not isinstance(other, type(self)):

@@ -18,12 +18,13 @@ update:
 typecheck:
     uv run ty check .
 
-# Run tests.
-test flags="-v --cov=distribution_algebra":
-    uv run pytest tests {{ flags }}
-    uv run tox run
+# Run tests on the oldest and newest supported Python versions, as CI does. Each
+# version gets its own throwaway environment, so the project's .venv is untouched.
+test flags="-v":
+    uv run --isolated --python 3.11 pytest tests {{ flags }}
+    uv run --isolated --python 3.14 pytest tests {{ flags }}
 
-# Lint the files with ruff. Pass `--fix` to apply safe fixes.
+# Lint the files with ruff (including docstring rules). Pass `--fix` to apply safe fixes.
 lint flags="":
     uv run ruff check {{ flags }} .
 

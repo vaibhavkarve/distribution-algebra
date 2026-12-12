@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+"""Interactive plot of the Beta density, with sliders for its two parameters.
+
+Run it with `python -m distribution_algebra.examples.beta_slider`. It needs
+the `plot` extra (matplotlib) and opens a window.
+"""
 
 from typing import cast
 
@@ -57,6 +62,7 @@ amp_slider = Slider(
 
 # The function to be called anytime a slider's value changes
 def update(_: float) -> None:
+    """Redraw the density curve with the sliders' current values."""
     line.set_ydata(
         Beta(
             alpha=cast(float, amp_slider.val),  # type: ignore
@@ -76,6 +82,7 @@ button = Button(resetax, "Reset", hovercolor="0.975")
 
 
 def reset(_: matplotlib.backend_bases.Event) -> None:
+    """Move both sliders back to their initial values."""
     freq_slider.reset()
     amp_slider.reset()
 

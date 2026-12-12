@@ -90,6 +90,13 @@ class Truncated(UnivariateDistribution[T_in]):
 
     @high.validator
     def _check_interval(self, _: attr.Attribute[float], high: float) -> None:
+        """Reject an empty interval, or one the base distribution puts no probability in.
+
+        Raises:
+           ValueError: if `low > high`, if `low == high` for a continuous base, or if
+              the base has no probability in [`low`, `high`] (except for a Normal base,
+              whose closed form copes with an underflowed mass).
+        """
         if not self.low <= high:
             raise ValueError(f"Truncation needs low <= high, got [{self.low}, {high}].")
         if self.base.is_continuous and self.low == high:
@@ -129,9 +136,10 @@ class Truncated(UnivariateDistribution[T_in]):
 
     @property
     def _sf_from(self) -> float:
-        r"""$P(X \ge low)$ for the base distribution $X$."""
-        if self.low == -inf:
-            return 1.0
+        r"""$P(X \ge low)$ for the base distribution $X$.
+
+        Only used in the upper tail, where `low` is always finite.
+        """
         if self.is_continuous:
             return float(self.base._sf(self.low))
         return float(self.base._sf(ceil(self.low) - 1))
@@ -196,6 +204,7 @@ class Truncated(UnivariateDistribution[T_in]):
             # Skip a lower tail of negligible probability, such as the first few
             # million values of Binomial(n=10**7, p=0.5).
             start = self.base._ppf(self._cdf_below + _DISCRETE_TAIL * self.mass)
+            # scipy's inverse cdf can return nan for very large Poisson rates.
             if isfinite(start):
                 low = max(low, int(start) - 1)
         width = 1024
@@ -213,6 +222,10 @@ class Truncated(UnivariateDistribution[T_in]):
     # ---- Distribution interface ------------------------------------------------
 
     def pdf(self, linspace: NDArray[T_in]) -> NDArray[np.float64]:
+        """Return the truncated density (or mass) at each point of `linspace`.
+
+        This is the base's density divided by `mass` inside [`low`, `high`], and 0 outside.
+        """
         truncnorm = self._truncnorm()
         if truncnorm is not None:
             return np.asarray(truncnorm.pdf(linspace), dtype=np.float64)
@@ -222,6 +235,12 @@ class Truncated(UnivariateDistribution[T_in]):
         return np.where(inside, density, 0.0)
 
     def cdf(self, x: Any) -> NDArray[np.float64]:
+        r"""Return $P(T \le x)$ at each point of `x`, exactly.
+
+        Outside the interval it is 0 below `low` and 1 from `high` on. In the upper tail
+        it is computed from the base's survival function, so it keeps its precision
+        where the base's cdf rounds to 1.
+        """
         truncnorm = self._truncnorm()
         if truncnorm is not None:
             return np.asarray(truncnorm.cdf(x), dtype=np.float64)
@@ -242,6 +261,11 @@ class Truncated(UnivariateDistribution[T_in]):
         return np.asarray(np.where(points >= self.high, 1.0, result), dtype=np.float64)
 
     def _ppf(self, q: float) -> float:
+        """Return the exact inverse cdf at `q`.
+
+        It maps `q` to the matching probability of the base distribution and inverts
+        the base there, using the survival function in the upper tail.
+        """
         truncnorm = self._truncnorm()
         if truncnorm is not None:
             return float(truncnorm.ppf(q))
@@ -250,6 +274,14 @@ class Truncated(UnivariateDistribution[T_in]):
             values, probabilities = table
             index = np.searchsorted(np.cumsum(probabilities), q - 1e-12, side="left")
             return float(values[min(int(index), len(values) - 1)])
+        return self._ppf_from_base(q)
+
+    def _ppf_from_base(self, q: float) -> float:
+        """Return the inverse cdf at `q` by inverting the base distribution directly.
+
+        This skips the probability table that `_ppf` uses for discrete bases, so it
+        is cheap to call many times, and it is exact up to rounding to whole numbers.
+        """
         if self._in_upper_tail:
             value = self.base._isf(self._sf_above + (1.0 - q) * self.mass)
         else:
@@ -278,6 +310,7 @@ class Truncated(UnivariateDistribution[T_in]):
         return self._grid_inverse_cdf_sample(size, generator)
 
     def _rejection_sample(self, size: int, rng: np.random.Generator) -> NDArray[T_in]:
+        """Draw from the base and keep values inside [`low`, `high`] until `size` are kept."""
         kept: list[NDArray[T_in]] = []
         remaining = size
         while remaining > 0:
@@ -288,9 +321,15 @@ class Truncated(UnivariateDistribution[T_in]):
         return np.concatenate(kept)
 
     def _grid_inverse_cdf_sample(self, size: int, rng: np.random.Generator) -> NDArray[T_in]:
+        """Draw `size` values by inverting the cdf, interpolated between 4096 quantiles.
+
+        Used when the interval holds too little of the base's probability for rejection
+        sampling to be practical.
+        """
         # Midpoints of 4096 equal-probability bins, to stay off the infinite ends.
         grid = (np.arange(4096) + 0.5) / 4096
-        quantiles = np.array([float(self.quantile(q)) for q in grid])
+        low, high = self.support
+        quantiles = np.clip([self._ppf_from_base(q) for q in grid], low, high)
         sample = np.interp(rng.uniform(size=size), grid, quantiles)
         if not self.is_continuous:
             sample = np.round(sample).astype(np.int_)
@@ -307,6 +346,12 @@ class Truncated(UnivariateDistribution[T_in]):
         return self._moments()[1]
 
     def _moments(self) -> tuple[float, float]:
+        """Return the exact `(mean, variance)` of the truncated distribution.
+
+        Truncated Normals use scipy's closed form. Discrete bases sum over their
+        probability mass table. Other continuous bases integrate the density
+        numerically between quantiles.
+        """
         truncnorm = self._truncnorm()
         if truncnorm is not None:
             mean, var = truncnorm.stats(moments="mv")
@@ -327,6 +372,7 @@ class Truncated(UnivariateDistribution[T_in]):
         points = sorted({ends[0], *cuts, ends[1]})
 
         def integrate(function: Any) -> float:
+            """Integrate `function` against x over the support, one quantile piece at a time."""
             return sum(
                 scipy.integrate.quad(function, a, b, limit=200)[0]
                 for a, b in zip(points, points[1:], strict=False)
@@ -337,10 +383,12 @@ class Truncated(UnivariateDistribution[T_in]):
         return float(mean), float(var)
 
     def _density(self, x: float) -> float:
+        """Return the truncated density at a single point `x` (inside the interval)."""
         return float(self.base.pdf(np.asarray(x))) / self.mass
 
     @property
     def median(self) -> float:
+        """Exact median, the 0.5 quantile of the truncated distribution."""
         return float(self.quantile(0.5))
 
     @property
@@ -355,6 +403,10 @@ class Truncated(UnivariateDistribution[T_in]):
 
     @property
     def support(self) -> tuple[T_in, T_in]:
+        """The base's support, narrowed to [`low`, `high`].
+
+        For a discrete base the ends are rounded inwards to whole numbers.
+        """
         base_low, base_high = self.base.support
         if self.is_continuous:
             low = max(float(base_low), self.low)
@@ -383,6 +435,7 @@ class Truncated(UnivariateDistribution[T_in]):
         return Truncated(base=new_base, low=ends[0], high=ends[1])
 
     def __add__(self, other: Any) -> Any:
+        """Return `self + other`; adding a finite number shifts both the base and the interval."""
         match other:
             case int() | float() if isfinite(other):
                 result = self._affine(1, other)
@@ -391,6 +444,7 @@ class Truncated(UnivariateDistribution[T_in]):
                 return super().__add__(other)
 
     def __sub__(self, other: Any) -> Any:
+        """Return `self - other`; subtracting a finite number shifts both the base and the interval."""
         match other:
             case int() | float() if isfinite(other):
                 result = self._affine(1, -other)
@@ -399,6 +453,12 @@ class Truncated(UnivariateDistribution[T_in]):
                 return super().__sub__(other)
 
     def __mul__(self, other: Any) -> Any:
+        """Return `self * other`.
+
+        Multiplying by a finite nonzero number scales the base and the interval (the ends
+        swap for a negative number), whenever the base has an exact rule for scaling.
+        Anything else falls back to sampling.
+        """
         match other:
             case int() | float() if isfinite(other) and other != 0:
                 result = self._affine(other, 0)
@@ -407,6 +467,7 @@ class Truncated(UnivariateDistribution[T_in]):
                 return super().__mul__(other)
 
     def __truediv__(self, other: Any) -> Any:
+        """Return `self / other`, which is `self * (1 / other)` for a finite nonzero number."""
         match other:
             case int() | float() if isfinite(other) and other != 0:
                 result = self._affine(1 / other, 0)
@@ -415,6 +476,7 @@ class Truncated(UnivariateDistribution[T_in]):
                 return super().__truediv__(other)
 
     def __neg__(self) -> Any:
+        """Return `-self`, the negated base truncated to [`-high`, `-low`], when the base can be negated exactly."""
         result = self._affine(-1, 0)
         return super().__neg__() if result is None else result
 
@@ -450,7 +512,7 @@ def truncate(
             )
         case UnivariateDistribution():
             return Truncated(base=distribution, low=low, high=high)
-        case VectorizedDistribution():
+        case _:
             sample = distribution.sample
             kept = sample[(sample >= low) & (sample <= high)]
             if len(kept) == 0:
@@ -459,5 +521,3 @@ def truncate(
                 sample=Config.rng.choice(kept, size=len(sample), replace=True),
                 is_continuous=distribution.is_continuous,
             )
-        case _:
-            raise TypeError(f"Cannot truncate {distribution!r}.")

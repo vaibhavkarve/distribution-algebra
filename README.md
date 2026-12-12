@@ -9,6 +9,7 @@
   <a href="https://pypi.org/project/distribution-algebra/"><img src="https://img.shields.io/pypi/v/distribution-algebra?color=2a9d8f" alt="PyPI version"></a>
   <a href="https://pypi.org/project/distribution-algebra/"><img src="https://img.shields.io/pypi/pyversions/distribution-algebra" alt="Supported Python versions"></a>
   <a href="https://github.com/vaibhavkarve/distribution-algebra/actions/workflows/ci.yml"><img src="https://github.com/vaibhavkarve/distribution-algebra/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
+  <a href="https://github.com/vaibhavkarve/distribution-algebra/actions/workflows/ci.yml"><img src="https://img.shields.io/badge/coverage-100%25-2a9d8f" alt="Test coverage: 100%"></a>
   <a href="https://vaibhavkarve.github.io/distribution-algebra/"><img src="https://img.shields.io/badge/docs-mkdocs-3a7bd5" alt="Documentation"></a>
   <a href="https://github.com/vaibhavkarve/distribution-algebra/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-BSD--3--Clause-6c5ce7" alt="License: BSD-3-Clause"></a>
   <br>
@@ -125,7 +126,8 @@ For classic probability puzzles solved with the library, see
 - **`draw`** samples of any size from any distribution, and **`plot`** its density
   or mass function with matplotlib or [Vega-Altair](https://altair-viz.github.io/)
   (see [Plotting](#plotting)).
-- **Fully typed** and checked with ty.
+- **Fully typed** and checked with ty, with a docstring on every module, class
+  and function, and 100% line and branch test coverage.
 
 ## Plotting
 
@@ -204,6 +206,21 @@ exactly instead of from a sample:
 print(Normal(mean=0.0, var=1.0).ci(0.95))  # (-1.959..., 1.959...)
 print(Poisson(lam=2.0).quantile(0.9))      # 4.0
 ```
+
+## Development
+
+The project is managed with [uv](https://docs.astral.sh/uv/) and
+[just](https://just.systems/). After a change, run these in order:
+
+```shell
+just lint       # ruff, including docstring rules (Google style).
+just typecheck  # ty.
+just test       # pytest on Python 3.11 and 3.14, failing below 100% coverage.
+```
+
+CI runs the same checks on every pull request. To run a few tests without the
+coverage check, pass `--no-cov`, for example
+`uv run pytest tests/test_normal.py --no-cov`.
 
 ## Documentation
 

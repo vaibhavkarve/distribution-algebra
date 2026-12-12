@@ -50,13 +50,21 @@ def test_invalid_parameters_raise_value_error(make: Callable[[], object]) -> Non
 
 
 def test_unsupported_sample_dtype_raises_type_error() -> None:
+    # A string array type-checks as an NDArray, so only this runtime check catches it.
     with pytest.raises(TypeError):
         VectorizedDistribution(sample=np.array(["a"]), is_continuous=False)
 
 
-def test_lognormal_from_normal_overflow_raises() -> None:
+@pytest.mark.parametrize(
+    "normal_var",
+    [
+        1e4,  # exp overflows.
+        500.0,  # Each factor of the variance is finite, but their product is not.
+    ],
+)
+def test_lognormal_from_normal_overflow_raises(normal_var: float) -> None:
     with pytest.raises(OverflowError):
-        Lognormal.from_normal_mean_var(0.0, 1e4)
+        Lognormal.from_normal_mean_var(0.0, normal_var)
 
 
 def test_valid_vectorized_distributions() -> None:
