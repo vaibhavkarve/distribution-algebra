@@ -5,6 +5,7 @@ import logging
 from distribution_algebra.beta import Beta
 from distribution_algebra.beta4 import Beta4
 from distribution_algebra.binomial import Binomial
+from distribution_algebra.chisquared import ChiSquared
 from distribution_algebra.config import seed
 from distribution_algebra.distribution import UnivariateDistribution, VectorizedDistribution
 from distribution_algebra.exponential import Exponential
@@ -24,6 +25,7 @@ __all__ = [
     "Binomial",
     "Gamma",
     "Exponential",
+    "ChiSquared",
     "Uniform",
     "UnivariateDistribution",
     "VectorizedDistribution",

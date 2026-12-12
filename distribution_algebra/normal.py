@@ -9,8 +9,10 @@ import scipy
 from attr import field, frozen, validators
 from numpy.typing import NDArray
 
+from distribution_algebra.chisquared import ChiSquared
 from distribution_algebra.config import RngLike, resolve_rng
 from distribution_algebra.distribution import UnivariateDistribution, point_mass
+from distribution_algebra.gamma import Gamma
 from distribution_algebra.lognormal import Lognormal
 
 
@@ -74,6 +76,22 @@ class Normal(UnivariateDistribution[np.float64]):
                 )
             case _:
                 return super().__truediv__(other)
+
+    def __pow__(self, other: Any) -> Any:
+        r"""Return `self ** other`.
+
+        The square of a standard Normal is Chi-squared with one degree of freedom,
+        $\mathcal{N}(0, 1)^2 = \chi^2(1)$. More generally a centred Normal squares to
+        $\mathcal{N}(0, \sigma^2)^2 = \sigma^2 \chi^2(1) = \mathrm{Gamma}(1/2, 2\sigma^2)$.
+        Other powers, and squares of Normals with a nonzero mean, fall back to sampling.
+        """
+        match other:
+            case int() | float() if other == 2 and self.mean == 0 and self.var == 1:
+                return ChiSquared(df=1.0)
+            case int() | float() if other == 2 and self.mean == 0:
+                return Gamma(shape=0.5, scale=2 * self.var)
+            case _:
+                return super().__pow__(other)
 
     def __rpow__(self, other: Any) -> Any:
         r"""Return `other ** self`.
