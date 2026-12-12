@@ -82,12 +82,14 @@ class Uniform(UnivariateDistribution[np.float64]):
         )
 
     def cdf(self, x: Any) -> NDArray[np.float64]:
+        """Return the exact cdf, P(X <= x), at each point of `x`."""
         return np.asarray(
             scipy.stats.uniform.cdf(x, loc=self.low, scale=self.width),
             dtype=np.float64,
         )
 
     def _isf(self, q: float) -> float:
+        """Return the exact inverse of the survival function at `q`."""
         return self.high - q * self.width
 
     def _ppf(self, q: float) -> float:

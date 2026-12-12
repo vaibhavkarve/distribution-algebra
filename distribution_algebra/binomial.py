@@ -65,18 +65,21 @@ class Binomial(UnivariateDistribution[np.int_]):
         return scipy.stats.binom.pmf(k=arange, n=self.n, p=self.p)
 
     def cdf(self, x: Any) -> NDArray[np.float64]:
+        """Return the exact cdf, P(X <= x), at each point of `x`."""
         return np.asarray(
             scipy.stats.binom.cdf(x, n=self.n, p=self.p),
             dtype=np.float64,
         )
 
     def _sf(self, x: Any) -> NDArray[np.float64]:
+        """Return the exact survival function, P(X > x), at each point of `x`."""
         return np.asarray(
             scipy.stats.binom.sf(x, n=self.n, p=self.p),
             dtype=np.float64,
         )
 
     def _isf(self, q: float) -> float:
+        """Return the exact inverse of the survival function at `q`."""
         return float(
             scipy.stats.binom.isf(q, n=self.n, p=self.p)
         )

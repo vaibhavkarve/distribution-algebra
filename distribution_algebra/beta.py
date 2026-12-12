@@ -67,18 +67,21 @@ class Beta(UnivariateDistribution[np.float64]):
         return np.float64(0.0), np.float64(1.0)
 
     def cdf(self, x: Any) -> NDArray[np.float64]:
+        """Return the exact cdf, P(X <= x), at each point of `x`."""
         return np.asarray(
             scipy.stats.beta.cdf(x, a=self.alpha, b=self.beta),
             dtype=np.float64,
         )
 
     def _sf(self, x: Any) -> NDArray[np.float64]:
+        """Return the exact survival function, P(X > x), at each point of `x`."""
         return np.asarray(
             scipy.stats.beta.sf(x, a=self.alpha, b=self.beta),
             dtype=np.float64,
         )
 
     def _isf(self, q: float) -> float:
+        """Return the exact inverse of the survival function at `q`."""
         return float(
             scipy.stats.beta.isf(q, a=self.alpha, b=self.beta)
         )

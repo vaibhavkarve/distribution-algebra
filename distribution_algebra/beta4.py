@@ -56,6 +56,7 @@ class Beta4(UnivariateDistribution[np.float64]):
         return self.beta_of_alpha_beta().pdf(linspace) / (self.maximum - self.minimum)
 
     def cdf(self, x: Any) -> NDArray[np.float64]:
+        """Return the exact cdf, P(X <= x), at each point of `x`."""
         return np.asarray(
             self.beta_of_alpha_beta().cdf(
                 (np.asarray(x, dtype=np.float64) - self.minimum) / (self.maximum - self.minimum)
@@ -64,10 +65,12 @@ class Beta4(UnivariateDistribution[np.float64]):
         )
 
     def _sf(self, x: Any) -> NDArray[np.float64]:
+        """Return the exact survival function, P(X > x), at each point of `x`."""
         width = self.maximum - self.minimum
         return self.beta_of_alpha_beta()._sf((np.asarray(x, dtype=np.float64) - self.minimum) / width)
 
     def _isf(self, q: float) -> float:
+        """Return the exact inverse of the survival function at `q`."""
         width = self.maximum - self.minimum
         return self.minimum + width * self.beta_of_alpha_beta()._isf(q)
 

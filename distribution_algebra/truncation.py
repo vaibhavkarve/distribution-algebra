@@ -90,6 +90,7 @@ class Truncated(UnivariateDistribution[T_in]):
 
     @high.validator
     def _check_interval(self, _: attr.Attribute[float], high: float) -> None:
+        """Reject empty intervals and intervals the base gives no probability."""
         if not self.low <= high:
             raise ValueError(f"Truncation needs low <= high, got [{self.low}, {high}].")
         if self.base.is_continuous and self.low == high:
@@ -213,6 +214,7 @@ class Truncated(UnivariateDistribution[T_in]):
     # ---- Distribution interface ------------------------------------------------
 
     def pdf(self, linspace: NDArray[T_in]) -> NDArray[np.float64]:
+        """Return the base density rescaled by `mass` inside the interval, and 0 outside."""
         truncnorm = self._truncnorm()
         if truncnorm is not None:
             return np.asarray(truncnorm.pdf(linspace), dtype=np.float64)
@@ -222,6 +224,7 @@ class Truncated(UnivariateDistribution[T_in]):
         return np.where(inside, density, 0.0)
 
     def cdf(self, x: Any) -> NDArray[np.float64]:
+        """Return the exact cdf of the truncated distribution at each point of `x`."""
         truncnorm = self._truncnorm()
         if truncnorm is not None:
             return np.asarray(truncnorm.cdf(x), dtype=np.float64)
@@ -242,6 +245,7 @@ class Truncated(UnivariateDistribution[T_in]):
         return np.asarray(np.where(points >= self.high, 1.0, result), dtype=np.float64)
 
     def _ppf(self, q: float) -> float:
+        """Return the exact quantile of the truncated distribution at `q`."""
         truncnorm = self._truncnorm()
         if truncnorm is not None:
             return float(truncnorm.ppf(q))
@@ -278,6 +282,7 @@ class Truncated(UnivariateDistribution[T_in]):
         return self._grid_inverse_cdf_sample(size, generator)
 
     def _rejection_sample(self, size: int, rng: np.random.Generator) -> NDArray[T_in]:
+        """Draw `size` values from the base, keeping only those inside the interval."""
         kept: list[NDArray[T_in]] = []
         remaining = size
         while remaining > 0:
@@ -289,6 +294,7 @@ class Truncated(UnivariateDistribution[T_in]):
 
     def _grid_inverse_cdf_sample(self, size: int, rng: np.random.Generator) -> NDArray[T_in]:
         # Midpoints of 4096 equal-probability bins, to stay off the infinite ends.
+        """Draw `size` values by interpolating the quantile function on a grid."""
         grid = (np.arange(4096) + 0.5) / 4096
         quantiles = np.array([float(self.quantile(q)) for q in grid])
         sample = np.interp(rng.uniform(size=size), grid, quantiles)
@@ -307,6 +313,7 @@ class Truncated(UnivariateDistribution[T_in]):
         return self._moments()[1]
 
     def _moments(self) -> tuple[float, float]:
+        """Return the exact (mean, variance) of the truncated distribution."""
         truncnorm = self._truncnorm()
         if truncnorm is not None:
             mean, var = truncnorm.stats(moments="mv")
@@ -327,6 +334,7 @@ class Truncated(UnivariateDistribution[T_in]):
         points = sorted({ends[0], *cuts, ends[1]})
 
         def integrate(function: Any) -> float:
+            """Integrate `function` over the support, one piece at a time."""
             return sum(
                 scipy.integrate.quad(function, a, b, limit=200)[0]
                 for a, b in zip(points, points[1:], strict=False)
@@ -337,10 +345,12 @@ class Truncated(UnivariateDistribution[T_in]):
         return float(mean), float(var)
 
     def _density(self, x: float) -> float:
+        """Return the truncated density at the single point `x`."""
         return float(self.base.pdf(np.asarray(x))) / self.mass
 
     @property
     def median(self) -> float:
+        """Median of the truncated distribution, computed exactly."""
         return float(self.quantile(0.5))
 
     @property
@@ -355,6 +365,7 @@ class Truncated(UnivariateDistribution[T_in]):
 
     @property
     def support(self) -> tuple[T_in, T_in]:
+        """The interval, narrowed to the base distribution's support."""
         base_low, base_high = self.base.support
         if self.is_continuous:
             low = max(float(base_low), self.low)
@@ -383,6 +394,7 @@ class Truncated(UnivariateDistribution[T_in]):
         return Truncated(base=new_base, low=ends[0], high=ends[1])
 
     def __add__(self, other: Any) -> Any:
+        """Return `self + other`, exactly when the base can shift exactly."""
         match other:
             case int() | float() if isfinite(other):
                 result = self._affine(1, other)
@@ -391,6 +403,7 @@ class Truncated(UnivariateDistribution[T_in]):
                 return super().__add__(other)
 
     def __sub__(self, other: Any) -> Any:
+        """Return `self - other`, exactly when the base can shift exactly."""
         match other:
             case int() | float() if isfinite(other):
                 result = self._affine(1, -other)
@@ -399,6 +412,7 @@ class Truncated(UnivariateDistribution[T_in]):
                 return super().__sub__(other)
 
     def __mul__(self, other: Any) -> Any:
+        """Return `self * other`, exactly when the base can scale exactly."""
         match other:
             case int() | float() if isfinite(other) and other != 0:
                 result = self._affine(other, 0)
@@ -407,6 +421,7 @@ class Truncated(UnivariateDistribution[T_in]):
                 return super().__mul__(other)
 
     def __truediv__(self, other: Any) -> Any:
+        """Return `self / other`, exactly when the base can scale exactly."""
         match other:
             case int() | float() if isfinite(other) and other != 0:
                 result = self._affine(1 / other, 0)
@@ -415,6 +430,7 @@ class Truncated(UnivariateDistribution[T_in]):
                 return super().__truediv__(other)
 
     def __neg__(self) -> Any:
+        """Return `-self`, exactly when the base can negate exactly."""
         result = self._affine(-1, 0)
         return super().__neg__() if result is None else result
 
