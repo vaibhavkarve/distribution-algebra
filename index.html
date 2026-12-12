@@ -380,6 +380,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#development" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Development
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#documentation" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1085,6 +1096,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#development" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Development
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#documentation" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1139,6 +1161,7 @@
   <a href="https://pypi.org/project/distribution-algebra/"><img src="https://img.shields.io/pypi/v/distribution-algebra?color=2a9d8f" alt="PyPI version"></a>
   <a href="https://pypi.org/project/distribution-algebra/"><img src="https://img.shields.io/pypi/pyversions/distribution-algebra" alt="Supported Python versions"></a>
   <a href="https://github.com/vaibhavkarve/distribution-algebra/actions/workflows/ci.yml"><img src="https://github.com/vaibhavkarve/distribution-algebra/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
+  <a href="https://github.com/vaibhavkarve/distribution-algebra/actions/workflows/ci.yml"><img src="https://img.shields.io/badge/coverage-100%25-2a9d8f" alt="Test coverage: 100%"></a>
   <a href="https://vaibhavkarve.github.io/distribution-algebra/"><img src="https://img.shields.io/badge/docs-mkdocs-3a7bd5" alt="Documentation"></a>
   <a href="https://github.com/vaibhavkarve/distribution-algebra/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-BSD--3--Clause-6c5ce7" alt="License: BSD-3-Clause"></a>
   <br>
@@ -1246,7 +1269,8 @@ For classic probability puzzles solved with the library, see
 <li><strong><code>draw</code></strong> samples of any size from any distribution, and <strong><code>plot</code></strong> its density
   or mass function with matplotlib or <a href="https://altair-viz.github.io/">Vega-Altair</a>
   (see <a href="#plotting">Plotting</a>).</li>
-<li><strong>Fully typed</strong> and checked with ty.</li>
+<li><strong>Fully typed</strong> and checked with ty, with a docstring on every module, class
+  and function, and 100% line and branch test coverage.</li>
 </ul>
 <h2 id="plotting">Plotting</h2>
 <p>Plotting is optional, and you pick the backend by the extra you install.
@@ -1323,6 +1347,16 @@ exactly instead of from a sample:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nb">print</span><span class="p">(</span><span class="n">Normal</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">var</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span><span class="o">.</span><span class="n">ci</span><span class="p">(</span><span class="mf">0.95</span><span class="p">))</span>  <span class="c1"># (-1.959..., 1.959...)</span>
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="nb">print</span><span class="p">(</span><span class="n">Poisson</span><span class="p">(</span><span class="n">lam</span><span class="o">=</span><span class="mf">2.0</span><span class="p">)</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mf">0.9</span><span class="p">))</span>      <span class="c1"># 4.0</span>
 </code></pre></div>
+<h2 id="development">Development</h2>
+<p>The project is managed with <a href="https://docs.astral.sh/uv/">uv</a> and
+<a href="https://just.systems/">just</a>. After a change, run these in order:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>just<span class="w"> </span>lint<span class="w">       </span><span class="c1"># ruff, including docstring rules (Google style).</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>just<span class="w"> </span>typecheck<span class="w">  </span><span class="c1"># ty.</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>just<span class="w"> </span><span class="nb">test</span><span class="w">       </span><span class="c1"># pytest on Python 3.11 and 3.14, failing below 100% coverage.</span>
+</code></pre></div>
+<p>CI runs the same checks on every pull request. To run a few tests without the
+coverage check, pass <code>--no-cov</code>, for example
+<code>uv run pytest tests/test_normal.py --no-cov</code>.</p>
 <h2 id="documentation">Documentation</h2>
 <p>The full API reference lives at
 <a href="https://vaibhavkarve.github.io/distribution-algebra/">vaibhavkarve.github.io/distribution-algebra</a>.</p>
