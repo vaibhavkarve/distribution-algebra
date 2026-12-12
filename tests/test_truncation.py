@@ -12,6 +12,7 @@ from distribution_algebra import (
     Beta,
     Beta4,
     Binomial,
+    ChiSquared,
     Exponential,
     Gamma,
     Lognormal,
@@ -43,6 +44,7 @@ NAMED: dict[str, tuple[UnivariateDistribution[Any], Any]] = {
         scipy.stats.beta(2.0, 5.0, loc=-3.0, scale=10.0),
     ),
     "Gamma": (Gamma(shape=2.0, scale=1.5), scipy.stats.gamma(2.0, scale=1.5)),
+    "ChiSquared": (ChiSquared(df=3), scipy.stats.chi2(3)),
     "Exponential": (Exponential(rate=0.5), scipy.stats.expon(scale=2.0)),
     "Uniform": (Uniform(low=-1.0, high=3.0), scipy.stats.uniform(loc=-1.0, scale=4.0)),
     "Binomial": (Binomial(n=20, p=0.3), scipy.stats.binom(20, 0.3)),
@@ -174,6 +176,8 @@ CASES: dict[str, tuple[UnivariateDistribution[Any], float, float]] = {
     "Beta4": (Beta4(alpha=2.0, beta=5.0, minimum=-3.0, maximum=7.0), 0.0, inf),
     "Gamma": (Gamma(shape=2.0, scale=1.5), 1.0, 4.0),
     "Gamma far tail": (Gamma(shape=2.0, scale=1.5), 25.0, inf),
+    "ChiSquared": (ChiSquared(df=3), 1.0, 6.0),
+    "ChiSquared far tail": (ChiSquared(df=3), 80.0, inf),
     "Exponential": (Exponential(rate=0.5), 1.0, 3.0),
     "Uniform": (Uniform(low=-1.0, high=3.0), 0.0, 1.0),
     "Binomial": (Binomial(n=20, p=0.3), 2, 9),
@@ -203,7 +207,7 @@ def test_truncated_moments_match_its_own_sample(name: str) -> None:
 @pytest.mark.parametrize("name", sorted(CASES))
 def test_truncated_moments_match_conditioning_the_base_sample(name: str) -> None:
     base, low, high = CASES[name]
-    if name == "Gamma far tail":
+    if name.endswith("far tail"):
         pytest.skip("Too rare to condition on with a plain sample.")
     sample = base.to_vectorized(size=400_000, rng=SEED).sample
     kept = sample[(sample >= low) & (sample <= high)]
@@ -321,3 +325,13 @@ def test_truncating_a_discrete_sample_keeps_it_discrete() -> None:
     kept = truncate(sampled, 1, 4)
     assert not kept.is_continuous
     assert set(kept.sample) <= {1, 2, 3, 4}
+
+
+def test_truncated_chi_squared_matches_scipy() -> None:
+    t = truncate(ChiSquared(df=3), 1.0, 6.0)
+    reference = scipy.stats.chi2(3)
+    mean = reference.expect(lb=1.0, ub=6.0, conditional=True)
+    second = reference.expect(lambda x: x**2, lb=1.0, ub=6.0, conditional=True)
+    assert isclose(t.mean, mean, rel_tol=1e-9)
+    assert isclose(t.var, second - mean**2, rel_tol=1e-7)
+    assert isclose(t.mass, reference.cdf(6.0) - reference.cdf(1.0), rel_tol=1e-12)
