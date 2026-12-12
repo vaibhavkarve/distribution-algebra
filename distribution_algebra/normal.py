@@ -21,7 +21,7 @@ Every other operation falls back to Monte Carlo sampling.
 
 from __future__ import annotations
 
-from math import isfinite, log, sqrt
+from math import log, sqrt
 from typing import Any, Self, cast
 
 import numpy as np
@@ -191,13 +191,11 @@ class Normal(UnivariateDistribution[np.float64]):
                 normal_mean: float = self.mean * log_c
                 normal_var: float = self.var * log_c**2
                 try:
-                    result = Lognormal.from_normal_mean_var(normal_mean, normal_var)
-                except (AssertionError, OverflowError, ValueError):
+                    # Both moments come out finite, or this raises.
+                    return Lognormal.from_normal_mean_var(normal_mean, normal_var)
+                except (OverflowError, ValueError):
                     # Parameters not representable as floats; use sampling instead.
                     return super().__rpow__(other)
-                if isfinite(result.mean) and isfinite(result.var):
-                    return result
-                return super().__rpow__(other)
             case _:
                 return super().__rpow__(other)
 

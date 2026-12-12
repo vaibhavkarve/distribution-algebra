@@ -77,7 +77,7 @@ class Binomial(UnivariateDistribution[np.int_]):
         return float(scipy.stats.binom.median(n=self.n, p=self.p))
 
     @property
-    def mode(self) -> int:  # type: ignore[return]
+    def mode(self) -> int:
         r"""Mode $\lfloor (n + 1) p \rfloor$.
 
         When $(n + 1) p$ is a whole number between 1 and $n$, both it and the
@@ -92,14 +92,8 @@ class Binomial(UnivariateDistribution[np.int_]):
             case _ if np_plus_p == self.n + 1:
                 assert self.p == 1
                 return self.n
-            case _ if np_plus_p.is_integer():
-                return int(np_plus_p)
-            case _ if not np_plus_p.is_integer():
-                return floor(np_plus_p)
             case _:
-                raise RuntimeError(
-                    "{self.n = }, {self.p = } slipped through the match-case."
-                )
+                return floor(np_plus_p)
 
     @property
     def support(self) -> tuple[np.int_, np.int_]:

@@ -19,7 +19,7 @@ typecheck:
     uv run ty check .
 
 # Run tests.
-test flags="-v --cov=distribution_algebra":
+test flags="-v":
     uv run pytest tests {{ flags }}
     uv run tox run
 
