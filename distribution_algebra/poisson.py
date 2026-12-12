@@ -82,6 +82,23 @@ class Poisson(UnivariateDistribution[np.int_]):
         """Return the probability mass $P(X = k)$ at each whole number $k$ in `arange`."""
         return scipy.stats.poisson.pmf(arange, mu=self.lam)
 
+    def cdf(self, x: Any) -> NDArray[np.float64]:
+        return np.asarray(
+            scipy.stats.poisson.cdf(x, mu=self.lam),
+            dtype=np.float64,
+        )
+
+    def _sf(self, x: Any) -> NDArray[np.float64]:
+        return np.asarray(
+            scipy.stats.poisson.sf(x, mu=self.lam),
+            dtype=np.float64,
+        )
+
+    def _isf(self, q: float) -> float:
+        return float(
+            scipy.stats.poisson.isf(q, mu=self.lam)
+        )
+
     def _ppf(self, q: float) -> float:
         """Return scipy's exact inverse CDF at `q`."""
         # scipy returns -1 at q = 0 and inf at q = 1; `quantile` clips both to the support.

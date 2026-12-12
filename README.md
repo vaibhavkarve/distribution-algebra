@@ -116,6 +116,9 @@ For classic probability puzzles solved with the library, see
   - `a * Uniform + b` is Uniform for any number `a ≠ 0` (the ends swap when `a < 0`).
   - Lognormal × Lognormal and Lognormal ÷ Lognormal are Lognormal, as are
     `Lognormal ** c` and `c ** Normal`.
+- **Truncation:** `truncate(X, low, high)` is X given that it lies in `[low, high]`,
+  with an exact pdf, cdf, quantiles, mean and variance (closed form for a truncated
+  Normal).
 - **Monte Carlo everywhere else:** any other combination becomes a `Vectorized`
   distribution backed by random samples. Exact and sampled results are
   summarized the same way, with `mean`, `median`, `quantile` and `ci`.

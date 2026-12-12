@@ -50,6 +50,28 @@ annual_loss.quantile(0.95)  # A bad year: the 95th percentile.
 The tail percentiles are what make this useful: two risks with the same expected
 loss can have very different worst cases.
 
+## Conditioning on what you observe
+
+Sometimes you only see an outcome when it crosses a threshold. Losses under an
+insurance deductible are never reported, so the claims an insurer sees follow a
+different distribution from the losses behind them. `truncate` gives that
+distribution: the original, given that it lies in a range.
+
+```python
+from distribution_algebra import Lognormal, truncate
+
+loss = Lognormal(mean=20_000, var=15_000**2)
+
+# Claims are losses given that they exceed the 5,000 deductible.
+reported = truncate(loss, low=5_000)
+reported.mean                # Higher than loss.mean: the small ones are missing.
+reported.quantile(0.95)      # A large claim.
+```
+
+Outcomes outside the range are dropped and the rest are rescaled, and for a
+named distribution like this Lognormal the result's mean, variance and
+percentiles are exact.
+
 ## Monte Carlo simulation, minus the loops
 
 A typical Monte Carlo script draws samples for every input, pushes them through

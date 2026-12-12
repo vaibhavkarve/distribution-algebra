@@ -77,6 +77,15 @@ class ChiSquared(UnivariateDistribution[np.float64]):
         """Return the density at each point of `linspace`."""
         return cast(NDArray[np.float64], scipy.stats.chi2.pdf(linspace, df=self.df))
 
+    def cdf(self, x: Any) -> NDArray[np.float64]:
+        return np.asarray(scipy.stats.chi2.cdf(x, df=self.df), dtype=np.float64)
+
+    def _sf(self, x: Any) -> NDArray[np.float64]:
+        return np.asarray(scipy.stats.chi2.sf(x, df=self.df), dtype=np.float64)
+
+    def _isf(self, q: float) -> float:
+        return float(scipy.stats.chi2.isf(q, df=self.df))
+
     def _ppf(self, q: float) -> float:
         """Return scipy's exact inverse CDF at `q`."""
         return float(scipy.stats.chi2.ppf(q, df=self.df))

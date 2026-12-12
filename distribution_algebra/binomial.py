@@ -110,6 +110,23 @@ class Binomial(UnivariateDistribution[np.int_]):
         """Return the probability mass $P(X = k)$ at each whole number $k$ in `arange`."""
         return scipy.stats.binom.pmf(k=arange, n=self.n, p=self.p)
 
+    def cdf(self, x: Any) -> NDArray[np.float64]:
+        return np.asarray(
+            scipy.stats.binom.cdf(x, n=self.n, p=self.p),
+            dtype=np.float64,
+        )
+
+    def _sf(self, x: Any) -> NDArray[np.float64]:
+        return np.asarray(
+            scipy.stats.binom.sf(x, n=self.n, p=self.p),
+            dtype=np.float64,
+        )
+
+    def _isf(self, q: float) -> float:
+        return float(
+            scipy.stats.binom.isf(q, n=self.n, p=self.p)
+        )
+
     def _ppf(self, q: float) -> float:
         """Return scipy's exact inverse CDF at `q`."""
         # scipy returns -1 at q = 0; `quantile` clips that to the support minimum.
