@@ -18,10 +18,11 @@ update:
 typecheck:
     uv run ty check .
 
-# Run tests.
+# Run tests on every supported Python version (the same ones CI uses). Each
+# version gets its own throwaway environment, so the project's .venv is untouched.
 test flags="-v":
-    uv run pytest tests {{ flags }}
-    uv run tox run
+    uv run --isolated --python 3.11 pytest tests {{ flags }}
+    uv run --isolated --python 3.13 pytest tests {{ flags }}
 
 # Lint the files with ruff (including docstring rules). Pass `--fix` to apply safe fixes.
 lint flags="":
