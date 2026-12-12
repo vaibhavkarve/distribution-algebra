@@ -74,6 +74,23 @@ class Gamma(UnivariateDistribution[np.float64]):
             scipy.stats.gamma.pdf(linspace, a=self.shape, scale=self.scale),
         )
 
+    def cdf(self, x: Any) -> NDArray[np.float64]:
+        return np.asarray(
+            scipy.stats.gamma.cdf(x, a=self.shape, scale=self.scale),
+            dtype=np.float64,
+        )
+
+    def _sf(self, x: Any) -> NDArray[np.float64]:
+        return np.asarray(
+            scipy.stats.gamma.sf(x, a=self.shape, scale=self.scale),
+            dtype=np.float64,
+        )
+
+    def _isf(self, q: float) -> float:
+        return float(
+            scipy.stats.gamma.isf(q, a=self.shape, scale=self.scale)
+        )
+
     def _ppf(self, q: float) -> float:
         return float(scipy.stats.gamma.ppf(q, a=self.shape, scale=self.scale))
 

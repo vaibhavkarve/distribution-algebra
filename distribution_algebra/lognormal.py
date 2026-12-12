@@ -72,6 +72,25 @@ class Lognormal(UnivariateDistribution[np.float64]):
         )
         return np.where(positive, np.exp(log_pdf), 0.0)
 
+    def cdf(self, x: Any) -> NDArray[np.float64]:
+        return np.asarray(
+            scipy.stats.lognorm.cdf(
+                x, s=sqrt(self.normal_var), scale=exp(self.normal_mean)
+            ),
+            dtype=np.float64,
+        )
+
+    def _sf(self, x: Any) -> NDArray[np.float64]:
+        return np.asarray(
+            scipy.stats.lognorm.sf(x, s=sqrt(self.normal_var), scale=exp(self.normal_mean)),
+            dtype=np.float64,
+        )
+
+    def _isf(self, q: float) -> float:
+        return float(
+            scipy.stats.lognorm.isf(q, s=sqrt(self.normal_var), scale=exp(self.normal_mean))
+        )
+
     def _ppf(self, q: float) -> float:
         # exp of the underlying normal's quantile. At q = 0 this is exp(-inf) = 0,
         # which `quantile` clips to the support minimum.

@@ -1,0 +1,521 @@
+#!/usr/bin/env python3
+r"""Truncation ("X given X in [a, b]") and clipping (caps and floors).
+
+Two ways to keep a random variable inside a range:
+
+* `truncate(X, low, high)` is $X$ *given* $low \le X \le high$. Values outside the
+  range are thrown away and the rest is rescaled so that it still adds up to 1:
+
+    $$f_{T}(x) = \frac{f_X(x)}{P(low \le X \le high)} \text{ for } low \le x \le high.$$
+
+  For a named distribution the result is an exact `Truncated` distribution with its
+  own `pdf`, `cdf`, `quantile`, `mean` and `var`. A truncated Normal has closed-form
+  moments.
+
+* `clip(X, low, high)` is $\min(\max(X, low), high)$. Values outside the range are
+  moved onto the nearest end, so the result has point masses at `low` and `high`.
+  This is how an insurance deductible or a policy limit acts on a loss. The result
+  is a sampled `VectorizedDistribution`.
+
+```python
+from distribution_algebra import Normal, clip, truncate
+
+height = Normal(mean=170, var=100)
+tall = truncate(height, low=185)   # Height of someone known to be over 185.
+tall.mean                          # About 189.4, exact.
+
+loss = Normal(mean=1000, var=500**2)
+payout = clip(loss - 250, low=0, high=1500)  # 250 deductible, 1500 limit.
+payout.mean
+```
+"""
+
+from __future__ import annotations
+
+from math import ceil, floor, inf, isfinite, sqrt
+from typing import Any, cast
+
+import attr
+import numpy as np
+import scipy
+from numpy.typing import NDArray
+
+from distribution_algebra.config import Config, RngLike, resolve_rng
+from distribution_algebra.distribution import (
+    T_in,
+    UnivariateDistribution,
+    VectorizedDistribution,
+)
+from distribution_algebra.normal import Normal
+
+# Rejection sampling keeps one draw in every 1 / mass. Below this mass it is too
+# wasteful, so `Truncated.draw` samples the inverse cdf instead.
+_MIN_REJECTION_MASS = 1e-3
+# Discrete truncations with at most this many values are sampled and summarized
+# exactly from their probability mass function.
+_MAX_DISCRETE_VALUES = 1_000_000
+# Discrete upper tails beyond this probability are ignored when summing.
+_DISCRETE_TAIL = 1e-15
+
+
+def _as_infinite(value: float) -> float:
+    """Map the float64 extremes that stand in for infinite support ends to infinity."""
+    finfo = np.finfo(np.float64)
+    if value >= finfo.max:
+        return inf
+    if value <= finfo.min:
+        return -inf
+    return float(value)
+
+
+@attr.frozen(kw_only=True)
+class Truncated(UnivariateDistribution[T_in]):
+    r"""A distribution conditioned to lie in the closed interval [`low`, `high`].
+
+    `Truncated(base=X, low=a, high=b)` is $X$ given $a \le X \le b$. Build one with
+    `truncate`. Either end may be infinite, so `truncate(X, low=0)` is $X$ given
+    $X \ge 0$.
+
+    `pdf`, `cdf`, `quantile`, `mean`, `var`, `median` and `mode` are exact (no
+    sampling) for every named base distribution. A truncated Normal uses its closed
+    form. For other continuous bases, `mean` and `var` are computed by numerical
+    integration; for discrete bases, by summing the probability mass function.
+
+    Adding, subtracting, multiplying or dividing by a number stays exact whenever the
+    base distribution has an exact rule for it, so `2 * truncate(Normal(...), low=0)`
+    is a truncated Normal. Everything else falls back to sampling.
+
+    Attributes:
+       base: the distribution being truncated.
+       low: lower end of the interval, included. Defaults to minus infinity.
+       high: upper end of the interval, included. Defaults to plus infinity.
+
+    Raises:
+       ValueError: if `low > high`, if `low == high` for a continuous base, or if
+          the base has no probability in [`low`, `high`].
+    """
+
+    base: UnivariateDistribution[T_in]
+    low: float = attr.field(default=-inf, converter=float)
+    high: float = attr.field(default=inf, converter=float)
+
+    @high.validator
+    def _check_interval(self, _: attr.Attribute[float], high: float) -> None:
+        if not self.low <= high:
+            raise ValueError(f"Truncation needs low <= high, got [{self.low}, {high}].")
+        if self.base.is_continuous and self.low == high:
+            raise ValueError(
+                f"Truncating a continuous distribution to the single point {high}"
+                " leaves no probability."
+            )
+        # A truncated Normal stays exact even where its mass underflows to 0.
+        if not self.mass > 0 and not isinstance(self.base, Normal):
+            raise ValueError(
+                f"{self.base} has no probability in [{self.low}, {self.high}],"
+                " so it cannot be truncated there."
+            )
+
+    @property
+    def is_continuous(self) -> bool:
+        """Same as the base distribution's."""
+        return self.base.is_continuous
+
+    # ---- Normalization -------------------------------------------------------
+
+    @property
+    def _cdf_below(self) -> float:
+        r"""$P(X < low)$ for the base distribution $X$."""
+        if self.low == -inf:
+            return 0.0
+        if self.is_continuous:
+            return float(self.base.cdf(self.low))
+        return float(self.base.cdf(ceil(self.low) - 1))
+
+    @property
+    def _cdf_up_to(self) -> float:
+        r"""$P(X \le high)$ for the base distribution $X$."""
+        if self.high == inf:
+            return 1.0
+        return float(self.base.cdf(self.high))
+
+    @property
+    def _sf_from(self) -> float:
+        r"""$P(X \ge low)$ for the base distribution $X$."""
+        if self.low == -inf:
+            return 1.0
+        if self.is_continuous:
+            return float(self.base._sf(self.low))
+        return float(self.base._sf(ceil(self.low) - 1))
+
+    @property
+    def _sf_above(self) -> float:
+        r"""$P(X > high)$ for the base distribution $X$."""
+        if self.high == inf:
+            return 0.0
+        return float(self.base._sf(self.high))
+
+    @property
+    def _in_upper_tail(self) -> bool:
+        """True when the interval starts above the base's median.
+
+        There, probabilities are computed from the survival function, which keeps
+        its precision far into the upper tail where the cdf is indistinguishable
+        from 1.
+        """
+        return self._cdf_below > 0.5
+
+    @property
+    def mass(self) -> float:
+        r"""Probability $P(low \le X \le high)$ that the base distribution keeps."""
+        if self._in_upper_tail:
+            return self._sf_from - self._sf_above
+        return self._cdf_up_to - self._cdf_below
+
+    # ---- Closed form for the truncated Normal ---------------------------------
+
+    def _truncnorm_ends(self) -> tuple[float, float] | None:
+        """Return the standardized ends of a truncated Normal, or None for other bases."""
+        if not isinstance(self.base, Normal):
+            return None
+        std = sqrt(self.base.var)
+        return (self.low - self.base.mean) / std, (self.high - self.base.mean) / std
+
+    def _truncnorm(self) -> Any:
+        """Return scipy's frozen truncated Normal, or None for other bases."""
+        ends = self._truncnorm_ends()
+        if ends is None:
+            return None
+        assert isinstance(self.base, Normal)
+        return scipy.stats.truncnorm(
+            ends[0], ends[1], loc=self.base.mean, scale=sqrt(self.base.var)
+        )
+
+    # ---- Discrete helpers ------------------------------------------------------
+
+    def _discrete_table(self) -> tuple[NDArray[np.int_], NDArray[np.float64]] | None:
+        """Return the values of a discrete truncation and their probabilities.
+
+        The upper end is extended until the probabilities become negligible, so an
+        unbounded truncation such as `truncate(Poisson(lam=3), low=1)` is covered.
+        Returns None for continuous bases, or if there are too many values to list.
+        """
+        if self.is_continuous:
+            return None
+        support_low, support_high = self.support
+        low, high = int(support_low), int(support_high)
+        if not self._in_upper_tail:
+            # Skip a lower tail of negligible probability, such as the first few
+            # million values of Binomial(n=10**7, p=0.5).
+            start = self.base._ppf(self._cdf_below + _DISCRETE_TAIL * self.mass)
+            if isfinite(start):
+                low = max(low, int(start) - 1)
+        width = 1024
+        while True:
+            top = min(high, low + width)
+            values = np.arange(low, top + 1, dtype=np.int_)
+            masses = np.asarray(self.base.pdf(cast(NDArray[T_in], values)), dtype=np.float64)
+            negligible = 0 < masses.max() and masses[-1] <= _DISCRETE_TAIL * masses.max()
+            if top == high or (negligible and masses[-1] <= masses[-2]):
+                return values, masses / masses.sum()
+            if width >= _MAX_DISCRETE_VALUES:
+                return None
+            width *= 2
+
+    # ---- Distribution interface ------------------------------------------------
+
+    def pdf(self, linspace: NDArray[T_in]) -> NDArray[np.float64]:
+        truncnorm = self._truncnorm()
+        if truncnorm is not None:
+            return np.asarray(truncnorm.pdf(linspace), dtype=np.float64)
+        x = np.asarray(linspace)
+        inside = (x >= self.low) & (x <= self.high)
+        density = np.asarray(self.base.pdf(linspace), dtype=np.float64) / self.mass
+        return np.where(inside, density, 0.0)
+
+    def cdf(self, x: Any) -> NDArray[np.float64]:
+        truncnorm = self._truncnorm()
+        if truncnorm is not None:
+            return np.asarray(truncnorm.cdf(x), dtype=np.float64)
+        points = np.asarray(x, dtype=np.float64)
+        table = self._discrete_table()
+        if table is not None:
+            values, probabilities = table
+            cumulative = np.concatenate(([0.0], np.cumsum(probabilities)))
+            index = np.searchsorted(values, points, side="right")
+            return np.asarray(np.clip(cumulative[index], 0.0, 1.0), dtype=np.float64)
+        clipped = np.clip(points, self.low, self.high)
+        if self._in_upper_tail:
+            kept = self._sf_from - np.asarray(self.base._sf(clipped), dtype=np.float64)
+        else:
+            kept = np.asarray(self.base.cdf(clipped), dtype=np.float64) - self._cdf_below
+        result = kept / self.mass
+        result = np.where(points < self.low, 0.0, np.clip(result, 0.0, 1.0))
+        return np.asarray(np.where(points >= self.high, 1.0, result), dtype=np.float64)
+
+    def _ppf(self, q: float) -> float:
+        truncnorm = self._truncnorm()
+        if truncnorm is not None:
+            return float(truncnorm.ppf(q))
+        table = self._discrete_table()
+        if table is not None:
+            values, probabilities = table
+            index = np.searchsorted(np.cumsum(probabilities), q - 1e-12, side="left")
+            return float(values[min(int(index), len(values) - 1)])
+        if self._in_upper_tail:
+            value = self.base._isf(self._sf_above + (1.0 - q) * self.mass)
+        else:
+            value = self.base._ppf(self._cdf_below + q * self.mass)
+        return float(np.clip(value, self.low, self.high))
+
+    def draw(self, size: int, rng: RngLike = None) -> NDArray[T_in]:
+        """Draw `size` values from the truncated distribution.
+
+        Truncated Normals and discrete truncations are sampled exactly. Other
+        bases use rejection sampling: draw from the base and keep the values that
+        fall inside [`low`, `high`]. When the base keeps less than 0.1% of its
+        probability there, an inverse-cdf sample on a fine grid is used instead.
+        """
+        generator = resolve_rng(rng)
+        truncnorm = self._truncnorm()
+        if truncnorm is not None:
+            return cast(NDArray[T_in], truncnorm.rvs(size=size, random_state=generator))
+        if not self.is_continuous:
+            table = self._discrete_table()
+            if table is not None:
+                values, probabilities = table
+                return cast(NDArray[T_in], generator.choice(values, size=size, p=probabilities))
+        if self.mass >= _MIN_REJECTION_MASS:
+            return self._rejection_sample(size, generator)
+        return self._grid_inverse_cdf_sample(size, generator)
+
+    def _rejection_sample(self, size: int, rng: np.random.Generator) -> NDArray[T_in]:
+        kept: list[NDArray[T_in]] = []
+        remaining = size
+        while remaining > 0:
+            batch = self.base.draw(size=ceil(1.2 * remaining / self.mass) + 16, rng=rng)
+            batch = batch[(batch >= self.low) & (batch <= self.high)][:remaining]
+            kept.append(batch)
+            remaining -= len(batch)
+        return np.concatenate(kept)
+
+    def _grid_inverse_cdf_sample(self, size: int, rng: np.random.Generator) -> NDArray[T_in]:
+        # Midpoints of 4096 equal-probability bins, to stay off the infinite ends.
+        grid = (np.arange(4096) + 0.5) / 4096
+        quantiles = np.array([float(self.quantile(q)) for q in grid])
+        sample = np.interp(rng.uniform(size=size), grid, quantiles)
+        if not self.is_continuous:
+            sample = np.round(sample).astype(np.int_)
+        return cast(NDArray[T_in], sample)
+
+    @property
+    def mean(self) -> float:
+        """Mean of the truncated distribution, computed exactly."""
+        return self._moments()[0]
+
+    @property
+    def var(self) -> float:
+        """Variance of the truncated distribution, computed exactly."""
+        return self._moments()[1]
+
+    def _moments(self) -> tuple[float, float]:
+        truncnorm = self._truncnorm()
+        if truncnorm is not None:
+            mean, var = truncnorm.stats(moments="mv")
+            return float(mean), float(var)
+        if not self.is_continuous:
+            table = self._discrete_table()
+            if table is not None:
+                values, probabilities = table
+                mean = float(np.dot(values, probabilities))
+                return mean, float(np.dot((values - mean) ** 2, probabilities))
+            sample = self.to_vectorized()
+            return float(sample.mean), float(sample.var)
+        # Integrate piece by piece between quantiles, so that every piece holds a
+        # known share of the probability and narrow peaks are not missed.
+        low, high = self.support
+        ends = [_as_infinite(float(low)), _as_infinite(float(high))]
+        cuts = [float(self.quantile(q)) for q in (0.001, 0.1, 0.5, 0.9, 0.999)]
+        points = sorted({ends[0], *cuts, ends[1]})
+
+        def integrate(function: Any) -> float:
+            return sum(
+                scipy.integrate.quad(function, a, b, limit=200)[0]
+                for a, b in zip(points, points[1:], strict=False)
+            )
+
+        mean = integrate(lambda x: x * self._density(x))
+        var = integrate(lambda x: (x - mean) ** 2 * self._density(x))
+        return float(mean), float(var)
+
+    def _density(self, x: float) -> float:
+        return float(self.base.pdf(np.asarray(x))) / self.mass
+
+    @property
+    def median(self) -> float:
+        return float(self.quantile(0.5))
+
+    @property
+    def mode(self) -> float:
+        """Mode of the truncated distribution, assuming the base has a single peak.
+
+        It is the base distribution's mode, moved onto the nearest end of the
+        interval if it lies outside.
+        """
+        low, high = self.support
+        return float(np.clip(self.base.mode, low, high))
+
+    @property
+    def support(self) -> tuple[T_in, T_in]:
+        base_low, base_high = self.base.support
+        if self.is_continuous:
+            low = max(float(base_low), self.low)
+            high = min(float(base_high), self.high)
+            return cast(tuple[T_in, T_in], (np.float64(low), np.float64(high)))
+        # Compare as Python ints: float(base_high) may round past the int64 range.
+        int_low, int_high = int(base_low), int(base_high)
+        if isfinite(self.low):
+            int_low = max(int_low, ceil(self.low))
+        if isfinite(self.high):
+            int_high = min(int_high, floor(self.high))
+        return cast(tuple[T_in, T_in], (np.int_(int_low), np.int_(int_high)))
+
+    # ---- Exact affine rules ------------------------------------------------------
+
+    def _affine(self, scale: float, shift: float) -> Any:
+        """Return `scale * self + shift` exactly, or None if the base has no exact rule."""
+        new_base: Any = self.base
+        if scale != 1:
+            new_base = new_base * scale
+        if shift != 0 and isinstance(new_base, UnivariateDistribution):
+            new_base = new_base + shift
+        if not isinstance(new_base, UnivariateDistribution):
+            return None
+        ends = sorted((self.low * scale + shift, self.high * scale + shift))
+        return Truncated(base=new_base, low=ends[0], high=ends[1])
+
+    def __add__(self, other: Any) -> Any:
+        match other:
+            case int() | float() if isfinite(other):
+                result = self._affine(1, other)
+                return super().__add__(other) if result is None else result
+            case _:
+                return super().__add__(other)
+
+    def __sub__(self, other: Any) -> Any:
+        match other:
+            case int() | float() if isfinite(other):
+                result = self._affine(1, -other)
+                return super().__sub__(other) if result is None else result
+            case _:
+                return super().__sub__(other)
+
+    def __mul__(self, other: Any) -> Any:
+        match other:
+            case int() | float() if isfinite(other) and other != 0:
+                result = self._affine(other, 0)
+                return super().__mul__(other) if result is None else result
+            case _:
+                return super().__mul__(other)
+
+    def __truediv__(self, other: Any) -> Any:
+        match other:
+            case int() | float() if isfinite(other) and other != 0:
+                result = self._affine(1 / other, 0)
+                return super().__truediv__(other) if result is None else result
+            case _:
+                return super().__truediv__(other)
+
+    def __neg__(self) -> Any:
+        result = self._affine(-1, 0)
+        return super().__neg__() if result is None else result
+
+
+def truncate(
+    distribution: UnivariateDistribution[Any] | VectorizedDistribution[Any],
+    low: float = -inf,
+    high: float = inf,
+) -> Any:
+    r"""Return `distribution` given that it lies in [`low`, `high`].
+
+    Params:
+       distribution: a named or sampled distribution.
+       low: lower end, included. Defaults to minus infinity (no lower end).
+       high: upper end, included. Defaults to plus infinity (no upper end).
+
+    Returns:
+       For a named distribution, an exact `Truncated` distribution. Truncating a
+       `Truncated` distribution again narrows its interval. For a
+       `VectorizedDistribution`, the sample values inside the interval, resampled
+       with replacement back to the original sample size so that the result
+       combines with other samples.
+
+    Raises:
+       ValueError: if no probability (or no sample value) lies in [`low`, `high`].
+    """
+    match distribution:
+        case Truncated():
+            return Truncated(
+                base=distribution.base,
+                low=max(distribution.low, low),
+                high=min(distribution.high, high),
+            )
+        case UnivariateDistribution():
+            return Truncated(base=distribution, low=low, high=high)
+        case VectorizedDistribution():
+            sample = distribution.sample
+            kept = sample[(sample >= low) & (sample <= high)]
+            if len(kept) == 0:
+                raise ValueError(f"No sample values lie in [{low}, {high}].")
+            return VectorizedDistribution(
+                sample=Config.rng.choice(kept, size=len(sample), replace=True),
+                is_continuous=distribution.is_continuous,
+            )
+        case _:
+            raise TypeError(f"Cannot truncate {distribution!r}.")
+
+
+def _clip_bound(value: float, discrete: bool) -> float | int | None:
+    """Return a bound in the form `numpy.clip` needs to keep integer samples integer."""
+    if not isfinite(value):
+        return None
+    if discrete and float(value).is_integer():
+        return int(value)
+    return value
+
+
+def clip(
+    distribution: UnivariateDistribution[Any] | VectorizedDistribution[Any],
+    low: float = -inf,
+    high: float = inf,
+) -> VectorizedDistribution[Any]:
+    r"""Return $\min(\max(X, low), high)$, with values outside moved onto the nearest end.
+
+    Unlike `truncate`, nothing is thrown away: the probability outside the range
+    becomes a point mass at `low` or `high`. The result is a sampled distribution.
+
+    Insurance terms map directly onto it. With a deductible $d$ and a limit $L$, the
+    insurer pays `clip(loss - d, low=0, high=L)`.
+
+    Params:
+       distribution: a named or sampled distribution.
+       low: floor. Defaults to minus infinity (no floor).
+       high: cap. Defaults to plus infinity (no cap).
+
+    Raises:
+       ValueError: if `low > high`.
+    """
+    if not low <= high:
+        raise ValueError(f"Clipping needs low <= high, got [{low}, {high}].")
+    match distribution:
+        case UnivariateDistribution():
+            vectorized = distribution.to_vectorized()
+        case VectorizedDistribution():
+            vectorized = distribution
+        case _:
+            raise TypeError(f"Cannot clip {distribution!r}.")
+    discrete = not vectorized.is_continuous
+    lo, hi = _clip_bound(low, discrete), _clip_bound(high, discrete)
+    if lo is None and hi is None:
+        return vectorized
+    sample = np.clip(vectorized.sample, lo, hi)
+    return VectorizedDistribution(sample=sample, is_continuous=sample.dtype == np.float64)

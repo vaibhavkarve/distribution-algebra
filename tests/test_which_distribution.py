@@ -105,6 +105,8 @@ def test_every_distribution_has_a_section() -> None:
         if isinstance(cls := getattr(distribution_algebra, name), type)
         and issubclass(cls, UnivariateDistribution)
         and cls is not UnivariateDistribution
+        # Truncated wraps another distribution rather than being one to choose.
+        and cls is not distribution_algebra.Truncated
     }
     assert exported == set(SECTIONS)
 
