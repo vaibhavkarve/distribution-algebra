@@ -291,8 +291,7 @@ both averaging 60 km/h. For the `Lognormal`, `60 / speed` is an exact
 so the library samples. Either way the average trip is longer than an hour.
 
 ```python
-from distribution_algebra import Lognormal, seed
-from distribution_algebra.beta4 import Beta4
+from distribution_algebra import Beta4, Lognormal, seed
 
 seed(0)
 
