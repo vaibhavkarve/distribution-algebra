@@ -224,7 +224,7 @@ Exponential waiting times, each with mean $\theta$.
 events,
 service and repair times, rainfall totals, insurance claim sizes, and the
 lifetime of a part. In Bayesian work it is the standard prior for a positive
-rate, such as a Poisson $\lambda$.
+rate, such as a Poisson's $\lambda$.
 
 **Keep in mind.**
 
