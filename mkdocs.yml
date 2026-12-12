@@ -79,6 +79,7 @@ nav:
         - normal: normal.md
         - plotting: plotting.md
         - poisson: poisson.md
+        - truncation: truncation.md
         - uniform: uniform.md
 
 

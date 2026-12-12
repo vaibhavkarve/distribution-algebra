@@ -79,6 +79,23 @@ class Exponential(UnivariateDistribution[np.float64]):
     def pdf(self, linspace: NDArray[np.float64]) -> NDArray[np.float64]:
         return cast(NDArray[np.float64], scipy.stats.expon.pdf(linspace, scale=self.scale))
 
+    def cdf(self, x: Any) -> NDArray[np.float64]:
+        return np.asarray(
+            scipy.stats.expon.cdf(x, scale=self.scale),
+            dtype=np.float64,
+        )
+
+    def _sf(self, x: Any) -> NDArray[np.float64]:
+        return np.asarray(
+            scipy.stats.expon.sf(x, scale=self.scale),
+            dtype=np.float64,
+        )
+
+    def _isf(self, q: float) -> float:
+        return float(
+            scipy.stats.expon.isf(q, scale=self.scale)
+        )
+
     def _ppf(self, q: float) -> float:
         return float(scipy.stats.expon.ppf(q, scale=self.scale))
 

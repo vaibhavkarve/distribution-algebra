@@ -20,6 +20,7 @@ from distribution_algebra.gamma import Gamma
 from distribution_algebra.lognormal import Lognormal
 from distribution_algebra.normal import Normal
 from distribution_algebra.poisson import Poisson
+from distribution_algebra.truncation import Truncated, truncate
 from distribution_algebra.uniform import Uniform
 
 # Render off-screen so the tests run without a display.
@@ -44,8 +45,12 @@ def close_figures() -> Iterator[None]:
         Uniform(low=-1.0, high=3.0),
         Poisson(lam=4.0),
         Binomial(n=10, p=0.4),
+        truncate(Normal(mean=0.0, var=1.0), low=-1.0, high=2.0),
+        truncate(Poisson(lam=3.0), low=1),
     ],
-    ids=lambda d: type(d).__name__,
+    ids=lambda d: (
+        f"Truncated {type(d.base).__name__}" if isinstance(d, Truncated) else type(d).__name__
+    ),
 )
 def test_plot_univariate_draws_pdf_and_histogram(dist: Any) -> None:
     _, ax = plt.subplots()

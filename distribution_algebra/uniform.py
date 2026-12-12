@@ -81,6 +81,15 @@ class Uniform(UnivariateDistribution[np.float64]):
             scipy.stats.uniform.pdf(linspace, loc=self.low, scale=self.width),
         )
 
+    def cdf(self, x: Any) -> NDArray[np.float64]:
+        return np.asarray(
+            scipy.stats.uniform.cdf(x, loc=self.low, scale=self.width),
+            dtype=np.float64,
+        )
+
+    def _isf(self, q: float) -> float:
+        return self.high - q * self.width
+
     def _ppf(self, q: float) -> float:
         return self.low + q * self.width
 

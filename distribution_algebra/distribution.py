@@ -576,6 +576,34 @@ class UnivariateDistribution(Algebra, Generic[T_in]):
         """
         return float(self.to_vectorized().quantile(q))
 
+    def cdf(self, x: Any) -> NDArray[np.float64]:
+        r"""Return the cumulative distribution function $P(X \le x)$ at each point of `x`.
+
+        Exact for every named distribution in this library. The default estimates
+        it from a fresh sample, so that user-defined subclasses still get `cdf`.
+
+        Params:
+           x: a number or an array of points.
+        """
+        sample = np.sort(self.to_vectorized().sample)
+        points = np.asarray(x, dtype=np.float64)
+        return np.searchsorted(sample, points, side="right") / len(sample)
+
+    def _sf(self, x: Any) -> NDArray[np.float64]:
+        r"""Return the survival function $P(X > x)$ at each point of `x`.
+
+        Subclasses override this when they can compute it more accurately than
+        `1 - cdf(x)`, which loses all precision far in the upper tail.
+        """
+        return 1.0 - np.asarray(self.cdf(x), dtype=np.float64)
+
+    def _isf(self, q: float) -> float:
+        """Return the inverse of the survival function: the `x` with `_sf(x) == q`.
+
+        Subclasses override this alongside `_sf`; the default is `_ppf(1 - q)`.
+        """
+        return self._ppf(1.0 - q)
+
     def quantile(self, q: float) -> np.float64:
         r"""Return the `q`-th quantile of the distribution.
 

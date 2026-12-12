@@ -30,6 +30,23 @@ class Normal(UnivariateDistribution[np.float64]):
             ),
         )
 
+    def cdf(self, x: Any) -> NDArray[np.float64]:
+        return np.asarray(
+            scipy.stats.norm.cdf(x, loc=self.mean, scale=sqrt(self.var)),
+            dtype=np.float64,
+        )
+
+    def _sf(self, x: Any) -> NDArray[np.float64]:
+        return np.asarray(
+            scipy.stats.norm.sf(x, loc=self.mean, scale=sqrt(self.var)),
+            dtype=np.float64,
+        )
+
+    def _isf(self, q: float) -> float:
+        return float(
+            scipy.stats.norm.isf(q, loc=self.mean, scale=sqrt(self.var))
+        )
+
     def _ppf(self, q: float) -> float:
         return float(scipy.stats.norm.ppf(q, loc=self.mean, scale=sqrt(self.var)))
 
