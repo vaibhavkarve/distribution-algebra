@@ -1,14 +1,8 @@
 # Which distribution?
 
-Every distribution the library ships, with a picture of its shape, the kind of
-quantity it usually describes, and the properties worth checking before you
-pick it. The common ones come first and the more specialised ones later.
-
-Each plot is drawn with the library's own `distribution_algebra.plotting.plot`:
-the shaded bars are a histogram of a random sample, and the line on top is the
-exact density (or, for counts, the exact probability of each value). Each code
-block can be pasted into a Python session as is, and the test suite
-(`tests/test_which_distribution.py`) runs all of them.
+Start from the quantity you want to model. Each distribution below lists the
+quantities it typically describes and the properties to check before you pick
+it.
 
 ## At a glance
 
