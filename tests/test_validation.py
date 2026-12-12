@@ -9,6 +9,7 @@ from distribution_algebra.beta import Beta
 from distribution_algebra.beta4 import Beta4
 from distribution_algebra.binomial import Binomial
 from distribution_algebra.distribution import VectorizedDistribution
+from distribution_algebra.exponential import Exponential
 from distribution_algebra.gamma import Gamma
 from distribution_algebra.lognormal import Lognormal
 from distribution_algebra.normal import Normal
@@ -28,6 +29,8 @@ from distribution_algebra.poisson import Poisson
         lambda: Beta4(alpha=1.0, beta=1.0, minimum=2.0, maximum=1.0),
         lambda: Gamma(shape=0.0, scale=1.0),
         lambda: Gamma(shape=1.0, scale=-1.0),
+        lambda: Exponential(rate=0.0),
+        lambda: Exponential(rate=-1.0),
         lambda: Poisson(lam=0.0),
         lambda: Binomial(n=-1, p=0.5),
         lambda: Binomial(n=1, p=1.5),

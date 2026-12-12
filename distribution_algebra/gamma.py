@@ -17,7 +17,8 @@ Exact rules, for independent operands:
 * $c \cdot \mathrm{Gamma}(k, \theta) = \mathrm{Gamma}(k, c\theta)$ for $c > 0$, and so
   $\mathrm{Gamma}(k, \theta) / c = \mathrm{Gamma}(k, \theta / c)$.
 * $\mathrm{Gamma}(k_1, \theta) + \mathrm{Gamma}(k_2, \theta) = \mathrm{Gamma}(k_1 + k_2, \theta)$
-  when both have the same scale.
+  when both have the same scale. An `Exponential` with rate $1 / \theta$ counts as
+  $\mathrm{Gamma}(1, \theta)$ here.
 
 Every other operation falls back to Monte Carlo sampling.
 """
@@ -111,11 +112,18 @@ class Gamma(UnivariateDistribution[np.float64]):
         r"""Return `self + other`.
 
         Two independent Gamma variables with the same scale $\theta$ add up to
-        $\mathrm{Gamma}(k_1 + k_2, \theta)$. Anything else falls back to sampling.
+        $\mathrm{Gamma}(k_1 + k_2, \theta)$. An independent `Exponential` with rate
+        $1 / \theta$ is $\mathrm{Gamma}(1, \theta)$, so adding it gives
+        $\mathrm{Gamma}(k_1 + 1, \theta)$. Anything else falls back to sampling.
         """
+        # Imported here because `exponential` imports this module.
+        from distribution_algebra.exponential import Exponential
+
         match other:
             case Gamma() if other.scale == self.scale:
                 return Gamma(shape=self.shape + other.shape, scale=self.scale)
+            case Exponential() if other.scale == self.scale:
+                return Gamma(shape=self.shape + 1, scale=self.scale)
             case _:
                 return super().__add__(other)
 

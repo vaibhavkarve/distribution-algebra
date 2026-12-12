@@ -26,6 +26,7 @@ from distribution_algebra.beta4 import Beta4
 from distribution_algebra.binomial import Binomial
 from distribution_algebra.config import Config
 from distribution_algebra.distribution import UnivariateDistribution, VectorizedDistribution
+from distribution_algebra.exponential import Exponential
 from distribution_algebra.gamma import Gamma
 from distribution_algebra.lognormal import Lognormal
 from distribution_algebra.normal import Normal
@@ -64,10 +65,11 @@ CASES: dict[str, tuple[Any, Any]] = {
     ),
     "Gamma": (Gamma(shape=2.5, scale=1.5), scipy.stats.gamma(a=2.5, scale=1.5)),
     "Gamma (shape < 1)": (Gamma(shape=0.6, scale=2.0), scipy.stats.gamma(a=0.6, scale=2.0)),
+    "Exponential": (Exponential(rate=0.4), scipy.stats.expon(scale=2.5)),
     "Poisson": (Poisson(lam=3.7), scipy.stats.poisson(mu=3.7)),
     "Binomial": (Binomial(n=12, p=0.3), scipy.stats.binom(n=12, p=0.3)),
 }
-CONTINUOUS = ["Normal", "Lognormal", "Beta", "Beta4", "Gamma", "Gamma (shape < 1)"]
+CONTINUOUS = ["Normal", "Lognormal", "Beta", "Beta4", "Gamma", "Gamma (shape < 1)", "Exponential"]
 DISCRETE = ["Poisson", "Binomial"]
 
 
@@ -146,6 +148,8 @@ B: Any = Beta(alpha=2.5, beta=4.0)
 B2: Any = Beta(alpha=2.5, beta=4.0)  # Same law as B, but an independent variable.
 G: Any = Gamma(shape=2.5, scale=1.5)
 H: Any = Gamma(shape=0.6, scale=1.5)  # Same scale as G.
+E: Any = Exponential(rate=1 / 1.5)  # Same scale as G and H.
+E2: Any = Exponential(rate=1 / 1.5)  # Same law as E, but an independent variable.
 P: Any = Poisson(lam=3.7)
 Q: Any = Poisson(lam=1.2)
 BIN1: Any = Binomial(n=12, p=0.3)
@@ -186,6 +190,13 @@ RULES: list[Any] = [
     pytest.param(lambda: 2.5 * G, lambda: 2.5 * _d(G), id="c*Gamma"),
     pytest.param(lambda: G / 4.0, lambda: _d(G) / 4.0, id="Gamma/c"),
     pytest.param(lambda: G + G, lambda: 2 * _d(G), id="Gamma+itself"),
+    # Exponential
+    pytest.param(lambda: E + E2, lambda: _d(E) + _d(E2), id="Exponential+Exponential"),
+    pytest.param(lambda: E + G, lambda: _d(E) + _d(G), id="Exponential+Gamma"),
+    pytest.param(lambda: G + E, lambda: _d(G) + _d(E), id="Gamma+Exponential"),
+    pytest.param(lambda: 2.5 * E, lambda: 2.5 * _d(E), id="c*Exponential"),
+    pytest.param(lambda: E / 4.0, lambda: _d(E) / 4.0, id="Exponential/c"),
+    pytest.param(lambda: E + E, lambda: 2 * _d(E), id="Exponential+itself"),
     # Discrete
     pytest.param(lambda: P + Q, lambda: _d(P) + _d(Q), id="Poisson+Poisson"),
     pytest.param(lambda: BIN1 + BIN2, lambda: _d(BIN1) + _d(BIN2), id="Binomial+Binomial"),
