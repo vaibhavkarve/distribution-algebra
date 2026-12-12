@@ -18,7 +18,16 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-from distribution_algebra import Beta, Binomial, Gamma, Lognormal, Normal, Poisson, seed
+from distribution_algebra import (
+    Beta,
+    Binomial,
+    Exponential,
+    Gamma,
+    Lognormal,
+    Normal,
+    Poisson,
+    seed,
+)
 from distribution_algebra.beta4 import Beta4
 from distribution_algebra.distribution import UnivariateDistribution
 from distribution_algebra.plotting import plot
@@ -36,6 +45,7 @@ BINOMIAL = "#0072b2"
 BETA = "#b07a00"
 POISSON = "#b04e8d"
 GAMMA = "#2c7fb8"
+EXPON = "#007a7a"
 
 STYLES = ["-", "--", ":"]
 MARKERS = ["o", "s", "^"]
@@ -136,6 +146,16 @@ PLOTS: dict[str, Callable[[], None]] = {
             (r"mean $1$, variance $0.5$", Lognormal(mean=1, var=0.5)),
         ],
         xlim=(0, 4),
+    ),
+    "exponential": lambda: draw(
+        "exponential",
+        EXPON,
+        [
+            (r"$\mathrm{Exponential}(0.5)$", Exponential(rate=0.5)),
+            (r"$\mathrm{Exponential}(1)$", Exponential(rate=1)),
+            (r"$\mathrm{Exponential}(2)$", Exponential(rate=2)),
+        ],
+        xlim=(0, 6),
     ),
     "gamma": lambda: draw(
         "gamma",

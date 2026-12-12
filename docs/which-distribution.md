@@ -12,7 +12,8 @@ it.
 | The number of successes out of a fixed number of tries | [Binomial](#binomial) | $0, 1, \dots, n$ |
 | The number of events in a stretch of time or space, with no fixed cap | [Poisson](#poisson) | $0, 1, 2, \dots$ |
 | A positive amount with a long right tail, built up by multiplying factors | [Lognormal](#lognormal) | $x > 0$ |
-| A waiting time, or a total of several waiting times | [Gamma](#gamma) | $x > 0$ |
+| The waiting time until the next random event | [Exponential](#exponential) | $x \ge 0$ |
+| A total of several waiting times, or a skewed positive amount | [Gamma](#gamma) | $x > 0$ |
 | A probability, rate or fraction | [Beta](#beta) | $0 \le x \le 1$ |
 | A quantity with a known minimum and maximum, such as an expert's estimate | [Beta4](#beta4) | $a \le x \le b$ |
 
@@ -167,6 +168,50 @@ average = next_year.mean    # 2,200.
 bad_case = next_year.quantile(0.95)  # About 5,300: the heavy right tail.
 ```
 
+## Exponential
+
+![Exponential(0.5), Exponential(1) and Exponential(2)](assets/distributions/exponential.png){ width="600" }
+
+`Exponential(rate)`: the waiting time until the next event when events happen
+independently at an average rate of $\lambda$ per unit of time. Its mean is
+$1 / \lambda$.
+
+**Typical quantities.** The time until the next customer arrives, the next call
+comes in, the next request hits a server or the next earthquake strikes; the
+gap between radioactive decays; the lifetime of a part that fails at random
+rather than by wearing out. It is the waiting-time side of the Poisson
+distribution: if counts per hour are $\mathrm{Poisson}(\lambda)$, the gaps
+between events are $\mathrm{Exponential}(\lambda)$.
+
+**Keep in mind.**
+
+* Non-negative values only, and the most likely value is $0$: short waits are
+  common, long ones rare.
+* Memoryless: having waited 10 minutes already doesn't make the wait left any
+  shorter. That is right for random arrivals and wrong for anything that wears
+  out or ages, such as a tyre or a person; use a Gamma (shape above 1) there.
+* Skewed to the right, with a standard deviation equal to its mean. The tail
+  is exponential, lighter than a Lognormal's.
+* Exact rules: multiplying by a positive number changes the rate,
+  $c \cdot \mathrm{Exponential}(\lambda) = \mathrm{Exponential}(\lambda / c)$, and
+  independent Exponentials with the same rate add up to a Gamma,
+  $\mathrm{Exponential}(\lambda) + \mathrm{Exponential}(\lambda) = \mathrm{Gamma}(2, 1 / \lambda)$.
+
+```python
+from distribution_algebra import Exponential
+
+# A support line gets 6 calls an hour at random, so the wait for the next
+# call is Exponential with rate 6 per hour.
+wait = Exponential(rate=6)
+
+# Convert hours to minutes: multiplying by 60 divides the rate by 60.
+wait_minutes = 60 * wait
+
+average = wait_minutes.mean           # 10 minutes.
+typical = wait_minutes.median         # About 6.9 minutes: below the mean.
+long_wait = wait_minutes.quantile(0.95)  # About 30 minutes, 1 time in 20.
+```
+
 ## Gamma
 
 ![Gamma(1, 2), Gamma(3, 1) and Gamma(9, 0.5)](assets/distributions/gamma.png){ width="600" }
@@ -175,8 +220,8 @@ bad_case = next_year.quantile(0.95)  # About 5,300: the heavy right tail.
 with mean $k\theta$. For whole-number $k$ it is the total of $k$ independent
 Exponential waiting times, each with mean $\theta$.
 
-**Typical quantities.** The time until the next event in a Poisson stream
-(shape 1, the Exponential distribution), the time until the $k$-th event,
+**Typical quantities.** The time until the $k$-th event in a stream of random
+events,
 service and repair times, rainfall totals, insurance claim sizes, and the
 lifetime of a part. In Bayesian work it is the standard prior for a positive
 rate, such as a Poisson $\lambda$.
@@ -184,29 +229,30 @@ rate, such as a Poisson $\lambda$.
 **Keep in mind.**
 
 * Positive values only.
-* Skewed to the right. Small shapes are very skewed: shape 1 (the Exponential)
-  peaks at $0$ and is memoryless, and shape below 1 goes to infinity at $0$. As
-  the shape grows the Gamma looks more and more Normal.
+* Skewed to the right. Small shapes are very skewed: shape 1 is the
+  Exponential, and shape below 1 goes to infinity at $0$. As the shape grows
+  the Gamma looks more and more Normal.
 * Its tail is exponential, lighter than a Lognormal's. For costs where a few
   huge values dominate, a Lognormal is often the safer choice.
-* The Exponential distribution with mean $\theta$ is $\mathrm{Gamma}(1, \theta)$,
+* $\mathrm{Gamma}(1, \theta)$ is the Exponential with rate $1 / \theta$,
   and the Chi-squared distribution with $\nu$ degrees of freedom is
   $\mathrm{Gamma}(\nu / 2, 2)$.
 * Exact rules: multiplying by a positive number scales $\theta$, and
   independent Gammas with the same scale add up,
   $\mathrm{Gamma}(k_1, \theta) + \mathrm{Gamma}(k_2, \theta) = \mathrm{Gamma}(k_1 + k_2, \theta)$.
+  Adding an Exponential with rate $1 / \theta$ adds $1$ to the shape.
 
 ```python
-from distribution_algebra import Gamma
+from distribution_algebra import Exponential
 
 # Customers arrive at random, on average every 2 minutes, so each gap is
-# Exponential with mean 2: Gamma(shape=1, scale=2).
-first_gap = Gamma(shape=1, scale=2)
-second_gap = Gamma(shape=1, scale=2)
-third_gap = Gamma(shape=1, scale=2)
+# Exponential with rate 1/2 per minute.
+first_gap = Exponential(rate=0.5)
+second_gap = Exponential(rate=0.5)
+third_gap = Exponential(rate=0.5)
 
-# The time until the third customer: same scale, so the shapes add up to
-# exactly Gamma(3, 2).
+# The time until the third customer: three same-rate Exponentials add up to
+# exactly Gamma(shape=3, scale=2).
 third_arrival = first_gap + second_gap + third_gap
 
 average = third_arrival.mean         # 6 minutes.

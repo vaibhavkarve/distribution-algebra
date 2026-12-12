@@ -44,6 +44,7 @@ def _repair_next_year() -> Any:
 
 _AVERAGE = stats.norm(loc=70, scale=sqrt(0.125))
 _REPAIR = _repair_next_year()
+_WAIT = stats.expon(scale=10)
 _GAMMA = stats.gamma(a=3, scale=2)
 _RATE = stats.beta(13, 189)
 
@@ -58,6 +59,11 @@ EXPECTED: dict[str, dict[str, tuple[float, float]]] = {
         "typical": (_REPAIR.median(), 1e-6),
         "average": (_REPAIR.mean(), 1e-6),
         "bad_case": (_REPAIR.ppf(0.95), 1e-6),
+    },
+    "Exponential": {
+        "average": (_WAIT.mean(), EXACT),
+        "typical": (_WAIT.median(), EXACT),
+        "long_wait": (_WAIT.ppf(0.95), EXACT),
     },
     "Gamma": {
         "average": (_GAMMA.mean(), EXACT),
