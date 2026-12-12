@@ -178,7 +178,7 @@ plot(x + Normal(mean=3.0, var=4.0))
 
 ## When not to use it
 
-Every operation assumes its two operands are independent, except when both are
-the same Python object (see [Independence](index.md#independence)). If your
-inputs are strongly correlated, or you need conditioning or inference from data,
+Different variables are always independent, and a variable reused in an
+expression is the same variable each time (see
+[Independence](index.md#independence)). If your inputs are strongly correlated, or you need conditioning or inference from data,
 a probabilistic-programming library is a better fit.
