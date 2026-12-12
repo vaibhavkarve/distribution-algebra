@@ -15,6 +15,7 @@ from distribution_algebra.distribution import (
     UnivariateDistribution,
     VectorizedDistribution,
 )
+from distribution_algebra.exponential import Exponential
 from distribution_algebra.gamma import Gamma
 from distribution_algebra.lognormal import Lognormal
 from distribution_algebra.normal import Normal
@@ -26,6 +27,7 @@ SAME_VARIABLE_CASES: list[UnivariateDistribution[Any]] = [
     Beta(alpha=2.0, beta=3.0),
     Beta4(alpha=2.0, beta=3.0, minimum=1.0, maximum=4.0),
     Gamma(shape=2.0, scale=1.5),
+    Exponential(rate=0.5),
     Poisson(lam=4.0),
     Binomial(n=10, p=0.3),
 ]

@@ -73,6 +73,7 @@ nav:
         - binomial: binomial.md
         - config: config.md
         - distribution: distribution.md
+        - exponential: exponential.md
         - gamma: gamma.md
         - lognormal: lognormal.md
         - normal: normal.md
