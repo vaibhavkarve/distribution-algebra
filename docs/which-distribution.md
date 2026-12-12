@@ -299,8 +299,7 @@ low, high = rate.ci(0.95)    # About 0.035 to 0.101: still quite uncertain.
 ![Two Beta4s on 3 to 10](assets/distributions/beta4.png)
 
 `Beta4(alpha, beta, minimum, maximum)`: a Beta stretched from $[0, 1]$ onto
-any interval $[a, b]$. It is not exported at the top level; import it from
-`distribution_algebra.beta4`.
+any interval $[a, b]$.
 
 **Typical quantities.** Expert estimates given as "at least, most likely, at
 most": task durations in a project plan (as in PERT), costs with a contractual
@@ -316,8 +315,7 @@ practical floor and ceiling values.
 * No exact rules for arithmetic: results fall back to sampling.
 
 ```python
-from distribution_algebra import seed
-from distribution_algebra.beta4 import Beta4
+from distribution_algebra import Beta4, seed
 
 seed(0)
 
