@@ -23,11 +23,9 @@ test flags="-v":
     uv run pytest tests {{ flags }}
     uv run tox run
 
-# Lint with ruff (including docstring rules) and type-check with ty, as CI does.
-# Pass `--fix` to apply ruff's safe fixes.
+# Lint the files with ruff (including docstring rules). Pass `--fix` to apply safe fixes.
 lint flags="":
     uv run ruff check {{ flags }} .
-    uv run ty check .
 
 # Create website docs and serve on localhost.
 docs:
