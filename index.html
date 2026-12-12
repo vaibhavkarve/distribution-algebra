@@ -903,6 +903,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="uniform/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    uniform
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1098,7 +1126,7 @@ Monte Carlo sampling, with the same operators.</p>
 </code></pre></div>
 <p align="center">
   <img src="https://github.com/vaibhavkarve/distribution-algebra/raw/main/docs/assets/algebra.png"
-       alt="Every exact rule: Normal plus or minus Normal is Normal; Poisson plus Poisson is Poisson; Binomial plus Binomial with the same p is Binomial; Gamma plus Gamma with the same scale is Gamma; Exponential plus Exponential with the same rate is Gamma; Lognormal times or divided by Lognormal is Lognormal; aX+b of a Normal is Normal; c to the power of a Normal is Lognormal; cX, c/X and X to the c of a Lognormal are Lognormal; cX of a Gamma is Gamma; cX of an Exponential is Exponential; 1 minus a Beta is a Beta; 0 times anything is 0; X+X is 2X and X-X is 0 for the same variable; anything else becomes Monte Carlo samples"
+       alt="Every exact rule: Normal plus or minus Normal is Normal; Poisson plus Poisson is Poisson; Binomial plus Binomial with the same p is Binomial; Gamma plus Gamma with the same scale is Gamma; Exponential plus Exponential with the same rate is Gamma; Lognormal times or divided by Lognormal is Lognormal; aX+b of a Normal is Normal; c to the power of a Normal is Lognormal; cX, c/X and X to the c of a Lognormal are Lognormal; cX of a Gamma is Gamma; cX of an Exponential is Exponential; aX+b of a Uniform is Uniform; 1 minus a Beta is a Beta; 0 times anything is 0; X+X is 2X and X-X is 0 for the same variable; anything else becomes Monte Carlo samples"
        width="760">
 </p>
 
@@ -1138,7 +1166,7 @@ For classic probability puzzles solved with the library, see
 <a href="https://vaibhavkarve.github.io/distribution-algebra/puzzles-and-paradoxes/">Puzzles and paradoxes</a>.</p>
 <h2 id="features">Features</h2>
 <ul>
-<li><strong>Distributions:</strong> <code>Normal</code>, <code>Lognormal</code>, <code>Gamma</code>, <code>Exponential</code>, <code>Beta</code>, <code>Beta4</code> (a Beta stretched onto any
+<li><strong>Distributions:</strong> <code>Normal</code>, <code>Lognormal</code>, <code>Gamma</code>, <code>Exponential</code>, <code>Uniform</code>, <code>Beta</code>, <code>Beta4</code> (a Beta stretched onto any
   interval), <code>Poisson</code> and <code>Binomial</code>, as well as user-defined univariate distributions and sample-based <code>Vectorized</code>
   distributions.</li>
 <li><strong>Exact algebra where it exists:</strong></li>
@@ -1148,6 +1176,7 @@ For classic probability puzzles solved with the library, see
 <li>Gamma + Gamma with the same scale is Gamma, and so is <code>c * Gamma</code> for <code>c &gt; 0</code>.</li>
 <li>Exponential + Exponential with the same rate is Gamma (and so is Exponential +
     Gamma with a matching scale), and <code>c * Exponential</code> is Exponential for <code>c &gt; 0</code>.</li>
+<li><code>a * Uniform + b</code> is Uniform for any number <code>a ≠ 0</code> (the ends swap when <code>a &lt; 0</code>).</li>
 <li>Lognormal × Lognormal and Lognormal ÷ Lognormal are Lognormal, as are
     <code>Lognormal ** c</code> and <code>c ** Normal</code>.</li>
 <li><strong>Monte Carlo everywhere else:</strong> any other combination becomes a <code>Vectorized</code>
