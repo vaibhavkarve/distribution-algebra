@@ -249,7 +249,9 @@ class VectorizedDistribution(Algebra, Generic[T_in]):
 
         Warns:
            - UserWarning: if computing `VectorizedDistribution ** (VectorizedDistribution | Number)`
-             would result in raising a negative number to any power.
+             would result in raising a negative number to any power. A whole-number
+             constant power of a negative number, such as a square, is well defined and
+             does not warn.
            - UserWarning: if computing `VectorizedDistribution ** (VectorizedDistribution | Number)`
              would result in a `0 ** 0` computation.
         """
@@ -267,7 +269,8 @@ class VectorizedDistribution(Algebra, Generic[T_in]):
                     is_continuous=self.is_continuous or other.is_continuous,
                 )
             case float() | int():
-                if (self.sample < 0).any():
+                # A negative base is fine for a whole-number power, such as a square.
+                if (self.sample < 0).any() and not float(other).is_integer():
                     warnings.warn("All entries in base array should be positive.", stacklevel=2)
                 if not other and (self.sample == 0).any():
                     warnings.warn(
