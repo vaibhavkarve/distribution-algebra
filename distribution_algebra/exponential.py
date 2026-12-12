@@ -20,6 +20,7 @@ Exact rules, for independent operands:
   both have the same rate, and more generally
   $\mathrm{Exp}(\lambda) + \mathrm{Gamma}(k, 1 / \lambda) = \mathrm{Gamma}(k + 1, 1 / \lambda)$.
   So the sum of $n$ independent $\mathrm{Exp}(\lambda)$ is $\mathrm{Gamma}(n, 1 / \lambda)$.
+* $\mathrm{Exp}(1 / 2)$ is $\chi^2(2)$, so $\mathrm{Exp}(1 / 2) + \chi^2(k) = \chi^2(k + 2)$.
 
 Every other operation falls back to Monte Carlo sampling.
 """
@@ -112,13 +113,20 @@ class Exponential(UnivariateDistribution[np.float64]):
         Two independent Exponentials with the same rate $\lambda$ add up to
         $\mathrm{Gamma}(2, 1 / \lambda)$, and an Exponential plus an independent
         $\mathrm{Gamma}(k, 1 / \lambda)$ is $\mathrm{Gamma}(k + 1, 1 / \lambda)$.
-        Anything else falls back to sampling.
+        With rate $1 / 2$ it is $\chi^2(2)$, so adding an independent `ChiSquared` with
+        $k$ degrees of freedom gives $\chi^2(k + 2)$. Anything else falls back to
+        sampling.
         """
+        # Imported here because `chisquared` imports this module.
+        from distribution_algebra.chisquared import ChiSquared
+
         match other:
             case Exponential() if other.rate == self.rate:
                 return Gamma(shape=2.0, scale=self.scale)
             case Gamma() if other.scale == self.scale:
                 return Gamma(shape=other.shape + 1, scale=other.scale)
+            case ChiSquared() if self.scale == 2:
+                return ChiSquared(df=other.df + 2)
             case _:
                 return super().__add__(other)
 

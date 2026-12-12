@@ -22,6 +22,7 @@ from distribution_algebra import (
     Beta,
     Beta4,
     Binomial,
+    ChiSquared,
     Exponential,
     Gamma,
     Lognormal,
@@ -46,6 +47,7 @@ BETA = "#b07a00"
 POISSON = "#b04e8d"
 GAMMA = "#2c7fb8"
 EXPON = "#007a7a"
+CHI2 = "#b2182b"
 
 STYLES = ["-", "--", ":"]
 MARKERS = ["o", "s", "^"]
@@ -166,6 +168,18 @@ PLOTS: dict[str, Callable[[], None]] = {
             (r"$\mathrm{Gamma}(9, 0.5)$", Gamma(shape=9, scale=0.5)),
         ],
         xlim=(0, 10),
+    ),
+    "chisquared": lambda: draw(
+        "chisquared",
+        CHI2,
+        [
+            (r"$\chi^2(1)$", ChiSquared(df=1)),
+            (r"$\chi^2(3)$", ChiSquared(df=3)),
+            (r"$\chi^2(8)$", ChiSquared(df=8)),
+        ],
+        xlim=(0, 16),
+        # ChiSquared(1) goes to infinity at 0, so cap the y-axis.
+        ymax=0.6,
     ),
     "beta": lambda: draw(
         "beta",

@@ -14,6 +14,7 @@ it.
 | A positive amount with a long right tail, built up by multiplying factors | [Lognormal](#lognormal) | $x > 0$ |
 | The waiting time until the next random event | [Exponential](#exponential) | $x \ge 0$ |
 | A total of several waiting times, or a skewed positive amount | [Gamma](#gamma) | $x > 0$ |
+| A sum of squared standard Normal errors, such as a squared distance | [ChiSquared](#chisquared) | $x \ge 0$ |
 | A probability, rate or fraction | [Beta](#beta) | $0 \le x \le 1$ |
 | A quantity with a known minimum and maximum, such as an expert's estimate | [Beta4](#beta4) | $a \le x \le b$ |
 
@@ -39,7 +40,8 @@ central limit theorem is why it shows up so often).
   If extreme values matter, check that the data really are this well behaved.
 * Exact rules: sums and differences of independent Normals, and adding or
   multiplying by a number, are Normal again. $e^{X}$ (or `c ** X`) of a Normal
-  $X$ is Lognormal.
+  $X$ is Lognormal, and the square of a standard Normal is Chi-squared,
+  $\mathcal{N}(0, 1)^2 = \chi^2(1)$.
 
 ```python
 from distribution_algebra import Normal
@@ -257,6 +259,53 @@ third_arrival = first_gap + second_gap + third_gap
 
 average = third_arrival.mean         # 6 minutes.
 slow = third_arrival.quantile(0.95)  # About 12.6 minutes.
+```
+
+## ChiSquared
+
+![ChiSquared(1), ChiSquared(3) and ChiSquared(8)](assets/distributions/chisquared.png)
+
+`ChiSquared(df)`: with $k$ degrees of freedom, the sum of the squares of $k$
+independent standard Normals, $Z_1^2 + \dots + Z_k^2$. Its mean is $k$ and its
+variance $2k$.
+
+**Typical quantities.** The squared distance of a point from its target when
+the error along each axis is a standard Normal, such as a dart's miss or a
+machined part's offset. The spread of Normal data: for $n$ measurements with
+sample variance $s^2$ and true variance $\sigma^2$, $(n - 1)s^2 / \sigma^2$ is
+$\chi^2(n - 1)$. Test statistics such as Pearson's goodness-of-fit statistic,
+and the power of Normal noise in a signal.
+
+**Keep in mind.**
+
+* Non-negative values only. Below $2$ degrees of freedom the density goes to
+  infinity at $0$; with exactly $2$ it is the Exponential with rate $1 / 2$.
+* Skewed to the right, less so as $k$ grows: for large $k$ it looks Normal.
+* Only standard Normals square to a Chi-squared. A Normal with mean $0$ and
+  variance $\sigma^2$ squares to $\sigma^2 \chi^2(1) = \mathrm{Gamma}(1/2, 2\sigma^2)$,
+  and a Normal with a nonzero mean squares to a noncentral Chi-squared, which
+  is sampled.
+* It is a Gamma with scale $2$: $\chi^2(k) = \mathrm{Gamma}(k / 2, 2)$.
+* Exact rules: independent Chi-squareds add up,
+  $\chi^2(k_1) + \chi^2(k_2) = \chi^2(k_1 + k_2)$; multiplying by a positive
+  number gives a Gamma, $c \cdot \chi^2(k) = \mathrm{Gamma}(k / 2, 2c)$; and
+  $\mathcal{N}(0, 1)^2 = \chi^2(1)$.
+
+```python
+from distribution_algebra import Normal
+
+# A machined hole should sit at a target point. Its offset along each of the
+# three axes, measured in standard deviations, is an independent standard Normal.
+x_offset = Normal(mean=0, var=1)
+y_offset = Normal(mean=0, var=1)
+z_offset = Normal(mean=0, var=1)
+
+# Each square is exactly ChiSquared(1), and independent Chi-squareds add up,
+# so the squared distance from the target is ChiSquared(3).
+squared_distance = x_offset**2 + y_offset**2 + z_offset**2
+
+average = squared_distance.mean           # 3: one for each axis.
+cutoff = squared_distance.quantile(0.99)  # About 11.3: flags 1 part in 100.
 ```
 
 ## Beta

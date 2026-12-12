@@ -18,7 +18,8 @@ Exact rules, for independent operands:
   $\mathrm{Gamma}(k, \theta) / c = \mathrm{Gamma}(k, \theta / c)$.
 * $\mathrm{Gamma}(k_1, \theta) + \mathrm{Gamma}(k_2, \theta) = \mathrm{Gamma}(k_1 + k_2, \theta)$
   when both have the same scale. An `Exponential` with rate $1 / \theta$ counts as
-  $\mathrm{Gamma}(1, \theta)$ here.
+  $\mathrm{Gamma}(1, \theta)$ here, and a `ChiSquared` with $\nu$ degrees of freedom
+  counts as $\mathrm{Gamma}(\nu / 2, 2)$.
 
 Every other operation falls back to Monte Carlo sampling.
 """
@@ -114,9 +115,13 @@ class Gamma(UnivariateDistribution[np.float64]):
         Two independent Gamma variables with the same scale $\theta$ add up to
         $\mathrm{Gamma}(k_1 + k_2, \theta)$. An independent `Exponential` with rate
         $1 / \theta$ is $\mathrm{Gamma}(1, \theta)$, so adding it gives
-        $\mathrm{Gamma}(k_1 + 1, \theta)$. Anything else falls back to sampling.
+        $\mathrm{Gamma}(k_1 + 1, \theta)$. Likewise an independent `ChiSquared` with
+        $\nu$ degrees of freedom is $\mathrm{Gamma}(\nu / 2, 2)$, so when $\theta = 2$
+        adding it gives $\mathrm{Gamma}(k_1 + \nu / 2, 2)$. Anything else falls back to
+        sampling.
         """
-        # Imported here because `exponential` imports this module.
+        # Imported here because `exponential` and `chisquared` import this module.
+        from distribution_algebra.chisquared import ChiSquared
         from distribution_algebra.exponential import Exponential
 
         match other:
@@ -124,6 +129,8 @@ class Gamma(UnivariateDistribution[np.float64]):
                 return Gamma(shape=self.shape + other.shape, scale=self.scale)
             case Exponential() if other.scale == self.scale:
                 return Gamma(shape=self.shape + 1, scale=self.scale)
+            case ChiSquared() if self.scale == 2:
+                return Gamma(shape=self.shape + other.df / 2, scale=self.scale)
             case _:
                 return super().__add__(other)
 

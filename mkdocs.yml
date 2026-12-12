@@ -71,6 +71,7 @@ nav:
         - beta4: beta4.md
         - beta: beta.md
         - binomial: binomial.md
+        - chisquared: chisquared.md
         - config: config.md
         - distribution: distribution.md
         - exponential: exponential.md

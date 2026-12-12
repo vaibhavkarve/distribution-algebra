@@ -45,6 +45,7 @@ _AVERAGE = stats.norm(loc=70, scale=sqrt(0.125))
 _REPAIR = _repair_next_year()
 _WAIT = stats.expon(scale=10)
 _GAMMA = stats.gamma(a=3, scale=2)
+_SQUARED_DISTANCE = stats.chi2(df=3)
 _RATE = stats.beta(13, 189)
 
 EXPECTED: dict[str, dict[str, tuple[float, float]]] = {
@@ -67,6 +68,12 @@ EXPECTED: dict[str, dict[str, tuple[float, float]]] = {
     "Gamma": {
         "average": (_GAMMA.mean(), EXACT),
         "slow": (_GAMMA.ppf(0.95), EXACT),
+    },
+    "ChiSquared": {
+        "average": (_SQUARED_DISTANCE.mean(), EXACT),
+        "cutoff": (_SQUARED_DISTANCE.ppf(0.99), EXACT),
+        # Exact, not sampled: the squares and their sum stay Chi-squared.
+        "type(squared_distance).__name__ == 'ChiSquared'": (1, EXACT),
     },
     "Beta": {
         "best_guess": (_RATE.mean(), EXACT),

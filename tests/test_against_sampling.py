@@ -24,6 +24,7 @@ from numpy.typing import NDArray
 from distribution_algebra.beta import Beta
 from distribution_algebra.beta4 import Beta4
 from distribution_algebra.binomial import Binomial
+from distribution_algebra.chisquared import ChiSquared
 from distribution_algebra.config import Config
 from distribution_algebra.distribution import UnivariateDistribution, VectorizedDistribution
 from distribution_algebra.exponential import Exponential
@@ -66,10 +67,22 @@ CASES: dict[str, tuple[Any, Any]] = {
     "Gamma": (Gamma(shape=2.5, scale=1.5), scipy.stats.gamma(a=2.5, scale=1.5)),
     "Gamma (shape < 1)": (Gamma(shape=0.6, scale=2.0), scipy.stats.gamma(a=0.6, scale=2.0)),
     "Exponential": (Exponential(rate=0.4), scipy.stats.expon(scale=2.5)),
+    "ChiSquared": (ChiSquared(df=3.5), scipy.stats.chi2(df=3.5)),
+    "ChiSquared (df < 2)": (ChiSquared(df=1.0), scipy.stats.chi2(df=1.0)),
     "Poisson": (Poisson(lam=3.7), scipy.stats.poisson(mu=3.7)),
     "Binomial": (Binomial(n=12, p=0.3), scipy.stats.binom(n=12, p=0.3)),
 }
-CONTINUOUS = ["Normal", "Lognormal", "Beta", "Beta4", "Gamma", "Gamma (shape < 1)", "Exponential"]
+CONTINUOUS = [
+    "Normal",
+    "Lognormal",
+    "Beta",
+    "Beta4",
+    "Gamma",
+    "Gamma (shape < 1)",
+    "Exponential",
+    "ChiSquared",
+    "ChiSquared (df < 2)",
+]
 DISCRETE = ["Poisson", "Binomial"]
 
 
@@ -150,6 +163,12 @@ G: Any = Gamma(shape=2.5, scale=1.5)
 H: Any = Gamma(shape=0.6, scale=1.5)  # Same scale as G.
 E: Any = Exponential(rate=1 / 1.5)  # Same scale as G and H.
 E2: Any = Exponential(rate=1 / 1.5)  # Same law as E, but an independent variable.
+C: Any = ChiSquared(df=3.0)
+C2: Any = ChiSquared(df=1.5)
+G2: Any = Gamma(shape=2.5, scale=2.0)  # Scale 2, like every Chi-squared.
+E_HALF: Any = Exponential(rate=0.5)  # Chi-squared with 2 degrees of freedom.
+Z: Any = Normal(mean=0.0, var=1.0)
+Z3: Any = Normal(mean=0.0, var=3.0)
 P: Any = Poisson(lam=3.7)
 Q: Any = Poisson(lam=1.2)
 BIN1: Any = Binomial(n=12, p=0.3)
@@ -197,6 +216,18 @@ RULES: list[Any] = [
     pytest.param(lambda: 2.5 * E, lambda: 2.5 * _d(E), id="c*Exponential"),
     pytest.param(lambda: E / 4.0, lambda: _d(E) / 4.0, id="Exponential/c"),
     pytest.param(lambda: E + E, lambda: 2 * _d(E), id="Exponential+itself"),
+    # Chi-squared
+    pytest.param(lambda: C + C2, lambda: _d(C) + _d(C2), id="ChiSquared+ChiSquared"),
+    pytest.param(lambda: C + G2, lambda: _d(C) + _d(G2), id="ChiSquared+Gamma"),
+    pytest.param(lambda: G2 + C, lambda: _d(G2) + _d(C), id="Gamma+ChiSquared"),
+    pytest.param(lambda: C + E_HALF, lambda: _d(C) + _d(E_HALF), id="ChiSquared+Exponential"),
+    pytest.param(lambda: E_HALF + C, lambda: _d(E_HALF) + _d(C), id="Exponential+ChiSquared"),
+    pytest.param(lambda: 2.5 * C, lambda: 2.5 * _d(C), id="c*ChiSquared"),
+    pytest.param(lambda: C / 4.0, lambda: _d(C) / 4.0, id="ChiSquared/c"),
+    pytest.param(lambda: C + C, lambda: 2 * _d(C), id="ChiSquared+itself"),
+    pytest.param(lambda: Z**2, lambda: _d(Z) ** 2, id="StandardNormal**2"),
+    pytest.param(lambda: Z * Z, lambda: _d(Z) ** 2, id="StandardNormal*itself"),
+    pytest.param(lambda: Z3**2, lambda: _d(Z3) ** 2, id="CentredNormal**2"),
     # Discrete
     pytest.param(lambda: P + Q, lambda: _d(P) + _d(Q), id="Poisson+Poisson"),
     pytest.param(lambda: BIN1 + BIN2, lambda: _d(BIN1) + _d(BIN2), id="Binomial+Binomial"),

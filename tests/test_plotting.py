@@ -13,6 +13,7 @@ from distribution_algebra import plotting
 from distribution_algebra.beta import Beta
 from distribution_algebra.beta4 import Beta4
 from distribution_algebra.binomial import Binomial
+from distribution_algebra.chisquared import ChiSquared
 from distribution_algebra.config import Config
 from distribution_algebra.distribution import VectorizedDistribution
 from distribution_algebra.exponential import Exponential
@@ -40,6 +41,7 @@ def close_figures() -> Iterator[None]:
         Beta4(alpha=2.0, beta=3.0, minimum=-1.0, maximum=2.0),
         Gamma(shape=2.0, scale=1.5),
         Exponential(rate=0.5),
+        ChiSquared(df=3.0),
         Poisson(lam=4.0),
         Binomial(n=10, p=0.4),
     ],
