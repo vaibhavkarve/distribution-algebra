@@ -64,6 +64,11 @@ class Uniform(UnivariateDistribution[np.float64]):
 
     @high.validator
     def _high_gt_low(self, _: Attribute[float], high: float) -> None:
+        """Reject an interval whose `high` end is not greater than its `low` end.
+
+        Raises:
+           ValueError: if `high <= low`.
+        """
         if not high > self.low:
             raise ValueError(f"'high' must be greater than 'low', got {high=}, {self.low=}")
 
@@ -73,15 +78,18 @@ class Uniform(UnivariateDistribution[np.float64]):
         return self.high - self.low
 
     def draw(self, size: int, rng: RngLike = None) -> NDArray[np.float64]:
+        """Draw `size` independent values from the interval."""
         return resolve_rng(rng).uniform(low=self.low, high=self.high, size=size)
 
     def pdf(self, linspace: NDArray[np.float64]) -> NDArray[np.float64]:
+        """Return the density, $1 / (b - a)$ inside the interval and 0 outside."""
         return cast(
             NDArray[np.float64],
             scipy.stats.uniform.pdf(linspace, loc=self.low, scale=self.width),
         )
 
     def _ppf(self, q: float) -> float:
+        """Return the exact inverse CDF $a + q (b - a)$."""
         return self.low + q * self.width
 
     @property
@@ -110,6 +118,7 @@ class Uniform(UnivariateDistribution[np.float64]):
 
     @property
     def support(self) -> tuple[np.float64, np.float64]:
+        """The closed interval $[a, b]$."""
         return np.float64(self.low), np.float64(self.high)
 
     def _affine(self, scale: float, shift: float) -> Uniform:

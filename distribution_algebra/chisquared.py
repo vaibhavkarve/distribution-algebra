@@ -70,12 +70,15 @@ class ChiSquared(UnivariateDistribution[np.float64]):
         return Gamma(shape=self.df / 2, scale=2.0)
 
     def draw(self, size: int, rng: RngLike = None) -> NDArray[np.float64]:
+        """Draw `size` independent values from this Chi-squared distribution."""
         return resolve_rng(rng).chisquare(df=self.df, size=size)
 
     def pdf(self, linspace: NDArray[np.float64]) -> NDArray[np.float64]:
+        """Return the density at each point of `linspace`."""
         return cast(NDArray[np.float64], scipy.stats.chi2.pdf(linspace, df=self.df))
 
     def _ppf(self, q: float) -> float:
+        """Return scipy's exact inverse CDF at `q`."""
         return float(scipy.stats.chi2.ppf(q, df=self.df))
 
     @property
@@ -107,6 +110,7 @@ class ChiSquared(UnivariateDistribution[np.float64]):
 
     @property
     def support(self) -> tuple[np.float64, np.float64]:
+        r"""The half-line $[0, \infty)$, with the largest float standing in for infinity."""
         return np.float64(0.0), np.float64(np.finfo(np.float64).max)
 
     def __add__(self, other: Any) -> Any:

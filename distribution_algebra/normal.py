@@ -1,4 +1,24 @@
 #!/usr/bin/env python3
+r"""The Normal (Gaussian) distribution.
+
+A Normal variable with mean $\mu$ and variance $\sigma^2 > 0$ has density
+
+$$
+f(x) = \frac{1}{\sqrt{2\pi\sigma^2}} \exp\left(-\frac{(x - \mu)^2}{2\sigma^2}\right).
+$$
+
+Exact rules, for independent operands and numbers $a \ne 0$, $b$:
+
+* $\mathcal{N}(\mu_1, \sigma_1^2) \pm \mathcal{N}(\mu_2, \sigma_2^2)
+  = \mathcal{N}(\mu_1 \pm \mu_2,\ \sigma_1^2 + \sigma_2^2)$.
+* $a \cdot \mathcal{N}(\mu, \sigma^2) + b = \mathcal{N}(a\mu + b,\ a^2\sigma^2)$, and
+  likewise for division by $a$ and subtraction of $b$.
+* $\mathcal{N}(0, \sigma^2)^2 = \sigma^2 \chi^2(1)$.
+* $c^{\mathcal{N}(\mu, \sigma^2)}$ is Lognormal for a positive base $c \ne 1$.
+
+Every other operation falls back to Monte Carlo sampling.
+"""
+
 from __future__ import annotations
 
 from math import isfinite, log, sqrt
@@ -18,13 +38,34 @@ from distribution_algebra.lognormal import Lognormal
 
 @frozen(kw_only=True)
 class Normal(UnivariateDistribution[np.float64]):
+    r"""Normal distribution with mean $\mu$ and variance $\sigma^2$.
+
+    Params:
+       mean: the mean $\mu$, which is also the median and the mode.
+       var: the variance $\sigma^2$, which must be positive. Note that this is
+          the variance, not the standard deviation.
+
+    Example:
+       ```python
+       from distribution_algebra import Normal
+
+       # Two independent measurement errors add up exactly: Normal(0, 5).
+       error = Normal(mean=0, var=1) + Normal(mean=0, var=4)
+
+       # Converting centimetres to millimetres scales the variance by 10**2: Normal(0, 500).
+       error_mm = 10 * error
+       ```
+    """
+
     mean: float
     var: float = field(validator=validators.gt(0.0))
 
     def draw(self, size: int, rng: RngLike = None) -> NDArray[np.float64]:
+        """Draw `size` independent values from this Normal distribution."""
         return resolve_rng(rng).normal(loc=self.mean, scale=sqrt(self.var), size=size)
 
     def pdf(self, linspace: NDArray[np.float64]) -> NDArray[np.float64]:
+        """Return the density at each point of `linspace`."""
         return cast(
             NDArray[np.float64],
             scipy.stats.norm.pdf(
@@ -33,9 +74,15 @@ class Normal(UnivariateDistribution[np.float64]):
         )
 
     def _ppf(self, q: float) -> float:
+        """Return scipy's exact inverse CDF at `q`."""
         return float(scipy.stats.norm.ppf(q, loc=self.mean, scale=sqrt(self.var)))
 
     def __add__(self, other: Any) -> Any:
+        """Return `self + other`.
+
+        Two independent Normals add exactly, with means and variances adding up.
+        Adding a number shifts the mean. Anything else falls back to sampling.
+        """
         match other:
             case Normal():
                 return Normal(
@@ -47,6 +94,12 @@ class Normal(UnivariateDistribution[np.float64]):
                 return super().__add__(other)
 
     def __mul__(self, other: Any) -> Any:
+        r"""Return `self * other`.
+
+        Multiplying by a number $c \ne 0$ gives $\mathcal{N}(c\mu, c^2\sigma^2)$, and
+        multiplying by $0$ gives the constant $0$. Anything else, including the
+        product of two Normals, falls back to sampling.
+        """
         match other:
             case int() | float() if other == 0:
                 return point_mass(0)
@@ -58,6 +111,12 @@ class Normal(UnivariateDistribution[np.float64]):
                 return super().__mul__(other)
 
     def __sub__(self, other: Any) -> Any:
+        """Return `self - other`.
+
+        The difference of two independent Normals is Normal, with the means
+        subtracted and the variances added. Subtracting a number shifts the mean.
+        Anything else falls back to sampling.
+        """
         match other:
             case Normal():
                 return Normal(
@@ -69,6 +128,11 @@ class Normal(UnivariateDistribution[np.float64]):
                 return super().__sub__(other)
 
     def __truediv__(self, other: Any) -> Any:
+        r"""Return `self / other`.
+
+        Dividing by a number $c$ gives $\mathcal{N}(\mu / c, \sigma^2 / c^2)$. Anything
+        else, including the ratio of two Normals, falls back to sampling.
+        """
         match other:
             case int() | float():
                 return Normal(
@@ -118,22 +182,32 @@ class Normal(UnivariateDistribution[np.float64]):
                 return super().__rpow__(other)
 
     def __neg__(self) -> Normal:
+        r"""Return $-\mathcal{N}(\mu, \sigma^2) = \mathcal{N}(-\mu, \sigma^2)$."""
         return Normal(mean=-self.mean, var=self.var)
 
     @property
     def median(self) -> float:
+        r"""Median $\mu$."""
         return self.mean
 
     @property
     def mode(self) -> float:
+        r"""Mode $\mu$."""
         return self.mean
 
     @property
     def support(self) -> tuple[np.float64, np.float64]:
+        """The whole real line, with the most negative and largest floats standing in for infinity."""
         return np.finfo(np.float64).min, np.finfo(np.float64).max  # (-inf, +inf)
 
     @classmethod
     def from_sample(cls, sample: NDArray[np.float64]) -> Self:
+        """Fit a Normal to `sample` by its mean and unbiased (n - 1) variance.
+
+        Params:
+           sample: observed values. Needs at least two values that are not all equal,
+              since the variance must be positive.
+        """
         sample_mean: float = sample.mean()
         sample_variance: float = sample.var()
         sample_length: int = len(sample)

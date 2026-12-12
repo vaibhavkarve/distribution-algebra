@@ -1,4 +1,23 @@
 #!/usr/bin/env python3
+r"""The Binomial distribution, the number of successes in $n$ independent trials.
+
+A Binomial variable with $n$ trials and success probability $p$ has
+probability mass function
+
+$$
+P(X = k) = \binom{n}{k} p^k (1 - p)^{n - k}, \qquad k = 0, 1, \dots, n,
+$$
+
+mean $np$ and variance $np(1 - p)$. `Binomial(n=1, p=p)` is the Bernoulli
+distribution.
+
+Exact rules, for independent operands:
+
+* $\mathrm{Bin}(n_1, p) + \mathrm{Bin}(n_2, p) = \mathrm{Bin}(n_1 + n_2, p)$ when both
+  have the same $p$.
+
+Every other operation falls back to Monte Carlo sampling.
+"""
 
 from math import floor
 from typing import Any
@@ -14,20 +33,39 @@ from distribution_algebra.distribution import UnivariateDistribution
 
 @attr.frozen(kw_only=True)
 class Binomial(UnivariateDistribution[np.int_]):
-    # Total number of trials with yes-or-no questions.
+    r"""Binomial distribution with $n$ trials and success probability $p$.
+
+    Params:
+       n: number of independent yes-or-no trials, $n \ge 0$.
+       p: probability that a single trial succeeds, $0 \le p \le 1$.
+
+    Example:
+       ```python
+       from distribution_algebra import Binomial
+
+       # Each of 20 emails is opened with probability 0.3.
+       opened = Binomial(n=20, p=0.3)
+
+       # Another batch of 30 with the same open rate adds up exactly: Binomial(50, 0.3).
+       both = opened + Binomial(n=30, p=0.3)
+       ```
+    """
+
     n: int = attr.field(validator=attr.validators.ge(0))
-    # Probability of yes/success outcome.
     p: float = attr.field(validator=[attr.validators.ge(0.0), attr.validators.le(1.0)])
 
     def draw(self, size: int, rng: RngLike = None) -> NDArray[np.int_]:
+        """Draw `size` independent success counts."""
         return resolve_rng(rng).binomial(n=self.n, p=self.p, size=size)
 
     @property
     def mean(self) -> float:
+        """Mean $np$."""
         return self.n * self.p
 
     @property
     def var(self) -> float:
+        """Variance $np(1 - p)$."""
         return self.n * self.p * (1 - self.p)
 
     @property
@@ -40,6 +78,12 @@ class Binomial(UnivariateDistribution[np.int_]):
 
     @property
     def mode(self) -> int:  # type: ignore[return]
+        r"""Mode $\lfloor (n + 1) p \rfloor$.
+
+        When $(n + 1) p$ is a whole number between 1 and $n$, both it and the
+        value below it are modes; the larger one is returned. The edge cases
+        $p = 0$ and $p = 1$ give $0$ and $n$.
+        """
         np_plus_p: float = float((self.n + 1) * self.p)
         match np_plus_p:
             case 0:
@@ -59,16 +103,25 @@ class Binomial(UnivariateDistribution[np.int_]):
 
     @property
     def support(self) -> tuple[np.int_, np.int_]:
+        """The whole numbers from 0 to `n`."""
         return np.int_(0), np.int_(self.n)
 
     def pdf(self, arange: NDArray[np.int_]) -> NDArray[np.float64]:  # type: ignore
+        """Return the probability mass $P(X = k)$ at each whole number $k$ in `arange`."""
         return scipy.stats.binom.pmf(k=arange, n=self.n, p=self.p)
 
     def _ppf(self, q: float) -> float:
+        """Return scipy's exact inverse CDF at `q`."""
         # scipy returns -1 at q = 0; `quantile` clips that to the support minimum.
         return float(scipy.stats.binom.ppf(q, n=self.n, p=self.p))
 
     def __add__(self, other: Any) -> Any:
+        r"""Return `self + other`.
+
+        Two independent Binomials with the same success probability add exactly,
+        $\mathrm{Bin}(n_1, p) + \mathrm{Bin}(n_2, p) = \mathrm{Bin}(n_1 + n_2, p)$. Anything
+        else, including Binomials with different $p$, falls back to sampling.
+        """
         match other:
             case Binomial(n=n2, p=p2) if self.p == p2:
                 return Binomial(n=self.n + n2, p=self.p)

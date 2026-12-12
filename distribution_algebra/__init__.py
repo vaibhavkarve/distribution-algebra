@@ -1,4 +1,19 @@
 #!/usr/bin/env python3
+"""A calculator for random variables.
+
+Named distributions (`Normal`, `Gamma`, `Binomial`, ...) combine with `+`, `-`,
+`*`, `/` and `**` like numbers. Combinations with a known closed form return
+another named distribution; everything else falls back to a Monte Carlo
+`VectorizedDistribution`.
+
+```python
+from distribution_algebra import Normal
+
+total = Normal(mean=10, var=4) + Normal(mean=5, var=1)  # Normal(mean=15, var=5)
+```
+
+Call `seed` to make sampled results reproducible.
+"""
 
 import logging
 

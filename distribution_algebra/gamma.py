@@ -67,15 +67,18 @@ class Gamma(UnivariateDistribution[np.float64]):
     scale: float = field(validator=validators.gt(0.0))
 
     def draw(self, size: int, rng: RngLike = None) -> NDArray[np.float64]:
+        """Draw `size` independent values from this Gamma distribution."""
         return resolve_rng(rng).gamma(shape=self.shape, scale=self.scale, size=size)
 
     def pdf(self, linspace: NDArray[np.float64]) -> NDArray[np.float64]:
+        """Return the density at each point of `linspace`."""
         return cast(
             NDArray[np.float64],
             scipy.stats.gamma.pdf(linspace, a=self.shape, scale=self.scale),
         )
 
     def _ppf(self, q: float) -> float:
+        """Return scipy's exact inverse CDF at `q`."""
         return float(scipy.stats.gamma.ppf(q, a=self.shape, scale=self.scale))
 
     @property
@@ -107,6 +110,7 @@ class Gamma(UnivariateDistribution[np.float64]):
 
     @property
     def support(self) -> tuple[np.float64, np.float64]:
+        r"""The half-line $[0, \infty)$, with the largest float standing in for infinity."""
         return np.float64(0.0), np.float64(np.finfo(np.float64).max)
 
     def __add__(self, other: Any) -> Any:

@@ -94,8 +94,15 @@ target-version = "py311"
 line-length = 100
 
 [tool.ruff.lint]
-# pycodestyle errors, pyflakes, isort, bugbear, pyupgrade.
-select = ["E4", "E7", "E9", "F", "I", "B", "UP"]
+# pycodestyle errors, pyflakes, isort, bugbear, pyupgrade, pydocstyle.
+select = ["E4", "E7", "E9", "F", "I", "B", "UP", "D"]
+
+[tool.ruff.lint.per-file-ignores]
+# Tests are the only code that does not need docstrings.
+"tests/**" = ["D"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
 
 [tool.pytest.ini_options]
 filterwarnings = [

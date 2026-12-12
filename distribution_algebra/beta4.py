@@ -35,30 +35,48 @@ class Beta4(UnivariateDistribution[np.float64]):
 
     @maximum.validator
     def maximum_gt_minimum(self, _: Attribute[float], maximum_value: float) -> None:
+        """Reject an interval whose `maximum` is not greater than its `minimum`.
+
+        Raises:
+           ValueError: if `maximum <= minimum`.
+        """
         if not maximum_value > self.minimum:
             raise ValueError(
                 f"'maximum' must be greater than 'minimum', got {maximum_value=}, {self.minimum=}"
             )
 
     def beta_of_alpha_beta(self) -> Beta:
+        """Return the standard `Beta(alpha, beta)` on [0, 1] that this distribution stretches.
+
+        Every statistic of `Beta4` is that of this `Beta`, scaled by
+        `maximum - minimum` and shifted by `minimum`.
+        """
         return Beta(alpha=self.alpha, beta=self.beta)
 
     def draw(self, size: int, rng: RngLike = None) -> NDArray[np.float64]:
+        """Draw `size` values from the standard Beta and stretch them onto [`minimum`, `maximum`]."""
         return (
             self.beta_of_alpha_beta().draw(size=size, rng=rng) * (self.maximum - self.minimum)
             + self.minimum
         )
 
     def pdf(self, linspace: NDArray[np.float64]) -> NDArray[np.float64]:
+        """Return the density at each point of `linspace`.
+
+        This is the standard Beta density at the rescaled points, divided by the
+        interval width so that it still integrates to 1.
+        """
         linspace = (linspace - self.minimum) / (self.maximum - self.minimum)
         return self.beta_of_alpha_beta().pdf(linspace) / (self.maximum - self.minimum)
 
     def _ppf(self, q: float) -> float:
+        """Return the stretched inverse CDF of the standard Beta at `q`."""
         width = self.maximum - self.minimum
         return self.minimum + width * self.beta_of_alpha_beta()._ppf(q)
 
     @property
     def mean(self) -> float:
+        """Mean of the standard Beta, stretched onto [`minimum`, `maximum`]."""
         return (
             self.beta_of_alpha_beta().mean * (self.maximum - self.minimum)
             + self.minimum
@@ -66,10 +84,12 @@ class Beta4(UnivariateDistribution[np.float64]):
 
     @property
     def var(self) -> float:
+        """Variance of the standard Beta times the squared interval width."""
         return self.beta_of_alpha_beta().var * (self.maximum - self.minimum) ** 2
 
     @property
     def median(self) -> float:
+        """Exact median of the standard Beta, stretched onto [`minimum`, `maximum`]."""
         return (
             self.beta_of_alpha_beta().median * (self.maximum - self.minimum)
             + self.minimum
@@ -77,6 +97,10 @@ class Beta4(UnivariateDistribution[np.float64]):
 
     @property
     def mode(self) -> float:
+        """Mode of the standard Beta, stretched onto [`minimum`, `maximum`].
+
+        Like `Beta.mode`, this is `nan` when the mode is not unique.
+        """
         return (
             self.beta_of_alpha_beta().mode * (self.maximum - self.minimum)
             + self.minimum
@@ -84,4 +108,5 @@ class Beta4(UnivariateDistribution[np.float64]):
 
     @property
     def support(self) -> tuple[np.float64, np.float64]:
+        """The closed interval [`minimum`, `maximum`]."""
         return np.float64(self.minimum), np.float64(self.maximum)

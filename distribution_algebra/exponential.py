@@ -75,12 +75,15 @@ class Exponential(UnivariateDistribution[np.float64]):
         return Gamma(shape=1.0, scale=self.scale)
 
     def draw(self, size: int, rng: RngLike = None) -> NDArray[np.float64]:
+        """Draw `size` independent waiting times."""
         return resolve_rng(rng).exponential(scale=self.scale, size=size)
 
     def pdf(self, linspace: NDArray[np.float64]) -> NDArray[np.float64]:
+        """Return the density at each point of `linspace`."""
         return cast(NDArray[np.float64], scipy.stats.expon.pdf(linspace, scale=self.scale))
 
     def _ppf(self, q: float) -> float:
+        """Return scipy's exact inverse CDF at `q`."""
         return float(scipy.stats.expon.ppf(q, scale=self.scale))
 
     @property
@@ -105,6 +108,7 @@ class Exponential(UnivariateDistribution[np.float64]):
 
     @property
     def support(self) -> tuple[np.float64, np.float64]:
+        r"""The half-line $[0, \infty)$, with the largest float standing in for infinity."""
         return np.float64(0.0), np.float64(np.finfo(np.float64).max)
 
     def __add__(self, other: Any) -> Any:

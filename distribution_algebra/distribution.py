@@ -92,6 +92,13 @@ class VectorizedDistribution(Algebra, Generic[T_in]):
     def check_is_continuous(
         self, _: Literal["is_continuous"], is_continuous_value: bool
     ) -> None:
+        """Check that `is_continuous` matches the dtype of `sample`.
+
+        Raises:
+           ValueError: if an integer sample is marked continuous, or a float sample
+              is marked discrete.
+           TypeError: if the sample is neither integer nor float.
+        """
         match self.sample.dtype:
             case np.int_ if is_continuous_value:
                 raise ValueError("An integer sample must have is_continuous=False.")
@@ -406,6 +413,7 @@ def _same_operand_aware(
 
     @functools.wraps(method)
     def wrapper(self: Any, other: Any) -> Any:
+        """Compute `self op other`, using a single draw when `other is self`."""
         if other is self:
             return self._self_op(op_name)
         return method(self, other)
@@ -752,12 +760,25 @@ class UnivariateDistribution(Algebra, Generic[T_in]):
         return self.to_vectorized().__rpow__(other)
 
     def __neg__(self) -> Any:
+        """Return `-self`, computed by sampling unless a subclass knows a closed form."""
         return -self.to_vectorized()
 
     def __repr__(self) -> str:
+        """Show the class name and a dict of its parameters.
+
+        This is only a fallback: `attr.frozen` subclasses, which include every named
+        distribution here, get their own `Normal(mean=0, var=1)` style repr instead.
+        """
         return f"{self.__class__.__name__}({vars(self)})"
 
     def __eq__(self, other: Any) -> bool:
+        """Return True if `other` is the same kind of distribution with matching parameters.
+
+        Parameters are compared with an absolute tolerance of `Config.abs_tol`, so
+        results of floating-point arithmetic still compare equal to the exact value.
+        Distributions of different classes are never equal, even when they describe
+        the same law (such as `ChiSquared(df=2)` and `Exponential(rate=0.5)`).
+        """
         match other:
             case UnivariateDistribution():
                 if not isinstance(other, type(self)):

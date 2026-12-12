@@ -31,6 +31,22 @@ RngLike: TypeAlias = np.random.Generator | int | None
 
 @define
 class Config:
+    """Library-wide settings, stored as class attributes and shared by every distribution.
+
+    Attributes:
+       rng: the shared random-number generator. Reseed it with `seed`.
+       sample_size: number of samples drawn whenever a distribution has to be
+          turned into a `VectorizedDistribution`, for example to compute a
+          combination with no closed form. Larger values are more accurate and
+          slower.
+       support_min: left edge of the plotting window for distributions whose
+          support reaches further left, such as `Normal`.
+       support_max: right edge of the plotting window for distributions whose
+          support reaches further right.
+       abs_tol: absolute tolerance used when comparing distribution parameters
+          for equality.
+    """
+
     rng: ClassVar[np.random.Generator] = np.random.default_rng(None)
     sample_size: ClassVar[int] = 100_000
     support_min: ClassVar[float] = -20.0

@@ -63,12 +63,18 @@ FN_SAME = OP_MUL
 
 
 def rounded(ax, x, y, w, h, r, **kw):
+    """Add a rounded rectangle with lower-left corner (x, y) and corner radius `r`; return the patch."""
     p = FancyBboxPatch((x, y), w, h, boxstyle=f"round,pad=0,rounding_size={r}", **kw)
     ax.add_patch(p)
     return p
 
 
 def bell(ax, x0, x1, y0, h, color, mu=0.0, sd=1.0, fill=0.22, lw=3.0, span=3.2, z=3):
+    """Draw a filled Gaussian bell between x0 and x1, standing on y0 and `h` tall at its peak.
+
+    `mu` and `sd` place and widen the bell inside the window [-span, span], in
+    standard-Normal units. `fill` is the opacity of the area under the curve.
+    """
     t = np.linspace(-span, span, 300)
     y = np.exp(-0.5 * ((t - mu) / sd) ** 2)
     xs = x0 + (t + span) / (2 * span) * (x1 - x0)
@@ -78,6 +84,12 @@ def bell(ax, x0, x1, y0, h, color, mu=0.0, sd=1.0, fill=0.22, lw=3.0, span=3.2, 
 
 
 def curve(ax, x0, x1, y0, h, color, f, lo, hi, fill=0.22, lw=3.0, z=3, ref=None):
+    """Draw a filled density `f` over [lo, hi], fitted into the box from x0 to x1, standing on y0.
+
+    The curve is scaled so that height `h` means `ref`. Leave `ref` as None to
+    scale this curve's own peak to `h`; pass a shared value so that several
+    curves are drawn to the same vertical scale.
+    """
     t = np.linspace(lo, hi, 400)
     y = f(t)
     y = y / (ref or np.nanmax(y))
@@ -88,6 +100,12 @@ def curve(ax, x0, x1, y0, h, color, f, lo, hi, fill=0.22, lw=3.0, z=3, ref=None)
 
 
 def bars(ax, x0, x1, y0, h, color, pmf, ks, fill=1.0, gap=0.28, z=3, ref=None):
+    """Draw a probability mass function as rounded bars, one per value in `ks`.
+
+    Bars are scaled like `curve`: height `h` means `ref`, or the tallest bar when
+    `ref` is None. Bars below 3% of that height are left out, so tails don't
+    clutter the key with slivers.
+    """
     p = np.asarray(pmf(ks), dtype=float)
     p = p / (ref or p.max())
     n = len(ks)
@@ -110,6 +128,7 @@ def bars(ax, x0, x1, y0, h, color, pmf, ks, fill=1.0, gap=0.28, z=3, ref=None):
 
 
 def hist(ax, x0, x1, y0, h, color, samples, nbins=28, fill=1.0, z=3):
+    """Draw a histogram of `samples` as `nbins` bars between x0 and x1, the tallest `h` high."""
     counts, _ = np.histogram(samples, bins=nbins)
     counts = counts / counts.max()
     w = (x1 - x0) / nbins
@@ -130,8 +149,11 @@ def save(fig, path, **kw):
 
 
 def label(ax, x, y, text, color, size, weight=0.8, **kw):
-    """Text with a thin outline in its own color, to thicken Computer Modern's
-    hairline strokes so small labels stay legible."""
+    """Write `text` at (x, y) with a thin outline in its own color.
+
+    The outline thickens Computer Modern's hairline strokes so small labels stay
+    legible. `weight` is the outline width in points.
+    """
     kw.setdefault("ha", "center")
     kw.setdefault("va", "center")
     return ax.text(
@@ -168,6 +190,11 @@ GLYPH_KIND = {r"$+$": "+", r"$-$": "-", r"$\times$": "*", r"$\div$": "/"}
 
 
 def canvas(w, h, bg=PAPER):
+    """Return a figure and borderless axes of `w` x `h` inches on a `bg` background.
+
+    The axes use pixel coordinates (100 per inch) with equal aspect, so every
+    other function here can place shapes in pixels.
+    """
     fig = plt.figure(figsize=(w, h), dpi=100)
     fig.patch.set_facecolor(bg)
     ax = fig.add_axes([0, 0, 1, 1])
@@ -229,12 +256,14 @@ def logo_c(ax, ox=0, oy=0, s=1.0):
 
 
 def logo(path: Path) -> None:
+    """Draw the calculator logo on a transparent background and save it to `path`."""
     fig, ax = canvas(4, 4, bg="none")
     logo_c(ax)
     save(fig, path, dpi=128 if path.suffix == ".png" else 100, transparent=True)
 
 
 def banner(path: Path) -> None:
+    """Draw the README banner (logo, name, tagline and an example rule) and save it to `path`."""
     W, H = 1600, 420
     fig, ax = canvas(W / 100, H / 100)
     logo_c(ax, 70, 40, 0.85)
@@ -254,6 +283,11 @@ OP_R = 30
 
 
 def key(ax, x, y, color, draw, text):
+    """Draw one calculator key: a raised white tile with a plot on it and a caption below.
+
+    `draw` is a plotting function such as the ones `normal` or `pois` return,
+    and `color` is passed to it.
+    """
     rounded(ax, x, y - 8, KEY_W, KEY_H, 26, fc=HAIRLINE, ec="none", zorder=1)
     rounded(ax, x, y, KEY_W, KEY_H, 26, fc="white", ec=HAIRLINE, lw=1.2, zorder=2)
     draw(ax, x + 22, x + KEY_W - 22, y + 46, KEY_H - 66, color)
@@ -261,55 +295,66 @@ def key(ax, x, y, color, draw, text):
 
 
 def op(ax, x, y, symbol, color):
+    """Draw an operator button: a colored disc with a white `symbol` glyph."""
     ax.add_patch(plt.Circle((x, y), OP_R, fc=color, ec="none", zorder=2))
     glyph(ax, x, y, GLYPH_KIND[symbol], 13, "white", 3.6)
 
 
 def normal(mu=0, sd=1, ref=None, lo=-4, hi=4):
+    """Return a key-drawing function for a Normal density over [lo, hi]."""
     return lambda ax, a, b, y, h, c: curve(
         ax, a, b, y, h, c, lambda t: stats.norm.pdf(t, mu, sd), lo, hi, ref=ref
     )
 
 
 def lognorm(s=0.5, ref=None):
+    """Return a key-drawing function for a Lognormal density with shape `s`."""
     return lambda ax, a, b, y, h, c: curve(
         ax, a, b, y, h, c, lambda t: stats.lognorm.pdf(t, s), 0.001, 3.5, ref=ref
     )
 
 
 def pois(lam, ref=None):
+    """Return a key-drawing function for a Poisson mass function with rate `lam`."""
     return lambda ax, a, b, y, h, c: bars(
         ax, a, b, y, h, c, lambda k: stats.poisson.pmf(k, lam), np.arange(0, 12), ref=ref
     )
 
 
 def binom(n, p, ref=None):
+    """Return a key-drawing function for a Binomial mass function."""
     return lambda ax, a, b, y, h, c: bars(
         ax, a, b, y, h, c, lambda k: stats.binom.pmf(k, n, p), np.arange(0, 13), ref=ref
     )
 
 
 def beta(a_, b_):
+    """Return a key-drawing function for a Beta(`a_`, `b_`) density."""
     return lambda ax, a, b, y, h, c: curve(
         ax, a, b, y, h, c, lambda t: stats.beta.pdf(t, a_, b_), 0.01, 0.99
     )
 
 
 def gamma(k, theta, ref=None):
+    """Return a key-drawing function for a Gamma density with shape `k` and scale `theta`."""
     return lambda ax, a, b, y, h, c: curve(
         ax, a, b, y, h, c, lambda t: stats.gamma.pdf(t, k, scale=theta), 0.001, 9, ref=ref
     )
 
 
 def expon(theta, ref=None):
+    """Return a key-drawing function for an Exponential density with scale `theta`."""
     return lambda ax, a, b, y, h, c: curve(
         ax, a, b, y, h, c, lambda t: stats.expon.pdf(t, scale=theta), 0.0, 6, ref=ref
     )
 
 
 def chi2(k, ref=None, hi=12, cap=None):
-    """Chi-squared density on [0, hi]. Below 2 degrees of freedom it is infinite at
-    0, so `cap` clips it at that height (in the same units as the density)."""
+    """Return a key-drawing function for a Chi-squared density on [0, hi].
+
+    Below 2 degrees of freedom the density is infinite at 0, so `cap` clips it at
+    that height (in the same units as the density).
+    """
     return lambda ax, a, b, y, h, c: curve(
         ax,
         a,
@@ -325,12 +370,17 @@ def chi2(k, ref=None, hi=12, cap=None):
 
 
 def uniform(lo_, hi_, ref=None):
+    """Return a key-drawing function for a Uniform density on [`lo_`, `hi_`]."""
     return lambda ax, a, b, y, h, c: curve(
         ax, a, b, y, h, c, lambda t: stats.uniform.pdf(t, lo_, hi_ - lo_), -0.5, 6.5, ref=ref
     )
 
 
 def samples(ax, a, b, y, h, c):
+    """Draw a histogram of a Monte Carlo sample, standing for a sampled result.
+
+    The sample is Beta(2, 5) times Poisson(4), a combination with no closed form.
+    """
     s = stats.beta.rvs(2, 5, size=40000, random_state=rng) * stats.poisson.rvs(
         4, size=40000, random_state=rng
     )
@@ -355,6 +405,11 @@ def point(ax, a, b, y, h, c):
 
 
 def scaled_lognorm(s_, scale):
+    """Return a key-drawing function for a Lognormal with shape `s_` and the given `scale`.
+
+    All such keys share one vertical scale (that of scale 0.7), so scaling by a
+    constant visibly stretches the curve.
+    """
     ref = stats.lognorm.pdf(np.linspace(0.01, 4, 2000), s_, scale=0.7).max()
     return lambda ax, a, b, y, h, c: curve(
         ax, a, b, y, h, c, lambda t: stats.lognorm.pdf(t, s_, scale=scale), 0.001, 4, ref=ref
@@ -368,6 +423,7 @@ def fn_key(ax, cx, cy, text, color, w=124):
 
 
 def _n(mu, sd):
+    """Return a Normal key-drawing function on the shared scale of the infographic."""
     return normal(mu, sd, NREF, -4.5, 4.5)
 
 
@@ -548,6 +604,11 @@ COLUMNS = [
 
 
 def infographic(path: Path) -> None:
+    """Draw the README infographic of exact rules and save it to `path`.
+
+    Each row reads `key op key = key` (or `function key = key`), laid out in the
+    two columns of `COLUMNS`.
+    """
     pitch, head = 190, 78
     colw = 2 * 60 + 3 * KEY_W + 160
     W = 2 * colw + 40
