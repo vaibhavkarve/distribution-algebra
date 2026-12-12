@@ -23,6 +23,7 @@ typecheck:
 test flags="-v":
     uv run --isolated --python 3.11 pytest tests {{ flags }}
     uv run --isolated --python 3.13 pytest tests {{ flags }}
+    uv run --isolated --python 3.14 pytest tests {{ flags }}
 
 # Lint the files with ruff (including docstring rules). Pass `--fix` to apply safe fixes.
 lint flags="":
