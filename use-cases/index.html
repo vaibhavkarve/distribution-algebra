@@ -369,6 +369,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#conditioning-on-what-you-observe" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Conditioning on what you observe
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#monte-carlo-simulation-minus-the-loops" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -955,6 +966,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../truncation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    truncation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../uniform/" class="md-nav__link">
         
   
@@ -1025,6 +1064,17 @@
     <span class="md-ellipsis">
       
         Risk estimation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#conditioning-on-what-you-observe" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Conditioning on what you observe
       
     </span>
   </a>
@@ -1170,85 +1220,102 @@ supply-chain disruptions, security incidents and fraud.</p>
 </code></pre></div>
 <p>The tail percentiles are what make this useful: two risks with the same expected
 loss can have very different worst cases.</p>
+<h2 id="conditioning-on-what-you-observe">Conditioning on what you observe</h2>
+<p>Sometimes you only see an outcome when it crosses a threshold. Losses under an
+insurance deductible are never reported, so the claims an insurer sees follow a
+different distribution from the losses behind them. <code>truncate</code> gives that
+distribution: the original, given that it lies in a range.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Lognormal</span><span class="p">,</span> <span class="n">truncate</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">loss</span> <span class="o">=</span> <span class="n">Lognormal</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="mi">20_000</span><span class="p">,</span> <span class="n">var</span><span class="o">=</span><span class="mi">15_000</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c1"># Claims are losses given that they exceed the 5,000 deductible.</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="n">reported</span> <span class="o">=</span> <span class="n">truncate</span><span class="p">(</span><span class="n">loss</span><span class="p">,</span> <span class="n">low</span><span class="o">=</span><span class="mi">5_000</span><span class="p">)</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="n">reported</span><span class="o">.</span><span class="n">mean</span>                <span class="c1"># Higher than loss.mean: the small ones are missing.</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="n">reported</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mf">0.95</span><span class="p">)</span>      <span class="c1"># A large claim.</span>
+</code></pre></div>
+<p>Outcomes outside the range are dropped and the rest are rescaled, and for a
+named distribution like this Lognormal the result's mean, variance and
+percentiles are exact.</p>
 <h2 id="monte-carlo-simulation-minus-the-loops">Monte Carlo simulation, minus the loops</h2>
 <p>A typical Monte Carlo script draws samples for every input, pushes them through
 a formula in a loop or with array code, and then summarizes. Here, the formula
 <em>is</em> the simulation.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Normal</span><span class="p">,</span> <span class="n">Lognormal</span><span class="p">,</span> <span class="n">seed</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">seed</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">units</span> <span class="o">=</span> <span class="n">Normal</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="mi">10_000</span><span class="p">,</span> <span class="n">var</span><span class="o">=</span><span class="mi">1_500</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="n">price</span> <span class="o">=</span> <span class="n">Lognormal</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="mf">12.0</span><span class="p">,</span> <span class="n">var</span><span class="o">=</span><span class="mf">2.0</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="n">fixed_costs</span> <span class="o">=</span> <span class="n">Normal</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="mi">80_000</span><span class="p">,</span> <span class="n">var</span><span class="o">=</span><span class="mi">10_000</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="n">profit</span> <span class="o">=</span> <span class="n">units</span> <span class="o">*</span> <span class="n">price</span> <span class="o">-</span> <span class="n">fixed_costs</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="n">profit</span><span class="o">.</span><span class="n">ci</span><span class="p">(</span><span class="mf">0.9</span><span class="p">)</span>  <span class="c1"># The range that holds 90% of outcomes.</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Normal</span><span class="p">,</span> <span class="n">Lognormal</span><span class="p">,</span> <span class="n">seed</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">seed</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="n">units</span> <span class="o">=</span> <span class="n">Normal</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="mi">10_000</span><span class="p">,</span> <span class="n">var</span><span class="o">=</span><span class="mi">1_500</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="n">price</span> <span class="o">=</span> <span class="n">Lognormal</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="mf">12.0</span><span class="p">,</span> <span class="n">var</span><span class="o">=</span><span class="mf">2.0</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="n">fixed_costs</span> <span class="o">=</span> <span class="n">Normal</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="mi">80_000</span><span class="p">,</span> <span class="n">var</span><span class="o">=</span><span class="mi">10_000</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="n">profit</span> <span class="o">=</span> <span class="n">units</span> <span class="o">*</span> <span class="n">price</span> <span class="o">-</span> <span class="n">fixed_costs</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="n">profit</span><span class="o">.</span><span class="n">ci</span><span class="p">(</span><span class="mf">0.9</span><span class="p">)</span>  <span class="c1"># The range that holds 90% of outcomes.</span>
 </code></pre></div>
 <h2 id="forecasting-and-planning">Forecasting and planning</h2>
 <p>Project schedules, budgets and capacity plans are sums of uncertain parts. When
 the parts are Normal, the total is exactly Normal, so there is no sampling noise
 at all.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Normal</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">design</span> <span class="o">=</span> <span class="n">Normal</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="mf">10.0</span><span class="p">,</span> <span class="n">var</span><span class="o">=</span><span class="mf">2.0</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span>  <span class="c1"># Days.</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="n">build</span> <span class="o">=</span> <span class="n">Normal</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="mf">25.0</span><span class="p">,</span> <span class="n">var</span><span class="o">=</span><span class="mf">5.0</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="n">test</span> <span class="o">=</span> <span class="n">Normal</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="mf">8.0</span><span class="p">,</span> <span class="n">var</span><span class="o">=</span><span class="mf">3.0</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="n">total</span> <span class="o">=</span> <span class="n">design</span> <span class="o">+</span> <span class="n">build</span> <span class="o">+</span> <span class="n">test</span>  <span class="c1"># Normal(mean=43.0, var=38.0), exact.</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="n">total</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mf">0.8</span><span class="p">)</span>  <span class="c1"># A date you can commit to with 80% confidence.</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Normal</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">design</span> <span class="o">=</span> <span class="n">Normal</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="mf">10.0</span><span class="p">,</span> <span class="n">var</span><span class="o">=</span><span class="mf">2.0</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span>  <span class="c1"># Days.</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="n">build</span> <span class="o">=</span> <span class="n">Normal</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="mf">25.0</span><span class="p">,</span> <span class="n">var</span><span class="o">=</span><span class="mf">5.0</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="n">test</span> <span class="o">=</span> <span class="n">Normal</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="mf">8.0</span><span class="p">,</span> <span class="n">var</span><span class="o">=</span><span class="mf">3.0</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="n">total</span> <span class="o">=</span> <span class="n">design</span> <span class="o">+</span> <span class="n">build</span> <span class="o">+</span> <span class="n">test</span>  <span class="c1"># Normal(mean=43.0, var=38.0), exact.</span>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="n">total</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mf">0.8</span><span class="p">)</span>  <span class="c1"># A date you can commit to with 80% confidence.</span>
 </code></pre></div>
 <h2 id="counting-events">Counting events</h2>
 <p>Arrivals, defects, failures and requests are counts. Sums of independent Poisson
 counts are Poisson, and sums of Binomial counts with the same success rate are
 Binomial, so totals across days, sites or teams stay exact.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Binomial</span><span class="p">,</span> <span class="n">Poisson</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">tickets</span> <span class="o">=</span> <span class="n">Poisson</span><span class="p">(</span><span class="n">lam</span><span class="o">=</span><span class="mf">40.0</span><span class="p">)</span> <span class="o">+</span> <span class="n">Poisson</span><span class="p">(</span><span class="n">lam</span><span class="o">=</span><span class="mf">25.0</span><span class="p">)</span> <span class="o">+</span> <span class="n">Poisson</span><span class="p">(</span><span class="n">lam</span><span class="o">=</span><span class="mf">15.0</span><span class="p">)</span>  <span class="c1"># Three queues.</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="n">tickets</span>  <span class="c1"># Poisson(lam=80.0)</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="n">passed</span> <span class="o">=</span> <span class="n">Binomial</span><span class="p">(</span><span class="n">n</span><span class="o">=</span><span class="mi">200</span><span class="p">,</span> <span class="n">p</span><span class="o">=</span><span class="mf">0.97</span><span class="p">)</span> <span class="o">+</span> <span class="n">Binomial</span><span class="p">(</span><span class="n">n</span><span class="o">=</span><span class="mi">300</span><span class="p">,</span> <span class="n">p</span><span class="o">=</span><span class="mf">0.97</span><span class="p">)</span>  <span class="c1"># Two production batches.</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="n">passed</span>  <span class="c1"># Binomial(n=500, p=0.97)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Binomial</span><span class="p">,</span> <span class="n">Poisson</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="n">tickets</span> <span class="o">=</span> <span class="n">Poisson</span><span class="p">(</span><span class="n">lam</span><span class="o">=</span><span class="mf">40.0</span><span class="p">)</span> <span class="o">+</span> <span class="n">Poisson</span><span class="p">(</span><span class="n">lam</span><span class="o">=</span><span class="mf">25.0</span><span class="p">)</span> <span class="o">+</span> <span class="n">Poisson</span><span class="p">(</span><span class="n">lam</span><span class="o">=</span><span class="mf">15.0</span><span class="p">)</span>  <span class="c1"># Three queues.</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="n">tickets</span>  <span class="c1"># Poisson(lam=80.0)</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="n">passed</span> <span class="o">=</span> <span class="n">Binomial</span><span class="p">(</span><span class="n">n</span><span class="o">=</span><span class="mi">200</span><span class="p">,</span> <span class="n">p</span><span class="o">=</span><span class="mf">0.97</span><span class="p">)</span> <span class="o">+</span> <span class="n">Binomial</span><span class="p">(</span><span class="n">n</span><span class="o">=</span><span class="mi">300</span><span class="p">,</span> <span class="n">p</span><span class="o">=</span><span class="mf">0.97</span><span class="p">)</span>  <span class="c1"># Two production batches.</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="n">passed</span>  <span class="c1"># Binomial(n=500, p=0.97)</span>
 </code></pre></div>
 <h2 id="growth-and-compounding">Growth and compounding</h2>
 <p>Quantities that multiply, such as yearly growth factors, returns or scaling
 ratios, are naturally Lognormal, and the product of independent Lognormals is
 Lognormal again.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Lognormal</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="n">year_1</span> <span class="o">=</span> <span class="n">Lognormal</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="mf">1.07</span><span class="p">,</span> <span class="n">var</span><span class="o">=</span><span class="mf">0.10</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="n">year_2</span> <span class="o">=</span> <span class="n">Lognormal</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="mf">1.05</span><span class="p">,</span> <span class="n">var</span><span class="o">=</span><span class="mf">0.12</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="n">year_3</span> <span class="o">=</span> <span class="n">Lognormal</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="mf">1.06</span><span class="p">,</span> <span class="n">var</span><span class="o">=</span><span class="mf">0.08</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="n">growth</span> <span class="o">=</span> <span class="n">year_1</span> <span class="o">*</span> <span class="n">year_2</span> <span class="o">*</span> <span class="n">year_3</span>  <span class="c1"># Exact Lognormal.</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="n">growth</span><span class="o">.</span><span class="n">median</span><span class="p">,</span> <span class="n">growth</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mf">0.05</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Lognormal</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="n">year_1</span> <span class="o">=</span> <span class="n">Lognormal</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="mf">1.07</span><span class="p">,</span> <span class="n">var</span><span class="o">=</span><span class="mf">0.10</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="n">year_2</span> <span class="o">=</span> <span class="n">Lognormal</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="mf">1.05</span><span class="p">,</span> <span class="n">var</span><span class="o">=</span><span class="mf">0.12</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="n">year_3</span> <span class="o">=</span> <span class="n">Lognormal</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="mf">1.06</span><span class="p">,</span> <span class="n">var</span><span class="o">=</span><span class="mf">0.08</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="n">growth</span> <span class="o">=</span> <span class="n">year_1</span> <span class="o">*</span> <span class="n">year_2</span> <span class="o">*</span> <span class="n">year_3</span>  <span class="c1"># Exact Lognormal.</span>
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>
+<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="n">growth</span><span class="o">.</span><span class="n">median</span><span class="p">,</span> <span class="n">growth</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mf">0.05</span><span class="p">)</span>
 </code></pre></div>
 <h2 id="probabilities-that-are-themselves-uncertain">Probabilities that are themselves uncertain</h2>
 <p>When a rate is only known roughly, a <code>Beta</code> distribution can describe it, and
 you can push that uncertainty into the counts it produces.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Beta</span><span class="p">,</span> <span class="n">Normal</span><span class="p">,</span> <span class="n">seed</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="n">seed</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="n">conversion_rate</span> <span class="o">=</span> <span class="n">Beta</span><span class="p">(</span><span class="n">alpha</span><span class="o">=</span><span class="mi">30</span><span class="p">,</span> <span class="n">beta</span><span class="o">=</span><span class="mi">970</span><span class="p">)</span>        <span class="c1"># Roughly 3%, from past data.</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="n">visitors</span> <span class="o">=</span> <span class="n">Normal</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="mi">50_000</span><span class="p">,</span> <span class="n">var</span><span class="o">=</span><span class="mi">5_000</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="n">signups</span> <span class="o">=</span> <span class="n">visitors</span> <span class="o">*</span> <span class="n">conversion_rate</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="n">signups</span><span class="o">.</span><span class="n">mean</span><span class="p">,</span> <span class="n">signups</span><span class="o">.</span><span class="n">ci</span><span class="p">(</span><span class="mf">0.9</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Beta</span><span class="p">,</span> <span class="n">Normal</span><span class="p">,</span> <span class="n">seed</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="n">seed</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="n">conversion_rate</span> <span class="o">=</span> <span class="n">Beta</span><span class="p">(</span><span class="n">alpha</span><span class="o">=</span><span class="mi">30</span><span class="p">,</span> <span class="n">beta</span><span class="o">=</span><span class="mi">970</span><span class="p">)</span>        <span class="c1"># Roughly 3%, from past data.</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="n">visitors</span> <span class="o">=</span> <span class="n">Normal</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="mi">50_000</span><span class="p">,</span> <span class="n">var</span><span class="o">=</span><span class="mi">5_000</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="n">signups</span> <span class="o">=</span> <span class="n">visitors</span> <span class="o">*</span> <span class="n">conversion_rate</span>
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>
+<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="n">signups</span><span class="o">.</span><span class="n">mean</span><span class="p">,</span> <span class="n">signups</span><span class="o">.</span><span class="n">ci</span><span class="p">(</span><span class="mf">0.9</span><span class="p">)</span>
 </code></pre></div>
 <h2 id="teaching-and-exploring-probability">Teaching and exploring probability</h2>
 <p>Because results are ordinary objects with a <code>plot</code> method (install the <code>plot</code>
 extra), the library is also a quick way to <em>see</em> probability: what adding two
 distributions does to the spread, why products of positive quantities skew right,
 and how a sample-based result approximates an exact one.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Normal</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra.plotting</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="n">x</span> <span class="o">=</span> <span class="n">Normal</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">var</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="n">plot</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="n">plot</span><span class="p">(</span><span class="n">x</span> <span class="o">+</span> <span class="n">Normal</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="mf">3.0</span><span class="p">,</span> <span class="n">var</span><span class="o">=</span><span class="mf">4.0</span><span class="p">))</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Normal</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra.plotting</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot</span>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="n">x</span> <span class="o">=</span> <span class="n">Normal</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">var</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="n">plot</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="n">plot</span><span class="p">(</span><span class="n">x</span> <span class="o">+</span> <span class="n">Normal</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="mf">3.0</span><span class="p">,</span> <span class="n">var</span><span class="o">=</span><span class="mf">4.0</span><span class="p">))</span>
 </code></pre></div>
 <h2 id="when-not-to-use-it">When not to use it</h2>
 <p>Every operation assumes its two operands are independent, except when both are
@@ -1275,7 +1342,7 @@ a probabilistic-programming library is a better fit.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 12, 2026 02:18:55 UTC">December 12, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 12, 2026 18:02:10 UTC">December 12, 2026</span>
   </span>
 
     

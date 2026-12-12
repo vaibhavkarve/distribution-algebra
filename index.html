@@ -938,6 +938,34 @@
   
   
     <li class="md-nav__item">
+      <a href="truncation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    truncation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="uniform/" class="md-nav__link">
         
   
@@ -1209,6 +1237,9 @@ For classic probability puzzles solved with the library, see
 <li><code>a * Uniform + b</code> is Uniform for any number <code>a ≠ 0</code> (the ends swap when <code>a &lt; 0</code>).</li>
 <li>Lognormal × Lognormal and Lognormal ÷ Lognormal are Lognormal, as are
     <code>Lognormal ** c</code> and <code>c ** Normal</code>.</li>
+<li><strong>Truncation:</strong> <code>truncate(X, low, high)</code> is X given that it lies in <code>[low, high]</code>,
+  with an exact pdf, cdf, quantiles, mean and variance (closed form for a truncated
+  Normal).</li>
 <li><strong>Monte Carlo everywhere else:</strong> any other combination becomes a <code>Vectorized</code>
   distribution backed by random samples. Exact and sampled results are
   summarized the same way, with <code>mean</code>, <code>median</code>, <code>quantile</code> and <code>ci</code>.</li>
