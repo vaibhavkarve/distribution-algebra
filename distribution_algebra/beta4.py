@@ -2,6 +2,8 @@
 """The four-parameter Beta distribution, a Beta stretched onto any interval."""
 from __future__ import annotations
 
+from typing import Any
+
 import numpy as np
 from attr import Attribute, field, frozen, validators
 from numpy.typing import NDArray
@@ -52,6 +54,22 @@ class Beta4(UnivariateDistribution[np.float64]):
     def pdf(self, linspace: NDArray[np.float64]) -> NDArray[np.float64]:
         linspace = (linspace - self.minimum) / (self.maximum - self.minimum)
         return self.beta_of_alpha_beta().pdf(linspace) / (self.maximum - self.minimum)
+
+    def cdf(self, x: Any) -> NDArray[np.float64]:
+        return np.asarray(
+            self.beta_of_alpha_beta().cdf(
+                (np.asarray(x, dtype=np.float64) - self.minimum) / (self.maximum - self.minimum)
+            ),
+            dtype=np.float64,
+        )
+
+    def _sf(self, x: Any) -> NDArray[np.float64]:
+        width = self.maximum - self.minimum
+        return self.beta_of_alpha_beta()._sf((np.asarray(x, dtype=np.float64) - self.minimum) / width)
+
+    def _isf(self, q: float) -> float:
+        width = self.maximum - self.minimum
+        return self.minimum + width * self.beta_of_alpha_beta()._isf(q)
 
     def _ppf(self, q: float) -> float:
         width = self.maximum - self.minimum
