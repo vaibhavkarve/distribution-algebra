@@ -1,0 +1,22 @@
+name: Feature request
+description: A new distribution, a new operation, or a change to existing behavior.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What would you like?
+      description: For a new distribution, include its parameters and any closed-form rules you know (sums, scaling, and so on).
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why is it useful?
+      description: The problem it would help you solve.
+  - type: textarea
+    id: example
+    attributes:
+      label: Example
+      description: How you'd like to write it in code.
+      render: python
