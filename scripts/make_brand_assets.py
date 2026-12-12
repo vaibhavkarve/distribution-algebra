@@ -48,6 +48,7 @@ BETA = "#b07a00"  # Dark yellow.
 POISSON = "#b04e8d"  # Reddish purple.
 GAMMA = "#2c7fb8"  # Sky blue, darkened.
 EXPON = "#007a7a"  # Teal.
+CHI2 = "#b2182b"  # Crimson: vermillion shifted toward red and darkened.
 UNIFORM = "#857f00"  # Yellow, darkened to olive.
 SAMPLES = "#4b5563"  # Slate: no family, just a sample.
 
@@ -306,6 +307,23 @@ def expon(theta, ref=None):
     )
 
 
+def chi2(k, ref=None, hi=12, cap=None):
+    """Chi-squared density on [0, hi]. Below 2 degrees of freedom it is infinite at
+    0, so `cap` clips it at that height (in the same units as the density)."""
+    return lambda ax, a, b, y, h, c: curve(
+        ax,
+        a,
+        b,
+        y,
+        h,
+        c,
+        lambda t: np.minimum(stats.chi2.pdf(t, k), cap or np.inf),
+        0.0,
+        hi,
+        ref=ref,
+    )
+
+
 def uniform(lo_, hi_, ref=None):
     return lambda ax, a, b, y, h, c: curve(
         ax, a, b, y, h, c, lambda t: stats.uniform.pdf(t, lo_, hi_ - lo_), -0.5, 6.5, ref=ref
@@ -324,6 +342,7 @@ PREF = stats.poisson.pmf(1, 2)
 BREF = stats.binom.pmf(2, 5, 0.5)
 GREF = stats.gamma.pdf(0.8, 2, scale=0.8)
 EREF = stats.expon.pdf(0.0, scale=1.0)
+CREF = stats.chi2.pdf(1.0, 3)
 UREF = stats.uniform.pdf(0.5, 0, 2)
 LREF = stats.lognorm.pdf(np.linspace(0.01, 3, 2000), 0.4).max()
 
@@ -360,6 +379,7 @@ LABEL = {
     "G": r"$\mathrm{Beta}$",
     "Ga": r"$\mathrm{Gamma}$",
     "E": r"$\mathrm{Exp}$",
+    "C": r"$\chi^2$",
     "U": r"$\mathrm{Unif}$",
 }
 
@@ -414,6 +434,14 @@ SUMS = [
         OP_ADD,
         (EXPON, expon(1.0, EREF), LABEL["E"]),
         (GAMMA, gamma(2, 1.0, EREF), LABEL["Ga"]),
+    ),
+    (
+        "op",
+        (CHI2, chi2(3, CREF), LABEL["C"]),
+        r"$+$",
+        OP_ADD,
+        (CHI2, chi2(4, CREF), LABEL["C"]),
+        (CHI2, chi2(7, CREF), LABEL["C"]),
     ),
 ]
 PRODUCTS = [
@@ -473,6 +501,25 @@ CONSTANT = [
     ),
     (
         "fn",
+        r"$cX$",
+        (CHI2, chi2(3), LABEL["C"]),
+        (
+            GAMMA,
+            # 1.5 times a Chi-squared(3), on the same axis as the Chi-squared.
+            lambda ax, a, b, y, h, c: curve(
+                ax, a, b, y, h, c, lambda t: stats.gamma.pdf(t, 1.5, scale=3.0), 0.0, 12, ref=CREF
+            ),
+            LABEL["Ga"],
+        ),
+    ),
+    (
+        "fn",
+        r"$X^{2}$",
+        (NORMAL, normal(), r"$\mathcal{N}(0,1)$"),
+        (CHI2, chi2(1, hi=5, cap=stats.chi2.pdf(0.12, 1)), LABEL["C"]),
+    ),
+    (
+        "fn",
         r"$aX\!+\!b$",
         (UNIFORM, uniform(0, 2, UREF), LABEL["U"]),
         (UNIFORM, uniform(1, 4, UREF), LABEL["U"]),
@@ -523,7 +570,7 @@ def infographic(path: Path) -> None:
                     op(ax, x + KEY_W + 40, cy, symbol, symbol_color)
                 else:
                     _, text, rhs, res = row
-                    has_constant = "a" in text or "c" in text
+                    has_constant = "a" in text or "c" in text or "^" in text
                     fn_key(ax, x + KEY_W - 10, cy, text, FN_CONSTANT if has_constant else FN_SAME)
                 key(ax, x + KEY_W + 80, ky, *rhs)
                 glyph(ax, x + 2 * KEY_W + 120, cy, "=", 16, INK, 3.6)

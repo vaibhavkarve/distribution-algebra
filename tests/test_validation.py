@@ -8,6 +8,7 @@ import pytest
 from distribution_algebra.beta import Beta
 from distribution_algebra.beta4 import Beta4
 from distribution_algebra.binomial import Binomial
+from distribution_algebra.chisquared import ChiSquared
 from distribution_algebra.distribution import VectorizedDistribution
 from distribution_algebra.exponential import Exponential
 from distribution_algebra.gamma import Gamma
@@ -32,6 +33,8 @@ from distribution_algebra.uniform import Uniform
         lambda: Gamma(shape=1.0, scale=-1.0),
         lambda: Exponential(rate=0.0),
         lambda: Exponential(rate=-1.0),
+        lambda: ChiSquared(df=0.0),
+        lambda: ChiSquared(df=-1.0),
         lambda: Uniform(low=1.0, high=1.0),
         lambda: Uniform(low=2.0, high=1.0),
         lambda: Poisson(lam=0.0),
