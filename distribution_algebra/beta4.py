@@ -21,7 +21,7 @@ class Beta4(UnivariateDistribution[np.float64]):
 
     Example:
         ```python
-        from distribution_algebra.beta4 import Beta4
+        from distribution_algebra import Beta4
 
         x = Beta4(alpha=9, beta=3, minimum=5, maximum=8)
         x.mean  # 7.25

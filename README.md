@@ -101,8 +101,8 @@ For classic probability puzzles solved with the library, see
 
 ## Features
 
-- **Distributions:** `Normal`, `Lognormal`, `Gamma`, `Exponential`, `Beta`, `Poisson` and `Binomial` (and a
-  four-parameter `Beta4` in `distribution_algebra.beta4`), as well as user-defined univariate distributions and sample-based `Vectorized`
+- **Distributions:** `Normal`, `Lognormal`, `Gamma`, `Exponential`, `Beta`, `Beta4` (a Beta stretched onto any
+  interval), `Poisson` and `Binomial`, as well as user-defined univariate distributions and sample-based `Vectorized`
   distributions.
 - **Exact algebra where it exists:**
   - Normal ± Normal is Normal, and so is any affine transform `a * X + b`.
