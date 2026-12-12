@@ -74,3 +74,7 @@ _badges:
 # Redraw the logo, banner and README infographic in docs/assets/.
 brand:
     uv run python scripts/make_brand_assets.py
+
+# Redraw the plots on the "Which distribution?" docs page.
+distribution-plots:
+    uv run python scripts/make_distribution_plots.py
