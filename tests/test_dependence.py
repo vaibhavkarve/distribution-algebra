@@ -20,6 +20,7 @@ from distribution_algebra.gamma import Gamma
 from distribution_algebra.lognormal import Lognormal
 from distribution_algebra.normal import Normal
 from distribution_algebra.poisson import Poisson
+from distribution_algebra.uniform import Uniform
 
 SAME_VARIABLE_CASES: list[UnivariateDistribution[Any]] = [
     Normal(mean=1.0, var=4.0),
@@ -28,6 +29,7 @@ SAME_VARIABLE_CASES: list[UnivariateDistribution[Any]] = [
     Beta4(alpha=2.0, beta=3.0, minimum=1.0, maximum=4.0),
     Gamma(shape=2.0, scale=1.5),
     Exponential(rate=0.5),
+    Uniform(low=-1.0, high=3.0),
     Poisson(lam=4.0),
     Binomial(n=10, p=0.3),
 ]

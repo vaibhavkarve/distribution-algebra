@@ -14,6 +14,7 @@ from distribution_algebra.gamma import Gamma
 from distribution_algebra.lognormal import Lognormal
 from distribution_algebra.normal import Normal
 from distribution_algebra.poisson import Poisson
+from distribution_algebra.uniform import Uniform
 
 
 @pytest.mark.parametrize(
@@ -31,6 +32,8 @@ from distribution_algebra.poisson import Poisson
         lambda: Gamma(shape=1.0, scale=-1.0),
         lambda: Exponential(rate=0.0),
         lambda: Exponential(rate=-1.0),
+        lambda: Uniform(low=1.0, high=1.0),
+        lambda: Uniform(low=2.0, high=1.0),
         lambda: Poisson(lam=0.0),
         lambda: Binomial(n=-1, p=0.5),
         lambda: Binomial(n=1, p=1.5),

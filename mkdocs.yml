@@ -79,6 +79,7 @@ nav:
         - normal: normal.md
         - plotting: plotting.md
         - poisson: poisson.md
+        - uniform: uniform.md
 
 
 extra_javascript:
