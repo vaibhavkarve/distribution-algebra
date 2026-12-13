@@ -156,27 +156,32 @@ the pdf on top, and discrete distributions as bars with the pmf on top.
 
 ## Independence
 
-Every operation treats its two operands as independent random variables.
-`Normal(mean=1.0, var=9.0) + Normal(mean=1.0, var=9.0)` is the sum of two
-independent draws, so its variance is 18.
+Each distribution object is one random variable, and different objects are
+independent. `Normal(mean=1.0, var=9.0) + Normal(mean=1.0, var=9.0)` is the sum
+of two independent draws, so its variance is 18.
 
-The exception is an operation whose operands are the same Python object. Then
-both sides are one random variable:
+A variable used more than once in an expression is the same random variable
+every time, even through intermediate results:
 
 ```python
-from distribution_algebra import Normal
+from distribution_algebra import Binomial, Normal
 
 x: Normal = Normal(mean=1.0, var=9.0)
 
 assert x + x == Normal(mean=2.0, var=36.0)  # Same as 2 * x, not two independent draws.
-x - x  # Always 0.
-x * x  # Same as x ** 2.
-x / x  # Always 1.
+x - x        # Always 0.
+x * x        # Same as x ** 2.
+x / x        # Always 1.
+(2 * x) - x  # Same as x: variance 9, not 45.
+
+# Wealth after 20 rounds that each gain 50% or lose 40%. Wins and losses
+# come from the same `wins`, so they always add up to 20.
+wins = Binomial(n=20, p=0.5)
+wealth = 1.5**wins * 0.6 ** (20 - wins)  # Mean about 1.05**20.
 ```
 
-Dependence is not tracked through intermediate results. In `(x + 1) + x`, the
-left operand `x + 1` is a new object, so it is treated as independent of `x`.
-Write such expressions so that each variable appears once, such as `2 * x + 1`.
+When both sides of an operation share a variable, the result is sampled with
+each shared variable drawn once. Otherwise the exact closed forms still apply.
 
 ## Reproducible results and summaries
 

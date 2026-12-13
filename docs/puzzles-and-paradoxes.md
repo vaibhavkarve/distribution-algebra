@@ -215,8 +215,7 @@ Reference: [Donsker's theorem, Wikipedia](https://en.wikipedia.org/wiki/Donsker%
 Take $n$ coin-flip steps of size $\pm 1/\sqrt{n}$ in one unit of time. As $n$ grows, the
 position at time 1 approaches a standard normal, which is where Brownian motion
 sits at time 1. The number of up-steps is a `Binomial`, so with $U$ up-steps the position is
-$(2U - n)/\sqrt{n}$. The up-steps variable appears once, so this avoids the
-reused-variable limitation (#95). The arithmetic on it is sampled.
+$(2U - n)/\sqrt{n}$. The arithmetic on it is sampled.
 
 ```python
 from distribution_algebra import Binomial, Normal, seed
@@ -231,8 +230,7 @@ n = 10_000
 # Only the number of up-steps matters for where the walker ends up.
 ups = Binomial(n=n, p=0.5)
 
-# Position = (ups - downs) / sqrt(n) = (2 * ups - n) / sqrt(n). Written with
-# `ups` once, so the library doesn't draw it twice (#95).
+# Position = (ups - downs) / sqrt(n) = (2 * ups - n) / sqrt(n).
 position = (2 * ups - n) / n**0.5  # Sampled.
 
 # Brownian motion at time 1 is a standard Normal. As n grows, the walk's
@@ -360,11 +358,10 @@ return's standard deviation is $\sigma = 0.45$, and
 $0.05 - 0.45^2/2 \approx -0.051$. It shows up as a gap between the mean and the
 median of wealth. The mean grows at the arithmetic rate, carried by a few lucky
 players. The median player wins half the rounds and shrinks at the geometric
-rate. After 20 rounds with $K$ wins, wealth is $1.5^K \cdot 0.6^{20 - K}$.
-Written that way, $K$ appears twice and the library would draw it twice
-independently (#95), so it is rewritten as $0.6^{20} \cdot 2.5^K$, where $K$
-appears once. The mean is sampled from a long-tailed distribution, so it is only
-close to the exact $1.05^{20} \approx 2.65$.
+rate. After 20 rounds with $K$ wins, wealth is $1.5^K \cdot 0.6^{20 - K}$. Both
+factors use the same $K$, so each player's wins and losses add up to 20. The
+mean is sampled from a long-tailed distribution, so it is only close to the
+exact $1.05^{20} \approx 2.65$.
 
 ```python
 from distribution_algebra import Binomial, seed
@@ -379,10 +376,9 @@ rounds = 20
 # the number of wins is a Binomial. This is exact.
 wins = Binomial(n=rounds, p=0.5)
 
-# Wealth after 20 rounds is 1.5**wins * 0.6**(rounds - wins). That writes `wins`
-# twice, which the library would draw independently (#95), so the same
-# quantity is written with `wins` once: 0.6**rounds * (1.5 / 0.6)**wins.
-wealth = 0.6**rounds * 2.5**wins  # Sampled: one value of wealth per player.
+# Each win multiplies wealth by 1.5 and each of the other rounds by 0.6. Both
+# factors use the same `wins`, so a player's wins and losses add up to 20.
+wealth = 1.5**wins * 0.6 ** (rounds - wins)  # Sampled: one value per player.
 
 # Across many players, the average wealth grows by the average return each
 # round, 1.05 (+5%), so after 20 rounds it is 1.05**20.
@@ -409,11 +405,9 @@ Reference: [Base rate fallacy, Wikipedia](https://en.wikipedia.org/wiki/Base_rat
 
 A test that catches 99% of cases and has a 5% false-positive rate sounds
 reliable, but when the condition is rare most positives are false. Here the
-prevalence itself is uncertain, about 1%, so it is a `Beta`. The chance that a
-positive is real is usually written with the prevalence in two places, which
-would draw it twice independently (#95). Dividing through gives
-$1 / \bigl(1 + c\,(1/p - 1)\bigr)$, with prevalence $p$ and
-$c = \text{false-positive rate} / \text{sensitivity}$, where $p$ appears once. The result is sampled.
+prevalence itself is uncertain, about 1%, so it is a `Beta`. Bayes' rule uses
+the prevalence in three places, and all three are the same uncertain value. The
+result is sampled.
 
 ```python
 from distribution_algebra import Beta, seed
@@ -427,12 +421,11 @@ prevalence = Beta(alpha=2, beta=198)
 # The test catches 99% of real cases, and wrongly flags 5% of healthy people.
 sensitivity, false_positive_rate = 0.99, 0.05
 
-# Bayes' rule: P(real | positive) = sensitivity * p / (sensitivity * p + fpr * (1 - p)).
-# That writes p three times, which the library would draw independently (#95).
-# Dividing top and bottom by sensitivity * p gives the same value with p once:
-# 1 / (1 + c * (1/p - 1)), where c = fpr / sensitivity.
-c = false_positive_rate / sensitivity
-p_real = 1 / (1 + c * (1 / prevalence - 1))  # Sampled.
+# Bayes' rule: P(real | positive) = true positives / all positives. True
+# positives are the sick who test positive, false positives the healthy who do.
+true_positives = sensitivity * prevalence
+false_positives = false_positive_rate * (1 - prevalence)
+p_real = true_positives / (true_positives + false_positives)  # Sampled.
 
 # A 99%-sensitive test, yet a positive result is usually a false alarm, and
 # the uncertainty about prevalence makes the answer itself uncertain.
