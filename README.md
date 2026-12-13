@@ -110,8 +110,9 @@ For classic probability puzzles solved with the library, see
   - Poisson + Poisson is Poisson.
   - Binomial + Binomial with the same success probability `p` is Binomial.
   - Gamma + Gamma with the same scale is Gamma, and so is `c * Gamma` for `c > 0`.
-  - Exponential + Exponential with the same rate is Gamma (and so is Exponential +
-    Gamma with a matching scale), and `c * Exponential` is Exponential for `c > 0`.
+  - `Exponential(rate)` is `Gamma(1, 1 / rate)`, so it follows the Gamma rules:
+    Exponential + Exponential with the same rate is Gamma, and `c * Exponential` is
+    Exponential for `c > 0`.
   - ChiSquared + ChiSquared is ChiSquared, `c * ChiSquared` is Gamma for `c > 0`, and
     the square of a standard Normal, `Normal(0, 1) ** 2`, is `ChiSquared(1)`.
   - `a * Uniform + b` is Uniform for any number `a ≠ 0` (the ends swap when `a < 0`).
