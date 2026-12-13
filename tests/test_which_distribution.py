@@ -115,7 +115,9 @@ def test_every_distribution_has_a_section() -> None:
         # Truncated wraps another distribution rather than being one to choose.
         and cls is not distribution_algebra.Truncated
     }
-    assert exported == set(SECTIONS)
+    # Exponential returns a Gamma rather than being a class, but readers still
+    # choose it by name.
+    assert exported | {"Exponential"} == set(SECTIONS)
 
 
 def test_every_section_is_checked() -> None:
