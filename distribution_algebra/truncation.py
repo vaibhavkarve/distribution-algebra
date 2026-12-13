@@ -418,14 +418,14 @@ class Truncated(UnivariateDistribution[T_in]):
                     try:
                         return float(
                             scipy.integrate.quad(
-                                lambda q: function(inverse(q)), q_low, q_high, limit=200
+                                lambda q: function(inverse(q)), q_low, q_high, epsabs=1e-13, limit=200
                             )[0]
                         )
                     except scipy.integrate.IntegrationWarning:
                         pass
             return float(
                 scipy.integrate.quad(
-                    lambda x: function(x) * density(x), x_low, x_high, limit=200
+                    lambda x: function(x) * density(x), x_low, x_high, epsabs=1e-13, limit=200
                 )[0]
             )
 
@@ -434,8 +434,9 @@ class Truncated(UnivariateDistribution[T_in]):
             pieces = zip(probabilities, probabilities[1:], cuts, cuts[1:], strict=False)
             return sum(integrate_piece(function, *piece) for piece in pieces)
 
-        # `quad` stops at an absolute error of about 1e-8, so integrate x measured from
-        # the median in units of the 10%-90% spread, whatever the scale of x.
+        # `quad` stops at an absolute error `epsabs`, so integrate x measured from the
+        # median in units of the 10%-90% spread, whatever the scale of x. Its default
+        # of 1.5e-8 left variances off by up to 1e-6; 1e-13 is near double precision.
         center = cuts[3]
         scale = (cuts[4] - cuts[2]) or 1.0
         mean = center + scale * integrate(lambda x: (x - center) / scale)

@@ -112,10 +112,18 @@ shapes = st.floats(min_value=0.2, max_value=50.0)
 scales = st.floats(min_value=0.01, max_value=100.0)
 locations = st.floats(min_value=-1e3, max_value=1e3)
 widths = st.floats(min_value=0.01, max_value=1e3)
-probabilities = st.floats(min_value=0.0, max_value=1.0, allow_subnormal=False)
+# A uniform draw rarely lands far in a tail, where inverse cdfs are hardest, so half
+# the draws are spread evenly over orders of magnitude, from 1e-300 to 1.
+tail_probabilities = st.floats(min_value=-300.0, max_value=0.0).map(lambda e: 10.0**e)
+probabilities = st.one_of(
+    st.floats(min_value=0.0, max_value=1.0, allow_subnormal=False), tail_probabilities
+)
 # Probabilities whose quantile is never a support end, which can be infinite.
-inner_probabilities = st.floats(
-    min_value=0.0, max_value=1.0, exclude_min=True, exclude_max=True, allow_subnormal=False
+inner_probabilities = st.one_of(
+    st.floats(
+        min_value=0.0, max_value=1.0, exclude_min=True, exclude_max=True, allow_subnormal=False
+    ),
+    tail_probabilities.filter(lambda q: q < 1.0),
 )
 
 
