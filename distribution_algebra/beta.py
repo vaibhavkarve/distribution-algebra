@@ -18,7 +18,7 @@ Exact rules:
 Every other operation falls back to Monte Carlo sampling.
 """
 
-from math import nan
+from math import exp, log, nan
 from typing import Any, cast
 
 import numpy as np
@@ -28,6 +28,9 @@ from numpy.typing import NDArray
 
 from distribution_algebra.config import RngLike, resolve_rng
 from distribution_algebra.distribution import UnivariateDistribution
+
+# Natural log of 1e-20. Below this, Beta quantiles are given by a closed form.
+_LOG_TINY = log(1e-20)
 
 
 @frozen(kw_only=True)
@@ -130,7 +133,17 @@ class Beta(UnivariateDistribution[np.float64]):
         )
 
     def _ppf(self, q: float) -> float:
-        """Return scipy's exact inverse CDF at `q`."""
+        r"""Return the exact inverse CDF at `q`.
+
+        Near 0 the cdf is $P(X \le x) = x^\alpha / (\alpha B(\alpha, \beta))$ up to a
+        relative error of order $(\beta + 1) x$, so where that gives $x < 10^{-20}$ it is
+        inverted directly. There scipy's root finder can give up (from $q$ around
+        $10^{-150}$) and return nan. Elsewhere this is scipy's inverse CDF.
+        """
+        if q > 0:
+            log_x = log(q) + log(self.alpha) + scipy.special.betaln(self.alpha, self.beta)
+            if log_x < self.alpha * _LOG_TINY:
+                return exp(log_x / self.alpha)
         return float(scipy.stats.beta.ppf(q, a=self.alpha, b=self.beta))
 
     def __rsub__(self, other: Any) -> Any:

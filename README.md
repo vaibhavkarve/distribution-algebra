@@ -227,6 +227,10 @@ CI runs the same checks on every pull request. To run a few tests without the
 coverage check, pass `--no-cov`, for example
 `uv run pytest tests/test_normal.py --no-cov`.
 
+Many tests are [Hypothesis](https://hypothesis.readthedocs.io/) properties, checked
+on 100 random examples each. To search harder for a counterexample, try 5,000:
+`uv run pytest tests --no-cov --hypothesis-profile=thorough`.
+
 ## Documentation
 
 The full API reference lives at

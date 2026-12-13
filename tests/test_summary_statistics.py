@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Check medians, modes, supports and degenerate operations of named distributions."""
 
-from math import isclose, isnan
+from math import isclose, isnan, sqrt
+from typing import Any
 
 import numpy as np
 import pytest
 import scipy
-from hypothesis import given
+from hypothesis import assume, given
 from hypothesis import strategies as st
 
 from distribution_algebra.beta import Beta
@@ -16,6 +17,7 @@ from distribution_algebra.distribution import VectorizedDistribution, point_mass
 from distribution_algebra.lognormal import Lognormal
 from distribution_algebra.normal import Normal
 from distribution_algebra.poisson import Poisson
+from tests.conftest import named_distributions, rounding, with_every_named_distribution
 
 positive_params = st.floats(min_value=0.05, max_value=50.0)
 
@@ -115,3 +117,33 @@ def test_point_mass_is_discrete() -> None:
 def test_lognormal_times_negative_still_raises() -> None:
     with pytest.raises(ValueError):
         _ = Lognormal(mean=3, var=2) * -1
+
+
+@given(named_distributions())
+@with_every_named_distribution()
+def test_mean_and_variance_match_scipy(named: tuple[Any, Any]) -> None:
+    dist, reference = named
+    std = sqrt(reference.var())
+    assert abs(dist.mean - reference.mean()) <= 1e-9 * (abs(reference.mean()) + std)
+    assert isclose(dist.var, reference.var(), rel_tol=1e-6, abs_tol=1e-12 * max(1, dist.mean**2))
+
+
+@given(named_distributions())
+@with_every_named_distribution()
+def test_mode_is_a_peak(named: tuple[Any, Any]) -> None:
+    dist, reference = named
+    mode = float(dist.mode)
+    assume(not isnan(mode))  # Undefined for Beta with both shapes at most 1.
+    low, high = (float(end) for end in dist.support)
+    assert low <= mode <= high
+    if dist.is_continuous:
+        # Compare with points that are not within rounding error of the mode, and move
+        # a mode at an end of the support inside it, where scipy's density is not 0.
+        step = rounding(dist, mode)
+        inside = min(max(mode, low + step), high - step)
+        quantiles = [float(dist.quantile(q)) for q in (0.01, 0.25, 0.5, 0.75, 0.99)]
+        others = [x for x in quantiles if abs(x - mode) > 2 * step]
+        assert all(reference.pdf(inside) >= reference.pdf(x) * (1 - 1e-9) for x in others)
+    else:
+        neighbours = reference.pmf([mode - 1, mode + 1])
+        assert reference.pmf(mode) >= max(neighbours) * (1 - 1e-9)
