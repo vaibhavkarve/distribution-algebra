@@ -70,7 +70,8 @@ whoever or whatever makes it.
 2. Export it from `distribution_algebra/__init__.py`, and add it to the API
    Reference in `mkdocs.yml` and to the "Which distribution?" page.
 3. Add it to `named_distributions()` and `EVERY_NAMED` in `tests/conftest.py`.
-4. Run the thorough profile before opening the pull request.
+4. Add its exact rules to the README infographic (see below).
+5. Run the thorough profile before opening the pull request.
 
 ## Numerics
 
@@ -80,6 +81,20 @@ whoever or whatever makes it.
   - `scipy.stats.binom.ppf` can be off by one far in a tail, so check it
     against the cdf.
   - `scipy.stats.binom.pmf` overflows for `0 < p < 1e-307`.
+
+## Infographic
+
+- The README infographic (`docs/assets/algebra.png` and `.svg`) lists every
+  exact rule. Any change that adds, removes or changes an exact rule, an
+  operation or a distribution updates it in the same pull request: edit the rows
+  in `scripts/make_brand_assets.py`, run `just brand`, and update the image's
+  alt text in `README.md`.
+- Show a special case of another distribution (such as `Exponential`, a
+  `Gamma` with shape 1) once under "Special cases", not as repeated rules.
+- Keep the style: Okabe-Ito-derived colors at least 3:1 on white, text at
+  least 4.5:1, and TeX-style math labels.
+- Don't edit the version in its footer by hand. The release workflow redraws
+  it on every release.
 
 ## Docs
 
