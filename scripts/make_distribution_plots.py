@@ -25,7 +25,9 @@ from distribution_algebra import (
     ChiSquared,
     Exponential,
     Gamma,
+    Geometric,
     Lognormal,
+    NegativeBinomial,
     Normal,
     Poisson,
     Uniform,
@@ -50,6 +52,7 @@ GAMMA = "#2c7fb8"
 EXPON = "#007a7a"
 CHI2 = "#b2182b"
 UNIFORM = "#857f00"
+NEGBIN = "#8c564b"
 
 STYLES = ["-", "--", ":"]
 MARKERS = ["o", "s", "^"]
@@ -138,6 +141,26 @@ PLOTS: dict[str, Callable[[], None]] = {
         [
             (r"$\mathrm{Poisson}(1.5)$", Poisson(lam=1.5)),
             (r"$\mathrm{Poisson}(6)$", Poisson(lam=6)),
+        ],
+        xlim=(-0.5, 14.5),
+        discrete=True,
+    ),
+    "geometric": lambda: draw(
+        "geometric",
+        NEGBIN,
+        [
+            (r"$\mathrm{Geometric}(0.5)$", Geometric(p=0.5)),
+            (r"$\mathrm{Geometric}(0.2)$", Geometric(p=0.2)),
+        ],
+        xlim=(-0.5, 14.5),
+        discrete=True,
+    ),
+    "negative_binomial": lambda: draw(
+        "negative_binomial",
+        NEGBIN,
+        [
+            (r"$\mathrm{NegativeBinomial}(3, 0.5)$", NegativeBinomial(r=3, p=0.5)),
+            (r"$\mathrm{NegativeBinomial}(5, 0.4)$", NegativeBinomial(r=5, p=0.4)),
         ],
         xlim=(-0.5, 14.5),
         discrete=True,
