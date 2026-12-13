@@ -403,6 +403,34 @@ class VectorizedDistribution(Algebra, Generic[T_in]):
         return VectorizedDistribution(sample=-self.sample,
                                       is_continuous=self.is_continuous)
 
+    def _apply(self, function: Callable[[NDArray[Any]], NDArray[np.float64]]) -> Any:
+        """Return the continuous distribution of `function` applied to every sample value."""
+        return VectorizedDistribution(
+            sample=function(self.sample.astype(np.float64)), is_continuous=True
+        )
+
+    def _exp(self) -> Any:
+        """Return `exp(self)`, computed on every sample value."""
+        return self._apply(np.exp)
+
+    def _log(self) -> Any:
+        """Return `log(self)`, computed on every sample value.
+
+        Raises:
+           ValueError: if any sample value is zero or negative.
+        """
+        if (self.sample <= 0).any():
+            raise ValueError("log needs a positive variable, but the sample has values <= 0.")
+        return self._apply(np.log)
+
+    def _sin(self) -> Any:
+        """Return `sin(self)`, computed on every sample value."""
+        return self._apply(np.sin)
+
+    def _cos(self) -> Any:
+        """Return `cos(self)`, computed on every sample value."""
+        return self._apply(np.cos)
+
 
 _TRACKED_MARKER = "_tracks_dependence"
 
@@ -420,7 +448,15 @@ _REFLECTED_OPERATORS: tuple[str, ...] = (
     "__rtruediv__",
     "__rpow__",
 )
-_TRACKED_OPERATORS: tuple[str, ...] = (*_BINARY_OPERATORS, *_REFLECTED_OPERATORS, "__neg__")
+# Functions of one variable, such as `exp(X)`. `distribution_algebra.functions`
+# calls these methods, so they are tracked like the operators.
+_FUNCTIONS: tuple[str, ...] = ("_exp", "_log", "_sin", "_cos")
+_TRACKED_OPERATORS: tuple[str, ...] = (
+    *_BINARY_OPERATORS,
+    *_REFLECTED_OPERATORS,
+    "__neg__",
+    *_FUNCTIONS,
+)
 # For each operator, the constant that leaves its left operand unchanged: `X + 0`,
 # `0 + X`, `X - 0`, `X * 1`, `1 * X`, `X / 1` and `X ** 1` are all just `X`.
 _IDENTITY_ELEMENTS: dict[str, int] = {
@@ -1065,6 +1101,33 @@ class UnivariateDistribution(Algebra, Generic[T_in]):
     def __neg__(self) -> Any:
         """Return `-self`, computed by sampling unless a subclass knows a closed form."""
         return -self.to_vectorized()
+
+    def _exp(self) -> Any:
+        """Return `exp(self)`, computed by sampling unless a subclass knows a closed form."""
+        return self.to_vectorized()._exp()
+
+    def _log(self) -> Any:
+        r"""Return `log(self)`, computed by sampling unless a subclass knows a closed form.
+
+        Raises:
+           ValueError: if the variable can be zero or negative, that is if
+              $P(X \le 0) > 0$.
+        """
+        p_not_positive = float(self.cdf(0.0))
+        if p_not_positive > 0:
+            raise ValueError(
+                f"log needs a positive variable, but P(X <= 0) = {p_not_positive:.3g}"
+                f" for {self}."
+            )
+        return self.to_vectorized()._log()
+
+    def _sin(self) -> Any:
+        """Return `sin(self)`, computed by sampling."""
+        return self.to_vectorized()._sin()
+
+    def _cos(self) -> Any:
+        """Return `cos(self)`, computed by sampling."""
+        return self.to_vectorized()._cos()
 
     def __repr__(self) -> str:
         """Show the class name and a dict of its parameters.

@@ -12,6 +12,7 @@ Exact rules, for independent operands and numbers $c$:
 * $c / X$ is Lognormal for $c > 0$.
 * $X^c$ is Lognormal for $c \ne 0$, and $X^0 = 1$.
 * Products and quotients of independent Lognormals are Lognormal.
+* $\log X$ is $\mathcal{N}(\mu, \sigma^2)$ (see `distribution_algebra.log`).
 
 Sums of Lognormals are not Lognormal, so they fall back to Monte Carlo sampling.
 """
@@ -241,3 +242,10 @@ class Lognormal(UnivariateDistribution[np.float64]):
                 )
             case _:
                 return super().__pow__(other)
+
+    def _log(self) -> Any:
+        r"""Return $\log X$, which is $\mathcal{N}(\mu, \sigma^2)$ by definition."""
+        # Imported here: the normal module imports this one.
+        from distribution_algebra.normal import Normal
+
+        return Normal(mean=self.normal_mean, var=self.normal_var)

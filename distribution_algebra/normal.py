@@ -14,7 +14,8 @@ Exact rules, for independent operands and numbers $a \ne 0$, $b$:
 * $a \cdot \mathcal{N}(\mu, \sigma^2) + b = \mathcal{N}(a\mu + b,\ a^2\sigma^2)$, and
   likewise for division by $a$ and subtraction of $b$.
 * $\mathcal{N}(0, \sigma^2)^2 = \sigma^2 \chi^2(1)$.
-* $c^{\mathcal{N}(\mu, \sigma^2)}$ is Lognormal for a positive base $c \ne 1$.
+* $c^{\mathcal{N}(\mu, \sigma^2)}$ is Lognormal for a positive base $c \ne 1$, and
+  so is $\exp\bigl(\mathcal{N}(\mu, \sigma^2)\bigr)$ (see `distribution_algebra.exp`).
 
 Every other operation falls back to Monte Carlo sampling.
 """
@@ -192,6 +193,17 @@ class Normal(UnivariateDistribution[np.float64]):
                     return super().__rpow__(other)
             case _:
                 return super().__rpow__(other)
+
+    def _exp(self) -> Any:
+        r"""Return $\exp\bigl(\mathcal{N}(\mu, \sigma^2)\bigr)$, the Lognormal with these $\mu$ and $\sigma^2$.
+
+        Falls back to sampling when the Lognormal's mean or variance is too large
+        or too small for a float.
+        """
+        try:
+            return Lognormal.from_normal_mean_var(self.mean, self.var)
+        except (OverflowError, ValueError):
+            return super()._exp()
 
     def __neg__(self) -> Normal:
         r"""Return $-\mathcal{N}(\mu, \sigma^2) = \mathcal{N}(-\mu, \sigma^2)$."""

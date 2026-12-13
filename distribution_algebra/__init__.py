@@ -15,6 +15,9 @@ total = Normal(mean=10, var=4) + Normal(mean=5, var=1)  # Normal(mean=15, var=5)
 Comparisons give events, and `P` gives their probability:
 `P(Normal(mean=0, var=1) > 1.96)` is about 0.025.
 
+`exp`, `log`, `sin` and `cos` apply a function to a random variable:
+`exp(Normal(mean=0, var=1))` is a Lognormal.
+
 Call `seed` to make sampled results reproducible.
 """
 
@@ -28,6 +31,7 @@ from distribution_algebra.config import seed
 from distribution_algebra.distribution import UnivariateDistribution, VectorizedDistribution
 from distribution_algebra.event import Event
 from distribution_algebra.exponential import Exponential
+from distribution_algebra.functions import cos, exp, log, sin
 from distribution_algebra.gamma import Gamma
 from distribution_algebra.lognormal import Lognormal
 from distribution_algebra.normal import Normal
@@ -55,6 +59,10 @@ __all__ = [
     "seed",
     "P",
     "Event",
+    "exp",
+    "log",
+    "sin",
+    "cos",
 ]
 
 logging.getLogger("matplotlib").setLevel(logging.ERROR)
