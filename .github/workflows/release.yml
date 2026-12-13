@@ -1,6 +1,12 @@
 name: Release
 
-# Every push to main (i.e. every merged PR) publishes a new release:
+# Every push to main (i.e. every merged PR) that changes the package
+# (distribution_algebra/, pyproject.toml, README.md or LICENSE) publishes a
+# new release. Docs-, test- or CI-only merges just redeploy the docs. Put
+# "[skip release]" in the PR title (the squash-merge commit message) to skip
+# a release anyway; run the workflow by hand to force one.
+#
+# A release:
 #   1. If the version in pyproject.toml is already tagged, bump the patch
 #      version and push a "Release X.Y.Z" commit to main. If it isn't tagged
 #      (someone bumped minor/major in their PR, or an earlier release failed
@@ -43,34 +49,70 @@ jobs:
     permissions:
       contents: write  # Push the bump commit to main.
     outputs:
+      release: ${{ steps.decide.outputs.release }}
       version: ${{ steps.bump.outputs.version }}
       sha: ${{ steps.bump.outputs.sha }}
     steps:
       - uses: actions/checkout@v7
         with:
           ref: main
+          fetch-depth: 0  # Diff against the previous main to see what changed.
           ssh-key: ${{ secrets.RELEASE_DEPLOY_KEY }}
       - uses: astral-sh/setup-uv@v7
+      - id: decide
+        name: Decide whether this push needs a release
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+          MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          version="$(uv version --short)"
+          if ! git ls-remote --exit-code --tags origin "refs/tags/$version" >/dev/null; then
+            echo "Version $version is not tagged yet; releasing it as is."
+            release=true
+          elif [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            echo "Manual run; releasing."
+            release=true
+          elif printf '%s' "$MESSAGE" | grep -qiF '[skip release]'; then
+            echo "Commit message says [skip release]; not releasing."
+            release=false
+          elif ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            echo "Can't diff against $BEFORE; releasing to be safe."
+            release=true
+          else
+            changed="$(git diff --name-only "$BEFORE" "$AFTER")"
+            echo "Changed files:"; printf '%s\n' "$changed"
+            # Only files that end up in the published package (or on its
+            # PyPI page) trigger a release. Docs, tests and CI changes don't.
+            if printf '%s\n' "$changed" | grep -qE '^(distribution_algebra/|pyproject\.toml$|README\.md$|LICENSE$)'; then
+              release=true
+            else
+              echo "No package files changed; not releasing."
+              release=false
+            fi
+          fi
+          echo "release=$release" >> "$GITHUB_OUTPUT"
       - id: bump
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          version="$(uv version --short)"
-          if git ls-remote --exit-code --tags origin "refs/tags/$version" >/dev/null; then
-            uv version --bump patch
+          if [ "${{ steps.decide.outputs.release }}" = true ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             version="$(uv version --short)"
-            git add pyproject.toml uv.lock
-            git commit -m "Release $version [skip ci]"
-            git push origin HEAD:main
-          else
-            echo "Version $version is not tagged yet; releasing it without a bump."
+            if git ls-remote --exit-code --tags origin "refs/tags/$version" >/dev/null; then
+              uv version --bump patch
+              version="$(uv version --short)"
+              git add pyproject.toml uv.lock
+              git commit -m "Release $version [skip ci]"
+              git push origin HEAD:main
+            fi
+            echo "version=$version" >> "$GITHUB_OUTPUT"
           fi
-          echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
   build:
     name: Test and build
     needs: bump
+    if: needs.bump.outputs.release == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -120,6 +162,12 @@ jobs:
   docs:
     name: Deploy docs to GitHub Pages
     needs: [bump, pypi]
+    # Docs redeploy on every push, released or not, but never after a
+    # failed release.
+    if: >-
+      !cancelled() &&
+      needs.bump.result == 'success' &&
+      (needs.pypi.result == 'success' || needs.pypi.result == 'skipped')
     runs-on: ubuntu-latest
     permissions:
       contents: write  # mkdocs gh-deploy pushes to the gh-pages branch.
