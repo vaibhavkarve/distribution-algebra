@@ -2,35 +2,26 @@
 """Check the exact `quantile` and `ci` of named distributions."""
 
 from math import isclose
+from typing import Any
 
 import numpy as np
 import pytest
-import scipy
+from hypothesis import example, given
+from hypothesis import strategies as st
 
 from distribution_algebra.beta import Beta
 from distribution_algebra.beta4 import Beta4
-from distribution_algebra.binomial import Binomial
-from distribution_algebra.chisquared import ChiSquared
-from distribution_algebra.distribution import UnivariateDistribution
-from distribution_algebra.exponential import Exponential
-from distribution_algebra.gamma import Gamma
-from distribution_algebra.lognormal import Lognormal
 from distribution_algebra.normal import Normal
-from distribution_algebra.poisson import Poisson
-from distribution_algebra.uniform import Uniform
+from tests.conftest import (
+    EVERY_NAMED,
+    named_distributions,
+    probabilities,
+    rounding,
+    with_every_named_distribution,
+)
 
-NAMED: list[UnivariateDistribution[np.float64] | UnivariateDistribution[np.int_]] = [
-    Normal(mean=1.0, var=4.0),
-    Lognormal(mean=2.0, var=3.0),
-    Beta(alpha=2.0, beta=5.0),
-    Beta4(alpha=2.0, beta=5.0, minimum=-3.0, maximum=7.0),
-    Gamma(shape=2.0, scale=1.5),
-    Exponential(rate=0.5),
-    ChiSquared(df=3.0),
-    Uniform(low=-1.0, high=3.0),
-    Binomial(n=20, p=0.3),
-    Poisson(lam=4.5),
-]
+# Smallest normal float. Below it floats lose precision, and so does scipy's cdf.
+TINY = float(np.finfo(np.float64).tiny)
 
 
 def test_normal_quantile_known_values() -> None:
@@ -42,44 +33,74 @@ def test_normal_quantile_known_values() -> None:
     assert isclose(high, 1.0 + 2.0 * 1.959963984540054, rel_tol=1e-12)
 
 
-def test_lognormal_quantile_matches_scipy() -> None:
-    x = Lognormal(mean=2.0, var=3.0)
-    expected = scipy.stats.lognorm.ppf(
-        0.9, s=np.sqrt(x.normal_var), scale=np.exp(x.normal_mean)
-    )
-    assert isclose(x.quantile(0.9), expected, rel_tol=1e-12)
-
-
 def test_beta4_quantile_is_rescaled_beta() -> None:
     x = Beta4(alpha=2.0, beta=5.0, minimum=-3.0, maximum=7.0)
     assert isclose(x.quantile(0.3), -3.0 + 10.0 * Beta(alpha=2.0, beta=5.0).quantile(0.3))
 
 
-def test_discrete_quantiles_match_scipy() -> None:
-    assert Binomial(n=20, p=0.3).quantile(0.9) == scipy.stats.binom.ppf(0.9, n=20, p=0.3)
-    assert Poisson(lam=4.5).quantile(0.9) == scipy.stats.poisson.ppf(0.9, mu=4.5)
+@given(named_distributions(), probabilities)
+# scipy's inverse cdf returns nan this far into a Beta's lower tail.
+@example(named=(Beta(alpha=3.0, beta=3.0), None), q=1e-200)
+@with_every_named_distribution(q=0.3)
+def test_quantile_inverts_cdf(named: tuple[Any, Any], q: float) -> None:
+    # The q-quantile is the smallest x with P(X <= x) >= q.
+    dist, _ = named
+    low, high = (float(end) for end in dist.support)
+    x = float(dist.quantile(q))
+    assert low <= x <= high
+    if not dist.is_continuous:
+        assert float(dist.cdf(x)) >= q * (1 - 1e-12)
+        assert x in (low, high) or float(dist.cdf(x - 1)) < q + 1e-12
+    elif low < x < high and abs(x) >= TINY:  # The cdf crosses q at x, up to rounding.
+        step = rounding(dist, x)
+        assert float(dist.cdf(x - step)) <= q * (1 + 1e-9)
+        assert float(dist.cdf(x + step)) >= q * (1 - 1e-9)
 
 
-@pytest.mark.parametrize("dist", NAMED, ids=lambda d: type(d).__name__)
-def test_quantile_ends_are_support(
-    dist: UnivariateDistribution[np.float64] | UnivariateDistribution[np.int_],
-) -> None:
+@given(named_distributions(), probabilities, probabilities)
+@with_every_named_distribution(p=0.2, q=0.7)
+def test_quantile_is_monotone(named: tuple[Any, Any], p: float, q: float) -> None:
+    dist, _ = named
+    p, q = sorted((p, q))
+    assert dist.quantile(p) <= dist.quantile(q)
+
+
+@given(named_distributions())
+@with_every_named_distribution()
+def test_quantile_ends_are_support(named: tuple[Any, Any]) -> None:
+    dist, _ = named
     low, high = dist.support
     assert dist.quantile(0.0) == low
     assert dist.quantile(1.0) == high
 
 
-@pytest.mark.parametrize("dist", NAMED, ids=lambda d: type(d).__name__)
-def test_median_quantile_agrees_with_median(
-    dist: UnivariateDistribution[np.float64] | UnivariateDistribution[np.int_],
-) -> None:
+@given(named_distributions())
+@with_every_named_distribution()
+def test_median_quantile_agrees_with_median(named: tuple[Any, Any]) -> None:
+    dist, _ = named
     assert isclose(dist.quantile(0.5), dist.median, rel_tol=1e-9, abs_tol=1e-12)
 
 
-@pytest.mark.parametrize("dist", NAMED, ids=lambda d: type(d).__name__)
-def test_exact_ci_close_to_sampled_ci(
-    dist: UnivariateDistribution[np.float64] | UnivariateDistribution[np.int_],
-) -> None:
+@given(named_distributions(), st.floats(min_value=0.01, max_value=0.99))
+@with_every_named_distribution(level=0.9)
+def test_ci_holds_its_level(named: tuple[Any, Any], level: float) -> None:
+    dist, _ = named
+    low, high = dist.ci(level)
+    assert low <= high
+    # Each tail outside [low, high] holds at most (1 - level) / 2.
+    # For a continuous distribution, allow for rounding the ends to floats.
+    if dist.is_continuous:
+        below, high = low - rounding(dist, low), high + rounding(dist, high)
+    else:
+        below = low - 1
+    tail = (1 - level) / 2
+    assert float(dist.cdf(below)) <= tail * (1 + 1e-9)
+    assert float(dist.cdf(high)) >= (1 - tail) * (1 - 1e-9)
+
+
+@pytest.mark.parametrize("named", EVERY_NAMED, ids=lambda named: type(named[0]).__name__)
+def test_exact_ci_close_to_sampled_ci(named: tuple[Any, Any]) -> None:
+    dist, _ = named
     exact = dist.ci(0.9)
     sample = dist.to_vectorized(size=200_000, rng=0)
     sampled = sample.ci(0.9)
@@ -88,13 +109,23 @@ def test_exact_ci_close_to_sampled_ci(
         assert abs(e - s) <= 0.05 * scale + 1.0 * (not dist.is_continuous)
 
 
-@pytest.mark.parametrize("q", [-0.1, 1.1])
+@given(
+    st.one_of(
+        st.floats(max_value=0.0, exclude_max=True, allow_nan=False),
+        st.floats(min_value=1.0, exclude_min=True, allow_nan=False),
+    )
+)
 def test_quantile_rejects_out_of_range(q: float) -> None:
     with pytest.raises(ValueError, match="Quantile"):
         Normal(mean=0.0, var=1.0).quantile(q)
 
 
-@pytest.mark.parametrize("level", [0.0, 1.0, -0.5, 2.0])
+@given(
+    st.one_of(
+        st.floats(max_value=0.0, allow_nan=False),
+        st.floats(min_value=1.0, allow_nan=False),
+    )
+)
 def test_ci_rejects_out_of_range(level: float) -> None:
     with pytest.raises(ValueError, match="level"):
         Normal(mean=0.0, var=1.0).ci(level)
