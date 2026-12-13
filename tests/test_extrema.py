@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Tests for `minimum` and `maximum` of random variables."""
 
+from collections.abc import Iterator
 from math import isclose, pi, sqrt
 from typing import Any
 
 import numpy as np
 import pytest
-from hypothesis import given, settings
+from hypothesis import example, given, settings
 from hypothesis import strategies as st
 
 from distribution_algebra import (
@@ -22,6 +23,7 @@ from distribution_algebra import (
     maximum,
     minimum,
 )
+from distribution_algebra.config import config_context
 from tests.conftest import (
     EVERY_NAMED,
     named_distributions,
@@ -30,12 +32,20 @@ from tests.conftest import (
     with_every_named_distribution,
 )
 
+SEED = 84
 SAMPLE_SIZE = 20_000
 # Sampled probabilities are within this of the exact ones: 6 standard errors.
 SAMPLED = 6 * 0.5 / SAMPLE_SIZE**0.5
 # Sampling properties draw a fresh sample per example, so they run fewer examples.
 sampled = settings(max_examples=max(10, settings().max_examples * 3 // 10))
 unit_probabilities = st.floats(min_value=0.0, max_value=1.0)
+
+
+@pytest.fixture(autouse=True)
+def seeded() -> Iterator[None]:
+    # Seeded, so sampled results are reproducible.
+    with config_context(sample_size=SAMPLE_SIZE, rng=SEED):
+        yield
 
 
 def min_cdf(x: Any, y: Any, t: float) -> float:
@@ -52,6 +62,7 @@ def max_cdf(x: Any, y: Any, t: float) -> float:
 
 
 @given(scales, scales)
+@example(rate1=1.0, rate2=0.5)
 def test_minimum_of_exponentials_adds_the_rates(rate1: float, rate2: float) -> None:
     x, y = Exponential(rate=rate1), Exponential(rate=rate2)
     result = minimum(x, y)
@@ -62,6 +73,7 @@ def test_minimum_of_exponentials_adds_the_rates(rate1: float, rate2: float) -> N
 
 
 @given(unit_probabilities, unit_probabilities)
+@example(p1=0.3, p2=0.6)
 def test_minimum_and_maximum_of_bernoullis_are_and_and_or(p1: float, p2: float) -> None:
     x, y = Binomial(n=1, p=p1), Binomial(n=1, p=p2)
     both, either = minimum(x, y), maximum(x, y)
@@ -120,6 +132,7 @@ def test_maximum_of_power_laws_on_one_interval_is_exact(
 
 
 @given(st.integers(min_value=2, max_value=20))
+@example(n=3)
 def test_order_statistics_of_uniforms(n: int) -> None:
     unit = [Uniform(low=0, high=1) for _ in range(n)]
     assert minimum(*unit) == Beta(alpha=1, beta=n)
@@ -127,6 +140,30 @@ def test_order_statistics_of_uniforms(n: int) -> None:
     wide = [Uniform(low=-2, high=5) for _ in range(n)]
     assert minimum(*wide) == Beta4(alpha=1, beta=n, minimum=-2, maximum=5)
     assert maximum(*wide) == Beta4(alpha=n, beta=1, minimum=-2, maximum=5)
+
+
+@pytest.mark.parametrize(
+    ("function", "x", "y", "expected"),
+    [
+        (minimum, Beta(alpha=1, beta=2), Uniform(low=0, high=1), Beta(alpha=1, beta=3)),
+        (maximum, Uniform(low=0, high=1), Beta(alpha=2.5, beta=1), Beta(alpha=3.5, beta=1)),
+        (
+            minimum,
+            Beta4(alpha=1, beta=2, minimum=-1, maximum=4),
+            Beta4(alpha=1, beta=0.5, minimum=-1, maximum=4),
+            Beta4(alpha=1, beta=2.5, minimum=-1, maximum=4),
+        ),
+        (
+            maximum,
+            Uniform(low=-1, high=4),
+            Beta4(alpha=2, beta=1, minimum=-1, maximum=4),
+            Beta4(alpha=3, beta=1, minimum=-1, maximum=4),
+        ),
+    ],
+)
+def test_power_law_examples(function: Any, x: Any, y: Any, expected: Any) -> None:
+    # Fixed cases of the two properties above, so every rule runs on every run.
+    assert function(x, y) == expected
 
 
 @pytest.mark.parametrize(
