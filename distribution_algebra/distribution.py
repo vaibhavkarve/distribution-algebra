@@ -316,9 +316,11 @@ class VectorizedDistribution(Algebra, Generic[T_in]):
            - `VectorizedDistribution / Number`: the result is a vectorized-distribution
              whose sample parameter has been scaled down.
 
+        Raises:
+           - ZeroDivisionError: if the number is zero.
+
         Warns:
-           - UserWarning: if computing `VectorizedDistribution / (VectorizedDistribution | Number)`
-             would result in a `x / 0` calculation, for any x.
+           - UserWarning: if any entry of a `VectorizedDistribution` denominator is zero.
         """
         match other:
             case VectorizedDistribution():
@@ -330,10 +332,6 @@ class VectorizedDistribution(Algebra, Generic[T_in]):
                     sample=self.sample / other.sample, is_continuous=True
                 )
             case float() | int():
-                if other == 0:
-                    warnings.warn(
-                        "Attempting to divide a vectorized distribution by zero.", stacklevel=2
-                    )
                 return VectorizedDistribution(
                     sample=self.sample / other, is_continuous=True
                 )
@@ -754,6 +752,9 @@ def _tracked(op_name: str, method: Callable[..., Any]) -> Callable[..., Any]:
         """Compute `self op *args`, sharing draws of any variable used more than once."""
         if _EVALUATING.get():
             return method(self, *args)
+        if op_name == "__truediv__" and _is_number(args[0]) and args[0] == 0:
+            msg = f"cannot divide {self!r} by zero"
+            raise ZeroDivisionError(msg)
         if (
             args
             and isinstance(self, UnivariateDistribution)
