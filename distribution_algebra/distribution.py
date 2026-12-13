@@ -517,6 +517,78 @@ def _record(result: Any, op_name: str, operands: tuple[Any, ...]) -> None:
     _LINEAGE[key] = _Node(op_name=op_name, operands=refs, leaves=leaves)
 
 
+# How deep `_affine` looks into an expression before giving up. Folded results
+# are recorded as one operation, so real chains stay shallow.
+_MAX_FOLD_DEPTH = 32
+
+
+def _is_number(value: Any) -> bool:
+    """Return True for an int or float, but not a bool."""
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
+def _affine(ref: Any, depth: int = 0) -> tuple[float, float, Any] | None:
+    """Return `(a, b, X)` if the stored operand `ref` is `a * X + b` for one named variable `X`.
+
+    Recognizes a named base variable itself, and negating, scaling, shifting,
+    adding and subtracting such expressions in the same variable. Returns None
+    for anything else.
+    """
+    if depth > _MAX_FOLD_DEPTH:
+        return None
+    match ref:
+        case UnivariateDistribution():
+            return 1.0, 0.0, ref
+        case _Node(op_name="__neg__", operands=(inner,)):
+            match _affine(inner, depth + 1):
+                case (a, b, base):
+                    return -a, -b, base
+        case _Node(op_name=op_name, operands=(inner, number)) if _is_number(number):
+            match op_name, _affine(inner, depth + 1):
+                case ("__mul__" | "__rmul__", (a, b, base)):
+                    return a * number, b * number, base
+                case ("__truediv__", (a, b, base)) if number != 0:
+                    return a / number, b / number, base
+                case ("__add__" | "__radd__", (a, b, base)):
+                    return a, b + number, base
+                case ("__sub__", (a, b, base)):
+                    return a, b - number, base
+                case ("__rsub__", (a, b, base)):
+                    return -a, number - b, base
+        case _Node(op_name="__add__" | "__sub__" as op_name, operands=(left, right)):
+            match _affine(left, depth + 1), _affine(right, depth + 1):
+                case (a1, b1, base), (a2, b2, other_base) if base is other_base:
+                    sign = 1 if op_name == "__add__" else -1
+                    return a1 + sign * a2, b1 + sign * b2, base
+    return None
+
+
+def _tidy(number: float) -> float | int:
+    """Return `number` as an int when it is a whole number, so integer rules still apply."""
+    return int(number) if float(number).is_integer() else number
+
+
+def _fold_linear(op_name: str, left: Any, right: Any) -> Any:
+    """Return `left op right` as `a * X + b` when both sides are affine in one named variable `X`.
+
+    This keeps closed forms for sums such as `X + X + X` (`3 * X`), `2 * X + X`
+    and `(X + 1) + X` (`2 * X + 1`), which would otherwise be computed from a
+    shared sample. Returns None when the operands are not both affine in the same
+    named variable, or when the variable cancels out (`X - X`).
+    """
+    if op_name not in ("__add__", "__sub__"):
+        return None
+    match _affine(_ref(left)), _affine(_ref(right)):
+        case (a1, b1, base), (a2, b2, other_base) if base is other_base:
+            sign = 1 if op_name == "__add__" else -1
+            a, b = a1 + sign * a2, b1 + sign * b2
+        case _:
+            return None
+    if a == 0:
+        return None
+    return base * _tidy(a) + _tidy(b)
+
+
 def _evaluate_jointly(op_name: str, operands: tuple[Any, ...]) -> Any:
     """Compute `op_name` on `operands` from one shared draw of every base variable.
 
@@ -632,6 +704,9 @@ def _tracked(op_name: str, method: Callable[..., Any]) -> Callable[..., Any]:
             else:
                 result = method(self, *args)
         elif args and _leaves(self) & _leaves(args[0]):
+            folded = _fold_linear(op_name, self, args[0])
+            if folded is not None:
+                return folded
             result = _evaluate_jointly(op_name, operands)
         else:
             result = method(self, *args)
