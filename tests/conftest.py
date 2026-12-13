@@ -18,7 +18,6 @@ from distribution_algebra import (
     Exponential,
     Gamma,
     Geometric,
-    HalfNormal,
     Lognormal,
     NegativeBinomial,
     Normal,
@@ -154,7 +153,6 @@ def named_distributions(draw: st.DrawFn) -> tuple[UnivariateDistribution[Any], A
                 "Gamma",
                 "Exponential",
                 "ChiSquared",
-                "HalfNormal",
                 "Uniform",
                 "Cauchy",
                 "Binomial",
@@ -197,9 +195,6 @@ def named_distributions(draw: st.DrawFn) -> tuple[UnivariateDistribution[Any], A
         case "ChiSquared":
             df = draw(shapes)
             return ChiSquared(df=df), scipy.stats.chi2(df)
-        case "HalfNormal":
-            scale = draw(scales)
-            return HalfNormal(scale=scale), scipy.stats.halfnorm(scale=scale)
         case "Uniform":
             low, width = draw(locations), draw(widths)
             return Uniform(low=low, high=low + width), scipy.stats.uniform(low, width)
@@ -252,7 +247,6 @@ EVERY_NAMED: list[tuple[UnivariateDistribution[Any], Any]] = [
     (Gamma(shape=2.0, scale=1.5), scipy.stats.gamma(2.0, scale=1.5)),
     (ChiSquared(df=3), scipy.stats.chi2(3)),
     (Exponential(rate=0.5), scipy.stats.expon(scale=2.0)),
-    (HalfNormal(scale=1.5), scipy.stats.halfnorm(scale=1.5)),
     (Uniform(low=-1.0, high=3.0), scipy.stats.uniform(loc=-1.0, scale=4.0)),
     (Cauchy(loc=1.0, scale=2.0), scipy.stats.cauchy(loc=1.0, scale=2.0)),
     (Binomial(n=20, p=0.3), scipy.stats.binom(20, 0.3)),

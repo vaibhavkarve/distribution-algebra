@@ -1,4 +1,4 @@
-"""Absolute values of random variables, and the half-normal distribution."""
+"""Absolute values of random variables."""
 
 from collections.abc import Iterator
 from math import isclose, pi, sqrt
@@ -11,11 +11,10 @@ from hypothesis import strategies as st
 from hypothesis.extra.numpy import arrays
 
 from distribution_algebra import (
-    ChiSquared,
     Gamma,
-    HalfNormal,
     Normal,
     P,
+    Truncated,
     Uniform,
     VectorizedDistribution,
     truncate,
@@ -59,9 +58,17 @@ def test_abs_has_the_law_of_the_absolute_value(named: tuple[Any, Any]) -> None:
     assert isclose(P(result <= t), expected, abs_tol=6 * 0.5 / sqrt(SAMPLE_SIZE))
 
 
-@given(var=variances)
-def test_abs_of_centred_normal_is_half_normal(var: float) -> None:
-    assert abs(Normal(mean=0.0, var=var)) == HalfNormal(scale=sqrt(var))
+@given(var=variances, x=st.floats(min_value=0.0, max_value=1e3))
+def test_abs_of_centred_normal_is_its_upper_half(var: float, x: float) -> None:
+    result = abs(Normal(mean=0.0, var=var))
+    assert isinstance(result, Truncated)
+    assert result == truncate(Normal(mean=0.0, var=var), low=0.0)
+    # The folded density doubles the Normal's on [0, inf): P(|Z| <= x) = 2 P(0 <= Z <= x).
+    normal = Normal(mean=0.0, var=var)
+    assert isclose(
+        float(result.cdf(x)), 2 * float(normal.cdf(x)) - 1, rel_tol=1e-6, abs_tol=1e-9
+    )
+    assert isclose(result.mean, sqrt(var) * sqrt(2 / pi), rel_tol=1e-9)
 
 
 def test_abs_of_off_centre_normal_is_sampled() -> None:
@@ -123,54 +130,3 @@ def test_abs_minus_itself_has_the_right_mean() -> None:
     # |Z| - Z is 2 max(-Z, 0), whose mean is sqrt(2 / pi).
     z = Normal(mean=0.0, var=1.0)
     assert isclose((abs(z) - z).mean, sqrt(2 / pi), abs_tol=0.03)
-
-
-# --- HalfNormal -----------------------------------------------------------------------
-
-
-@given(scale=scales)
-def test_half_normal_summary_statistics(scale: float) -> None:
-    x = HalfNormal(scale=scale)
-    assert isclose(x.mean, scale * sqrt(2 / pi), rel_tol=1e-12)
-    assert isclose(x.var, scale**2 * (1 - 2 / pi), rel_tol=1e-12)
-    assert isclose(x.median, float(x.quantile(0.5)), rel_tol=1e-9)
-    assert x.mode == 0
-    assert x.is_continuous
-
-
-@given(scale=scales, c=scales)
-def test_half_normal_positive_scaling(scale: float, c: float) -> None:
-    x = HalfNormal(scale=scale)
-    assert x * c == HalfNormal(scale=scale * c)
-    assert c * x == HalfNormal(scale=scale * c)
-    assert x / c == HalfNormal(scale=scale / c)
-
-
-@given(scale=scales)
-def test_half_normal_squared_is_that_of_the_normal(scale: float) -> None:
-    # |Z|^2 = Z^2 for the centred Normal Z it folds.
-    assert HalfNormal(scale=scale) ** 2 == Normal(mean=0.0, var=scale**2) ** 2
-
-
-def test_standard_half_normal_squared_is_chi_squared_one() -> None:
-    assert HalfNormal(scale=1.0) ** 2 == ChiSquared(df=1.0)
-
-
-def test_half_normal_times_zero_is_point_mass() -> None:
-    zero = HalfNormal(scale=2.0) * 0
-    assert isinstance(zero, VectorizedDistribution)
-    assert not zero.sample.any()
-
-
-@pytest.mark.parametrize(
-    "result",
-    [
-        pytest.param(lambda: HalfNormal(scale=1.0) * -2.0, id="negative-constant"),
-        pytest.param(lambda: HalfNormal(scale=1.0) / -2.0, id="negative-divisor"),
-        pytest.param(lambda: -HalfNormal(scale=1.0), id="negation"),
-        pytest.param(lambda: HalfNormal(scale=1.0) ** 3, id="cube"),
-        pytest.param(lambda: HalfNormal(scale=1.0) + HalfNormal(scale=1.0), id="sum"),
-    ],
-)
-def test_other_half_normal_operations_fall_back_to_sampling(result: Any) -> None:
-    assert isinstance(result(), VectorizedDistribution)

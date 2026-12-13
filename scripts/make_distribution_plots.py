@@ -27,7 +27,6 @@ from distribution_algebra import (
     Exponential,
     Gamma,
     Geometric,
-    HalfNormal,
     Lognormal,
     NegativeBinomial,
     Normal,
@@ -224,16 +223,6 @@ PLOTS: dict[str, Callable[[], None]] = {
         xlim=(0, 16),
         # ChiSquared(1) goes to infinity at 0, so cap the y-axis.
         ymax=0.6,
-    ),
-    "halfnormal": lambda: draw(
-        "halfnormal",
-        NORMAL,
-        [
-            (r"$\mathrm{HalfNormal}(0.5)$", HalfNormal(scale=0.5)),
-            (r"$\mathrm{HalfNormal}(1)$", HalfNormal(scale=1)),
-            (r"$\mathrm{HalfNormal}(2)$", HalfNormal(scale=2)),
-        ],
-        xlim=(0, 6),
     ),
     "beta": lambda: draw(
         "beta",

@@ -738,17 +738,19 @@ CONSTANT = [
     ("fn", r"$0\cdot X$", (NORMAL, normal(), r"$X$"), (INK, point, r"$0$")),
 ]
 # |N(0, 1)| folds the bell onto x >= 0, doubling its height there. Both keys share
-# the half-normal's peak as their scale, so the fold visibly doubles the curve.
-HREF = stats.halfnorm.pdf(0)
+# the folded peak as their scale, so the fold visibly doubles the curve.
+HREF = 2 * stats.norm.pdf(0)
 
 
-def halfnorm(ax, a, b, y, h, c):
-    """A half-normal density, drawn on the same [-4, 4] window and scale as `normal(ref=HREF)`."""
-    curve(ax, a, b, y, h, c, stats.halfnorm.pdf, -4, 4, ref=HREF)
+def folded_normal(ax, a, b, y, h, c):
+    """A standard Normal truncated to x >= 0, on the same window and scale as `normal(ref=HREF)`."""
+    curve(
+        ax, a, b, y, h, c, lambda t: np.where(t >= 0, 2 * stats.norm.pdf(t), 0.0), -4, 4, ref=HREF
+    )
 
 
 # Functions of one variable: exp and log undo each other, and |X| folds a
-# centred Normal onto the half-normal.
+# centred Normal onto its truncation to x >= 0.
 FUNCTIONS = [
     (
         "fn",
@@ -768,7 +770,7 @@ FUNCTIONS = [
         "fn",
         r"$|X|$",
         (NORMAL, normal(ref=HREF), r"$\mathcal{N}(0,\sigma^2)$"),
-        (NORMAL, halfnorm, r"$\mathrm{HalfN}$"),
+        (NORMAL, folded_normal, r"$\mathrm{Trunc}\,\mathcal{N}$"),
         FN_FUNCTION,
     ),
 ]

@@ -744,7 +744,7 @@ where they started, yet their typical distance from the start grows like
 $\sqrt{n}$, not $n$. After $n$ steps with $U$ of them up, the position is
 $2U - n$ and the distance is its absolute value, which is sampled. For large
 $n$ the position is close to a Normal with variance $n$, and the absolute value
-of a centred Normal is an exact `HalfNormal`, with mean $\sqrt{2n/\pi}$.
+of a centred Normal is an exact truncated Normal, with mean $\sqrt{2n/\pi}$.
 
 ```python
 from distribution_algebra import Binomial, Normal, seed
@@ -762,7 +762,7 @@ drift = position.mean           # About 0: no direction is favored ...
 distance = abs(position).mean   # ... but the walker ends about 7.96 steps away.
 
 # For large n the position is close to Normal(0, n), and |Normal(0, n)| is an
-# exact HalfNormal, whose mean sqrt(2n / pi) is 7.98: growth like sqrt(n).
+# exact truncated Normal, whose mean sqrt(2n / pi) is 7.98: growth like sqrt(n).
 limit = abs(Normal(mean=0, var=n)).mean  # 7.98, exact.
 ```
 

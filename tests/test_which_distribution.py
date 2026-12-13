@@ -103,10 +103,6 @@ EXPECTED: dict[str, dict[str, tuple[float, float]]] = {
         "average": (_TRIP.mean(), EXACT),
         "on_time": (_TRIP.ppf(0.9), EXACT),
     },
-    "HalfNormal": {
-        "typical": (stats.halfnorm(scale=0.2).mean(), EXACT),
-        "worst_in_100": (stats.halfnorm(scale=0.2).ppf(0.99), EXACT),
-    },
     "Beta4": {
         # Means add, even when the sum itself is sampled.
         "average": (3 + 7 * 2 / 6 + 5 + 10 * 2 / 5, SAMPLED),

@@ -14,7 +14,8 @@ Exact rules, for independent operands and numbers $a \ne 0$, $b$:
 * $a \cdot \mathcal{N}(\mu, \sigma^2) + b = \mathcal{N}(a\mu + b,\ a^2\sigma^2)$, and
   likewise for division by $a$ and subtraction of $b$.
 * $\mathcal{N}(0, \sigma^2)^2 = \sigma^2 \chi^2(1)$.
-* $|\mathcal{N}(0, \sigma^2)| = \mathrm{HalfNormal}(\sigma)$.
+* $|\mathcal{N}(0, \sigma^2)|$ is $\mathcal{N}(0, \sigma^2)$ truncated to $[0, \infty)$,
+  exactly (see `distribution_algebra.truncate`).
 * $\mathcal{N}(0, \sigma_1^2) / \mathcal{N}(0, \sigma_2^2) = \mathrm{Cauchy}(0, \sigma_1 / \sigma_2)$.
 * $c^{\mathcal{N}(\mu, \sigma^2)}$ is Lognormal for a positive base $c \ne 1$, and
   so is $\exp\bigl(\mathcal{N}(\mu, \sigma^2)\bigr)$ (see `distribution_algebra.exp`).
@@ -37,7 +38,6 @@ from distribution_algebra.chisquared import ChiSquared
 from distribution_algebra.config import RngLike, resolve_rng
 from distribution_algebra.distribution import UnivariateDistribution, point_mass
 from distribution_algebra.gamma import Gamma
-from distribution_algebra.halfnormal import HalfNormal
 from distribution_algebra.lognormal import Lognormal
 
 
@@ -221,12 +221,15 @@ class Normal(UnivariateDistribution[np.float64]):
     def __abs__(self) -> Any:
         r"""Return `abs(self)`.
 
-        A centred Normal folds onto the half-normal with the same scale,
-        $|\mathcal{N}(0, \sigma^2)| = \mathrm{HalfNormal}(\sigma)$. A Normal with a
-        nonzero mean falls back to sampling.
+        A centred Normal folds onto its upper half, so
+        $|\mathcal{N}(0, \sigma^2)|$ is $\mathcal{N}(0, \sigma^2)$ truncated to
+        $[0, \infty)$, an exact `Truncated`. A Normal with a nonzero mean falls back
+        to sampling.
         """
         if self.mean == 0:
-            return HalfNormal(scale=sqrt(self.var))
+            from distribution_algebra.truncation import truncate
+
+            return truncate(self, low=0.0)
         return super().__abs__()
 
     @property

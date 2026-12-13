@@ -19,7 +19,6 @@ from distribution_algebra.config import Config, config_context
 from distribution_algebra.distribution import VectorizedDistribution
 from distribution_algebra.exponential import Exponential
 from distribution_algebra.gamma import Gamma
-from distribution_algebra.halfnormal import HalfNormal
 from distribution_algebra.lognormal import Lognormal
 from distribution_algebra.normal import Normal
 from distribution_algebra.poisson import Poisson
@@ -46,7 +45,6 @@ def close_figures() -> Iterator[None]:
         Gamma(shape=2.0, scale=1.5),
         Exponential(rate=0.5),
         ChiSquared(df=3.0),
-        HalfNormal(scale=1.5),
         Uniform(low=-1.0, high=3.0),
         Cauchy(loc=1.0, scale=2.0),
         Poisson(lam=4.0),

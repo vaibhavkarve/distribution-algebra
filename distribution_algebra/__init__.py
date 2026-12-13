@@ -18,7 +18,7 @@ Comparisons give events, and `P` gives their probability:
 `exp`, `log`, `sin` and `cos` apply a function to a random variable:
 `exp(Normal(mean=0, var=1))` is a Lognormal. `minimum` and `maximum` give the
 smaller or larger of random variables: the minimum of Exponentials is Exponential.
-`abs` works too: `abs(Normal(mean=0, var=1))` is a `HalfNormal`.
+`abs` works too: `abs(Normal(mean=0, var=1))` is that Normal truncated to `[0, inf)`.
 
 Call `seed` to make sampled results reproducible, and `config_context` to change
 settings such as the sample size for one block of code.
@@ -38,7 +38,6 @@ from distribution_algebra.exponential import Exponential
 from distribution_algebra.functions import cos, exp, log, maximum, minimum, sin
 from distribution_algebra.gamma import Gamma
 from distribution_algebra.geometric import Geometric
-from distribution_algebra.halfnormal import HalfNormal
 from distribution_algebra.lognormal import Lognormal
 from distribution_algebra.negative_binomial import NegativeBinomial
 from distribution_algebra.normal import Normal
@@ -60,7 +59,6 @@ __all__ = [
     "Gamma",
     "Exponential",
     "ChiSquared",
-    "HalfNormal",
     "Uniform",
     "Cauchy",
     "Truncated",

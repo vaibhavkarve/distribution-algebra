@@ -17,7 +17,6 @@ it.
 | A positive amount with a long right tail, built up by multiplying factors | [Lognormal](#lognormal) | $x > 0$ |
 | The waiting time until the next random event | [Exponential](#exponential) | $x \ge 0$ |
 | A total of several waiting times, or a skewed positive amount | [Gamma](#gamma) | $x > 0$ |
-| The size of an error that is Normal around 0, ignoring its direction | [HalfNormal](#halfnormal) | $x \ge 0$ |
 | A sum of squared standard Normal errors, such as a squared distance | [ChiSquared](#chisquared) | $x \ge 0$ |
 | A probability, rate or fraction | [Beta](#beta) | $0 \le x \le 1$ |
 | A quantity known only to lie in a range, with no value in it more likely than another | [Uniform](#uniform) | $a \le x \le b$ |
@@ -438,47 +437,6 @@ squared_distance = x_offset**2 + y_offset**2 + z_offset**2
 
 average = squared_distance.mean           # 3: one for each axis.
 cutoff = squared_distance.quantile(0.99)  # About 11.3: flags 1 part in 100.
-```
-
-## HalfNormal
-
-![HalfNormal(0.5), HalfNormal(1) and HalfNormal(2)](assets/distributions/halfnormal.png)
-
-`HalfNormal(scale)`: the absolute value $|Z|$ of a Normal $Z$ with mean $0$ and
-standard deviation $\sigma$, the `scale`. Its mean is $\sigma \sqrt{2 / \pi}$,
-about $0.80\sigma$, and its variance $\sigma^2 (1 - 2 / \pi)$.
-
-**Typical quantities.** How far off a measurement or a cut is when the error is
-Normal around 0 and only its size matters: a sensor's absolute error, a part's
-deviation from its nominal size, the distance a random-walk path ends from its
-start after many small steps, or the gap between a forecast and the outcome.
-
-**Keep in mind.**
-
-* Non-negative values only, and the density is highest at $0$: small errors
-  are the most likely.
-* `scale` is the standard deviation $\sigma$ of the Normal being folded, not
-  the half-normal's own standard deviation, which is about $0.60\sigma$. Note
-  that `Normal` takes a variance, so `abs(Normal(mean=0, var=4))` is
-  `HalfNormal(scale=2)`.
-* Only a Normal centred on $0$ folds to a half-normal. The absolute value of a
-  Normal with a nonzero mean is a folded Normal, which is sampled.
-* Exact rules: $|\mathcal{N}(0, \sigma^2)| = \mathrm{HalfNormal}(\sigma)$;
-  multiplying or dividing by a positive number scales $\sigma$; and its square
-  is that of the Normal, $\sigma^2 \chi^2(1) = \mathrm{Gamma}(1/2, 2\sigma^2)$.
-
-```python
-from distribution_algebra import Normal
-
-# A cutting machine aims for 250 mm, and its error is Normal around 0 with a
-# standard deviation of 0.2 mm, so a variance of 0.04.
-error = Normal(mean=0, var=0.04)
-
-# How far off a cut is, in either direction: exactly HalfNormal(scale=0.2).
-miss = abs(error)
-
-typical = miss.mean                  # About 0.16 mm: 0.2 * sqrt(2 / pi).
-worst_in_100 = miss.quantile(0.99)  # About 0.52 mm: 1 cut in 100 is further off.
 ```
 
 ## Beta
