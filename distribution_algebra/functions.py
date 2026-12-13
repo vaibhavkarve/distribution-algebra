@@ -21,6 +21,10 @@ Exact rules:
 * The minimum of independent Exponentials is Exponential, with the rates added:
   $\min\bigl(\mathrm{Exp}(\lambda_1), \mathrm{Exp}(\lambda_2)\bigr) = \mathrm{Exp}(\lambda_1 + \lambda_2)$.
   The first of several independent waits ends at the combined rate.
+* The minimum of independent Geometrics, `NegativeBinomial(1, p)`, is Geometric:
+  $\min\bigl(\mathrm{Geom}(p_1), \mathrm{Geom}(p_2)\bigr) = \mathrm{Geom}\bigl(1 - (1 - p_1)(1 - p_2)\bigr)$.
+  Running both trials each round, the first success of either comes when
+  either succeeds.
 * The minimum and maximum of independent Bernoullis, `Binomial(1, p)`, are
   Bernoullis: $\mathrm{Bernoulli}(p_1 p_2)$ (both happen) and
   $\mathrm{Bernoulli}\bigl(1 - (1 - p_1)(1 - p_2)\bigr)$ (either happens).
@@ -47,6 +51,7 @@ from distribution_algebra.beta4 import Beta4
 from distribution_algebra.binomial import Binomial
 from distribution_algebra.distribution import UnivariateDistribution, VectorizedDistribution
 from distribution_algebra.gamma import Gamma
+from distribution_algebra.negative_binomial import NegativeBinomial
 from distribution_algebra.uniform import Uniform
 
 Variable = UnivariateDistribution[Any] | VectorizedDistribution[Any]
@@ -210,6 +215,9 @@ def _exact_extremum(kind: Extremum, x: UnivariateDistribution[Any], y: Any) -> A
         case "minimum", Gamma(shape=1), Gamma(shape=1):
             # Exponentials: the rates 1 / scale add up.
             return Gamma(shape=1.0, scale=1 / (1 / x.scale + 1 / y.scale))
+        case "minimum", NegativeBinomial(r=1), NegativeBinomial(r=1):
+            # Geometrics: a round fails only when both trials fail.
+            return NegativeBinomial(r=1.0, p=1 - (1 - x.p) * (1 - y.p))
         case _, Binomial(n=1), Binomial(n=1):
             p = x.p * y.p if kind == "minimum" else 1 - (1 - x.p) * (1 - y.p)
             return Binomial(n=1, p=p)

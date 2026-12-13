@@ -16,7 +16,9 @@ from distribution_algebra import (
     ChiSquared,
     Exponential,
     Gamma,
+    Geometric,
     Lognormal,
+    NegativeBinomial,
     Normal,
     Poisson,
     Uniform,
@@ -126,6 +128,16 @@ inner_probabilities = st.one_of(
     tail_probabilities.filter(lambda q: q < 1.0),
 )
 
+# Success probabilities of Negative Binomial and Geometric. Below 1e-3 the counts
+# spread over so many values (about 35 / p before the tail is negligible) that an
+# exact truncated mean, summed over a table of at most a million values, falls back
+# to sampling. Poisson rates stop at 1e3 for the same reason.
+success_probabilities = st.one_of(
+    st.just(1.0),
+    st.floats(min_value=1e-3, max_value=1.0, exclude_max=True),
+    st.floats(min_value=-3.0, max_value=0.0).map(lambda e: 10.0**e),
+)
+
 
 @st.composite
 def named_distributions(draw: st.DrawFn) -> tuple[UnivariateDistribution[Any], Any]:
@@ -142,6 +154,8 @@ def named_distributions(draw: st.DrawFn) -> tuple[UnivariateDistribution[Any], A
                 "ChiSquared",
                 "Uniform",
                 "Binomial",
+                "NegativeBinomial",
+                "Geometric",
                 "Poisson",
             ]
         )
@@ -188,6 +202,12 @@ def named_distributions(draw: st.DrawFn) -> tuple[UnivariateDistribution[Any], A
             p = draw(st.one_of(st.just(0.0), st.floats(min_value=1e-9, max_value=1.0)))
             n = draw(st.integers(min_value=0, max_value=10_000))
             return Binomial(n=n, p=p), scipy.stats.binom(n, p)
+        case "NegativeBinomial":
+            r, p = draw(shapes), draw(success_probabilities)
+            return NegativeBinomial(r=r, p=p), scipy.stats.nbinom(r, p)
+        case "Geometric":
+            p = draw(success_probabilities)
+            return Geometric(p=p), scipy.stats.nbinom(1, p)
         case _:
             lam = draw(st.floats(min_value=0.01, max_value=1e3))
             return Poisson(lam=lam), scipy.stats.poisson(lam)
@@ -224,6 +244,8 @@ EVERY_NAMED: list[tuple[UnivariateDistribution[Any], Any]] = [
     (Exponential(rate=0.5), scipy.stats.expon(scale=2.0)),
     (Uniform(low=-1.0, high=3.0), scipy.stats.uniform(loc=-1.0, scale=4.0)),
     (Binomial(n=20, p=0.3), scipy.stats.binom(20, 0.3)),
+    (NegativeBinomial(r=3.5, p=0.4), scipy.stats.nbinom(3.5, 0.4)),
+    (Geometric(p=0.25), scipy.stats.nbinom(1, 0.25)),
     (Poisson(lam=4.5), scipy.stats.poisson(4.5)),
 ]
 

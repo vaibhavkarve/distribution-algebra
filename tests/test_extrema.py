@@ -16,6 +16,8 @@ from distribution_algebra import (
     Binomial,
     Exponential,
     Gamma,
+    Geometric,
+    NegativeBinomial,
     Normal,
     P,
     Uniform,
@@ -39,6 +41,7 @@ SAMPLED = 6 * 0.5 / SAMPLE_SIZE**0.5
 # Sampling properties draw a fresh sample per example, so they run fewer examples.
 sampled = settings(max_examples=max(10, settings().max_examples * 3 // 10))
 unit_probabilities = st.floats(min_value=0.0, max_value=1.0)
+success_probabilities = st.floats(min_value=1e-6, max_value=1.0)
 
 
 @pytest.fixture(autouse=True)
@@ -70,6 +73,17 @@ def test_minimum_of_exponentials_adds_the_rates(rate1: float, rate2: float) -> N
     assert isclose(1 / result.scale, rate1 + rate2, rel_tol=1e-12)
     t = float(result.median)
     assert isclose(float(result.cdf(t)), min_cdf(x, y, t), rel_tol=1e-9)
+
+
+@given(success_probabilities, success_probabilities)
+@example(p1=0.3, p2=0.6)
+def test_minimum_of_geometrics_is_geometric(p1: float, p2: float) -> None:
+    # A round fails only when both trials fail, with probability (1 - p1)(1 - p2).
+    x, y = Geometric(p=p1), Geometric(p=p2)
+    first = minimum(x, y)
+    assert first == Geometric(p=1 - (1 - p1) * (1 - p2))
+    for t in (0, 1, 5):
+        assert isclose(float(first.cdf(t)), min_cdf(x, y, t), rel_tol=1e-9)
 
 
 @given(unit_probabilities, unit_probabilities)
@@ -170,6 +184,8 @@ def test_power_law_examples(function: Any, x: Any, y: Any, expected: Any) -> Non
     ("function", "x", "y"),
     [
         (maximum, Exponential(rate=1.0), Exponential(rate=2.0)),
+        (maximum, Geometric(p=0.3), Geometric(p=0.6)),
+        (minimum, Geometric(p=0.3), NegativeBinomial(r=2.0, p=0.3)),
         (minimum, Gamma(shape=2.0, scale=1.0), Exponential(rate=1.0)),
         (minimum, Exponential(rate=1.0), Gamma(shape=2.0, scale=1.0)),
         (minimum, Binomial(n=2, p=0.5), Binomial(n=1, p=0.5)),
