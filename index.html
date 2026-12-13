@@ -1308,23 +1308,28 @@ Neither matplotlib nor Altair is installed with the base package.</p>
 <p>Both draw continuous distributions as a density histogram of their sample with
 the pdf on top, and discrete distributions as bars with the pmf on top.</p>
 <h2 id="independence">Independence</h2>
-<p>Every operation treats its two operands as independent random variables.
-<code>Normal(mean=1.0, var=9.0) + Normal(mean=1.0, var=9.0)</code> is the sum of two
-independent draws, so its variance is 18.</p>
-<p>The exception is an operation whose operands are the same Python object. Then
-both sides are one random variable:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Normal</span>
+<p>Each distribution object is one random variable, and different objects are
+independent. <code>Normal(mean=1.0, var=9.0) + Normal(mean=1.0, var=9.0)</code> is the sum
+of two independent draws, so its variance is 18.</p>
+<p>A variable used more than once in an expression is the same random variable
+every time, even through intermediate results:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Binomial</span><span class="p">,</span> <span class="n">Normal</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">x</span><span class="p">:</span> <span class="n">Normal</span> <span class="o">=</span> <span class="n">Normal</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">var</span><span class="o">=</span><span class="mf">9.0</span><span class="p">)</span>
 <a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
 <a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="k">assert</span> <span class="n">x</span> <span class="o">+</span> <span class="n">x</span> <span class="o">==</span> <span class="n">Normal</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="mf">2.0</span><span class="p">,</span> <span class="n">var</span><span class="o">=</span><span class="mf">36.0</span><span class="p">)</span>  <span class="c1"># Same as 2 * x, not two independent draws.</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="n">x</span> <span class="o">-</span> <span class="n">x</span>  <span class="c1"># Always 0.</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="n">x</span> <span class="o">*</span> <span class="n">x</span>  <span class="c1"># Same as x ** 2.</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="n">x</span> <span class="o">/</span> <span class="n">x</span>  <span class="c1"># Always 1.</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="n">x</span> <span class="o">-</span> <span class="n">x</span>        <span class="c1"># Always 0.</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="n">x</span> <span class="o">*</span> <span class="n">x</span>        <span class="c1"># Same as x ** 2.</span>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="n">x</span> <span class="o">/</span> <span class="n">x</span>        <span class="c1"># Always 1.</span>
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">x</span><span class="p">)</span> <span class="o">-</span> <span class="n">x</span>  <span class="c1"># Same as x: variance 9, not 45.</span>
+<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>
+<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="c1"># Wealth after 20 rounds that each gain 50% or lose 40%. Wins and losses</span>
+<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="c1"># come from the same `wins`, so they always add up to 20.</span>
+<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="n">wins</span> <span class="o">=</span> <span class="n">Binomial</span><span class="p">(</span><span class="n">n</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">p</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
+<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="n">wealth</span> <span class="o">=</span> <span class="mf">1.5</span><span class="o">**</span><span class="n">wins</span> <span class="o">*</span> <span class="mf">0.6</span> <span class="o">**</span> <span class="p">(</span><span class="mi">20</span> <span class="o">-</span> <span class="n">wins</span><span class="p">)</span>  <span class="c1"># Mean about 1.05**20.</span>
 </code></pre></div>
-<p>Dependence is not tracked through intermediate results. In <code>(x + 1) + x</code>, the
-left operand <code>x + 1</code> is a new object, so it is treated as independent of <code>x</code>.
-Write such expressions so that each variable appears once, such as <code>2 * x + 1</code>.</p>
+<p>When both sides of an operation share a variable, the result is sampled with
+each shared variable drawn once. Otherwise the exact closed forms still apply.</p>
 <h2 id="reproducible-results-and-summaries">Reproducible results and summaries</h2>
 <p>Operations without a closed form (for example <code>Normal * Poisson</code>) are
 computed from random samples, so by default each run gives slightly

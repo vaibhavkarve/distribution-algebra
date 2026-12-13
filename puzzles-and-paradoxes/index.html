@@ -1648,8 +1648,7 @@ to, not exactly, the standard normal's.</p>
 <p>Take <span class="arithmatex">\(n\)</span> coin-flip steps of size <span class="arithmatex">\(\pm 1/\sqrt{n}\)</span> in one unit of time. As <span class="arithmatex">\(n\)</span> grows, the
 position at time 1 approaches a standard normal, which is where Brownian motion
 sits at time 1. The number of up-steps is a <code>Binomial</code>, so with <span class="arithmatex">\(U\)</span> up-steps the position is
-<span class="arithmatex">\((2U - n)/\sqrt{n}\)</span>. The up-steps variable appears once, so this avoids the
-reused-variable limitation (#95). The arithmetic on it is sampled.</p>
+<span class="arithmatex">\((2U - n)/\sqrt{n}\)</span>. The arithmetic on it is sampled.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Binomial</span><span class="p">,</span> <span class="n">Normal</span><span class="p">,</span> <span class="n">seed</span>
 <a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>
 <a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="n">seed</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
@@ -1662,15 +1661,14 @@ reused-variable limitation (#95). The arithmetic on it is sampled.</p>
 <a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="c1"># Only the number of up-steps matters for where the walker ends up.</span>
 <a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="n">ups</span> <span class="o">=</span> <span class="n">Binomial</span><span class="p">(</span><span class="n">n</span><span class="o">=</span><span class="n">n</span><span class="p">,</span> <span class="n">p</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
 <a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="c1"># Position = (ups - downs) / sqrt(n) = (2 * ups - n) / sqrt(n). Written with</span>
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a><span class="c1"># `ups` once, so the library doesn&#39;t draw it twice (#95).</span>
-<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a><span class="n">position</span> <span class="o">=</span> <span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">ups</span> <span class="o">-</span> <span class="n">n</span><span class="p">)</span> <span class="o">/</span> <span class="n">n</span><span class="o">**</span><span class="mf">0.5</span>  <span class="c1"># Sampled.</span>
-<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a>
-<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a><span class="c1"># Brownian motion at time 1 is a standard Normal. As n grows, the walk&#39;s</span>
-<a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a><span class="c1"># position matches it, in variance and in shape.</span>
-<a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a><span class="n">var</span> <span class="o">=</span> <span class="n">position</span><span class="o">.</span><span class="n">var</span>                                    <span class="c1"># About 1.</span>
-<a id="__codelineno-6-20" name="__codelineno-6-20" href="#__codelineno-6-20"></a><span class="n">upper</span> <span class="o">=</span> <span class="n">position</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mf">0.975</span><span class="p">)</span>                      <span class="c1"># About 1.96 ...</span>
-<a id="__codelineno-6-21" name="__codelineno-6-21" href="#__codelineno-6-21"></a><span class="n">normal_upper</span> <span class="o">=</span> <span class="n">Normal</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">var</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mf">0.975</span><span class="p">)</span>  <span class="c1"># ... as for Brownian motion.</span>
+<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="c1"># Position = (ups - downs) / sqrt(n) = (2 * ups - n) / sqrt(n).</span>
+<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a><span class="n">position</span> <span class="o">=</span> <span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">ups</span> <span class="o">-</span> <span class="n">n</span><span class="p">)</span> <span class="o">/</span> <span class="n">n</span><span class="o">**</span><span class="mf">0.5</span>  <span class="c1"># Sampled.</span>
+<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a>
+<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a><span class="c1"># Brownian motion at time 1 is a standard Normal. As n grows, the walk&#39;s</span>
+<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a><span class="c1"># position matches it, in variance and in shape.</span>
+<a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a><span class="n">var</span> <span class="o">=</span> <span class="n">position</span><span class="o">.</span><span class="n">var</span>                                    <span class="c1"># About 1.</span>
+<a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a><span class="n">upper</span> <span class="o">=</span> <span class="n">position</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mf">0.975</span><span class="p">)</span>                      <span class="c1"># About 1.96 ...</span>
+<a id="__codelineno-6-20" name="__codelineno-6-20" href="#__codelineno-6-20"></a><span class="n">normal_upper</span> <span class="o">=</span> <span class="n">Normal</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">var</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mf">0.975</span><span class="p">)</span>  <span class="c1"># ... as for Brownian motion.</span>
 </code></pre></div>
 <h2 id="surprising-results">Surprising results</h2>
 <h3 id="fermi-estimate">Fermi estimate</h3>
@@ -1772,11 +1770,10 @@ return's standard deviation is <span class="arithmatex">\(\sigma = 0.45\)</span>
 <span class="arithmatex">\(0.05 - 0.45^2/2 \approx -0.051\)</span>. It shows up as a gap between the mean and the
 median of wealth. The mean grows at the arithmetic rate, carried by a few lucky
 players. The median player wins half the rounds and shrinks at the geometric
-rate. After 20 rounds with <span class="arithmatex">\(K\)</span> wins, wealth is <span class="arithmatex">\(1.5^K \cdot 0.6^{20 - K}\)</span>.
-Written that way, <span class="arithmatex">\(K\)</span> appears twice and the library would draw it twice
-independently (#95), so it is rewritten as <span class="arithmatex">\(0.6^{20} \cdot 2.5^K\)</span>, where <span class="arithmatex">\(K\)</span>
-appears once. The mean is sampled from a long-tailed distribution, so it is only
-close to the exact <span class="arithmatex">\(1.05^{20} \approx 2.65\)</span>.</p>
+rate. After 20 rounds with <span class="arithmatex">\(K\)</span> wins, wealth is <span class="arithmatex">\(1.5^K \cdot 0.6^{20 - K}\)</span>. Both
+factors use the same <span class="arithmatex">\(K\)</span>, so each player's wins and losses add up to 20. The
+mean is sampled from a long-tailed distribution, so it is only close to the
+exact <span class="arithmatex">\(1.05^{20} \approx 2.65\)</span>.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Binomial</span><span class="p">,</span> <span class="n">seed</span>
 <a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>
 <a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="n">seed</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
@@ -1789,38 +1786,35 @@ close to the exact <span class="arithmatex">\(1.05^{20} \approx 2.65\)</span>.</
 <a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a><span class="c1"># the number of wins is a Binomial. This is exact.</span>
 <a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a><span class="n">wins</span> <span class="o">=</span> <span class="n">Binomial</span><span class="p">(</span><span class="n">n</span><span class="o">=</span><span class="n">rounds</span><span class="p">,</span> <span class="n">p</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
 <a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a>
-<a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a><span class="c1"># Wealth after 20 rounds is 1.5**wins * 0.6**(rounds - wins). That writes `wins`</span>
-<a id="__codelineno-10-14" name="__codelineno-10-14" href="#__codelineno-10-14"></a><span class="c1"># twice, which the library would draw independently (#95), so the same</span>
-<a id="__codelineno-10-15" name="__codelineno-10-15" href="#__codelineno-10-15"></a><span class="c1"># quantity is written with `wins` once: 0.6**rounds * (1.5 / 0.6)**wins.</span>
-<a id="__codelineno-10-16" name="__codelineno-10-16" href="#__codelineno-10-16"></a><span class="n">wealth</span> <span class="o">=</span> <span class="mf">0.6</span><span class="o">**</span><span class="n">rounds</span> <span class="o">*</span> <span class="mf">2.5</span><span class="o">**</span><span class="n">wins</span>  <span class="c1"># Sampled: one value of wealth per player.</span>
-<a id="__codelineno-10-17" name="__codelineno-10-17" href="#__codelineno-10-17"></a>
-<a id="__codelineno-10-18" name="__codelineno-10-18" href="#__codelineno-10-18"></a><span class="c1"># Across many players, the average wealth grows by the average return each</span>
-<a id="__codelineno-10-19" name="__codelineno-10-19" href="#__codelineno-10-19"></a><span class="c1"># round, 1.05 (+5%), so after 20 rounds it is 1.05**20.</span>
-<a id="__codelineno-10-20" name="__codelineno-10-20" href="#__codelineno-10-20"></a><span class="n">average</span> <span class="o">=</span> <span class="n">wealth</span><span class="o">.</span><span class="n">mean</span>    <span class="c1"># About 2.65: the average player more than doubles.</span>
-<a id="__codelineno-10-21" name="__codelineno-10-21" href="#__codelineno-10-21"></a>
-<a id="__codelineno-10-22" name="__codelineno-10-22" href="#__codelineno-10-22"></a><span class="c1"># The median player wins exactly 10 of 20 rounds, so their wealth is</span>
-<a id="__codelineno-10-23" name="__codelineno-10-23" href="#__codelineno-10-23"></a><span class="c1"># 1.5**10 * 0.6**10 = (1.5 * 0.6)**10 = 0.9**10.</span>
-<a id="__codelineno-10-24" name="__codelineno-10-24" href="#__codelineno-10-24"></a><span class="n">typical</span> <span class="o">=</span> <span class="n">wealth</span><span class="o">.</span><span class="n">median</span>  <span class="c1"># 0.35: the typical player loses 65%.</span>
-<a id="__codelineno-10-25" name="__codelineno-10-25" href="#__codelineno-10-25"></a>
-<a id="__codelineno-10-26" name="__codelineno-10-26" href="#__codelineno-10-26"></a><span class="c1"># Convert both to an equivalent steady per-round rate, r, where</span>
-<a id="__codelineno-10-27" name="__codelineno-10-27" href="#__codelineno-10-27"></a><span class="c1"># (1 + r)**20 equals the final wealth.</span>
-<a id="__codelineno-10-28" name="__codelineno-10-28" href="#__codelineno-10-28"></a><span class="n">average_rate</span> <span class="o">=</span> <span class="n">average</span> <span class="o">**</span> <span class="p">(</span><span class="mi">1</span> <span class="o">/</span> <span class="n">rounds</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span>  <span class="c1"># About +0.05: the arithmetic mean return.</span>
-<a id="__codelineno-10-29" name="__codelineno-10-29" href="#__codelineno-10-29"></a><span class="n">typical_rate</span> <span class="o">=</span> <span class="n">typical</span> <span class="o">**</span> <span class="p">(</span><span class="mi">1</span> <span class="o">/</span> <span class="n">rounds</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span>  <span class="c1"># -0.051: the geometric mean return.</span>
-<a id="__codelineno-10-30" name="__codelineno-10-30" href="#__codelineno-10-30"></a>
-<a id="__codelineno-10-31" name="__codelineno-10-31" href="#__codelineno-10-31"></a><span class="c1"># The gap between the two rates, about 0.10, is the volatility drag, close to</span>
-<a id="__codelineno-10-32" name="__codelineno-10-32" href="#__codelineno-10-32"></a><span class="c1"># sigma**2 / 2 = 0.45**2 / 2. A positive average return and a shrinking</span>
-<a id="__codelineno-10-33" name="__codelineno-10-33" href="#__codelineno-10-33"></a><span class="c1"># typical fortune are both true at once: a few lucky players with many wins</span>
-<a id="__codelineno-10-34" name="__codelineno-10-34" href="#__codelineno-10-34"></a><span class="c1"># hold most of the money and pull the mean up.</span>
+<a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a><span class="c1"># Each win multiplies wealth by 1.5 and each of the other rounds by 0.6. Both</span>
+<a id="__codelineno-10-14" name="__codelineno-10-14" href="#__codelineno-10-14"></a><span class="c1"># factors use the same `wins`, so a player&#39;s wins and losses add up to 20.</span>
+<a id="__codelineno-10-15" name="__codelineno-10-15" href="#__codelineno-10-15"></a><span class="n">wealth</span> <span class="o">=</span> <span class="mf">1.5</span><span class="o">**</span><span class="n">wins</span> <span class="o">*</span> <span class="mf">0.6</span> <span class="o">**</span> <span class="p">(</span><span class="n">rounds</span> <span class="o">-</span> <span class="n">wins</span><span class="p">)</span>  <span class="c1"># Sampled: one value per player.</span>
+<a id="__codelineno-10-16" name="__codelineno-10-16" href="#__codelineno-10-16"></a>
+<a id="__codelineno-10-17" name="__codelineno-10-17" href="#__codelineno-10-17"></a><span class="c1"># Across many players, the average wealth grows by the average return each</span>
+<a id="__codelineno-10-18" name="__codelineno-10-18" href="#__codelineno-10-18"></a><span class="c1"># round, 1.05 (+5%), so after 20 rounds it is 1.05**20.</span>
+<a id="__codelineno-10-19" name="__codelineno-10-19" href="#__codelineno-10-19"></a><span class="n">average</span> <span class="o">=</span> <span class="n">wealth</span><span class="o">.</span><span class="n">mean</span>    <span class="c1"># About 2.65: the average player more than doubles.</span>
+<a id="__codelineno-10-20" name="__codelineno-10-20" href="#__codelineno-10-20"></a>
+<a id="__codelineno-10-21" name="__codelineno-10-21" href="#__codelineno-10-21"></a><span class="c1"># The median player wins exactly 10 of 20 rounds, so their wealth is</span>
+<a id="__codelineno-10-22" name="__codelineno-10-22" href="#__codelineno-10-22"></a><span class="c1"># 1.5**10 * 0.6**10 = (1.5 * 0.6)**10 = 0.9**10.</span>
+<a id="__codelineno-10-23" name="__codelineno-10-23" href="#__codelineno-10-23"></a><span class="n">typical</span> <span class="o">=</span> <span class="n">wealth</span><span class="o">.</span><span class="n">median</span>  <span class="c1"># 0.35: the typical player loses 65%.</span>
+<a id="__codelineno-10-24" name="__codelineno-10-24" href="#__codelineno-10-24"></a>
+<a id="__codelineno-10-25" name="__codelineno-10-25" href="#__codelineno-10-25"></a><span class="c1"># Convert both to an equivalent steady per-round rate, r, where</span>
+<a id="__codelineno-10-26" name="__codelineno-10-26" href="#__codelineno-10-26"></a><span class="c1"># (1 + r)**20 equals the final wealth.</span>
+<a id="__codelineno-10-27" name="__codelineno-10-27" href="#__codelineno-10-27"></a><span class="n">average_rate</span> <span class="o">=</span> <span class="n">average</span> <span class="o">**</span> <span class="p">(</span><span class="mi">1</span> <span class="o">/</span> <span class="n">rounds</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span>  <span class="c1"># About +0.05: the arithmetic mean return.</span>
+<a id="__codelineno-10-28" name="__codelineno-10-28" href="#__codelineno-10-28"></a><span class="n">typical_rate</span> <span class="o">=</span> <span class="n">typical</span> <span class="o">**</span> <span class="p">(</span><span class="mi">1</span> <span class="o">/</span> <span class="n">rounds</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span>  <span class="c1"># -0.051: the geometric mean return.</span>
+<a id="__codelineno-10-29" name="__codelineno-10-29" href="#__codelineno-10-29"></a>
+<a id="__codelineno-10-30" name="__codelineno-10-30" href="#__codelineno-10-30"></a><span class="c1"># The gap between the two rates, about 0.10, is the volatility drag, close to</span>
+<a id="__codelineno-10-31" name="__codelineno-10-31" href="#__codelineno-10-31"></a><span class="c1"># sigma**2 / 2 = 0.45**2 / 2. A positive average return and a shrinking</span>
+<a id="__codelineno-10-32" name="__codelineno-10-32" href="#__codelineno-10-32"></a><span class="c1"># typical fortune are both true at once: a few lucky players with many wins</span>
+<a id="__codelineno-10-33" name="__codelineno-10-33" href="#__codelineno-10-33"></a><span class="c1"># hold most of the money and pull the mean up.</span>
 </code></pre></div>
 <h3 id="base-rate-fallacy-with-uncertain-prevalence">Base-rate fallacy with uncertain prevalence</h3>
 <p>Reference: <a href="https://en.wikipedia.org/wiki/Base_rate_fallacy">Base rate fallacy, Wikipedia</a></p>
 <p>A test that catches 99% of cases and has a 5% false-positive rate sounds
 reliable, but when the condition is rare most positives are false. Here the
-prevalence itself is uncertain, about 1%, so it is a <code>Beta</code>. The chance that a
-positive is real is usually written with the prevalence in two places, which
-would draw it twice independently (#95). Dividing through gives
-<span class="arithmatex">\(1 / \bigl(1 + c\,(1/p - 1)\bigr)\)</span>, with prevalence <span class="arithmatex">\(p\)</span> and
-<span class="arithmatex">\(c = \text{false-positive rate} / \text{sensitivity}\)</span>, where <span class="arithmatex">\(p\)</span> appears once. The result is sampled.</p>
+prevalence itself is uncertain, about 1%, so it is a <code>Beta</code>. Bayes' rule uses
+the prevalence in three places, and all three are the same uncertain value. The
+result is sampled.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Beta</span><span class="p">,</span> <span class="n">seed</span>
 <a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>
 <a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="n">seed</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
@@ -1832,17 +1826,16 @@ would draw it twice independently (#95). Dividing through gives
 <a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a><span class="c1"># The test catches 99% of real cases, and wrongly flags 5% of healthy people.</span>
 <a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a><span class="n">sensitivity</span><span class="p">,</span> <span class="n">false_positive_rate</span> <span class="o">=</span> <span class="mf">0.99</span><span class="p">,</span> <span class="mf">0.05</span>
 <a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a>
-<a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a><span class="c1"># Bayes&#39; rule: P(real | positive) = sensitivity * p / (sensitivity * p + fpr * (1 - p)).</span>
-<a id="__codelineno-11-13" name="__codelineno-11-13" href="#__codelineno-11-13"></a><span class="c1"># That writes p three times, which the library would draw independently (#95).</span>
-<a id="__codelineno-11-14" name="__codelineno-11-14" href="#__codelineno-11-14"></a><span class="c1"># Dividing top and bottom by sensitivity * p gives the same value with p once:</span>
-<a id="__codelineno-11-15" name="__codelineno-11-15" href="#__codelineno-11-15"></a><span class="c1"># 1 / (1 + c * (1/p - 1)), where c = fpr / sensitivity.</span>
-<a id="__codelineno-11-16" name="__codelineno-11-16" href="#__codelineno-11-16"></a><span class="n">c</span> <span class="o">=</span> <span class="n">false_positive_rate</span> <span class="o">/</span> <span class="n">sensitivity</span>
-<a id="__codelineno-11-17" name="__codelineno-11-17" href="#__codelineno-11-17"></a><span class="n">p_real</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">/</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">c</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">/</span> <span class="n">prevalence</span> <span class="o">-</span> <span class="mi">1</span><span class="p">))</span>  <span class="c1"># Sampled.</span>
-<a id="__codelineno-11-18" name="__codelineno-11-18" href="#__codelineno-11-18"></a>
-<a id="__codelineno-11-19" name="__codelineno-11-19" href="#__codelineno-11-19"></a><span class="c1"># A 99%-sensitive test, yet a positive result is usually a false alarm, and</span>
-<a id="__codelineno-11-20" name="__codelineno-11-20" href="#__codelineno-11-20"></a><span class="c1"># the uncertainty about prevalence makes the answer itself uncertain.</span>
-<a id="__codelineno-11-21" name="__codelineno-11-21" href="#__codelineno-11-21"></a><span class="n">average</span> <span class="o">=</span> <span class="n">p_real</span><span class="o">.</span><span class="n">mean</span>    <span class="c1"># About 0.16.</span>
-<a id="__codelineno-11-22" name="__codelineno-11-22" href="#__codelineno-11-22"></a><span class="n">low</span><span class="p">,</span> <span class="n">high</span> <span class="o">=</span> <span class="n">p_real</span><span class="o">.</span><span class="n">ci</span><span class="p">()</span>  <span class="c1"># About 0.02 to 0.36: a 95% range.</span>
+<a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a><span class="c1"># Bayes&#39; rule: P(real | positive) = true positives / all positives. True</span>
+<a id="__codelineno-11-13" name="__codelineno-11-13" href="#__codelineno-11-13"></a><span class="c1"># positives are the sick who test positive, false positives the healthy who do.</span>
+<a id="__codelineno-11-14" name="__codelineno-11-14" href="#__codelineno-11-14"></a><span class="n">true_positives</span> <span class="o">=</span> <span class="n">sensitivity</span> <span class="o">*</span> <span class="n">prevalence</span>
+<a id="__codelineno-11-15" name="__codelineno-11-15" href="#__codelineno-11-15"></a><span class="n">false_positives</span> <span class="o">=</span> <span class="n">false_positive_rate</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">prevalence</span><span class="p">)</span>
+<a id="__codelineno-11-16" name="__codelineno-11-16" href="#__codelineno-11-16"></a><span class="n">p_real</span> <span class="o">=</span> <span class="n">true_positives</span> <span class="o">/</span> <span class="p">(</span><span class="n">true_positives</span> <span class="o">+</span> <span class="n">false_positives</span><span class="p">)</span>  <span class="c1"># Sampled.</span>
+<a id="__codelineno-11-17" name="__codelineno-11-17" href="#__codelineno-11-17"></a>
+<a id="__codelineno-11-18" name="__codelineno-11-18" href="#__codelineno-11-18"></a><span class="c1"># A 99%-sensitive test, yet a positive result is usually a false alarm, and</span>
+<a id="__codelineno-11-19" name="__codelineno-11-19" href="#__codelineno-11-19"></a><span class="c1"># the uncertainty about prevalence makes the answer itself uncertain.</span>
+<a id="__codelineno-11-20" name="__codelineno-11-20" href="#__codelineno-11-20"></a><span class="n">average</span> <span class="o">=</span> <span class="n">p_real</span><span class="o">.</span><span class="n">mean</span>    <span class="c1"># About 0.16.</span>
+<a id="__codelineno-11-21" name="__codelineno-11-21" href="#__codelineno-11-21"></a><span class="n">low</span><span class="p">,</span> <span class="n">high</span> <span class="o">=</span> <span class="n">p_real</span><span class="o">.</span><span class="n">ci</span><span class="p">()</span>  <span class="c1"># About 0.02 to 0.36: a 95% range.</span>
 </code></pre></div>
 <h3 id="ratio-of-normals-is-heavy-tailed">Ratio of Normals is heavy-tailed</h3>
 <p>Reference: <a href="https://en.wikipedia.org/wiki/Ratio_distribution">Ratio distribution, Wikipedia</a></p>
@@ -1999,7 +1992,7 @@ on average <span class="arithmatex">\(2 / \bigl(2p(1-p)\bigr)\)</span> flips per
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 12, 2026 11:36:36 UTC">December 12, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 13, 2026 01:29:15 UTC">December 13, 2026</span>
   </span>
 
     
