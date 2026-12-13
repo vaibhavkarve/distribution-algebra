@@ -175,6 +175,18 @@ class VectorizedDistribution(Algebra, Generic[T_in]):
         low, high = np.quantile(self.sample, [tail, 1.0 - tail])
         return np.float64(low), np.float64(high)
 
+    def cdf(self, x: Any) -> NDArray[np.float64]:
+        r"""Return the empirical cumulative distribution function $P(X \le x)$ at each point of `x`.
+
+        This is the share of the sample that is at most `x`.
+
+        Params:
+           x: a number or an array of points.
+        """
+        sample = np.sort(self.sample)
+        points = np.asarray(x, dtype=np.float64)
+        return np.searchsorted(sample, points, side="right") / len(sample)
+
     def __add__(self, other: Any) -> Any:
         """Return the left-sum of a VectorDistribution with any other type.
 
@@ -786,9 +798,7 @@ class UnivariateDistribution(Algebra, Generic[T_in]):
         Params:
            x: a number or an array of points.
         """
-        sample = np.sort(self.to_vectorized().sample)
-        points = np.asarray(x, dtype=np.float64)
-        return np.searchsorted(sample, points, side="right") / len(sample)
+        return self.to_vectorized().cdf(x)
 
     def _sf(self, x: Any) -> NDArray[np.float64]:
         r"""Return the survival function $P(X > x)$ at each point of `x`.

@@ -268,3 +268,17 @@ def test_bool_is_not_an_identity() -> None:
     x = Normal(mean=0.0, var=1.0)
     assert (x * True) == x  # Still correct, through the ordinary scaling rule.
     assert _is_identity("__mul__", True) is False
+
+
+def test_vectorized_cdf() -> None:
+    sampled = VectorizedDistribution(sample=np.array([1, 2, 2, 3]), is_continuous=False)
+    assert sampled.cdf(0) == 0.0
+    assert sampled.cdf(2) == 0.75
+    np.testing.assert_allclose(sampled.cdf([1, 2.5, 3]), [0.25, 0.75, 1.0])
+
+
+def test_vectorized_cdf_matches_exact() -> None:
+    # A ratio of Normals falls back to sampling; it is a standard Cauchy.
+    ratio = Normal(mean=0.0, var=1.0) / Normal(mean=0.0, var=1.0)
+    assert isinstance(ratio, VectorizedDistribution)
+    assert abs(float(ratio.cdf(1.0)) - 0.75) < 0.02
