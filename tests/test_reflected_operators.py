@@ -10,7 +10,7 @@ from hypothesis import strategies as st
 
 from distribution_algebra.beta import Beta
 from distribution_algebra.binomial import Binomial
-from distribution_algebra.config import Config
+from distribution_algebra.config import config_context
 from distribution_algebra.distribution import VectorizedDistribution
 from distribution_algebra.lognormal import Lognormal
 from distribution_algebra.normal import Normal
@@ -115,8 +115,8 @@ def test_beta_one_minus_still_closed_form() -> None:
 # Sampling-based checks against known moments (these were wrong before the fix).
 
 
-def test_reflected_ops_match_moments(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(Config, "sample_size", 200_000)
+@config_context(sample_size=200_000)
+def test_reflected_ops_match_moments() -> None:
     x = Normal(mean=1, var=1)
     assert (5 - x).mean == 4  # was -4
 

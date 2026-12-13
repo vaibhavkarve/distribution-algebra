@@ -93,9 +93,7 @@ def test_plot_unsupported_type_raises() -> None:
         plotting.plot(1.0)
 
 
-def test_plot_all_distributions(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(plt, "show", lambda: None)
-    plotting.plot_all_distributions()
-    fig = plt.gcf()
+def test_plot_all_distributions() -> None:
+    fig = plotting.plot_all_distributions()
     assert len(fig.axes) == 6
     assert all(ax.lines for ax in fig.axes)

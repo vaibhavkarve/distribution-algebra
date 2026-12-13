@@ -25,7 +25,7 @@ from distribution_algebra.beta import Beta
 from distribution_algebra.beta4 import Beta4
 from distribution_algebra.binomial import Binomial
 from distribution_algebra.chisquared import ChiSquared
-from distribution_algebra.config import Config
+from distribution_algebra.config import Config, config_context
 from distribution_algebra.distribution import UnivariateDistribution, VectorizedDistribution
 from distribution_algebra.exponential import Exponential
 from distribution_algebra.gamma import Gamma
@@ -45,10 +45,8 @@ KS_ALPHA: float = 1e-4
 
 @pytest.fixture(autouse=True)
 def seeded_rng() -> Iterator[None]:
-    original = Config.rng
-    Config.rng = np.random.default_rng(SEED)
-    yield
-    Config.rng = original
+    with config_context(rng=SEED):
+        yield
 
 
 _LOGNORMAL = Lognormal(mean=2.0, var=1.5)

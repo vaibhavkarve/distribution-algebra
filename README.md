@@ -211,6 +211,16 @@ print(z.quantile(0.9))  # 90th percentile.
 print(z.ci(0.95))       # Central interval holding 95% of the sample.
 ```
 
+To change a setting such as the sample size for one block of code only, use
+`config_context`. Every setting is restored when the block ends:
+
+```python
+from distribution_algebra import Normal, Poisson, config_context
+
+with config_context(sample_size=1_000_000, rng=0):
+    precise = (Normal(mean=0.0, var=1.0) * Poisson(lam=2.0)).var
+```
+
 Named distributions have the same `quantile` and `ci` methods, computed
 exactly instead of from a sample:
 

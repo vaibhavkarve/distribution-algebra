@@ -21,7 +21,7 @@ from distribution_algebra import (
     seed,
 )
 from distribution_algebra.beta4 import Beta4
-from distribution_algebra.config import Config
+from distribution_algebra.config import Config, config_context
 from distribution_algebra.distribution import UnivariateDistribution
 
 DISTS: list[UnivariateDistribution[Any]] = [
@@ -44,10 +44,9 @@ def dist_id(dist: UnivariateDistribution[Any]) -> str:
 
 @pytest.fixture(autouse=True)
 def restore_global_rng() -> Iterator[None]:
-    """Keep these tests from changing the generator or sample size others see."""
-    rng, size = Config.rng, Config.sample_size
-    yield
-    Config.rng, Config.sample_size = rng, size
+    """Keep these tests from changing the generator others see."""
+    with config_context():
+        yield
 
 
 @pytest.mark.parametrize("dist", DISTS, ids=dist_id)

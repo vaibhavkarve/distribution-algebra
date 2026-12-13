@@ -18,7 +18,7 @@ import pytest
 from scipy import stats
 
 import distribution_algebra
-from distribution_algebra.config import Config
+from distribution_algebra.config import config_context
 from distribution_algebra.distribution import UnivariateDistribution
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -136,9 +136,8 @@ def test_section_follows_page_format(heading: str) -> None:
 
 
 @pytest.mark.parametrize("heading", sorted(EXPECTED))
-def test_section_code_gives_known_answer(heading: str, monkeypatch: pytest.MonkeyPatch) -> None:
-    # Run with the default sample size a reader gets, whatever other tests set.
-    monkeypatch.setattr(Config, "sample_size", 100_000)
+@config_context()  # The page's code calls `seed`; keep that from reaching other tests.
+def test_section_code_gives_known_answer(heading: str) -> None:
     (code,) = _code_blocks(SECTIONS[heading])
     namespace: dict[str, Any] = {}
     exec(compile(code, f"{PAGE.name}: {heading}", "exec"), namespace)  # noqa: S102
