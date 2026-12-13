@@ -7,6 +7,8 @@ from typing import Any
 import numpy as np
 import pytest
 import scipy
+from hypothesis import assume, example, given, settings
+from hypothesis import strategies as st
 
 from distribution_algebra import (
     Beta,
@@ -25,8 +27,18 @@ from distribution_algebra import (
     truncate,
 )
 from distribution_algebra.config import Config
+from tests.conftest import (
+    inner_probabilities,
+    named_distributions,
+    rounding,
+    with_every_named_distribution,
+)
 
 SEED = 20261212
+
+# The two properties that integrate a truncated distribution are slow, so they try
+# 30% of the profile's examples: 30 by default, 1,500 with the thorough profile.
+slow_property = settings(max_examples=max(10, settings().max_examples * 3 // 10))
 
 
 @pytest.fixture(autouse=True)
@@ -35,54 +47,76 @@ def large_sample_size(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(Config, "sample_size", 100_000)
     monkeypatch.setattr(Config, "rng", np.random.default_rng(SEED))
 
-NAMED: dict[str, tuple[UnivariateDistribution[Any], Any]] = {
-    "Normal": (Normal(mean=1.0, var=4.0), scipy.stats.norm(loc=1.0, scale=2.0)),
-    "Lognormal": (Lognormal(mean=2.0, var=3.0), None),
-    "Beta": (Beta(alpha=2.0, beta=5.0), scipy.stats.beta(2.0, 5.0)),
-    "Beta4": (
-        Beta4(alpha=2.0, beta=5.0, minimum=-3.0, maximum=7.0),
-        scipy.stats.beta(2.0, 5.0, loc=-3.0, scale=10.0),
-    ),
-    "Gamma": (Gamma(shape=2.0, scale=1.5), scipy.stats.gamma(2.0, scale=1.5)),
-    "ChiSquared": (ChiSquared(df=3), scipy.stats.chi2(3)),
-    "Exponential": (Exponential(rate=0.5), scipy.stats.expon(scale=2.0)),
-    "Uniform": (Uniform(low=-1.0, high=3.0), scipy.stats.uniform(loc=-1.0, scale=4.0)),
-    "Binomial": (Binomial(n=20, p=0.3), scipy.stats.binom(20, 0.3)),
-    "Poisson": (Poisson(lam=4.5), scipy.stats.poisson(4.5)),
-}
-LOGNORMAL = NAMED["Lognormal"][0]
-assert isinstance(LOGNORMAL, Lognormal)
-NAMED["Lognormal"] = (
-    LOGNORMAL,
-    scipy.stats.lognorm(s=sqrt(LOGNORMAL.normal_var), scale=exp(LOGNORMAL.normal_mean)),
-)
+@given(named_distributions(), inner_probabilities)
+@with_every_named_distribution(q=0.3)
+def test_cdf_matches_scipy(named: tuple[Any, Any], q: float) -> None:
+    dist, reference = named
+    x = float(dist.quantile(q))
+    # Up to rounding x, which matters where the density is steep.
+    step = rounding(dist, x) if dist.is_continuous else 0.0
+    cdf = float(dist.cdf(x))
+    assert float(reference.cdf(x - step)) - 1e-12 <= cdf <= float(reference.cdf(x + step)) + 1e-12
 
 
-# ---- cdf of every named distribution ---------------------------------------------
-
-
-@pytest.mark.parametrize("name", sorted(NAMED))
-def test_cdf_matches_scipy(name: str) -> None:
-    dist, reference = NAMED[name]
-    points = np.array([dist.quantile(q) for q in (0.05, 0.3, 0.5, 0.8, 0.99)])
-    np.testing.assert_allclose(dist.cdf(points), reference.cdf(points), rtol=1e-12)
-
-
-@pytest.mark.parametrize("name", sorted(NAMED))
-def test_upper_tail_truncation_matches_scipy(name: str) -> None:
-    # X given X > its 90% quantile, checked against scipy's conditional cdf and quantile.
-    dist, reference = NAMED[name]
-    low = float(dist.quantile(0.9))
+@given(named_distributions(), st.floats(min_value=0.5, max_value=0.999))
+@with_every_named_distribution(p=0.9)
+def test_upper_tail_truncation_matches_scipy(named: tuple[Any, Any], p: float) -> None:
+    # X given X > its p-quantile, checked against scipy's conditional cdf.
+    dist, reference = named
+    low = float(dist.quantile(p))
     if not dist.is_continuous:
         low += 1  # P(X >= q) can exceed 1/2 at a discrete quantile q; start above it.
+    above = reference.sf(low) if dist.is_continuous else reference.sf(low - 1)
+    # Some probability must be left above `low`.
+    assume(above > 0 and low < float(dist.support[1]))
     kept = truncate(dist, low=low)
-    below = reference.cdf(low) if dist.is_continuous else reference.cdf(low - 1)
-    points = np.array([float(kept.quantile(q)) for q in (0.2, 0.5, 0.9)])
-    expected = (reference.cdf(points) - below) / (1 - below)
-    np.testing.assert_allclose(kept.cdf(points), expected, rtol=1e-9)
-    if dist.is_continuous:
-        expected_median = reference.ppf(below + 0.5 * (1 - below))
-        assert isclose(float(kept.quantile(0.5)), expected_median, rel_tol=1e-9)
+    for q in (0.2, 0.5, 0.9):
+        x = float(kept.quantile(q))
+        step = rounding(dist, x) if dist.is_continuous else 0.0
+        smallest = 1 - reference.sf(x - step) / above
+        largest = 1 - reference.sf(x + step) / above
+        assert smallest - 1e-9 <= float(kept.cdf(x)) <= largest + 1e-9
+        if dist.is_continuous:  # And x is the right quantile.
+            assert smallest - 1e-9 <= q <= largest + 1e-9
+
+
+@slow_property
+@given(named_distributions())
+# Densities infinite at an end of the support, which numerical integration over x
+# got wrong (an infinite mean, or a variance off by 0.02%).
+@example(named=(Beta(alpha=2.0, beta=0.1), None))
+@example(named=(Gamma(shape=0.2, scale=1.0), None))
+@with_every_named_distribution()
+def test_truncating_to_the_whole_support_changes_nothing(named: tuple[Any, Any]) -> None:
+    dist, _ = named
+    whole = truncate(dist)
+    assert isclose(whole.mass, 1.0, rel_tol=1e-12)
+    std = sqrt(dist.var)
+    assert abs(whole.mean - dist.mean) <= 1e-5 * std
+    assert isclose(whole.var, dist.var, rel_tol=1e-6)
+
+
+@slow_property
+@given(named_distributions(), inner_probabilities, inner_probabilities)
+# A heavy upper tail, cut off far out, where the inverse cdf rises too steeply to
+# integrate.
+@example(named=(Lognormal(mean=1.0, var=11.0), None), p=0.5, q=0.9999999999999999)
+@with_every_named_distribution(p=0.1, q=0.8)
+def test_truncated_summaries_stay_in_the_interval(
+    named: tuple[Any, Any], p: float, q: float
+) -> None:
+    dist, _ = named
+    low, high = sorted((float(dist.quantile(p)), float(dist.quantile(q))))
+    # Leave out intervals only a few thousand floats wide, where the inverse cdf is a
+    # staircase that numerical integration cannot resolve.
+    assume(high - low > 1e-6 * max(abs(low), abs(high), 1.0))
+    try:
+        t = truncate(dist, low, high)
+    except ValueError:  # A discrete distribution may have no value in [low, high].
+        return
+    assert low <= t.mean <= high
+    assert low <= t.median <= high
+    assert 0 <= t.var <= ((high - low) / 2) ** 2 * (1 + 1e-9)
 
 
 def test_cdf_accepts_a_number_or_an_array() -> None:

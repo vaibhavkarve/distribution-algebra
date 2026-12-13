@@ -367,7 +367,7 @@ wheels = [
 
 [[package]]
 name = "distribution-algebra"
-version = "0.1.50"
+version = "0.1.56"
 source = { editable = "." }
 dependencies = [
     { name = "attrs" },

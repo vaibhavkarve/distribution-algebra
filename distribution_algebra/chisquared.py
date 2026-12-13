@@ -11,13 +11,13 @@ mean $k$ and variance $2k$. For whole-number $k$ it is the sum of the squares of
 $k$ independent standard Normals, $Z_1^2 + \dots + Z_k^2$. It is the Gamma
 distribution with shape $k / 2$ and scale $2$:
 $\chi^2(k) = \mathrm{Gamma}(k / 2, 2)$, and $\chi^2(2)$ is the Exponential with
-rate $1 / 2$.
+rate $1 / 2$, $\mathrm{Gamma}(1, 2)$.
 
 Exact rules, for independent operands:
 
-* $\chi^2(k_1) + \chi^2(k_2) = \chi^2(k_1 + k_2)$. An `Exponential` with rate $1 / 2$
-  counts as $\chi^2(2)$, and adding a $\mathrm{Gamma}(a, 2)$ gives
-  $\mathrm{Gamma}(a + k / 2, 2)$.
+* $\chi^2(k_1) + \chi^2(k_2) = \chi^2(k_1 + k_2)$, and adding a $\mathrm{Gamma}(a, 2)$
+  gives $\mathrm{Gamma}(a + k / 2, 2)$. That covers an `Exponential` with rate $1 / 2$,
+  which is $\mathrm{Gamma}(1, 2)$.
 * $c \cdot \chi^2(k) = \mathrm{Gamma}(k / 2, 2c)$ for $c > 0$, and so
   $\chi^2(k) / c = \mathrm{Gamma}(k / 2, 2 / c)$.
 * $Z^2 = \chi^2(1)$ for a standard Normal $Z$ (see `Normal.__pow__`).
@@ -34,7 +34,6 @@ from numpy.typing import NDArray
 
 from distribution_algebra.config import RngLike, resolve_rng
 from distribution_algebra.distribution import UnivariateDistribution, point_mass
-from distribution_algebra.exponential import Exponential
 from distribution_algebra.gamma import Gamma
 
 
@@ -129,16 +128,13 @@ class ChiSquared(UnivariateDistribution[np.float64]):
         r"""Return `self + other`.
 
         Independent Chi-squared variables add up, $\chi^2(k_1) + \chi^2(k_2) =
-        \chi^2(k_1 + k_2)$. An independent `Exponential` with rate $1 / 2$ is
-        $\chi^2(2)$, so adding it gives $\chi^2(k + 2)$, and adding an independent
-        $\mathrm{Gamma}(a, 2)$ gives $\mathrm{Gamma}(a + k / 2, 2)$. Anything else
-        falls back to sampling.
+        \chi^2(k_1 + k_2)$. Adding an independent $\mathrm{Gamma}(a, 2)$ gives
+        $\mathrm{Gamma}(a + k / 2, 2)$, which covers an `Exponential` with rate $1 / 2$.
+        Anything else falls back to sampling.
         """
         match other:
             case ChiSquared():
                 return ChiSquared(df=self.df + other.df)
-            case Exponential() if other.scale == 2:
-                return ChiSquared(df=self.df + 2)
             case Gamma() if other.scale == 2:
                 return Gamma(shape=other.shape + self.df / 2, scale=2.0)
             case _:
@@ -148,12 +144,10 @@ class ChiSquared(UnivariateDistribution[np.float64]):
         r"""Return `self * other`.
 
         For a number $c > 0$, $c \cdot \chi^2(k) = \mathrm{Gamma}(k / 2, 2c)$, and
-        $1 \cdot \chi^2(k)$ is $\chi^2(k)$ itself. Multiplying by $0$ gives the
+        $1 \cdot \chi^2(k)$ is $\chi^2(k)$ itself (every distribution keeps itself under `* 1`). Multiplying by $0$ gives the
         constant $0$. Anything else falls back to sampling.
         """
         match other:
-            case int() | float() if other == 1:
-                return self
             case int() | float() if other > 0:
                 return Gamma(shape=self.df / 2, scale=2.0 * other)
             case int() | float() if other == 0:
@@ -168,8 +162,6 @@ class ChiSquared(UnivariateDistribution[np.float64]):
         Anything else falls back to sampling.
         """
         match other:
-            case int() | float() if other == 1:
-                return self
             case int() | float() if other > 0:
                 return Gamma(shape=self.df / 2, scale=2.0 / other)
             case _:

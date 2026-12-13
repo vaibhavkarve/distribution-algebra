@@ -1,5 +1,6 @@
 """Edge cases and fallbacks that the other test files do not reach."""
 
+import math
 from math import log
 from typing import Any
 
@@ -11,6 +12,9 @@ from numpy.typing import NDArray
 from distribution_algebra import (
     Beta,
     Binomial,
+    Exponential,
+    Gamma,
+    Lognormal,
     Normal,
     Poisson,
     Uniform,
@@ -18,6 +22,7 @@ from distribution_algebra import (
     VectorizedDistribution,
 )
 from distribution_algebra.config import Config, RngLike, resolve_rng
+from distribution_algebra.distribution import _is_identity
 from distribution_algebra.truncation import truncate
 
 
@@ -231,3 +236,49 @@ def test_sampling_a_very_wide_discrete_distribution_far_in_its_tail() -> None:
     assert sample.dtype == np.int_
     assert (sample >= low).all()
     assert np.median(sample) < low + sd
+
+
+@pytest.mark.parametrize(
+    "expression",
+    [
+        lambda x: x + 0,
+        lambda x: 0 + x,
+        lambda x: x - 0,
+        lambda x: x + 0.0,
+        lambda x: x * 1,
+        lambda x: 1 * x,
+        lambda x: x / 1,
+        lambda x: x**1,
+    ],
+)
+def test_identity_keeps_named_distribution(expression: Any) -> None:
+    x = Exponential(rate=2.0)
+    assert expression(x) is x
+
+
+def test_sum_and_prod_stay_exact() -> None:
+    total = sum(Exponential(rate=2.0) for _ in range(3))
+    assert total == Gamma(shape=3.0, scale=0.5)
+    product = math.prod(Lognormal(mean=1.0, var=1.0) for _ in range(2))
+    assert isinstance(product, Lognormal)
+
+
+def test_bool_is_not_an_identity() -> None:
+    # `True == 1`, but adding or multiplying by a bool is not meant as an identity.
+    x = Normal(mean=0.0, var=1.0)
+    assert (x * True) == x  # Still correct, through the ordinary scaling rule.
+    assert _is_identity("__mul__", True) is False
+
+
+def test_vectorized_cdf() -> None:
+    sampled = VectorizedDistribution(sample=np.array([1, 2, 2, 3]), is_continuous=False)
+    assert sampled.cdf(0) == 0.0
+    assert sampled.cdf(2) == 0.75
+    np.testing.assert_allclose(sampled.cdf([1, 2.5, 3]), [0.25, 0.75, 1.0])
+
+
+def test_vectorized_cdf_matches_exact() -> None:
+    # A ratio of Normals falls back to sampling; it is a standard Cauchy.
+    ratio = Normal(mean=0.0, var=1.0) / Normal(mean=0.0, var=1.0)
+    assert isinstance(ratio, VectorizedDistribution)
+    assert abs(float(ratio.cdf(1.0)) - 0.75) < 0.02

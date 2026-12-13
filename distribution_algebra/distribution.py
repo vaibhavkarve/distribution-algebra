@@ -175,6 +175,18 @@ class VectorizedDistribution(Algebra, Generic[T_in]):
         low, high = np.quantile(self.sample, [tail, 1.0 - tail])
         return np.float64(low), np.float64(high)
 
+    def cdf(self, x: Any) -> NDArray[np.float64]:
+        r"""Return the empirical cumulative distribution function $P(X \le x)$ at each point of `x`.
+
+        This is the share of the sample that is at most `x`.
+
+        Params:
+           x: a number or an array of points.
+        """
+        sample = np.sort(self.sample)
+        points = np.asarray(x, dtype=np.float64)
+        return np.searchsorted(sample, points, side="right") / len(sample)
+
     def __add__(self, other: Any) -> Any:
         """Return the left-sum of a VectorDistribution with any other type.
 
@@ -409,6 +421,27 @@ _REFLECTED_OPERATORS: tuple[str, ...] = (
     "__rpow__",
 )
 _TRACKED_OPERATORS: tuple[str, ...] = (*_BINARY_OPERATORS, *_REFLECTED_OPERATORS, "__neg__")
+# For each operator, the constant that leaves its left operand unchanged: `X + 0`,
+# `0 + X`, `X - 0`, `X * 1`, `1 * X`, `X / 1` and `X ** 1` are all just `X`.
+_IDENTITY_ELEMENTS: dict[str, int] = {
+    "__add__": 0,
+    "__radd__": 0,
+    "__sub__": 0,
+    "__mul__": 1,
+    "__rmul__": 1,
+    "__truediv__": 1,
+    "__pow__": 1,
+}
+
+
+def _is_identity(op_name: str, other: Any) -> bool:
+    """Return True if `X op other` is `X` itself, such as `X + 0` or `X * 1`."""
+    return (
+        isinstance(other, (int, float))
+        and not isinstance(other, bool)
+        and op_name in _IDENTITY_ELEMENTS
+        and other == _IDENTITY_ELEMENTS[op_name]
+    )
 
 
 @attr.frozen
@@ -482,6 +515,78 @@ def _record(result: Any, op_name: str, operands: tuple[Any, ...]) -> None:
     if key not in _LINEAGE:
         weakref.finalize(result, _forget, key)
     _LINEAGE[key] = _Node(op_name=op_name, operands=refs, leaves=leaves)
+
+
+# How deep `_affine` looks into an expression before giving up. Folded results
+# are recorded as one operation, so real chains stay shallow.
+_MAX_FOLD_DEPTH = 32
+
+
+def _is_number(value: Any) -> bool:
+    """Return True for an int or float, but not a bool."""
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
+def _affine(ref: Any, depth: int = 0) -> tuple[float, float, Any] | None:
+    """Return `(a, b, X)` if the stored operand `ref` is `a * X + b` for one named variable `X`.
+
+    Recognizes a named base variable itself, and negating, scaling, shifting,
+    adding and subtracting such expressions in the same variable. Returns None
+    for anything else.
+    """
+    if depth > _MAX_FOLD_DEPTH:
+        return None
+    match ref:
+        case UnivariateDistribution():
+            return 1.0, 0.0, ref
+        case _Node(op_name="__neg__", operands=(inner,)):
+            match _affine(inner, depth + 1):
+                case (a, b, base):
+                    return -a, -b, base
+        case _Node(op_name=op_name, operands=(inner, number)) if _is_number(number):
+            match op_name, _affine(inner, depth + 1):
+                case ("__mul__" | "__rmul__", (a, b, base)):
+                    return a * number, b * number, base
+                case ("__truediv__", (a, b, base)) if number != 0:
+                    return a / number, b / number, base
+                case ("__add__" | "__radd__", (a, b, base)):
+                    return a, b + number, base
+                case ("__sub__", (a, b, base)):
+                    return a, b - number, base
+                case ("__rsub__", (a, b, base)):
+                    return -a, number - b, base
+        case _Node(op_name="__add__" | "__sub__" as op_name, operands=(left, right)):
+            match _affine(left, depth + 1), _affine(right, depth + 1):
+                case (a1, b1, base), (a2, b2, other_base) if base is other_base:
+                    sign = 1 if op_name == "__add__" else -1
+                    return a1 + sign * a2, b1 + sign * b2, base
+    return None
+
+
+def _tidy(number: float) -> float | int:
+    """Return `number` as an int when it is a whole number, so integer rules still apply."""
+    return int(number) if float(number).is_integer() else number
+
+
+def _fold_linear(op_name: str, left: Any, right: Any) -> Any:
+    """Return `left op right` as `a * X + b` when both sides are affine in one named variable `X`.
+
+    This keeps closed forms for sums such as `X + X + X` (`3 * X`), `2 * X + X`
+    and `(X + 1) + X` (`2 * X + 1`), which would otherwise be computed from a
+    shared sample. Returns None when the operands are not both affine in the same
+    named variable, or when the variable cancels out (`X - X`).
+    """
+    if op_name not in ("__add__", "__sub__"):
+        return None
+    match _affine(_ref(left)), _affine(_ref(right)):
+        case (a1, b1, base), (a2, b2, other_base) if base is other_base:
+            sign = 1 if op_name == "__add__" else -1
+            a, b = a1 + sign * a2, b1 + sign * b2
+        case _:
+            return None
+    if a == 0:
+        return None
+    return base * _tidy(a) + _tidy(b)
 
 
 def _evaluate_jointly(op_name: str, operands: tuple[Any, ...]) -> Any:
@@ -563,6 +668,7 @@ def _tracked(op_name: str, method: Callable[..., Any]) -> Callable[..., Any]:
 
     The wrapped operator:
 
+    * returns `X` itself for an identity such as `X + 0` or `X * 1`;
     * computes `X op X` (the same object on both sides) as a function of one
       variable, using `_self_op` for named distributions;
     * computes `A op B`, where `A` and `B` were both built from some common variable
@@ -583,6 +689,14 @@ def _tracked(op_name: str, method: Callable[..., Any]) -> Callable[..., Any]:
         """Compute `self op *args`, sharing draws of any variable used more than once."""
         if _EVALUATING.get():
             return method(self, *args)
+        if (
+            args
+            and isinstance(self, UnivariateDistribution)
+            and _is_identity(op_name, args[0])
+        ):
+            # Keep the exact distribution, so that `sum(xs)` (which starts from 0)
+            # and `math.prod(xs)` (which starts from 1) stay exact.
+            return self
         operands = (self, *args)
         if args and args[0] is self:
             if op_name in _BINARY_OPERATORS and isinstance(self, UnivariateDistribution):
@@ -590,6 +704,9 @@ def _tracked(op_name: str, method: Callable[..., Any]) -> Callable[..., Any]:
             else:
                 result = method(self, *args)
         elif args and _leaves(self) & _leaves(args[0]):
+            folded = _fold_linear(op_name, self, args[0])
+            if folded is not None:
+                return folded
             result = _evaluate_jointly(op_name, operands)
         else:
             result = method(self, *args)
@@ -756,9 +873,7 @@ class UnivariateDistribution(Algebra, Generic[T_in]):
         Params:
            x: a number or an array of points.
         """
-        sample = np.sort(self.to_vectorized().sample)
-        points = np.asarray(x, dtype=np.float64)
-        return np.searchsorted(sample, points, side="right") / len(sample)
+        return self.to_vectorized().cdf(x)
 
     def _sf(self, x: Any) -> NDArray[np.float64]:
         r"""Return the survival function $P(X > x)$ at each point of `x`.
@@ -965,7 +1080,7 @@ class UnivariateDistribution(Algebra, Generic[T_in]):
         Parameters are compared with an absolute tolerance of `Config.abs_tol`, so
         results of floating-point arithmetic still compare equal to the exact value.
         Distributions of different classes are never equal, even when they describe
-        the same law (such as `ChiSquared(df=2)` and `Exponential(rate=0.5)`).
+        the same law (such as `ChiSquared(df=2)` and `Gamma(shape=1, scale=2)`).
         """
         match other:
             case UnivariateDistribution():

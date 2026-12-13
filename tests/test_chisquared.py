@@ -60,10 +60,11 @@ def test_plus_scale_two_gamma(k: float, a: float) -> None:
 
 @given(k=positive)
 def test_plus_rate_half_exponential(k: float) -> None:
+    # Exponential(1/2) is Gamma(1, 2), so the sum is Gamma(1 + k/2, 2), the law of ChiSquared(k + 2).
     x = ChiSquared(df=k)
     e = Exponential(rate=0.5)
-    assert x + e == ChiSquared(df=k + 2)
-    assert e + x == ChiSquared(df=k + 2)
+    assert x + e == Gamma(shape=k / 2 + 1, scale=2.0)
+    assert e + x == Gamma(shape=k / 2 + 1, scale=2.0)
 
 
 def test_to_gamma() -> None:
