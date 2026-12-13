@@ -915,6 +915,34 @@
   
   
     <li class="md-nav__item">
+      <a href="geometric/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    geometric
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="lognormal/" class="md-nav__link">
         
   
@@ -923,6 +951,34 @@
     
   
     lognormal
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="negative_binomial/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    negative_binomial
   
 
     
@@ -1333,7 +1389,7 @@ Monte Carlo sampling, with the same operators.</p>
 </code></pre></div>
 <p align="center">
   <img src="https://github.com/vaibhavkarve/distribution-algebra/raw/main/docs/assets/algebra.png"
-       alt="Every exact rule: Normal plus or minus Normal is Normal; Poisson plus Poisson is Poisson; Binomial plus Binomial with the same p is Binomial; Gamma plus Gamma with the same scale is Gamma; Lognormal times or divided by Lognormal is Lognormal; an Exponential is a Gamma with shape 1, and a Chi-squared with k degrees of freedom is a Gamma with shape k/2 and scale 2, so every Gamma rule applies to both; aX+b of a Normal is Normal; c to the power of a Normal is Lognormal; cX, c/X and X to the c of a Lognormal are Lognormal; cX of a Gamma is Gamma; the square of a standard Normal is Chi-squared; aX+b of a Uniform is Uniform; 1 minus a Beta is a Beta; 0 times anything is 0; adding the same variable n times gives nX, and X-X is 0; exp of a Normal is Lognormal, and log of a Lognormal is Normal; the minimum of Exponentials is Exponential, the minimum or maximum of Bernoullis is a Bernoulli, and the minimum or maximum of Uniforms is a Beta; anything else becomes Monte Carlo samples; truncating any distribution to an interval is exact; and the probability P(X > c) is an exact number"
+       alt="Every exact rule: Normal plus or minus Normal is Normal; Poisson plus Poisson is Poisson; Binomial plus Binomial with the same p is Binomial; Gamma plus Gamma with the same scale is Gamma; Negative Binomial plus Negative Binomial with the same p is Negative Binomial; Lognormal times or divided by Lognormal is Lognormal; an Exponential is a Gamma with shape 1, and a Chi-squared with k degrees of freedom is a Gamma with shape k/2 and scale 2, so every Gamma rule applies to both; a Geometric is a Negative Binomial with r = 1, so every Negative Binomial rule applies to it; aX+b of a Normal is Normal; c to the power of a Normal is Lognormal; cX, c/X and X to the c of a Lognormal are Lognormal; cX of a Gamma is Gamma; the square of a standard Normal is Chi-squared; aX+b of a Uniform is Uniform; 1 minus a Beta is a Beta; 0 times anything is 0; adding the same variable n times gives nX, and X-X is 0; exp of a Normal is Lognormal, and log of a Lognormal is Normal; the minimum of Exponentials is Exponential, the minimum of Geometrics is Geometric, the minimum or maximum of Bernoullis is a Bernoulli, and the minimum or maximum of Uniforms is a Beta; anything else becomes Monte Carlo samples; truncating any distribution to an interval is exact; and the probability P(X > c) is an exact number"
        width="760">
 </p>
 
@@ -1360,8 +1416,8 @@ A few common shapes of problem:</p>
   demand by unit cost, and get a distribution of outcomes instead of a single
   guess.</li>
 <li><strong>Counting things.</strong> Arrivals, failures, defects or support tickets per day are
-  often Poisson or Binomial. Their sums stay in the same family, so totals across
-  teams, machines or days come out exact.</li>
+  often Poisson, Binomial or Negative Binomial. Their sums stay in the same
+  family, so totals across teams, machines or days come out exact.</li>
 <li><strong>Growth and compounding.</strong> Quantities that multiply, such as returns, growth
   rates and scaling factors, are naturally Lognormal, and products of Lognormals
   stay Lognormal.</li>
@@ -1374,12 +1430,16 @@ For classic probability puzzles solved with the library, see
 <h2 id="features">Features</h2>
 <ul>
 <li><strong>Distributions:</strong> <code>Normal</code>, <code>Lognormal</code>, <code>Gamma</code>, <code>Exponential</code>, <code>ChiSquared</code>, <code>Uniform</code>, <code>Beta</code>, <code>Beta4</code> (a Beta stretched onto any
-  interval), <code>Poisson</code> and <code>Binomial</code>, as well as user-defined univariate distributions and sample-based <code>Vectorized</code>
+  interval), <code>Poisson</code>, <code>Binomial</code>, <code>NegativeBinomial</code> and <code>Geometric</code>, as well as user-defined univariate distributions and sample-based <code>Vectorized</code>
   distributions.</li>
 <li><strong>Exact algebra where it exists:</strong></li>
 <li>Normal ± Normal is Normal, and so is any affine transform <code>a * X + b</code>.</li>
 <li>Poisson + Poisson is Poisson.</li>
 <li>Binomial + Binomial with the same success probability <code>p</code> is Binomial.</li>
+<li>NegativeBinomial + NegativeBinomial with the same <code>p</code> is NegativeBinomial. It
+    counts the failures before the <code>r</code>-th success, and <code>Geometric(p)</code> is
+    <code>NegativeBinomial(1, p)</code>, so Geometric + Geometric with the same <code>p</code> is
+    <code>NegativeBinomial(2, p)</code>.</li>
 <li>Gamma + Gamma with the same scale is Gamma, and so is <code>c * Gamma</code> for <code>c &gt; 0</code>.</li>
 <li><code>Exponential(rate)</code> is <code>Gamma(1, 1 / rate)</code>, so it follows the Gamma rules:
     Exponential + Exponential with the same rate is Gamma, and <code>c * Exponential</code> is
@@ -1394,9 +1454,10 @@ For classic probability puzzles solved with the library, see
   refuses a variable that can be zero or negative.</li>
 <li><strong>Minimum and maximum:</strong> <code>minimum(X, Y, ...)</code> and <code>maximum(X, Y, ...)</code>, also
   against numbers. The minimum of independent Exponentials is Exponential, the
-  minimum or maximum of Bernoullis (<code>Binomial(1, p)</code>) is a Bernoulli, and the
-  minimum or maximum of independent Uniforms on one interval is a Beta4 (a Beta
-  on <code>[0, 1]</code>); the rest are sampled.</li>
+  minimum of independent Geometrics is Geometric, the minimum or maximum of
+  Bernoullis (<code>Binomial(1, p)</code>) is a Bernoulli, and the minimum or maximum of
+  independent Uniforms on one interval is a Beta4 (a Beta on <code>[0, 1]</code>); the rest
+  are sampled.</li>
 <li><strong>Truncation:</strong> <code>truncate(X, low, high)</code> is X given that it lies in <code>[low, high]</code>,
   with an exact pdf, cdf, quantiles, mean and variance (closed form for a truncated
   Normal).</li>
