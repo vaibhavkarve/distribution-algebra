@@ -208,6 +208,39 @@ p_cross = P(distance <= sin(angle) / 2)  # About 0.637, sampled: exactly 2 / pi.
 pi_estimate = 2 / p_cross  # About 3.14.
 ```
 
+### Broken stick
+
+Reference: [Random Triangles, Random (Kyle Siegrist)](https://randomservices.org/random/buffon/Triangles.html)
+
+Break a stick of length 1 at two points chosen independently and uniformly
+along it. The three pieces form a triangle with probability $1/4$, and the
+longest piece is $11/18$ of the stick on average, far more than a third.
+`minimum` and `maximum` of the two break points mark where the pieces start and
+end, and every piece reuses those same two breaks. The answers are sampled
+estimates, so they move slightly with the seed.
+
+```python
+from distribution_algebra import P, Uniform, maximum, minimum, seed
+
+seed(0)
+
+# The setup: break a stick of length 1 at two independent, uniform points.
+first = Uniform(low=0, high=1)
+second = Uniform(low=0, high=1)
+
+# The pieces run from 0 to the lower break, between the two breaks, and from
+# the upper break to 1. All three are built from the same two breaks.
+low, high = minimum(first, second), maximum(first, second)
+left, middle, right = low, high - low, 1 - high
+
+# Three lengths that add up to 1 form a triangle when the longest is under 1/2.
+longest = maximum(left, middle, right)
+p_triangle = P(longest < 0.5)  # About 0.25, sampled: exactly 1/4.
+
+# The longest piece is much more than a third of the stick.
+mean_longest = longest.mean  # About 0.611, sampled: exactly 11/18.
+```
+
 ## Sums and limits
 
 ### Central limit theorem

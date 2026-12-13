@@ -50,5 +50,6 @@ class Event:
         raise TypeError(
             f"The event `{self.op}` between distributions has no truth value. "
             "Use P(event) for its probability. A chained comparison such as "
-            "`0 < X < 1` is not supported."
+            "`0 < X < 1` is not supported. For the smaller or larger of random "
+            "variables, use `minimum` or `maximum` instead of `min` or `max`."
         )

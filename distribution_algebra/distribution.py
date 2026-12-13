@@ -431,6 +431,30 @@ class VectorizedDistribution(Algebra, Generic[T_in]):
         """Return `cos(self)`, computed on every sample value."""
         return self._apply(np.cos)
 
+    def _elementwise(
+        self, function: Callable[[NDArray[Any], Any], NDArray[Any]], other: Any
+    ) -> Any:
+        """Return `function` of `self` and `other` (a sample or a number), value by value."""
+        match other:
+            case VectorizedDistribution():
+                return VectorizedDistribution(
+                    sample=function(self.sample, other.sample),
+                    is_continuous=self.is_continuous or other.is_continuous,
+                )
+            case _:
+                return VectorizedDistribution(
+                    sample=function(self.sample, other),
+                    is_continuous=self.is_continuous or isinstance(other, float),
+                )
+
+    def _minimum(self, other: Any) -> Any:
+        """Return the smaller of `self` and `other` (a sample or a number), value by value."""
+        return self._elementwise(np.minimum, other)
+
+    def _maximum(self, other: Any) -> Any:
+        """Return the larger of `self` and `other` (a sample or a number), value by value."""
+        return self._elementwise(np.maximum, other)
+
 
 _TRACKED_MARKER = "_tracks_dependence"
 
@@ -448,9 +472,9 @@ _REFLECTED_OPERATORS: tuple[str, ...] = (
     "__rtruediv__",
     "__rpow__",
 )
-# Functions of one variable, such as `exp(X)`. `distribution_algebra.functions`
+# Functions such as `exp(X)` and `minimum(X, Y)`. `distribution_algebra.functions`
 # calls these methods, so they are tracked like the operators.
-_FUNCTIONS: tuple[str, ...] = ("_exp", "_log", "_sin", "_cos")
+_FUNCTIONS: tuple[str, ...] = ("_exp", "_log", "_sin", "_cos", "_minimum", "_maximum")
 _TRACKED_OPERATORS: tuple[str, ...] = (
     *_BINARY_OPERATORS,
     *_REFLECTED_OPERATORS,
@@ -751,6 +775,13 @@ def _tracked(op_name: str, method: Callable[..., Any]) -> Callable[..., Any]:
 
     setattr(wrapper, _TRACKED_MARKER, True)
     return wrapper
+
+
+def _vectorized(value: Any) -> Any:
+    """Return a named distribution as a fresh sample, and anything else unchanged."""
+    if isinstance(value, UnivariateDistribution):
+        return value.to_vectorized()
+    return value
 
 
 def point_mass(value: int) -> VectorizedDistribution[np.int_]:
@@ -1128,6 +1159,34 @@ class UnivariateDistribution(Algebra, Generic[T_in]):
     def _cos(self) -> Any:
         """Return `cos(self)`, computed by sampling."""
         return self.to_vectorized()._cos()
+
+    def _minimum(self, other: Any) -> Any:
+        """Return the smaller of `self` and an independent `other`.
+
+        Exact when `distribution_algebra.functions` knows a closed form, and
+        computed by sampling otherwise. `other` is a distribution or a number.
+        """
+        # Imported here because `functions` imports the named distributions,
+        # which import this module.
+        from distribution_algebra.functions import _exact_extremum
+
+        exact = _exact_extremum("minimum", self, other)
+        if exact is not None:
+            return exact
+        return self.to_vectorized()._minimum(_vectorized(other))
+
+    def _maximum(self, other: Any) -> Any:
+        """Return the larger of `self` and an independent `other`.
+
+        Exact when `distribution_algebra.functions` knows a closed form, and
+        computed by sampling otherwise. `other` is a distribution or a number.
+        """
+        from distribution_algebra.functions import _exact_extremum
+
+        exact = _exact_extremum("maximum", self, other)
+        if exact is not None:
+            return exact
+        return self.to_vectorized()._maximum(_vectorized(other))
 
     def __repr__(self) -> str:
         """Show the class name and a dict of its parameters.
