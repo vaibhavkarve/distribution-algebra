@@ -11,6 +11,7 @@ from hypothesis import strategies as st
 
 from distribution_algebra.beta import Beta
 from distribution_algebra.beta4 import Beta4
+from distribution_algebra.binomial import Binomial
 from distribution_algebra.normal import Normal
 from tests.conftest import (
     EVERY_NAMED,
@@ -39,8 +40,12 @@ def test_beta4_quantile_is_rescaled_beta() -> None:
 
 
 @given(named_distributions(), probabilities)
-# scipy's inverse cdf returns nan this far into a Beta's lower tail.
+# scipy's inverse cdf returns nan this far into a Beta's lower tail...
 @example(named=(Beta(alpha=3.0, beta=3.0), None), q=1e-200)
+# ...and returns a value 1e5 times too small here.
+@example(named=(Beta(alpha=0.5, beta=2.0), None), q=1e-9)
+# scipy's Binomial inverse cdf is one too small here.
+@example(named=(Binomial(n=20, p=0.999999999), None), q=1e-180)
 @with_every_named_distribution(q=0.3)
 def test_quantile_inverts_cdf(named: tuple[Any, Any], q: float) -> None:
     # The q-quantile is the smallest x with P(X <= x) >= q.
