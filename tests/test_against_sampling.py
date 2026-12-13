@@ -181,6 +181,7 @@ Z: Any = Normal(mean=0.0, var=1.0)
 Z3: Any = Normal(mean=0.0, var=3.0)
 X0: Any = Normal(mean=0.0, var=0.5)
 U: Any = Uniform(low=-1.5, high=4.0)
+U0: Any = Uniform(low=-2.0, high=2.0)  # Centred on 0.
 CY: Any = Cauchy(loc=1.5, scale=0.5)
 CY2: Any = Cauchy(loc=-2.0, scale=2.0)
 P: Any = Poisson(lam=3.7)
@@ -246,6 +247,9 @@ RULES: list[Any] = [
     pytest.param(lambda: Z**2, lambda: _d(Z) ** 2, id="StandardNormal**2"),
     pytest.param(lambda: Z * Z, lambda: _d(Z) ** 2, id="StandardNormal*itself"),
     pytest.param(lambda: Z3**2, lambda: _d(Z3) ** 2, id="CentredNormal**2"),
+    # Absolute values
+    pytest.param(lambda: abs(Z3), lambda: abs(_d(Z3)), id="abs(CentredNormal)"),
+    pytest.param(lambda: abs(U0), lambda: abs(_d(U0)), id="abs(CentredUniform)"),
     # Uniform
     pytest.param(lambda: 2.5 * U + 1.0, lambda: 2.5 * _d(U) + 1.0, id="a*Uniform+b"),
     pytest.param(lambda: -2.0 * U, lambda: -2.0 * _d(U), id="negative*Uniform"),

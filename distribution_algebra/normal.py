@@ -14,6 +14,8 @@ Exact rules, for independent operands and numbers $a \ne 0$, $b$:
 * $a \cdot \mathcal{N}(\mu, \sigma^2) + b = \mathcal{N}(a\mu + b,\ a^2\sigma^2)$, and
   likewise for division by $a$ and subtraction of $b$.
 * $\mathcal{N}(0, \sigma^2)^2 = \sigma^2 \chi^2(1)$.
+* $|\mathcal{N}(0, \sigma^2)|$ is $\mathcal{N}(0, \sigma^2)$ truncated to $[0, \infty)$,
+  exactly (see `distribution_algebra.truncate`).
 * $\mathcal{N}(0, \sigma_1^2) / \mathcal{N}(0, \sigma_2^2) = \mathrm{Cauchy}(0, \sigma_1 / \sigma_2)$.
 * $c^{\mathcal{N}(\mu, \sigma^2)}$ is Lognormal for a positive base $c \ne 1$, and
   so is $\exp\bigl(\mathcal{N}(\mu, \sigma^2)\bigr)$ (see `distribution_algebra.exp`).
@@ -215,6 +217,20 @@ class Normal(UnivariateDistribution[np.float64]):
     def __neg__(self) -> Normal:
         r"""Return $-\mathcal{N}(\mu, \sigma^2) = \mathcal{N}(-\mu, \sigma^2)$."""
         return Normal(mean=-self.mean, var=self.var)
+
+    def __abs__(self) -> Any:
+        r"""Return `abs(self)`.
+
+        A centred Normal folds onto its upper half, so
+        $|\mathcal{N}(0, \sigma^2)|$ is $\mathcal{N}(0, \sigma^2)$ truncated to
+        $[0, \infty)$, an exact `Truncated`. A Normal with a nonzero mean falls back
+        to sampling.
+        """
+        if self.mean == 0:
+            from distribution_algebra.truncation import truncate
+
+            return truncate(self, low=0.0)
+        return super().__abs__()
 
     @property
     def median(self) -> float:

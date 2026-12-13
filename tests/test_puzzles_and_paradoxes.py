@@ -97,6 +97,10 @@ EXPECTED: dict[str, dict[str, tuple[float, float]]] = {
         "p_triangle": (1 / 4, SAMPLED),
         "mean_longest": (11 / 18, SAMPLED),
     },
+    "Distance between two random points": {
+        "mean": (1 / 3, SAMPLED),
+        "median": (1 - 1 / sqrt(2), SAMPLED),
+    },
     # Sums and limits.
     "Central limit theorem": {
         "mean": (0, SAMPLED),
@@ -161,6 +165,12 @@ EXPECTED: dict[str, dict[str, tuple[float, float]]] = {
     "Back at the start after $n$ steps": {
         "p_back": (comb(100, 50) / 2**100, EXACT),
         "approx": (1 / sqrt(pi * 50), EXACT),
+    },
+    "How far a random walk gets": {
+        # E|2U - n| for U ~ Binomial(n, 1/2) and even n is n C(n, n/2) / 2^n.
+        "drift": (0, 0.05),
+        "distance": (100 * comb(100, 50) / 2**100, SAMPLED),
+        "limit": (sqrt(2 * 100 / pi), EXACT),
     },
     "Catastrophic cancellation": {
         "library_var": (1, 0.02),

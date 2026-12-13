@@ -737,7 +737,20 @@ CONSTANT = [
     ("fn", r"$1\!-\!X$", (BETA, beta(2, 5), LABEL["G"]), (BETA, beta(5, 2), LABEL["G"])),
     ("fn", r"$0\cdot X$", (NORMAL, normal(), r"$X$"), (INK, point, r"$0$")),
 ]
-# Functions of one variable: exp and log undo each other.
+# |N(0, 1)| folds the bell onto x >= 0, doubling its height there. Both keys share
+# the folded peak as their scale, so the fold visibly doubles the curve.
+HREF = 2 * stats.norm.pdf(0)
+
+
+def folded_normal(ax, a, b, y, h, c):
+    """A standard Normal truncated to x >= 0, on the same window and scale as `normal(ref=HREF)`."""
+    curve(
+        ax, a, b, y, h, c, lambda t: np.where(t >= 0, 2 * stats.norm.pdf(t), 0.0), -4, 4, ref=HREF
+    )
+
+
+# Functions of one variable: exp and log undo each other, and |X| folds a
+# centred Normal onto its truncation to x >= 0.
 FUNCTIONS = [
     (
         "fn",
@@ -751,6 +764,13 @@ FUNCTIONS = [
         r"$\log X$",
         (LOGNORMAL, lognorm(0.6), LABEL["L"]),
         (NORMAL, normal(), LABEL["N"]),
+        FN_FUNCTION,
+    ),
+    (
+        "fn",
+        r"$|X|$",
+        (NORMAL, normal(ref=HREF), r"$\mathcal{N}(0,\sigma^2)$"),
+        (NORMAL, folded_normal, r"$\mathrm{Trunc}\,\mathcal{N}$"),
         FN_FUNCTION,
     ),
 ]

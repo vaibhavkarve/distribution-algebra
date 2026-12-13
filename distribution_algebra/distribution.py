@@ -403,6 +403,10 @@ class VectorizedDistribution(Algebra, Generic[T_in]):
         return VectorizedDistribution(sample=-self.sample,
                                       is_continuous=self.is_continuous)
 
+    def __abs__(self) -> Any:
+        """Return the absolute value of a VectorizedDistribution, computed on every sample value."""
+        return VectorizedDistribution(sample=np.abs(self.sample), is_continuous=self.is_continuous)
+
     def _apply(self, function: Callable[[NDArray[Any]], NDArray[np.float64]]) -> Any:
         """Return the continuous distribution of `function` applied to every sample value."""
         return VectorizedDistribution(
@@ -479,6 +483,7 @@ _TRACKED_OPERATORS: tuple[str, ...] = (
     *_BINARY_OPERATORS,
     *_REFLECTED_OPERATORS,
     "__neg__",
+    "__abs__",
     *_FUNCTIONS,
 )
 # For each operator, the constant that leaves its left operand unchanged: `X + 0`,
@@ -1152,6 +1157,20 @@ class UnivariateDistribution(Algebra, Generic[T_in]):
     def __neg__(self) -> Any:
         """Return `-self`, computed by sampling unless a subclass knows a closed form."""
         return -self.to_vectorized()
+
+    def __abs__(self) -> Any:
+        """Return `abs(self)`.
+
+        A variable that is never negative is its own absolute value, so `abs(X)` is
+        `X` itself. A variable that is never positive gives `-X`. Otherwise the
+        result is sampled, unless a subclass knows a closed form.
+        """
+        low, high = self.support
+        if low >= 0:
+            return self
+        if high <= 0:
+            return -self
+        return abs(self.to_vectorized())
 
     def _exp(self) -> Any:
         """Return `exp(self)`, computed by sampling unless a subclass knows a closed form."""
