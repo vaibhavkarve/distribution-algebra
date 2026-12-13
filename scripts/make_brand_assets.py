@@ -7,6 +7,7 @@ everywhere.
 """
 
 import re
+import tomllib
 from pathlib import Path
 
 import matplotlib
@@ -17,6 +18,7 @@ import numpy as np
 from matplotlib import patheffects
 from matplotlib.patches import FancyBboxPatch, PathPatch
 from matplotlib.path import Path as MplPath
+from matplotlib.textpath import TextPath
 from scipy import stats
 
 plt.rcParams.update(
@@ -60,6 +62,7 @@ OP_MUL = "#6b3fa0"
 OP_DIV = "#005a8c"
 FN_CONSTANT = OP_SUB
 FN_SAME = OP_MUL
+FN_QUERY = INK
 
 
 def rounded(ax, x, y, w, h, r, **kw):
@@ -262,18 +265,33 @@ def logo(path: Path) -> None:
     save(fig, path, dpi=128 if path.suffix == ".png" else 100, transparent=True)
 
 
+BANNER_W, BANNER_H = 1600, 420
+
+
+def banner_content(ax, ox=0, oy=0):
+    """Draw the banner (logo, name, tagline and an example rule) in a box whose lower left is (ox, oy)."""
+    logo_c(ax, ox + 70, oy + 40, 0.85)
+    label(ax, ox + 460, oy + 250, "distribution-algebra", INK, 60, 1.2, va="baseline", ha="left")
+    label(
+        ax,
+        ox + 464,
+        oy + 178,
+        "a calculator for random variables",
+        MUTED,
+        28,
+        0.8,
+        va="baseline",
+        ha="left",
+    )
+    ax.plot([ox + 464, ox + 1530], [oy + 140, oy + 140], color=HAIRLINE, lw=1.4)
+    eq = r"$X \sim \mathcal{N}(\mu_1, \sigma_1^2),\ \ Y \sim \mathcal{N}(\mu_2, \sigma_2^2)\ \ \Longrightarrow\ \ X + Y \sim \mathcal{N}(\mu_1 + \mu_2,\ \sigma_1^2 + \sigma_2^2)$"
+    label(ax, ox + 464, oy + 86, eq, INK, 21, 0.5, va="baseline", ha="left")
+
+
 def banner(path: Path) -> None:
     """Draw the README banner (logo, name, tagline and an example rule) and save it to `path`."""
-    W, H = 1600, 420
-    fig, ax = canvas(W / 100, H / 100)
-    logo_c(ax, 70, 40, 0.85)
-    label(ax, 460, 250, "distribution-algebra", INK, 60, 1.2, va="baseline", ha="left")
-    label(
-        ax, 464, 178, "a calculator for random variables", MUTED, 28, 0.8, va="baseline", ha="left"
-    )
-    ax.plot([464, 1530], [140, 140], color=HAIRLINE, lw=1.4)
-    eq = r"$X \sim \mathcal{N}(\mu_1, \sigma_1^2),\ \ Y \sim \mathcal{N}(\mu_2, \sigma_2^2)\ \ \Longrightarrow\ \ X + Y \sim \mathcal{N}(\mu_1 + \mu_2,\ \sigma_1^2 + \sigma_2^2)$"
-    label(ax, 464, 86, eq, INK, 21, 0.5, va="baseline", ha="left")
+    fig, ax = canvas(BANNER_W / 100, BANNER_H / 100)
+    banner_content(ax)
     save(fig, path, dpi=100 if path.suffix == ".svg" else 200, facecolor=PAPER)
 
 
@@ -391,8 +409,6 @@ NREF = stats.norm.pdf(0, 0, 0.8)
 PREF = stats.poisson.pmf(1, 2)
 BREF = stats.binom.pmf(2, 5, 0.5)
 GREF = stats.gamma.pdf(0.8, 2, scale=0.8)
-EREF = stats.expon.pdf(0.0, scale=1.0)
-CREF = stats.chi2.pdf(1.0, 3)
 UREF = stats.uniform.pdf(0.5, 0, 2)
 LREF = stats.lognorm.pdf(np.linspace(0.01, 3, 2000), 0.4).max()
 
@@ -417,7 +433,15 @@ def scaled_lognorm(s_, scale):
 
 
 def fn_key(ax, cx, cy, text, color, w=124):
-    """A calculator function key (such as `cX` or `1 - X`), shown as a pill."""
+    """A calculator function key (such as `cX` or `1 - X`), shown as a pill.
+
+    The pill is `w` wide and centered on `cx`, or wider if `text` needs the
+    room, in which case it grows to the left so it keeps clear of the next key.
+    """
+    need = TextPath((0, 0), text, size=22 * 100 / 72).get_extents().width + 44
+    if need > w:
+        cx -= (need - w) / 2
+        w = need
     rounded(ax, cx - w / 2, cy - 28, w, 56, 28, fc=color, ec="none", zorder=2)
     label(ax, cx, cy - 1, text, "white", 22, 1.0, zorder=3)
 
@@ -483,22 +507,6 @@ SUMS = [
         (GAMMA, gamma(3, 0.8, GREF), LABEL["Ga"]),
         (GAMMA, gamma(5, 0.8, GREF), LABEL["Ga"]),
     ),
-    (
-        "op",
-        (EXPON, expon(1.0, EREF), LABEL["E"]),
-        r"$+$",
-        OP_ADD,
-        (EXPON, expon(1.0, EREF), LABEL["E"]),
-        (GAMMA, gamma(2, 1.0, EREF), LABEL["Ga"]),
-    ),
-    (
-        "op",
-        (CHI2, chi2(3, CREF), LABEL["C"]),
-        r"$+$",
-        OP_ADD,
-        (CHI2, chi2(4, CREF), LABEL["C"]),
-        (CHI2, chi2(7, CREF), LABEL["C"]),
-    ),
 ]
 PRODUCTS = [
     (
@@ -518,8 +526,36 @@ PRODUCTS = [
         (LOGNORMAL, lognorm(0.64, LREF), LABEL["L"]),
     ),
 ]
+# A "fn" row whose function key is None states that two distributions are the
+# same, so that every rule for the right-hand one applies to the left-hand one.
+SPECIAL = [
+    (
+        "fn",
+        None,
+        (EXPON, expon(1.0), LABEL["E"]),
+        (GAMMA, gamma(1, 1.0), r"$\mathrm{Gamma}(1,\theta)$"),
+    ),
+    (
+        "fn",
+        None,
+        (CHI2, chi2(3), r"$\chi^2(k)$"),
+        (
+            GAMMA,
+            lambda ax, a, b, y, h, c: curve(
+                ax, a, b, y, h, c, lambda t: stats.gamma.pdf(t, 1.5, scale=2.0), 0.0, 12
+            ),
+            r"$\mathrm{Gamma}(\frac{k}{2},2)$",
+        ),
+    ),
+]
 SAME = [
-    ("fn", r"$X\!+\!X$", (NORMAL, _n(0, 0.8), r"$X$"), (NORMAL, _n(0, 1.6), r"$2X$")),
+    (
+        "fn",
+        r"$X\!+\!\cdots\!+\!X$",
+        (NORMAL, _n(0, 0.8), r"$X$"),
+        (NORMAL, _n(0, 2.0), r"$nX$"),
+        FN_SAME,
+    ),
     ("fn", r"$X\!-\!X$", (NORMAL, _n(0, 0.8), r"$X$"), (INK, point, r"$0$")),
 ]
 CONSTANT = [
@@ -551,25 +587,6 @@ CONSTANT = [
     ),
     (
         "fn",
-        r"$cX$",
-        (EXPON, expon(1.0), LABEL["E"]),
-        (EXPON, expon(2.0, EREF), LABEL["E"]),
-    ),
-    (
-        "fn",
-        r"$cX$",
-        (CHI2, chi2(3), LABEL["C"]),
-        (
-            GAMMA,
-            # 1.5 times a Chi-squared(3), on the same axis as the Chi-squared.
-            lambda ax, a, b, y, h, c: curve(
-                ax, a, b, y, h, c, lambda t: stats.gamma.pdf(t, 1.5, scale=3.0), 0.0, 12, ref=CREF
-            ),
-            LABEL["Ga"],
-        ),
-    ),
-    (
-        "fn",
         r"$X^{2}$",
         (NORMAL, normal(), r"$\mathcal{N}(0,1)$"),
         (CHI2, chi2(1, hi=5, cap=stats.chi2.pdf(0.12, 1)), LABEL["C"]),
@@ -582,6 +599,65 @@ CONSTANT = [
     ),
     ("fn", r"$1\!-\!X$", (BETA, beta(2, 5), LABEL["G"]), (BETA, beta(5, 2), LABEL["G"])),
     ("fn", r"$0\cdot X$", (NORMAL, normal(), r"$X$"), (INK, point, r"$0$")),
+]
+# Truncating a standard Normal to [-1, 1.5]: drawn on the scale of the truncated
+# peak, so the untruncated curve is visibly lower.
+TLO, THI = -1.0, 1.5
+TMASS = stats.norm.cdf(THI) - stats.norm.cdf(TLO)
+TREF = stats.norm.pdf(0) / TMASS
+TAIL_C = 1.0
+
+
+def truncated_normal(ax, a, b, y, h, c):
+    """A standard Normal given that it lies in [TLO, THI], on the scale `TREF`."""
+    curve(
+        ax,
+        a,
+        b,
+        y,
+        h,
+        c,
+        lambda t: np.where((t >= TLO) & (t <= THI), stats.norm.pdf(t) / TMASS, 0.0),
+        -4,
+        4,
+        ref=TREF,
+    )
+
+
+def normal_tail(ax, a, b, y, h, c):
+    """A standard Normal with the tail beyond `TAIL_C` shaded and marked by a dashed line."""
+    lo, hi = -4, 4
+    curve(ax, a, b, y, h, c, stats.norm.pdf, lo, hi)
+    t = np.linspace(TAIL_C, hi, 200)
+    xs = a + (t - lo) / (hi - lo) * (b - a)
+    ax.fill_between(xs, y, y + stats.norm.pdf(t) / stats.norm.pdf(0) * h, color=c, alpha=0.6, lw=0, zorder=3)
+    xc = a + (TAIL_C - lo) / (hi - lo) * (b - a)
+    ax.plot([xc, xc], [y, y + h], color=INK, lw=1.6, ls=(0, (3, 3)), zorder=5)
+
+
+def probability(value):
+    """Return a key-drawing function that shows the number `value`, rounded to 2 places."""
+    return lambda ax, a, b, y, h, c: label(
+        ax, (a + b) / 2, y + h / 2, rf"${value:.2f}$", INK, 40, 1.0, zorder=3
+    )
+
+
+# A "fn" row may end with the color of its function key; it is FN_QUERY here.
+QUERIES = [
+    (
+        "fn",
+        r"$X|_{[a,b]}$",
+        (NORMAL, normal(ref=TREF), LABEL["N"]),
+        (NORMAL, truncated_normal, r"$\mathrm{Trunc}\,\mathcal{N}$"),
+        FN_QUERY,
+    ),
+    (
+        "fn",
+        r"$P(X\!>\!c)$",
+        (NORMAL, normal_tail, LABEL["N"]),
+        (INK, probability(stats.norm.sf(TAIL_C)), r"$\mathrm{probability}$"),
+        FN_QUERY,
+    ),
 ]
 FALLBACK = [
     (
@@ -597,10 +673,32 @@ COLUMNS = [
     [
         ("Sums and differences", SUMS),
         ("Products and quotients", PRODUCTS),
-        ("The same variable twice", SAME),
+        ("Special cases", SPECIAL),
+        ("The same variable, reused", SAME),
     ],
-    [("With a constant", CONSTANT), ("Everything else", FALLBACK)],
+    [
+        ("With a constant", CONSTANT),
+        ("Truncation and probabilities", QUERIES),
+        ("Everything else", FALLBACK),
+    ],
 ]
+
+
+FOOTER_H = 50
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def footer() -> str:
+    """Return the infographic's footer: the package version and the copyright line."""
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]
+    years = re.search(r"Copyright \(c\) ([0-9-]+)", (ROOT / "LICENSE").read_text())[1]
+    start, _, end = years.partition("-")
+    span = rf"{start}\text{{-}}{end}" if end else start
+    name = r"distribution\text{-}algebra"
+    return (
+        rf"$\mathrm{{{name}\ v{project['version']}}}"
+        rf"\quad\cdot\quad\copyright\ \mathrm{{{span}\ Vaibhav\ Karve}}$"
+    )
 
 
 def infographic(path: Path) -> None:
@@ -612,12 +710,15 @@ def infographic(path: Path) -> None:
     pitch, head = 190, 78
     colw = 2 * 60 + 3 * KEY_W + 160
     W = 2 * colw + 40
-    H = max(sum(head + len(rows) * pitch for _, rows in col) for col in COLUMNS) + 90
+    body = max(sum(head + len(rows) * pitch for _, rows in col) for col in COLUMNS) + 90
+    H = BANNER_H + body + FOOTER_H
     fig, ax = canvas(W / 100, H / 100)
+    banner_content(ax, (W - BANNER_W) / 2, H - BANNER_H)
+    ax.plot([80, W - 80], [H - BANNER_H, H - BANNER_H], color=HAIRLINE, lw=1.2)
     for ci, col in enumerate(COLUMNS):
         x0 = 20 + ci * colw
         x = x0 + 60
-        y = H - 50
+        y = H - BANNER_H - 50
         for title, rows in col:
             label(ax, x, y - 34, title, INK, 22, 0.7, ha="left", va="baseline")
             ax.plot([x, x0 + colw - 60], [y - 50, y - 50], color=HAIRLINE, lw=1.2)
@@ -630,14 +731,17 @@ def infographic(path: Path) -> None:
                     key(ax, x, ky, *lhs)
                     op(ax, x + KEY_W + 40, cy, symbol, symbol_color)
                 else:
-                    _, text, rhs, res = row
-                    has_constant = "a" in text or "c" in text or "^" in text
-                    fn_key(ax, x + KEY_W - 10, cy, text, FN_CONSTANT if has_constant else FN_SAME)
+                    _, text, rhs, res, *fn_color = row
+                    if text is not None:
+                        has_constant = "a" in text or "c" in text or "^" in text
+                        default = FN_CONSTANT if has_constant else FN_SAME
+                        fn_key(ax, x + KEY_W - 10, cy, text, fn_color[0] if fn_color else default)
                 key(ax, x + KEY_W + 80, ky, *rhs)
                 glyph(ax, x + 2 * KEY_W + 120, cy, "=", 16, INK, 3.6)
                 key(ax, x + 2 * KEY_W + 160, ky, *res)
                 y -= pitch
-    ax.plot([20 + colw, 20 + colw], [60, H - 60], color=HAIRLINE, lw=1.2)
+    ax.plot([20 + colw, 20 + colw], [60 + FOOTER_H, H - BANNER_H - 60], color=HAIRLINE, lw=1.2)
+    label(ax, W / 2, 50, footer(), MUTED, 16, 0.4)
     save(fig, path, dpi=100 if path.suffix == ".svg" else 110, facecolor=PAPER)
 
 
