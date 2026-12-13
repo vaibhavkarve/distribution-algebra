@@ -21,6 +21,8 @@ tall.mean                          # About 189.4, exact.
 
 from __future__ import annotations
 
+import warnings
+from collections.abc import Callable
 from math import ceil, floor, inf, isfinite, sqrt
 from typing import Any, cast
 
@@ -274,19 +276,32 @@ class Truncated(UnivariateDistribution[T_in]):
             values, probabilities = table
             index = np.searchsorted(np.cumsum(probabilities), q - 1e-12, side="left")
             return float(values[min(int(index), len(values) - 1)])
-        return self._ppf_from_base(q)
+        return self._inverse_cdf_from_base()(q)
 
-    def _ppf_from_base(self, q: float) -> float:
-        """Return the inverse cdf at `q` by inverting the base distribution directly.
+    def _inverse_cdf_from_base(self) -> Callable[[float], float]:
+        """Return the inverse cdf as a function that inverts the base distribution directly.
 
-        This skips the probability table that `_ppf` uses for discrete bases, so it
-        is cheap to call many times, and it is exact up to rounding to whole numbers.
+        This skips the probability table that `_ppf` uses for discrete bases, and it
+        is exact up to rounding to whole numbers. The base probabilities it needs are
+        computed once, here, so the function is cheap to call many times.
         """
+        low, high, mass = self.low, self.high, self.mass
+        base = self.base
         if self._in_upper_tail:
-            value = self.base._isf(self._sf_above + (1.0 - q) * self.mass)
+            above = self._sf_above
+
+            def inverse(q: float) -> float:
+                """Invert the base's survival function, which keeps its precision here."""
+                return min(max(base._isf(above + (1.0 - q) * mass), low), high)
+
         else:
-            value = self.base._ppf(self._cdf_below + q * self.mass)
-        return float(np.clip(value, self.low, self.high))
+            below = self._cdf_below
+
+            def inverse(q: float) -> float:
+                """Invert the base's cdf."""
+                return min(max(base._ppf(below + q * mass), low), high)
+
+        return inverse
 
     def draw(self, size: int, rng: RngLike = None) -> NDArray[T_in]:
         """Draw `size` values from the truncated distribution.
@@ -329,7 +344,8 @@ class Truncated(UnivariateDistribution[T_in]):
         # Midpoints of 4096 equal-probability bins, to stay off the infinite ends.
         grid = (np.arange(4096) + 0.5) / 4096
         low, high = self.support
-        quantiles = np.clip([self._ppf_from_base(q) for q in grid], low, high)
+        inverse = self._inverse_cdf_from_base()
+        quantiles = np.clip([inverse(q) for q in grid], low, high)
         sample = np.interp(rng.uniform(size=size), grid, quantiles)
         if not self.is_continuous:
             sample = np.round(sample).astype(np.int_)
@@ -365,26 +381,66 @@ class Truncated(UnivariateDistribution[T_in]):
             sample = self.to_vectorized()
             return float(sample.mean), float(sample.var)
         # Integrate piece by piece between quantiles, so that every piece holds a
-        # known share of the probability and narrow peaks are not missed.
+        # known share of the probability and narrow peaks are not missed. Where the
+        # base has an exact inverse cdf, a piece with finite ends is first integrated
+        # over probability, as the integral of the inverse cdf, which is bounded there.
+        # The density need not be: Beta, Gamma and Chi-squared densities with a shape
+        # below 1 are infinite at 0 or 1, and integrating them over x silently loses
+        # accuracy. If `quad` cannot integrate the inverse cdf (in a far heavy tail it
+        # rises too steeply), or the piece reaches infinity, or the base's inverse cdf
+        # is itself sampled, the piece is integrated over x instead.
         low, high = self.support
-        ends = [_as_infinite(float(low)), _as_infinite(float(high))]
-        cuts = [float(self.quantile(q)) for q in (0.001, 0.1, 0.5, 0.9, 0.999)]
-        points = sorted({ends[0], *cuts, ends[1]})
+        probabilities = (0.0, 0.001, 0.1, 0.5, 0.9, 0.999, 1.0)
+        cuts = [
+            _as_infinite(float(low)),
+            *(float(self.quantile(q)) for q in probabilities[1:-1]),
+            _as_infinite(float(high)),
+        ]
+        exact_ppf = type(self.base)._ppf is not UnivariateDistribution._ppf
+        inverse = self._inverse_cdf_from_base()
+        mass = self.mass
 
-        def integrate(function: Any) -> float:
-            """Integrate `function` against x over the support, one quantile piece at a time."""
-            return sum(
-                scipy.integrate.quad(function, a, b, limit=200)[0]
-                for a, b in zip(points, points[1:], strict=False)
+        def density(x: float) -> float:
+            """Return the truncated density at a single point `x` inside the interval."""
+            return float(self.base.pdf(np.asarray(x))) / mass
+
+        def integrate_piece(
+            function: Callable[[float], float],
+            q_low: float,
+            q_high: float,
+            x_low: float,
+            x_high: float,
+        ) -> float:
+            """Return the integral of `function` against the distribution over one piece."""
+            if exact_ppf and isfinite(x_low) and isfinite(x_high):
+                with warnings.catch_warnings():
+                    warnings.simplefilter("error", scipy.integrate.IntegrationWarning)
+                    try:
+                        return float(
+                            scipy.integrate.quad(
+                                lambda q: function(inverse(q)), q_low, q_high, limit=200
+                            )[0]
+                        )
+                    except scipy.integrate.IntegrationWarning:
+                        pass
+            return float(
+                scipy.integrate.quad(
+                    lambda x: function(x) * density(x), x_low, x_high, limit=200
+                )[0]
             )
 
-        mean = integrate(lambda x: x * self._density(x))
-        var = integrate(lambda x: (x - mean) ** 2 * self._density(x))
-        return float(mean), float(var)
+        def integrate(function: Callable[[float], float]) -> float:
+            """Return the expectation of `function` of the truncated variable, piece by piece."""
+            pieces = zip(probabilities, probabilities[1:], cuts, cuts[1:], strict=False)
+            return sum(integrate_piece(function, *piece) for piece in pieces)
 
-    def _density(self, x: float) -> float:
-        """Return the truncated density at a single point `x` (inside the interval)."""
-        return float(self.base.pdf(np.asarray(x))) / self.mass
+        # `quad` stops at an absolute error of about 1e-8, so integrate x measured from
+        # the median in units of the 10%-90% spread, whatever the scale of x.
+        center = cuts[3]
+        scale = (cuts[4] - cuts[2]) or 1.0
+        mean = center + scale * integrate(lambda x: (x - center) / scale)
+        var = scale**2 * integrate(lambda x: ((x - mean) / scale) ** 2)
+        return float(mean), float(var)
 
     @property
     def median(self) -> float:

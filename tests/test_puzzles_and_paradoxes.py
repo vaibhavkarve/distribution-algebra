@@ -87,6 +87,12 @@ EXPECTED: dict[str, dict[str, tuple[float, float]]] = {
         "upper": (1.959964, 0.05),
         "normal_upper": (1.959964, 1e-6),
     },
+    "Why sample variance divides by $n - 1$": {
+        "divided_by_n": (9 * 4 / 5, 0.05),
+        "divided_by_n_minus_1": (9, 0.05),
+        "upper": (stats.chi2.ppf(0.95, 4), 0.15),
+        "chi_squared_upper": (stats.chi2.ppf(0.95, 4), EXACT),
+    },
     # Surprising results.
     "Fermi estimate": {
         "typical": (
@@ -102,6 +108,12 @@ EXPECTED: dict[str, dict[str, tuple[float, float]]] = {
         "naive_hours": (1, EXACT),
         "skewed_hours": (60 * _lognormal_mean_of_reciprocal(60, 20**2), EXACT),
         "bounded_hours": (_mean_hours_beta4_speed(), SAMPLED),
+    },
+    "Memorylessness": {
+        "remaining_mean": (10, EXACT),
+        "remaining_var": (100, 1e-6),
+        "p_long_after_15": (exp(-1), EXACT),
+        "p_long_fresh": (exp(-1), EXACT),
     },
     "Volatility drag": {
         "average": (1.05**20, 0.15),  # Long-tailed, so a looser tolerance.
@@ -131,6 +143,11 @@ EXPECTED: dict[str, dict[str, tuple[float, float]]] = {
         "library_var": (1, 0.02),
         "exact_var": (1, EXACT),
         "abs(naive_var - 1) > 10": (1, 0),  # The naive formula is far off.
+    },
+    "Rounding errors grow like $\\sqrt{n}$": {
+        "worst_case": (50, EXACT),
+        "typical": (sqrt(100 / 12), 0.03),
+        "exact_typical": (sqrt(100 / 12), EXACT),
     },
     # Coins.
     "Is this coin fair?": {

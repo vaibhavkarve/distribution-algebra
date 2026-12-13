@@ -1,13 +1,34 @@
 #!/usr/bin/env python3
 
+from collections.abc import Callable
+from math import exp, sqrt, ulp
+from typing import Any
+
 import numpy as np
+import scipy
+from hypothesis import example, settings
 from hypothesis import strategies as st
 
-from distribution_algebra.beta import Beta
-from distribution_algebra.distribution import UnivariateDistribution
-from distribution_algebra.lognormal import Lognormal
-from distribution_algebra.normal import Normal
-from distribution_algebra.poisson import Poisson
+from distribution_algebra import (
+    Beta,
+    Beta4,
+    Binomial,
+    ChiSquared,
+    Exponential,
+    Gamma,
+    Lognormal,
+    Normal,
+    Poisson,
+    Uniform,
+    UnivariateDistribution,
+)
+
+# Some properties integrate or invert a distribution numerically, which can take
+# longer than Hypothesis' default 200 ms deadline on a slow machine. Run with
+# `--hypothesis-profile=thorough` to try 50 times as many examples per property.
+settings.register_profile("default", deadline=None)
+settings.register_profile("thorough", deadline=None, max_examples=5_000)
+settings.load_profile("default")
 
 DISTRIBUTIONS: tuple[
     type[UnivariateDistribution[np.float64]] | type[UnivariateDistribution[np.int_]], ...
@@ -78,3 +99,134 @@ st.register_type_strategy(
         ),
     ),
 )
+
+
+# ---- Every named distribution, paired with scipy's version of it ------------------
+#
+# Parameter ranges are wide but stop short of floating-point limits (shapes of 0.05,
+# probabilities of 1e-308, a width of 1e-3 at 1e5), where scipy itself loses
+# precision and a failure says nothing about this library. Shapes go well below 1,
+# where Beta, Gamma and Chi-squared densities are infinite at 0 or 1.
+
+shapes = st.floats(min_value=0.2, max_value=50.0)
+scales = st.floats(min_value=0.01, max_value=100.0)
+locations = st.floats(min_value=-1e3, max_value=1e3)
+widths = st.floats(min_value=0.01, max_value=1e3)
+probabilities = st.floats(min_value=0.0, max_value=1.0, allow_subnormal=False)
+# Probabilities whose quantile is never a support end, which can be infinite.
+inner_probabilities = st.floats(
+    min_value=0.0, max_value=1.0, exclude_min=True, exclude_max=True, allow_subnormal=False
+)
+
+
+@st.composite
+def named_distributions(draw: st.DrawFn) -> tuple[UnivariateDistribution[Any], Any]:
+    """Draw a named distribution and the matching frozen scipy distribution."""
+    name = draw(
+        st.sampled_from(
+            [
+                "Normal",
+                "Lognormal",
+                "Beta",
+                "Beta4",
+                "Gamma",
+                "Exponential",
+                "ChiSquared",
+                "Uniform",
+                "Binomial",
+                "Poisson",
+            ]
+        )
+    )
+    match name:
+        case "Normal":
+            mean, var = draw(locations), draw(scales)
+            return Normal(mean=mean, var=var), scipy.stats.norm(mean, sqrt(var))
+        case "Lognormal":
+            # Drawn through log(X) ~ Normal(mu, sigma2). From sigma2 around 3 the tail
+            # is so heavy that integrating it for a truncated mean warns that it
+            # cannot converge.
+            lognormal = Lognormal.from_normal_mean_var(
+                draw(st.floats(min_value=-5.0, max_value=5.0)),
+                draw(st.floats(min_value=0.01, max_value=2.0)),
+            )
+            return lognormal, scipy.stats.lognorm(
+                s=sqrt(lognormal.normal_var), scale=exp(lognormal.normal_mean)
+            )
+        case "Beta":
+            alpha, beta = draw(shapes), draw(shapes)
+            return Beta(alpha=alpha, beta=beta), scipy.stats.beta(alpha, beta)
+        case "Beta4":
+            alpha, beta, low, width = draw(shapes), draw(shapes), draw(locations), draw(widths)
+            return (
+                Beta4(alpha=alpha, beta=beta, minimum=low, maximum=low + width),
+                scipy.stats.beta(alpha, beta, loc=low, scale=width),
+            )
+        case "Gamma":
+            shape, scale = draw(shapes), draw(scales)
+            return Gamma(shape=shape, scale=scale), scipy.stats.gamma(shape, scale=scale)
+        case "Exponential":
+            rate = draw(scales)
+            return Exponential(rate=rate), scipy.stats.expon(scale=1 / rate)
+        case "ChiSquared":
+            df = draw(shapes)
+            return ChiSquared(df=df), scipy.stats.chi2(df)
+        case "Uniform":
+            low, width = draw(locations), draw(widths)
+            return Uniform(low=low, high=low + width), scipy.stats.uniform(low, width)
+        case "Binomial":
+            # For a tiny p > 0, scipy's Binomial pmf overflows (p < 1e-307) and its
+            # inverse cdf fails to bracket a root near q = 1 (p around 1e-15).
+            p = draw(st.one_of(st.just(0.0), st.floats(min_value=1e-9, max_value=1.0)))
+            n = draw(st.integers(min_value=0, max_value=10_000))
+            return Binomial(n=n, p=p), scipy.stats.binom(n, p)
+        case _:
+            lam = draw(st.floats(min_value=0.01, max_value=1e3))
+            return Poisson(lam=lam), scipy.stats.poisson(lam)
+
+
+def rounding(dist: Any, x: float) -> float:
+    # How far a computed quantile x can be from the exact one: a few units in the last
+    # place of x, or of the support ends when they are finite, since a quantile of
+    # Beta4 or Uniform is computed on the scale of its interval.
+    low, high = (float(end) for end in dist.support)
+    scale = abs(x) if min(low, -high) < -1e300 else max(abs(x), abs(low), abs(high))
+    return 4 * ulp(scale)
+
+
+# One ordinary instance of every named distribution, paired with scipy's version.
+# Each property also runs on all of these, so that every distribution's methods are
+# exercised (and covered) on every run, whatever Hypothesis happens to draw.
+_EXAMPLE_LOGNORMAL = Lognormal(mean=2.0, var=3.0)
+EVERY_NAMED: list[tuple[UnivariateDistribution[Any], Any]] = [
+    (Normal(mean=1.0, var=4.0), scipy.stats.norm(loc=1.0, scale=2.0)),
+    (
+        _EXAMPLE_LOGNORMAL,
+        scipy.stats.lognorm(
+            s=sqrt(_EXAMPLE_LOGNORMAL.normal_var), scale=exp(_EXAMPLE_LOGNORMAL.normal_mean)
+        ),
+    ),
+    (Beta(alpha=2.0, beta=5.0), scipy.stats.beta(2.0, 5.0)),
+    (
+        Beta4(alpha=2.0, beta=5.0, minimum=-3.0, maximum=7.0),
+        scipy.stats.beta(2.0, 5.0, loc=-3.0, scale=10.0),
+    ),
+    (Gamma(shape=2.0, scale=1.5), scipy.stats.gamma(2.0, scale=1.5)),
+    (ChiSquared(df=3), scipy.stats.chi2(3)),
+    (Exponential(rate=0.5), scipy.stats.expon(scale=2.0)),
+    (Uniform(low=-1.0, high=3.0), scipy.stats.uniform(loc=-1.0, scale=4.0)),
+    (Binomial(n=20, p=0.3), scipy.stats.binom(20, 0.3)),
+    (Poisson(lam=4.5), scipy.stats.poisson(4.5)),
+]
+
+
+def with_every_named_distribution(**kwargs: Any) -> Callable[[Any], Any]:
+    # Add an explicit Hypothesis example for each of EVERY_NAMED, passed as `named`,
+    # with `kwargs` for the property's other arguments.
+    def decorate(test: Any) -> Any:
+        for named in EVERY_NAMED:
+            test = example(named=named, **kwargs)(test)
+        return test
+
+    return decorate
+

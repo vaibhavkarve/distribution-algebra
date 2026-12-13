@@ -147,27 +147,27 @@ p_match_exact = 1 - prod((365 - i) / 365 for i in range(people))  # 0.5073.
 
 Reference: [Boy or girl paradox, Wikipedia](https://en.wikipedia.org/wiki/Boy_or_girl_paradox)
 
-The library has no conditioning, so the conditional probability is written out
-by hand from the probability mass of `Binomial(n=2, p=0.5)`, the number of boys
-in a two-child family. The answer depends on how you learned there is a boy.
-If you only know the family has at least one boy, both are boys with
-probability $1/3$. If you know the older child is a boy, the younger is a boy
-with probability $1/2$. Both answers are exact.
+The answer depends on how you learned there is a boy. If you only know the
+family has at least one boy, `truncate` conditions `Binomial(n=2, p=0.5)`, the
+number of boys in a two-child family, on being at least 1, and both are boys
+with probability $1/3$. If you know the older child is a boy, the younger is a
+boy with probability $1/2$. Conditioning one child on the other is still done by
+hand ([#98](https://github.com/vaibhavkarve/distribution-algebra/issues/98)).
+Both answers are exact.
 
 ```python
 import numpy as np
 
-from distribution_algebra import Binomial
+from distribution_algebra import Binomial, truncate
 
 # A family has two children, each a boy or a girl with equal chance. The
 # number of boys is a Binomial.
 boys = Binomial(n=2, p=0.5)
-p_none, p_one, p_two = boys.pdf(np.arange(3))  # 1/4, 1/2, 1/4.
 
 # Reading 1: you learn the family has at least one boy. That rules out "no
-# boys", so among the remaining cases, two boys has probability
-# P(two) / (P(one) + P(two)).
-p_two_given_at_least_one = p_two / (p_one + p_two)  # 1/3.
+# boys": condition the number of boys on being at least 1.
+at_least_one = truncate(boys, low=1)
+p_two_given_at_least_one = at_least_one.pdf(np.array([2]))[0]  # 1/3, not 1/2.
 
 # Reading 2: you learn the older child is a boy. Now only the younger child is
 # unknown, and it is a fair coin.
@@ -238,6 +238,41 @@ position = (2 * ups - n) / n**0.5  # Sampled.
 var = position.var                                    # About 1.
 upper = position.quantile(0.975)                      # About 1.96 ...
 normal_upper = Normal(mean=0, var=1).quantile(0.975)  # ... as for Brownian motion.
+```
+
+### Why sample variance divides by $n - 1$
+
+Reference: [Bessel's correction, Wikipedia](https://en.wikipedia.org/wiki/Bessel%27s_correction)
+
+The sample variance of $n$ measurements is the sum of squared deviations from
+their average, divided by $n - 1$ rather than $n$. The average is computed from
+the same measurements, so it sits closer to them than the true mean does, and
+dividing by $n$ comes out too small on average. Because every use of a variable
+in one expression shares its draws, the library computes the deviations
+correctly: each measurement appears both in its own deviation and in the
+average. The sum of squared deviations, divided by the true variance, is a
+`ChiSquared` with $n - 1$ degrees of freedom, so its percentiles are exact to
+compare against. The averages below are sampled.
+
+```python
+from distribution_algebra import ChiSquared, Normal
+
+# Five measurements, each Normal with true variance 9 (a separate instance each).
+n = 5
+measurements = [Normal(mean=0, var=9) for _ in range(n)]
+average = sum(measurements) / n
+
+# Sum of squared deviations from the sample average. Each measurement is used
+# twice (in its own deviation and in the average) and shares its draws.
+squares = sum((x - average) ** 2 for x in measurements)
+
+divided_by_n = (squares / n).mean  # 7.2: too small, by a factor (n - 1) / n.
+divided_by_n_minus_1 = (squares / (n - 1)).mean  # 9: right on average.
+
+# Divided by the true variance, the sum of squares is ChiSquared(n - 1), which
+# has exact percentiles: one degree of freedom is used up by the average.
+upper = (squares / 9).quantile(0.95)
+chi_squared_upper = ChiSquared(df=n - 1).quantile(0.95)  # 9.49.
 ```
 
 ## Surprising results
@@ -344,6 +379,36 @@ memoryless_wait = gap.mean  # 10 minutes.
 regular_gap = Gamma(shape=4, scale=2.5)
 regular_landed_gap = (regular_gap.var + regular_gap.mean**2) / regular_gap.mean
 regular_wait = regular_landed_gap / 2  # 6.25 minutes: still more than 5.
+```
+
+### Memorylessness
+
+Reference: [Memorylessness, Wikipedia](https://en.wikipedia.org/wiki/Memorylessness)
+
+You have already waited 15 minutes for a bus that comes on average every 10.
+Surely it is due any moment? Not if the arrivals are random: the remaining wait
+is exactly as long as if you had just arrived. `truncate` conditions the
+`Exponential` wait on being at least 15 minutes, and what is left over has the
+same mean, the same variance and the same chance of lasting another 10 minutes
+as a fresh wait. All of the answers are exact.
+
+```python
+from distribution_algebra import Exponential, truncate
+
+# Random arrivals, 6 per hour on average: the wait is Exponential with rate 0.1
+# per minute, so 10 minutes on average.
+wait = Exponential(rate=0.1)
+
+# You have already waited 15 minutes: condition the wait on being at least 15.
+still_waiting = truncate(wait, low=15)
+
+# What is left of the wait after those 15 minutes.
+remaining_mean = still_waiting.mean - 15  # 10 minutes, as if you just arrived.
+remaining_var = still_waiting.var  # 100, the same spread as a fresh wait.
+
+# The chance of waiting more than 10 more minutes is the same either way.
+p_long_after_15 = 1 - still_waiting.cdf(25)  # e^-1, about 0.37.
+p_long_fresh = 1 - wait.cdf(10)  # Also e^-1.
 ```
 
 ### Volatility drag
@@ -522,6 +587,33 @@ library_var = sample.var  # About 1.
 
 # A named distribution's variance comes from its parameters, with no sampling.
 exact_var = reading.var  # 1, exact.
+```
+
+### Rounding errors grow like $\sqrt{n}$
+
+Reference: [Round-off error, Wikipedia](https://en.wikipedia.org/wiki/Round-off_error)
+
+Each floating-point addition rounds its result to the nearest representable
+number, an error of up to half a unit in the last place. After 100 additions
+the worst case is 50 units, but the errors are as likely to be positive as
+negative and mostly cancel. Treating each one as an independent
+`Uniform(-0.5, 0.5)`, the total has a standard deviation of only
+$\sqrt{100 / 12} \approx 2.9$ units: it grows like $\sqrt{n}$, not $n$. The
+total is sampled; its standard deviation is checked against the exact value.
+
+```python
+from math import sqrt
+
+from distribution_algebra import Uniform
+
+# Each rounding error is between -0.5 and 0.5 units in the last place, equally
+# likely anywhere in that range. A separate instance for each of 100 additions.
+n = 100
+total_error = sum(Uniform(low=-0.5, high=0.5) for _ in range(n))
+
+worst_case = n * 0.5  # 50 units, if every error had the same sign.
+typical = total_error.std  # About 2.9 units.
+exact_typical = sqrt(n * Uniform(low=-0.5, high=0.5).var)  # sqrt(100 / 12).
 ```
 
 ## Coins
