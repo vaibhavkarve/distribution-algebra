@@ -239,6 +239,8 @@ p_triangle = P(longest < 0.5)  # About 0.25, sampled: exactly 1/4.
 
 # The longest piece is much more than a third of the stick.
 mean_longest = longest.mean  # About 0.611, sampled: exactly 11/18.
+```
+
 ### Lighthouse problem
 
 Reference: [Radioactive lighthouse problem, Ohio State Physics 8820](https://furnstahl.github.io/Physics-8820/notebooks/Basics/radioactive_lighthouse_exercise.html)
