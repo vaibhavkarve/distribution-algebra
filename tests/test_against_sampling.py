@@ -29,6 +29,7 @@ from distribution_algebra.config import Config, config_context
 from distribution_algebra.distribution import UnivariateDistribution, VectorizedDistribution
 from distribution_algebra.exponential import Exponential
 from distribution_algebra.gamma import Gamma
+from distribution_algebra.halfnormal import HalfNormal
 from distribution_algebra.lognormal import Lognormal
 from distribution_algebra.normal import Normal
 from distribution_algebra.poisson import Poisson
@@ -68,6 +69,7 @@ CASES: dict[str, tuple[Any, Any]] = {
     "Exponential": (Exponential(rate=0.4), scipy.stats.expon(scale=2.5)),
     "ChiSquared": (ChiSquared(df=3.5), scipy.stats.chi2(df=3.5)),
     "ChiSquared (df < 2)": (ChiSquared(df=1.0), scipy.stats.chi2(df=1.0)),
+    "HalfNormal": (HalfNormal(scale=1.5), scipy.stats.halfnorm(scale=1.5)),
     "Uniform": (Uniform(low=-1.5, high=4.0), scipy.stats.uniform(loc=-1.5, scale=5.5)),
     "Poisson": (Poisson(lam=3.7), scipy.stats.poisson(mu=3.7)),
     "Binomial": (Binomial(n=12, p=0.3), scipy.stats.binom(n=12, p=0.3)),
@@ -82,6 +84,7 @@ CONTINUOUS = [
     "Exponential",
     "ChiSquared",
     "ChiSquared (df < 2)",
+    "HalfNormal",
     "Uniform",
 ]
 DISCRETE = ["Poisson", "Binomial"]
@@ -171,6 +174,8 @@ E_HALF: Any = Exponential(rate=0.5)  # Chi-squared with 2 degrees of freedom.
 Z: Any = Normal(mean=0.0, var=1.0)
 Z3: Any = Normal(mean=0.0, var=3.0)
 U: Any = Uniform(low=-1.5, high=4.0)
+U0: Any = Uniform(low=-2.0, high=2.0)  # Centred on 0.
+HN: Any = HalfNormal(scale=1.5)
 P: Any = Poisson(lam=3.7)
 Q: Any = Poisson(lam=1.2)
 BIN1: Any = Binomial(n=12, p=0.3)
@@ -230,6 +235,12 @@ RULES: list[Any] = [
     pytest.param(lambda: Z**2, lambda: _d(Z) ** 2, id="StandardNormal**2"),
     pytest.param(lambda: Z * Z, lambda: _d(Z) ** 2, id="StandardNormal*itself"),
     pytest.param(lambda: Z3**2, lambda: _d(Z3) ** 2, id="CentredNormal**2"),
+    # Absolute values and HalfNormal
+    pytest.param(lambda: abs(Z3), lambda: abs(_d(Z3)), id="abs(CentredNormal)"),
+    pytest.param(lambda: abs(U0), lambda: abs(_d(U0)), id="abs(CentredUniform)"),
+    pytest.param(lambda: 2.5 * HN, lambda: 2.5 * _d(HN), id="c*HalfNormal"),
+    pytest.param(lambda: HN / 4.0, lambda: _d(HN) / 4.0, id="HalfNormal/c"),
+    pytest.param(lambda: HN**2, lambda: _d(HN) ** 2, id="HalfNormal**2"),
     # Uniform
     pytest.param(lambda: 2.5 * U + 1.0, lambda: 2.5 * _d(U) + 1.0, id="a*Uniform+b"),
     pytest.param(lambda: -2.0 * U, lambda: -2.0 * _d(U), id="negative*Uniform"),

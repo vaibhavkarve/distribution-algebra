@@ -17,6 +17,8 @@ Exact rules:
   $a \ne 0$ and $b$. When $a < 0$ the endpoints swap, so
   $-\mathrm{Uniform}(l, h) = \mathrm{Uniform}(-h, -l)$. Division by a nonzero number and
   subtraction of or from a number are covered too.
+* $|\mathrm{Uniform}(-h, h)| = \mathrm{Uniform}(0, h)$, and the absolute value of
+  a Uniform on one side of 0 is itself or its negation.
 
 Sums of independent Uniforms are not Uniform (two of them give a triangular
 distribution), so they fall back to Monte Carlo sampling, like every other operation.
@@ -195,3 +197,14 @@ class Uniform(UnivariateDistribution[np.float64]):
     def __neg__(self) -> Uniform:
         r"""Return $-\mathrm{Uniform}(l, h) = \mathrm{Uniform}(-h, -l)$."""
         return self._affine(-1.0, 0.0)
+
+    def __abs__(self) -> Any:
+        r"""Return `abs(self)`.
+
+        An interval centred on 0 folds onto its upper half,
+        $|\mathrm{Uniform}(-h, h)| = \mathrm{Uniform}(0, h)$. An interval on one side
+        of 0 gives `self` or `-self`. Any other interval falls back to sampling.
+        """
+        if self.low == -self.high:
+            return Uniform(low=0.0, high=self.high)
+        return super().__abs__()

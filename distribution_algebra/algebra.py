@@ -21,7 +21,7 @@ from distribution_algebra.event import Event
 class Algebra:
     """An abstract class for enforcing the definition of operations we care about.
 
-    We specify left-operators, negation, and the non-commutative
+    We specify left-operators, negation, absolute value, and the non-commutative
     right-operators (`__rtruediv__`, `__rpow__`) as abstract methods.
     `__radd__`, `__rmul__` and `__rsub__` are derived from the left-operators.
 
@@ -67,6 +67,11 @@ class Algebra:
     @abstractmethod
     def __neg__(self) -> Any:
         """An abstract negation (additive inverse) method."""
+        ...
+
+    @abstractmethod
+    def __abs__(self) -> Any:
+        """An abstract absolute-value method, computing `abs(self)`."""
         ...
 
     def __radd__(self, other: Any) -> Any:

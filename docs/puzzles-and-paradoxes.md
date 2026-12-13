@@ -239,6 +239,32 @@ p_triangle = P(longest < 0.5)  # About 0.25, sampled: exactly 1/4.
 
 # The longest piece is much more than a third of the stick.
 mean_longest = longest.mean  # About 0.611, sampled: exactly 11/18.
+### Distance between two random points
+
+Reference: [Line Line Picking, Wolfram MathWorld](https://mathworld.wolfram.com/LineLinePicking.html)
+
+Pick two points at random on a stick of length 1. How far apart are they on
+average? Each point sits at $1/2$ on average, but the gap between them is not
+$1/2$: it is $1/3$. The gap is `abs` of the difference of two independent
+`Uniform` variables, which is sampled, so the answers are close to the exact
+$1/3$ and $1 - 1/\sqrt{2}$, not equal to them. Most gaps are short: half of
+them are under $0.29$.
+
+```python
+from distribution_algebra import Uniform, seed
+
+seed(0)
+
+# Two points, each anywhere on a stick of length 1. Separate instances, because
+# the points are picked independently.
+first = Uniform(low=0, high=1)
+second = Uniform(low=0, high=1)
+
+# The distance between them ignores which one is on the left.
+gap = abs(first - second)  # Sampled.
+
+mean = gap.mean      # About 0.333: exactly 1/3.
+median = gap.median  # About 0.293: exactly 1 - 1/sqrt(2).
 ```
 
 ## Sums and limits
@@ -620,6 +646,37 @@ p_back = ups.pdf(np.array([n]))[0]  # 0.0796, exact.
 # For large n this is close to 1 / sqrt(pi * n): returns get rarer as the walk
 # gets longer, but only slowly.
 approx = 1 / (pi * n) ** 0.5  # 0.0798.
+```
+
+### How far a random walk gets
+
+Reference: [Random Walk--1-Dimensional, Wolfram MathWorld](https://mathworld.wolfram.com/RandomWalk1-Dimensional.html)
+
+A walker takes $n$ steps of $\pm 1$ with equal chance. On average they end
+where they started, yet their typical distance from the start grows like
+$\sqrt{n}$, not $n$. After $n$ steps with $U$ of them up, the position is
+$2U - n$ and the distance is its absolute value, which is sampled. For large
+$n$ the position is close to a Normal with variance $n$, and the absolute value
+of a centred Normal is an exact `HalfNormal`, with mean $\sqrt{2n/\pi}$.
+
+```python
+from distribution_algebra import Binomial, Normal, seed
+
+seed(0)
+
+# A walker takes n steps of +1 or -1 with equal chance.
+n = 100
+
+# With `ups` steps up and n - ups down, the walker ends at 2 * ups - n.
+ups = Binomial(n=n, p=0.5)
+position = 2 * ups - n
+
+drift = position.mean           # About 0: no direction is favored ...
+distance = abs(position).mean   # ... but the walker ends about 7.96 steps away.
+
+# For large n the position is close to Normal(0, n), and |Normal(0, n)| is an
+# exact HalfNormal, whose mean sqrt(2n / pi) is 7.98: growth like sqrt(n).
+limit = abs(Normal(mean=0, var=n)).mean  # 7.98, exact.
 ```
 
 ### Catastrophic cancellation

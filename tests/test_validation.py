@@ -12,6 +12,7 @@ from distribution_algebra.chisquared import ChiSquared
 from distribution_algebra.distribution import VectorizedDistribution
 from distribution_algebra.exponential import Exponential
 from distribution_algebra.gamma import Gamma
+from distribution_algebra.halfnormal import HalfNormal
 from distribution_algebra.lognormal import Lognormal
 from distribution_algebra.normal import Normal
 from distribution_algebra.poisson import Poisson
@@ -35,6 +36,7 @@ from distribution_algebra.uniform import Uniform
         lambda: Exponential(rate=-1.0),
         lambda: ChiSquared(df=0.0),
         lambda: ChiSquared(df=-1.0),
+        lambda: HalfNormal(scale=0.0),
         lambda: Uniform(low=1.0, high=1.0),
         lambda: Uniform(low=2.0, high=1.0),
         lambda: Poisson(lam=0.0),
