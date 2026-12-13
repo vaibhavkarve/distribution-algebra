@@ -1275,8 +1275,9 @@ For classic probability puzzles solved with the library, see
 <li>Poisson + Poisson is Poisson.</li>
 <li>Binomial + Binomial with the same success probability <code>p</code> is Binomial.</li>
 <li>Gamma + Gamma with the same scale is Gamma, and so is <code>c * Gamma</code> for <code>c &gt; 0</code>.</li>
-<li>Exponential + Exponential with the same rate is Gamma (and so is Exponential +
-    Gamma with a matching scale), and <code>c * Exponential</code> is Exponential for <code>c &gt; 0</code>.</li>
+<li><code>Exponential(rate)</code> is <code>Gamma(1, 1 / rate)</code>, so it follows the Gamma rules:
+    Exponential + Exponential with the same rate is Gamma, and <code>c * Exponential</code> is
+    Exponential for <code>c &gt; 0</code>.</li>
 <li>ChiSquared + ChiSquared is ChiSquared, <code>c * ChiSquared</code> is Gamma for <code>c &gt; 0</code>, and
     the square of a standard Normal, <code>Normal(0, 1) ** 2</code>, is <code>ChiSquared(1)</code>.</li>
 <li><code>a * Uniform + b</code> is Uniform for any number <code>a ≠ 0</code> (the ends swap when <code>a &lt; 0</code>).</li>
