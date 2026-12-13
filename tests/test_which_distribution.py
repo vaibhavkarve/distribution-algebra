@@ -48,11 +48,19 @@ _GAMMA = stats.gamma(a=3, scale=2)
 _SQUARED_DISTANCE = stats.chi2(df=3)
 _RATE = stats.beta(13, 189)
 _TRIP = stats.uniform(loc=25, scale=12)
+_SPOT = stats.cauchy(loc=0, scale=2)
 
 EXPECTED: dict[str, dict[str, tuple[float, float]]] = {
     "Normal": {
         "low": (_AVERAGE.ppf(0.025), EXACT),
         "high": (_AVERAGE.ppf(0.975), EXACT),
+    },
+    "Cauchy": {
+        "middle[0]": (_SPOT.ppf(0.25), EXACT),
+        "middle[1]": (_SPOT.ppf(0.75), EXACT),
+        "far": (_SPOT.sf(20), EXACT),
+        # Exact, not sampled: the average is the same Cauchy as one spot.
+        "average == Cauchy(loc=0, scale=2)": (1, EXACT),
     },
     "Binomial": {"p_reject": (stats.binom(20, 0.15).sf(5), EXACT)},
     "Poisson": {"staffing": (stats.poisson(6).ppf(0.9), EXACT)},

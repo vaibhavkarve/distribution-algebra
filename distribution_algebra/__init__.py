@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """A calculator for random variables.
 
-Named distributions (`Normal`, `Gamma`, `Binomial`, ...) combine with `+`, `-`,
+Named distributions (`Normal`, `Gamma`, `Cauchy`, `Binomial`, ...) combine with `+`, `-`,
 `*`, `/` and `**` like numbers. Combinations with a known closed form return
 another named distribution; everything else falls back to a Monte Carlo
 `VectorizedDistribution`.
@@ -28,6 +28,7 @@ import logging
 from distribution_algebra.beta import Beta
 from distribution_algebra.beta4 import Beta4
 from distribution_algebra.binomial import Binomial
+from distribution_algebra.cauchy import Cauchy
 from distribution_algebra.chisquared import ChiSquared
 from distribution_algebra.config import config_context, seed
 from distribution_algebra.distribution import UnivariateDistribution, VectorizedDistribution
@@ -58,6 +59,7 @@ __all__ = [
     "Exponential",
     "ChiSquared",
     "Uniform",
+    "Cauchy",
     "Truncated",
     "truncate",
     "UnivariateDistribution",

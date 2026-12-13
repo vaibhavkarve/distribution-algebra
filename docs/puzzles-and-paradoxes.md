@@ -241,6 +241,46 @@ p_triangle = P(longest < 0.5)  # About 0.25, sampled: exactly 1/4.
 mean_longest = longest.mean  # About 0.611, sampled: exactly 11/18.
 ```
 
+### Lighthouse problem
+
+Reference: [Radioactive lighthouse problem, Ohio State Physics 8820](https://furnstahl.github.io/Physics-8820/notebooks/Basics/radioactive_lighthouse_exercise.html)
+
+A lighthouse stands 1 km off a straight coast and sends out flashes in random
+directions. Where a flash hits the coast is $\tan\theta$ km from the point
+nearest the lighthouse, for an angle $\theta$ spread evenly over
+$(-\pi/2, \pi/2)$, and that position is exactly a Cauchy variable. To find the
+lighthouse, averaging the positions of many flashes is no help: the average of
+any number of flashes is as spread out as a single one. The quantiles show it,
+since a Cauchy has no mean. (The median of many flashes does home in on the
+lighthouse.) The first answer is a sampled estimate, so it moves slightly with
+the seed.
+
+```python
+from math import pi
+
+from distribution_algebra import Cauchy, P, Uniform, cos, seed, sin
+
+seed(0)
+
+# The lighthouse is 3 km along the coast and 1 km out to sea. A flash leaves at
+# an angle anywhere between -pi/2 and pi/2 from the line to the nearest point
+# of the coast, and lands tan(angle) km along the coast from that point.
+angle = Uniform(low=-pi / 2, high=pi / 2)
+flash = 3 + sin(angle) / cos(angle)  # Sampled.
+
+# How often a flash lands within 1 km of the point nearest the lighthouse.
+p_near = P(flash > 2) - P(flash > 4)  # About 0.5, sampled.
+
+# That position is exactly Cauchy(3, 1), which gives the same answer exactly.
+position = Cauchy(loc=3, scale=1)
+p_near_exact = P(position > 2) - P(position > 4)  # Exactly 0.5.
+
+# Average the positions of 50 independent flashes: still exactly Cauchy(3, 1),
+# so the average is no closer to the lighthouse than a single flash.
+average = sum(Cauchy(loc=3, scale=1) for _ in range(50)) / 50
+p_average_near = P(average > 2) - P(average > 4)  # Exactly 0.5 again.
+```
+
 ### Coupon collector's problem
 
 Reference: [Coupon collector's problem, Wikipedia](https://en.wikipedia.org/wiki/Coupon_collector%27s_problem)
@@ -607,26 +647,32 @@ low, high = p_real.ci()  # About 0.02 to 0.36: a 95% range.
 
 Reference: [Ratio distribution, Wikipedia](https://en.wikipedia.org/wiki/Ratio_distribution)
 
-The ratio of two independent standard normals is a Cauchy distribution, which
-has no mean at all: its tails are so heavy that a sample average never settles
-down. The library has no closed form for it and samples it. Quantiles are
-reliable, so they are what we compare with the exact Cauchy values. The sampled
-`mean` is meaningless here and changes wildly from seed to seed.
+The ratio of two independent standard Normals is a Cauchy distribution, which
+has no mean at all: its tails are so heavy that the average of a sample never
+settles down. The library knows this ratio exactly. Its quantiles are well
+defined, so they show how far the tails reach, and averaging many independent
+ratios gives back the same Cauchy: the law of large numbers needs a mean, and
+there is none.
 
 ```python
-from distribution_algebra import Normal, seed
-
-seed(0)
+from distribution_algebra import Normal
 
 # Divide one standard Normal by another, independent one (two separate
-# instances). The result is a Cauchy distribution: whenever the denominator
-# lands near 0, the ratio is huge, so the tails are very heavy.
-ratio = Normal(mean=0, var=1) / Normal(mean=0, var=1)  # Sampled.
+# instances). Whenever the denominator lands near 0 the ratio is huge, so the
+# tails are very heavy. The ratio is exactly Cauchy(0, 1).
+ratio = Normal(mean=0, var=1) / Normal(mean=0, var=1)
 
-# A Cauchy has no mean or variance, so `ratio.mean` would be meaningless and
-# change wildly with the seed. Quantiles are well defined, so compare those.
-upper_quartile = ratio.quantile(0.75)  # About 1, as for a Cauchy.
+# A Cauchy has no mean or variance (`ratio.mean` is nan), but its quantiles are
+# well defined, so compare those.
+upper_quartile = ratio.quantile(0.75)  # Exactly 1.
 upper_tail = ratio.quantile(0.95)      # About 6.3: a standard Normal would give 1.6.
+
+# Average 100 independent ratios. For any distribution with a mean, the spread
+# of the average shrinks like 1 / sqrt(100). Here it doesn't shrink at all: the
+# average is Cauchy(0, 1) again, exactly.
+ratios = [Normal(mean=0, var=1) / Normal(mean=0, var=1) for _ in range(100)]
+average = sum(ratios) / 100
+average_upper_tail = average.quantile(0.95)  # Still about 6.3.
 ```
 
 ### Back at the start after $n$ steps

@@ -279,7 +279,8 @@ def test_vectorized_cdf() -> None:
 
 
 def test_vectorized_cdf_matches_exact() -> None:
-    # A ratio of Normals falls back to sampling; it is a standard Cauchy.
-    ratio = Normal(mean=0.0, var=1.0) / Normal(mean=0.0, var=1.0)
+    # A Normal times the reciprocal of another falls back to sampling; it is a
+    # standard Cauchy.
+    ratio = Normal(mean=0.0, var=1.0) * (1 / Normal(mean=0.0, var=1.0))
     assert isinstance(ratio, VectorizedDistribution)
     assert abs(float(ratio.cdf(1.0)) - 0.75) < 0.02

@@ -14,6 +14,7 @@ Exact rules, for independent operands and numbers $a \ne 0$, $b$:
 * $a \cdot \mathcal{N}(\mu, \sigma^2) + b = \mathcal{N}(a\mu + b,\ a^2\sigma^2)$, and
   likewise for division by $a$ and subtraction of $b$.
 * $\mathcal{N}(0, \sigma^2)^2 = \sigma^2 \chi^2(1)$.
+* $\mathcal{N}(0, \sigma_1^2) / \mathcal{N}(0, \sigma_2^2) = \mathrm{Cauchy}(0, \sigma_1 / \sigma_2)$.
 * $c^{\mathcal{N}(\mu, \sigma^2)}$ is Lognormal for a positive base $c \ne 1$, and
   so is $\exp\bigl(\mathcal{N}(\mu, \sigma^2)\bigr)$ (see `distribution_algebra.exp`).
 
@@ -30,6 +31,7 @@ import scipy
 from attr import field, frozen, validators
 from numpy.typing import NDArray
 
+from distribution_algebra.cauchy import Cauchy
 from distribution_algebra.chisquared import ChiSquared
 from distribution_algebra.config import RngLike, resolve_rng
 from distribution_algebra.distribution import UnivariateDistribution, point_mass
@@ -145,10 +147,15 @@ class Normal(UnivariateDistribution[np.float64]):
     def __truediv__(self, other: Any) -> Any:
         r"""Return `self / other`.
 
-        Dividing by a number $c$ gives $\mathcal{N}(\mu / c, \sigma^2 / c^2)$. Anything
-        else, including the ratio of two Normals, falls back to sampling.
+        Dividing by a number $c$ gives $\mathcal{N}(\mu / c, \sigma^2 / c^2)$. The ratio
+        of two independent centred Normals is Cauchy,
+        $\mathcal{N}(0, \sigma_1^2) / \mathcal{N}(0, \sigma_2^2) = \mathrm{Cauchy}(0, \sigma_1 / \sigma_2)$.
+        Anything else, including the ratio of Normals with nonzero means, falls back
+        to sampling.
         """
         match other:
+            case Normal() if self.mean == 0 and other.mean == 0:
+                return Cauchy(loc=0.0, scale=sqrt(self.var) / sqrt(other.var))
             case int() | float():
                 return Normal(
                     mean=self.mean / other, var=self.var / other**2

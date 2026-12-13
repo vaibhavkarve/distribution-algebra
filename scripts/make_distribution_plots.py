@@ -22,6 +22,7 @@ from distribution_algebra import (
     Beta,
     Beta4,
     Binomial,
+    Cauchy,
     ChiSquared,
     Exponential,
     Gamma,
@@ -31,6 +32,7 @@ from distribution_algebra import (
     Normal,
     Poisson,
     Uniform,
+    config_context,
     seed,
 )
 from distribution_algebra.distribution import UnivariateDistribution
@@ -52,6 +54,7 @@ GAMMA = "#2c7fb8"
 EXPON = "#007a7a"
 CHI2 = "#b2182b"
 UNIFORM = "#857f00"
+CAUCHY = "#6a3d9a"
 NEGBIN = "#8c564b"
 
 STYLES = ["-", "--", ":"]
@@ -115,6 +118,20 @@ def draw(
     plt.close(fig)
 
 
+def draw_cauchy() -> None:
+    """Plot two Cauchys, binned only over the visible range: their tails reach far out."""
+    with config_context(support_min=-8, support_max=8):
+        draw(
+            "cauchy",
+            CAUCHY,
+            [
+                (r"$\mathrm{Cauchy}(0, 1)$", Cauchy(loc=0, scale=1)),
+                (r"$\mathrm{Cauchy}(2, 0.5)$", Cauchy(loc=2, scale=0.5)),
+            ],
+            xlim=(-8, 8),
+        )
+
+
 PLOTS: dict[str, Callable[[], None]] = {
     "normal": lambda: draw(
         "normal",
@@ -125,6 +142,7 @@ PLOTS: dict[str, Callable[[], None]] = {
         ],
         xlim=(-5, 9),
     ),
+    "cauchy": lambda: draw_cauchy(),
     "binomial": lambda: draw(
         "binomial",
         BINOMIAL,
