@@ -24,6 +24,7 @@ from numpy.typing import NDArray
 from distribution_algebra.beta import Beta
 from distribution_algebra.beta4 import Beta4
 from distribution_algebra.binomial import Binomial
+from distribution_algebra.cauchy import Cauchy
 from distribution_algebra.chisquared import ChiSquared
 from distribution_algebra.config import Config, config_context
 from distribution_algebra.distribution import UnivariateDistribution, VectorizedDistribution
@@ -73,6 +74,7 @@ CASES: dict[str, tuple[Any, Any]] = {
     "ChiSquared (df < 2)": (ChiSquared(df=1.0), scipy.stats.chi2(df=1.0)),
     "HalfNormal": (HalfNormal(scale=1.5), scipy.stats.halfnorm(scale=1.5)),
     "Uniform": (Uniform(low=-1.5, high=4.0), scipy.stats.uniform(loc=-1.5, scale=5.5)),
+    "Cauchy": (Cauchy(loc=1.5, scale=0.5), scipy.stats.cauchy(loc=1.5, scale=0.5)),
     "Poisson": (Poisson(lam=3.7), scipy.stats.poisson(mu=3.7)),
     "Binomial": (Binomial(n=12, p=0.3), scipy.stats.binom(n=12, p=0.3)),
     "NegativeBinomial": (NegativeBinomial(r=2.5, p=0.4), scipy.stats.nbinom(n=2.5, p=0.4)),
@@ -91,6 +93,7 @@ CONTINUOUS = [
     "ChiSquared (df < 2)",
     "HalfNormal",
     "Uniform",
+    "Cauchy",
 ]
 DISCRETE = ["Poisson", "Binomial", "NegativeBinomial", "Geometric"]
 
@@ -101,8 +104,9 @@ def _cases(names: Iterable[str] = CASES, **kwargs: Any) -> list[Any]:
 
 @pytest.mark.parametrize(("dist", "ref"), _cases())
 def test_mean_and_var_match_scipy(dist: Any, ref: Any) -> None:
-    assert dist.mean == pytest.approx(ref.mean(), rel=1e-9)
-    assert dist.var == pytest.approx(ref.var(), rel=1e-9)
+    # nan_ok: a Cauchy has neither, and scipy says so with nan too.
+    assert dist.mean == pytest.approx(ref.mean(), rel=1e-9, nan_ok=True)
+    assert dist.var == pytest.approx(ref.var(), rel=1e-9, nan_ok=True)
 
 
 @pytest.mark.parametrize(("dist", "ref"), _cases())
@@ -178,9 +182,12 @@ G2: Any = Gamma(shape=2.5, scale=2.0)  # Scale 2, like every Chi-squared.
 E_HALF: Any = Exponential(rate=0.5)  # Chi-squared with 2 degrees of freedom.
 Z: Any = Normal(mean=0.0, var=1.0)
 Z3: Any = Normal(mean=0.0, var=3.0)
+X0: Any = Normal(mean=0.0, var=0.5)
 U: Any = Uniform(low=-1.5, high=4.0)
 U0: Any = Uniform(low=-2.0, high=2.0)  # Centred on 0.
 HN: Any = HalfNormal(scale=1.5)
+CY: Any = Cauchy(loc=1.5, scale=0.5)
+CY2: Any = Cauchy(loc=-2.0, scale=2.0)
 P: Any = Poisson(lam=3.7)
 Q: Any = Poisson(lam=1.2)
 BIN1: Any = Binomial(n=12, p=0.3)
@@ -256,6 +263,15 @@ RULES: list[Any] = [
     pytest.param(lambda: 3.0 - U, lambda: 3.0 - _d(U), id="c-Uniform"),
     pytest.param(lambda: U / -4.0, lambda: _d(U) / -4.0, id="Uniform/negative"),
     pytest.param(lambda: U + U, lambda: 2 * _d(U), id="Uniform+itself"),
+    # Cauchy
+    pytest.param(lambda: CY + CY2, lambda: _d(CY) + _d(CY2), id="Cauchy+Cauchy"),
+    pytest.param(lambda: CY - CY2, lambda: _d(CY) - _d(CY2), id="Cauchy-Cauchy"),
+    pytest.param(lambda: -2.5 * CY + 1.0, lambda: -2.5 * _d(CY) + 1.0, id="a*Cauchy+b"),
+    pytest.param(lambda: CY / -4.0, lambda: _d(CY) / -4.0, id="Cauchy/c"),
+    pytest.param(lambda: -3.0 / CY, lambda: -3.0 / _d(CY), id="c/Cauchy"),
+    pytest.param(lambda: 1.0 - CY, lambda: 1.0 - _d(CY), id="c-Cauchy"),
+    pytest.param(lambda: CY + CY, lambda: 2 * _d(CY), id="Cauchy+itself"),
+    pytest.param(lambda: Z3 / X0, lambda: _d(Z3) / _d(X0), id="CentredNormal/CentredNormal"),
     # Discrete
     pytest.param(lambda: P + Q, lambda: _d(P) + _d(Q), id="Poisson+Poisson"),
     pytest.param(lambda: BIN1 + BIN2, lambda: _d(BIN1) + _d(BIN2), id="Binomial+Binomial"),

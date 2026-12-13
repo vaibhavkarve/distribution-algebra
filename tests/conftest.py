@@ -13,6 +13,7 @@ from distribution_algebra import (
     Beta,
     Beta4,
     Binomial,
+    Cauchy,
     ChiSquared,
     Exponential,
     Gamma,
@@ -155,6 +156,7 @@ def named_distributions(draw: st.DrawFn) -> tuple[UnivariateDistribution[Any], A
                 "ChiSquared",
                 "HalfNormal",
                 "Uniform",
+                "Cauchy",
                 "Binomial",
                 "NegativeBinomial",
                 "Geometric",
@@ -201,6 +203,9 @@ def named_distributions(draw: st.DrawFn) -> tuple[UnivariateDistribution[Any], A
         case "Uniform":
             low, width = draw(locations), draw(widths)
             return Uniform(low=low, high=low + width), scipy.stats.uniform(low, width)
+        case "Cauchy":
+            loc, scale = draw(locations), draw(scales)
+            return Cauchy(loc=loc, scale=scale), scipy.stats.cauchy(loc, scale)
         case "Binomial":
             # For a tiny p > 0, scipy's Binomial pmf overflows (p < 1e-307) and its
             # inverse cdf fails to bracket a root near q = 1 (p around 1e-15).
@@ -249,6 +254,7 @@ EVERY_NAMED: list[tuple[UnivariateDistribution[Any], Any]] = [
     (Exponential(rate=0.5), scipy.stats.expon(scale=2.0)),
     (HalfNormal(scale=1.5), scipy.stats.halfnorm(scale=1.5)),
     (Uniform(low=-1.0, high=3.0), scipy.stats.uniform(loc=-1.0, scale=4.0)),
+    (Cauchy(loc=1.0, scale=2.0), scipy.stats.cauchy(loc=1.0, scale=2.0)),
     (Binomial(n=20, p=0.3), scipy.stats.binom(20, 0.3)),
     (NegativeBinomial(r=3.5, p=0.4), scipy.stats.nbinom(3.5, 0.4)),
     (Geometric(p=0.25), scipy.stats.nbinom(1, 0.25)),

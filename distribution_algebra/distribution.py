@@ -995,6 +995,26 @@ class UnivariateDistribution(Algebra, Generic[T_in]):
         tail = _tail(level)
         return self.quantile(tail), self.quantile(1.0 - tail)
 
+    def _central_histogram(
+        self, bins: int
+    ) -> tuple[NDArray[np.float64], NDArray[np.float64]]:
+        """Return `(density, edges)`: a density histogram of a fresh sample, for plotting.
+
+        The bins cover the middle 99.8% of the distribution, cut to the plotting
+        window from `Config.support_min` to `Config.support_max` when that leaves
+        any of it. Without that, a heavy tail such as a Cauchy's stretches the bins
+        so wide that the whole sample lands in one or two of them. The density is
+        a share of the whole sample, values outside the bins included, so the bars
+        match the pdf.
+        """
+        sample = self.to_vectorized().sample
+        low, high = float(self.quantile(0.001)), float(self.quantile(0.999))
+        window = max(low, Config.support_min), min(high, Config.support_max)
+        if window[0] < window[1]:
+            low, high = window
+        counts, edges = np.histogram(sample, bins=bins, range=(low, high))
+        return counts / (len(sample) * np.diff(edges)), edges
+
     def to_vectorized(
         self, size: int | None = None, rng: RngLike = None
     ) -> VectorizedDistribution[T_in]:

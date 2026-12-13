@@ -52,6 +52,7 @@ GAMMA = "#2c7fb8"  # Sky blue, darkened.
 EXPON = "#007a7a"  # Teal.
 CHI2 = "#b2182b"  # Crimson: vermillion shifted toward red and darkened.
 UNIFORM = "#857f00"  # Yellow, darkened to olive.
+CAUCHY = "#6a3d9a"  # Purple.
 NEGBIN = "#8c564b"  # Brown: orange darkened toward red.
 SAMPLES = "#4b5563"  # Slate: no family, just a sample.
 
@@ -403,6 +404,13 @@ def chi2(k, ref=None, hi=12, cap=None):
     )
 
 
+def cauchy(loc=0.0, scale=1.0, ref=None):
+    """Return a key-drawing function for a Cauchy density over [-4.5, 4.5]."""
+    return lambda ax, a, b, y, h, c: curve(
+        ax, a, b, y, h, c, lambda t: stats.cauchy.pdf(t, loc, scale), -4.5, 4.5, ref=ref
+    )
+
+
 def uniform(lo_, hi_, ref=None):
     """Return a key-drawing function for a Uniform density on [`lo_`, `hi_`]."""
     return lambda ax, a, b, y, h, c: curve(
@@ -427,6 +435,7 @@ BREF = stats.binom.pmf(2, 5, 0.5)
 NBREF = stats.nbinom.pmf(1, 2, 0.5)
 GREF = stats.gamma.pdf(0.8, 2, scale=0.8)
 UREF = stats.uniform.pdf(0.5, 0, 2)
+CREF = stats.cauchy.pdf(0, 0, 0.6)
 LREF = stats.lognorm.pdf(np.linspace(0.01, 3, 2000), 0.4).max()
 
 
@@ -478,6 +487,7 @@ LABEL = {
     "E": r"$\mathrm{Exp}$",
     "C": r"$\chi^2$",
     "U": r"$\mathrm{Unif}$",
+    "Ca": r"$\mathrm{Cauchy}$",
     "NB": r"$\mathrm{NegBin}$",
 }
 
@@ -527,6 +537,14 @@ SUMS = [
     ),
     (
         "op",
+        (CAUCHY, cauchy(-1.2, 0.6, CREF), LABEL["Ca"]),
+        r"$+$",
+        OP_ADD,
+        (CAUCHY, cauchy(1.6, 0.8, CREF), LABEL["Ca"]),
+        (CAUCHY, cauchy(0.4, 1.4, CREF), LABEL["Ca"]),
+    ),
+    (
+        "op",
         (NEGBIN, nbinom(2, 0.5, NBREF), LABEL["NB"]),
         r"$+$",
         OP_ADD,
@@ -550,6 +568,14 @@ PRODUCTS = [
         OP_DIV,
         (LOGNORMAL, lognorm(0.4, LREF), LABEL["L"]),
         (LOGNORMAL, lognorm(0.64, LREF), LABEL["L"]),
+    ),
+    (
+        "op",
+        (NORMAL, normal(), r"$\mathcal{N}(0,\sigma^2)$"),
+        r"$\div$",
+        OP_DIV,
+        (NORMAL, normal(), r"$\mathcal{N}(0,\sigma^2)$"),
+        (CAUCHY, cauchy(), LABEL["Ca"]),
     ),
 ]
 def unit(pdf):
@@ -695,6 +721,18 @@ CONSTANT = [
         r"$aX\!+\!b$",
         (UNIFORM, uniform(0, 2, UREF), LABEL["U"]),
         (UNIFORM, uniform(1, 4, UREF), LABEL["U"]),
+    ),
+    (
+        "fn",
+        r"$aX\!+\!b$",
+        (CAUCHY, cauchy(-1, 0.6, CREF), LABEL["Ca"]),
+        (CAUCHY, cauchy(1.2, 1.0, CREF), LABEL["Ca"]),
+    ),
+    (
+        "fn",
+        r"$c\,/X$",
+        (CAUCHY, cauchy(0, 0.6, CREF), LABEL["Ca"]),
+        (CAUCHY, cauchy(0, 1.6, CREF), LABEL["Ca"]),
     ),
     ("fn", r"$1\!-\!X$", (BETA, beta(2, 5), LABEL["G"]), (BETA, beta(5, 2), LABEL["G"])),
     ("fn", r"$0\cdot X$", (NORMAL, normal(), r"$X$"), (INK, point, r"$0$")),

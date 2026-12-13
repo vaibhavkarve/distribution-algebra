@@ -8,6 +8,7 @@ import pytest
 from distribution_algebra.beta import Beta
 from distribution_algebra.beta4 import Beta4
 from distribution_algebra.binomial import Binomial
+from distribution_algebra.cauchy import Cauchy
 from distribution_algebra.chisquared import ChiSquared
 from distribution_algebra.distribution import VectorizedDistribution
 from distribution_algebra.exponential import Exponential
@@ -41,6 +42,8 @@ from distribution_algebra.uniform import Uniform
         lambda: HalfNormal(scale=0.0),
         lambda: Uniform(low=1.0, high=1.0),
         lambda: Uniform(low=2.0, high=1.0),
+        lambda: Cauchy(loc=0.0, scale=0.0),
+        lambda: Cauchy(loc=0.0, scale=-1.0),
         lambda: Poisson(lam=0.0),
         lambda: Binomial(n=-1, p=0.5),
         lambda: Binomial(n=1, p=1.5),

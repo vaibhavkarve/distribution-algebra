@@ -94,14 +94,16 @@ def plot_univariate_distribution(
         The line (continuous) or points (discrete) of the pdf or pmf.
     """
     ax = ax or plt.gca()
-    plot_vectorized_distribution(udist.to_vectorized(), ax=ax, **kwargs)
     if not udist.is_continuous:
+        plot_vectorized_distribution(udist.to_vectorized(), ax=ax, **kwargs)
         arange: NDArray[np.float64] = np.arange(
             start=max(udist.support[0], Config.support_min),  # type: ignore[type-var]
             # `arange` excludes `stop`, so add 1 to include the support's maximum.
             stop=min(udist.support[1], Config.support_max) + 1,  # type: ignore[type-var, operator]
         )  # type: ignore[type-var]
         return ax.plot(arange, udist.pdf(arange), "o", color="r")  # type: ignore
+    density, edges = udist._central_histogram(bins=100)
+    ax.hist(edges[:-1], bins=edges.tolist(), weights=density, alpha=0.25, **kwargs)
     linspace: NDArray[np.float64] = np.linspace(  # type: ignore[call-overload]
         start=max(udist.support[0], Config.support_min),  # type: ignore[type-var]
         stop=min(udist.support[1], Config.support_max),  # type: ignore[type-var]

@@ -9,6 +9,7 @@ it.
 | Your quantity is… | Reach for | Values |
 | --- | --- | --- |
 | A measurement that varies symmetrically around a typical value | [Normal](#normal) | any real number |
+| A symmetric quantity with extreme outliers, such as a ratio of two noisy readings | [Cauchy](#cauchy) | any real number |
 | The number of successes out of a fixed number of tries | [Binomial](#binomial) | $0, 1, \dots, n$ |
 | The number of events in a stretch of time or space, with no fixed cap | [Poisson](#poisson) | $0, 1, 2, \dots$ |
 | The number of failed tries before the first success | [Geometric](#geometric) | $0, 1, 2, \dots$ |
@@ -60,6 +61,53 @@ average = (Normal(mean=70, var=0.25) + Normal(mean=70, var=0.25)) / 2
 
 # The range that holds 95% of averaged readings. Exact, no sampling.
 low, high = average.ci(0.95)  # About 69.31 to 70.69 kg.
+```
+
+## Cauchy
+
+![Cauchy(0, 1) and Cauchy(2, 0.5)](assets/distributions/cauchy.png)
+
+`Cauchy(loc, scale)`: a bell-shaped curve centred on $x_0$ (`loc`), half of
+whose probability lies within $\gamma$ (`scale`) of the centre, but with tails
+so heavy that it has no mean and no variance.
+
+**Typical quantities.** The ratio of two independent measurement errors
+centred on zero, the point where a beam from a randomly turned lamp hits a
+wall, the shape of a spectral line (where physicists call it a Lorentzian),
+and noise with occasional huge outliers, used to stress-test methods that
+assume a Normal.
+
+**Keep in mind.**
+
+* No mean and no variance: `mean` and `var` are `nan`. The average of a sample
+  never settles down, however large the sample, because one enormous value
+  can always swamp the rest. Describe it with the median, quantiles and `ci`
+  instead.
+* Averaging doesn't help: the average of $n$ independent
+  $\mathrm{Cauchy}(x_0, \gamma)$ variables is $\mathrm{Cauchy}(x_0, \gamma)$ again,
+  as spread out as one of them.
+* Far heavier tails than a Normal: a value more than 10 scales from the centre
+  has probability about $6\%$, against essentially none for a Normal with the
+  same middle 50%.
+* Exact rules: sums and differences of independent Cauchys, adding or
+  multiplying by a number, and dividing a number by a Cauchy all give a Cauchy
+  again. The ratio of two independent centred Normals is Cauchy,
+  $\mathcal{N}(0, \sigma_1^2) / \mathcal{N}(0, \sigma_2^2) = \mathrm{Cauchy}(0, \sigma_1 / \sigma_2)$.
+
+```python
+from distribution_algebra import Cauchy, P
+
+# A lamp 2 m from a long wall is turned to a random angle facing the wall. Where
+# its beam hits, measured from the point nearest the lamp, is Cauchy(0, 2) in m.
+spot = Cauchy(loc=0, scale=2)
+
+# Half the spots land within 2 m of the centre. Exact, no sampling.
+middle = spot.ci(0.5)  # From -2 to 2 m.
+
+# Average 10 independent spots: exactly Cauchy(0, 2) again, no narrower.
+average = sum(Cauchy(loc=0, scale=2) for _ in range(10)) / 10
+
+far = P(average > 20)  # About 3%, the same as for a single spot.
 ```
 
 ## Binomial
