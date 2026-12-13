@@ -314,7 +314,14 @@ def key(ax, x, y, color, draw, text):
 
 
 def op(ax, x, y, symbol, color):
-    """Draw an operator button: a colored disc with a white `symbol` glyph."""
+    """Draw an operator button: a colored disc with a white `symbol` glyph.
+
+    A named operator such as `min`, which has no glyph, is a pill with its name.
+    """
+    if symbol not in GLYPH_KIND:
+        rounded(ax, x - 37, y - 24, 74, 48, 24, fc=color, ec="none", zorder=2)
+        label(ax, x, y - 1, symbol, "white", 20, 1.0, zorder=3)
+        return
     ax.add_patch(plt.Circle((x, y), OP_R, fc=color, ec="none", zorder=2))
     glyph(ax, x, y, GLYPH_KIND[symbol], 13, "white", 3.6)
 
@@ -527,6 +534,65 @@ PRODUCTS = [
         (LOGNORMAL, lognorm(0.64, LREF), LABEL["L"]),
     ),
 ]
+def unit(pdf):
+    """Return a key-drawing function for a density on [0, 1], with room on either side.
+
+    Every such key shares one vertical scale, so a Uniform and the Betas it
+    turns into can be compared.
+    """
+    return lambda ax, a, b, y, h, c: curve(ax, a, b, y, h, c, pdf, -0.15, 1.15, ref=2.0)
+
+
+def bernoulli(p):
+    """Return a key-drawing function for a Bernoulli mass function, as two bars."""
+    return lambda ax, a, b, y, h, c: bars(
+        ax, a, b, y, h, c, lambda k: stats.binom.pmf(k, 1, p), np.arange(0, 2), ref=1.0
+    )
+
+
+# The minimum or maximum of two independent variables.
+EXTREMA = [
+    (
+        "op",
+        (EXPON, expon(1.0, ref=1.5), LABEL["E"]),
+        r"$\min$",
+        OP_ADD,
+        (EXPON, expon(2.0, ref=1.5), LABEL["E"]),
+        (EXPON, expon(2 / 3, ref=1.5), LABEL["E"]),
+    ),
+    (
+        "op",
+        (BINOMIAL, bernoulli(0.7), r"$\mathrm{Bin}(1,p)$"),
+        r"$\min$",
+        OP_ADD,
+        (BINOMIAL, bernoulli(0.6), r"$\mathrm{Bin}(1,q)$"),
+        (BINOMIAL, bernoulli(0.42), r"$\mathrm{Bin}(1,pq)$"),
+    ),
+    (
+        "op",
+        (BINOMIAL, bernoulli(0.3), r"$\mathrm{Bin}(1,p)$"),
+        r"$\max$",
+        OP_SUB,
+        (BINOMIAL, bernoulli(0.4), r"$\mathrm{Bin}(1,q)$"),
+        (BINOMIAL, bernoulli(0.58), r"$\mathrm{Bin}(1,p\!+\!q\!-\!pq)$"),
+    ),
+    (
+        "op",
+        (UNIFORM, unit(stats.uniform.pdf), LABEL["U"]),
+        r"$\min$",
+        OP_ADD,
+        (UNIFORM, unit(stats.uniform.pdf), LABEL["U"]),
+        (BETA, unit(lambda t: stats.beta.pdf(t, 1, 2)), LABEL["G"]),
+    ),
+    (
+        "op",
+        (UNIFORM, unit(stats.uniform.pdf), LABEL["U"]),
+        r"$\max$",
+        OP_SUB,
+        (UNIFORM, unit(stats.uniform.pdf), LABEL["U"]),
+        (BETA, unit(lambda t: stats.beta.pdf(t, 2, 1)), LABEL["G"]),
+    ),
+]
 # A "fn" row whose function key is None states that two distributions are the
 # same, so that every rule for the right-hand one applies to the left-hand one.
 SPECIAL = [
@@ -693,10 +759,11 @@ COLUMNS = [
         ("Products and quotients", PRODUCTS),
         ("Special cases", SPECIAL),
         ("The same variable, reused", SAME),
-        ("Functions", FUNCTIONS),
+        ("Minimum and maximum", EXTREMA),
     ],
     [
         ("With a constant", CONSTANT),
+        ("Functions", FUNCTIONS),
         ("Truncation and probabilities", QUERIES),
         ("Everything else", FALLBACK),
     ],

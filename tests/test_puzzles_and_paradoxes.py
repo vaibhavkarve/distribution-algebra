@@ -79,6 +79,10 @@ EXPECTED: dict[str, dict[str, tuple[float, float]]] = {
         "p_cross": (2 / pi, SAMPLED),
         "pi_estimate": (pi, 0.03),
     },
+    "Broken stick": {
+        "p_triangle": (1 / 4, SAMPLED),
+        "mean_longest": (11 / 18, SAMPLED),
+    },
     # Sums and limits.
     "Central limit theorem": {
         "mean": (0, SAMPLED),

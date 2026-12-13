@@ -16,7 +16,8 @@ Comparisons give events, and `P` gives their probability:
 `P(Normal(mean=0, var=1) > 1.96)` is about 0.025.
 
 `exp`, `log`, `sin` and `cos` apply a function to a random variable:
-`exp(Normal(mean=0, var=1))` is a Lognormal.
+`exp(Normal(mean=0, var=1))` is a Lognormal. `minimum` and `maximum` give the
+smaller or larger of random variables: the minimum of Exponentials is Exponential.
 
 Call `seed` to make sampled results reproducible, and `config_context` to change
 settings such as the sample size for one block of code.
@@ -32,7 +33,7 @@ from distribution_algebra.config import config_context, seed
 from distribution_algebra.distribution import UnivariateDistribution, VectorizedDistribution
 from distribution_algebra.event import Event
 from distribution_algebra.exponential import Exponential
-from distribution_algebra.functions import cos, exp, log, sin
+from distribution_algebra.functions import cos, exp, log, maximum, minimum, sin
 from distribution_algebra.gamma import Gamma
 from distribution_algebra.lognormal import Lognormal
 from distribution_algebra.normal import Normal
@@ -65,6 +66,8 @@ __all__ = [
     "log",
     "sin",
     "cos",
+    "minimum",
+    "maximum",
 ]
 
 logging.getLogger("matplotlib").setLevel(logging.ERROR)
