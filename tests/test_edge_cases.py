@@ -28,8 +28,10 @@ from distribution_algebra.truncation import truncate
 
 @pytest.fixture(autouse=True)
 def _sample_size(monkeypatch: pytest.MonkeyPatch) -> None:
-    # Other tests may leave Config.sample_size tiny; sampled checks need more.
+    # Other tests may leave Config.sample_size tiny; sampled checks need more. A fixed
+    # seed keeps their sampled answers, such as a sampled quantile, reproducible.
     monkeypatch.setattr(Config, "sample_size", 20_000)
+    monkeypatch.setattr(Config, "rng", np.random.default_rng(20261213))
 
 
 class Dice(UnivariateDistribution[np.int_]):
