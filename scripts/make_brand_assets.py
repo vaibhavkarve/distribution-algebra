@@ -60,6 +60,7 @@ OP_MUL = "#6b3fa0"
 OP_DIV = "#005a8c"
 FN_CONSTANT = OP_SUB
 FN_SAME = OP_MUL
+FN_QUERY = INK
 
 
 def rounded(ax, x, y, w, h, r, **kw):
@@ -493,6 +494,14 @@ SUMS = [
     ),
     (
         "op",
+        (EXPON, expon(1.0, EREF), LABEL["E"]),
+        r"$+$",
+        OP_ADD,
+        (GAMMA, gamma(2, 1.0, EREF), LABEL["Ga"]),
+        (GAMMA, gamma(3, 1.0, EREF), LABEL["Ga"]),
+    ),
+    (
+        "op",
         (CHI2, chi2(3, CREF), LABEL["C"]),
         r"$+$",
         OP_ADD,
@@ -583,6 +592,65 @@ CONSTANT = [
     ("fn", r"$1\!-\!X$", (BETA, beta(2, 5), LABEL["G"]), (BETA, beta(5, 2), LABEL["G"])),
     ("fn", r"$0\cdot X$", (NORMAL, normal(), r"$X$"), (INK, point, r"$0$")),
 ]
+# Truncating a standard Normal to [-1, 1.5]: drawn on the scale of the truncated
+# peak, so the untruncated curve is visibly lower.
+TLO, THI = -1.0, 1.5
+TMASS = stats.norm.cdf(THI) - stats.norm.cdf(TLO)
+TREF = stats.norm.pdf(0) / TMASS
+TAIL_C = 1.0
+
+
+def truncated_normal(ax, a, b, y, h, c):
+    """A standard Normal given that it lies in [TLO, THI], on the scale `TREF`."""
+    curve(
+        ax,
+        a,
+        b,
+        y,
+        h,
+        c,
+        lambda t: np.where((t >= TLO) & (t <= THI), stats.norm.pdf(t) / TMASS, 0.0),
+        -4,
+        4,
+        ref=TREF,
+    )
+
+
+def normal_tail(ax, a, b, y, h, c):
+    """A standard Normal with the tail beyond `TAIL_C` shaded and marked by a dashed line."""
+    lo, hi = -4, 4
+    curve(ax, a, b, y, h, c, stats.norm.pdf, lo, hi)
+    t = np.linspace(TAIL_C, hi, 200)
+    xs = a + (t - lo) / (hi - lo) * (b - a)
+    ax.fill_between(xs, y, y + stats.norm.pdf(t) / stats.norm.pdf(0) * h, color=c, alpha=0.6, lw=0, zorder=3)
+    xc = a + (TAIL_C - lo) / (hi - lo) * (b - a)
+    ax.plot([xc, xc], [y, y + h], color=INK, lw=1.6, ls=(0, (3, 3)), zorder=5)
+
+
+def probability(value):
+    """Return a key-drawing function that shows the number `value`, rounded to 2 places."""
+    return lambda ax, a, b, y, h, c: label(
+        ax, (a + b) / 2, y + h / 2, rf"${value:.2f}$", INK, 40, 1.0, zorder=3
+    )
+
+
+# A "fn" row may end with the color of its function key; it is FN_QUERY here.
+QUERIES = [
+    (
+        "fn",
+        r"$X|_{[a,b]}$",
+        (NORMAL, normal(ref=TREF), LABEL["N"]),
+        (NORMAL, truncated_normal, r"$\mathrm{Trunc}\,\mathcal{N}$"),
+        FN_QUERY,
+    ),
+    (
+        "fn",
+        r"$P(X\!>\!c)$",
+        (NORMAL, normal_tail, LABEL["N"]),
+        (INK, probability(stats.norm.sf(TAIL_C)), r"$\mathrm{probability}$"),
+        FN_QUERY,
+    ),
+]
 FALLBACK = [
     (
         "op",
@@ -598,8 +666,9 @@ COLUMNS = [
         ("Sums and differences", SUMS),
         ("Products and quotients", PRODUCTS),
         ("The same variable twice", SAME),
+        ("Everything else", FALLBACK),
     ],
-    [("With a constant", CONSTANT), ("Everything else", FALLBACK)],
+    [("With a constant", CONSTANT), ("Truncation and probabilities", QUERIES)],
 ]
 
 
@@ -630,9 +699,10 @@ def infographic(path: Path) -> None:
                     key(ax, x, ky, *lhs)
                     op(ax, x + KEY_W + 40, cy, symbol, symbol_color)
                 else:
-                    _, text, rhs, res = row
+                    _, text, rhs, res, *fn_color = row
                     has_constant = "a" in text or "c" in text or "^" in text
-                    fn_key(ax, x + KEY_W - 10, cy, text, FN_CONSTANT if has_constant else FN_SAME)
+                    default = FN_CONSTANT if has_constant else FN_SAME
+                    fn_key(ax, x + KEY_W - 10, cy, text, fn_color[0] if fn_color else default)
                 key(ax, x + KEY_W + 80, ky, *rhs)
                 glyph(ax, x + 2 * KEY_W + 120, cy, "=", 16, INK, 3.6)
                 key(ax, x + 2 * KEY_W + 160, ky, *res)
