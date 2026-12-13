@@ -56,6 +56,16 @@ EXPECTED: dict[str, dict[str, tuple[float, float]]] = {
     },
     "Binomial": {"p_reject": (stats.binom(20, 0.15).sf(5), EXACT)},
     "Poisson": {"staffing": (stats.poisson(6).ppf(0.9), EXACT)},
+    "Geometric": {
+        "average": (0.25, EXACT),
+        "retries": (stats.nbinom(1, 0.8).ppf(0.999), EXACT),
+    },
+    "NegativeBinomial": {
+        "average": (20, EXACT),
+        "bad_case": (stats.nbinom(5, 0.2).ppf(0.95), EXACT),
+        # Exact, not sampled: same p, so the sum stays Negative Binomial.
+        "type(missed).__name__ == 'NegativeBinomial'": (1, EXACT),
+    },
     "Lognormal": {
         "typical": (_REPAIR.median(), 1e-6),
         "average": (_REPAIR.mean(), 1e-6),
@@ -119,9 +129,9 @@ def test_every_distribution_has_a_section() -> None:
         # Truncated wraps another distribution rather than being one to choose.
         and cls is not distribution_algebra.Truncated
     }
-    # Exponential returns a Gamma rather than being a class, but readers still
-    # choose it by name.
-    assert exported | {"Exponential"} == set(SECTIONS)
+    # Exponential and Geometric return a Gamma and a NegativeBinomial rather than
+    # being classes, but readers still choose them by name.
+    assert exported | {"Exponential", "Geometric"} == set(SECTIONS)
 
 
 def test_every_section_is_checked() -> None:

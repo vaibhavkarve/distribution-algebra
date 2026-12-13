@@ -269,6 +269,45 @@ mean = gap.mean      # About 0.333: exactly 1/3.
 median = gap.median  # About 0.293: exactly 1 - 1/sqrt(2).
 ```
 
+### Coupon collector's problem
+
+Reference: [Coupon collector's problem, Wikipedia](https://en.wikipedia.org/wiki/Coupon_collector%27s_problem)
+
+How many rolls of a fair die does it take to see every face? Split the wait
+into stages: with $k$ faces seen, the rolls wasted on old faces before a new
+one are `Geometric((6 - k) / 6)`. The stages have different success
+probabilities, so their sum is sampled, but the mean of a sum is the sum of
+the means, so the average, $6 \left(1 + \tfrac12 + \dots + \tfrac16\right) = 14.7$
+rolls, is exact. The chance of needing more than 18 rolls is sampled.
+
+```python
+from distribution_algebra import Geometric, P, seed
+
+seed(0)
+
+# Roll a fair die until every face has shown up. With k faces already seen,
+# each roll shows a new face with probability (6 - k) / 6. The rolls wasted on
+# faces already seen, before the next new one, are Geometric((6 - k) / 6).
+faces = 6
+wasted = [Geometric(p=(faces - k) / faces) for k in range(faces)]
+
+# Every face costs one successful roll, plus the rolls wasted before it.
+# The Geometrics have different success probabilities, so their sum has no
+# closed form and is sampled.
+rolls = faces + sum(wasted)
+
+# A mean of a sum is the sum of the means, so the average is exact:
+# 6 * (1 + 1/2 + ... + 1/6) = 14.7 rolls.
+average = faces + sum(w.mean for w in wasted)
+
+# The last face is the slow one: once 5 faces are in, it alone takes 6 rolls
+# on average, 40% of the total.
+last_face = 1 + wasted[-1].mean  # 6.0, exact.
+
+# The spread is wide: about 1 time in 5 it takes more than 18 rolls.
+p_more_than_18 = P(rolls > 18)  # About 0.22, sampled.
+```
+
 ## Sums and limits
 
 ### Central limit theorem
@@ -779,15 +818,15 @@ Reference: [Fair coin, Wikipedia](https://en.wikipedia.org/wiki/Fair_coin)
 Von Neumann's trick: flip the biased coin twice, call heads-tails "heads" and
 tails-heads "tails", and start again on two of a kind. The difference of the two
 flips, as two separate `Binomial(n=1, p)` instances, is $+1$, $-1$ or $0$, and its
-mean is 0, showing the two kept outcomes are equally likely (sampled). The
-library has no Geometric distribution yet (#80), so the number of tries is
-worked out from the chance a pair is kept, $2p(1-p)$, which is exact:
-on average $2 / \bigl(2p(1-p)\bigr)$ flips per fair bit.
+mean is 0, showing the two kept outcomes are equally likely (sampled). A pair
+is kept with probability $2p(1-p)$, so the pairs thrown away before one is
+kept are `Geometric(2p(1-p))`, and the flips per fair bit, two for each pair,
+average $2 / \bigl(2p(1-p)\bigr)$, exactly.
 
 ```python
 import numpy as np
 
-from distribution_algebra import Binomial, seed
+from distribution_algebra import Binomial, Geometric, seed
 
 seed(0)
 
@@ -806,9 +845,14 @@ diff = first - second
 bias_of_output = diff.mean  # About 0, sampled: the output coin is fair.
 
 # The price: a pair is kept only with probability 2p(1 - p), the chance of
-# exactly one head in two flips. Each try costs 2 flips.
+# exactly one head in two flips.
 p_keep = Binomial(n=2, p=p).pdf(np.array([1]))[0]  # 0.42, exact.
-flips_per_bit = 2 / p_keep                         # 4.76 flips per fair bit.
+
+# Pairs thrown away before one is kept: the failures before the first success.
+wasted_pairs = Geometric(p=p_keep)
+
+# Each pair costs 2 flips, and the kept pair counts too.
+flips_per_bit = 2 * (wasted_pairs.mean + 1)  # 4.76 flips per fair bit, exact.
 ```
 
 ### Kelly criterion

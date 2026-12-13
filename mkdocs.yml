@@ -79,7 +79,9 @@ nav:
         - functions: functions.md
         - gamma: gamma.md
         - halfnormal: halfnormal.md
+        - geometric: geometric.md
         - lognormal: lognormal.md
+        - negative_binomial: negative_binomial.md
         - normal: normal.md
         - plotting: plotting.md
         - poisson: poisson.md
