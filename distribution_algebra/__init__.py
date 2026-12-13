@@ -12,6 +12,9 @@ from distribution_algebra import Normal
 total = Normal(mean=10, var=4) + Normal(mean=5, var=1)  # Normal(mean=15, var=5)
 ```
 
+Comparisons give events, and `P` gives their probability:
+`P(Normal(mean=0, var=1) > 1.96)` is about 0.025.
+
 Call `seed` to make sampled results reproducible.
 """
 
@@ -23,11 +26,13 @@ from distribution_algebra.binomial import Binomial
 from distribution_algebra.chisquared import ChiSquared
 from distribution_algebra.config import seed
 from distribution_algebra.distribution import UnivariateDistribution, VectorizedDistribution
+from distribution_algebra.event import Event
 from distribution_algebra.exponential import Exponential
 from distribution_algebra.gamma import Gamma
 from distribution_algebra.lognormal import Lognormal
 from distribution_algebra.normal import Normal
 from distribution_algebra.poisson import Poisson
+from distribution_algebra.probability import P
 from distribution_algebra.truncation import Truncated, truncate
 from distribution_algebra.uniform import Uniform
 
@@ -48,6 +53,8 @@ __all__ = [
     "UnivariateDistribution",
     "VectorizedDistribution",
     "seed",
+    "P",
+    "Event",
 ]
 
 logging.getLogger("matplotlib").setLevel(logging.ERROR)
