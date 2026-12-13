@@ -148,12 +148,10 @@ class ChiSquared(UnivariateDistribution[np.float64]):
         r"""Return `self * other`.
 
         For a number $c > 0$, $c \cdot \chi^2(k) = \mathrm{Gamma}(k / 2, 2c)$, and
-        $1 \cdot \chi^2(k)$ is $\chi^2(k)$ itself. Multiplying by $0$ gives the
+        $1 \cdot \chi^2(k)$ is $\chi^2(k)$ itself (every distribution keeps itself under `* 1`). Multiplying by $0$ gives the
         constant $0$. Anything else falls back to sampling.
         """
         match other:
-            case int() | float() if other == 1:
-                return self
             case int() | float() if other > 0:
                 return Gamma(shape=self.df / 2, scale=2.0 * other)
             case int() | float() if other == 0:
@@ -168,8 +166,6 @@ class ChiSquared(UnivariateDistribution[np.float64]):
         Anything else falls back to sampling.
         """
         match other:
-            case int() | float() if other == 1:
-                return self
             case int() | float() if other > 0:
                 return Gamma(shape=self.df / 2, scale=2.0 / other)
             case _:

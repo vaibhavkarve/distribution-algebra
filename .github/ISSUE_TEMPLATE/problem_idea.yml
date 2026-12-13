@@ -1,0 +1,22 @@
+name: Problem idea
+description: A puzzle, paradox, or real-world problem to solve with the library.
+labels: [documentation]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: State it in plain words, with a link if it has a well-known name.
+    validations:
+      required: true
+  - type: textarea
+    id: answer
+    attributes:
+      label: Known answer
+      description: The exact answer, if you know it.
+  - type: textarea
+    id: attempt
+    attributes:
+      label: Your attempt
+      description: Any code you've tried, and where it falls short, if it does.
+      render: python
