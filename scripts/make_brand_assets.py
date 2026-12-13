@@ -420,9 +420,13 @@ def scaled_lognorm(s_, scale):
 def fn_key(ax, cx, cy, text, color, w=124):
     """A calculator function key (such as `cX` or `1 - X`), shown as a pill.
 
-    The pill is `w` wide, or wider if `text` needs the room.
+    The pill is `w` wide and centered on `cx`, or wider if `text` needs the
+    room, in which case it grows to the left so it keeps clear of the next key.
     """
-    w = max(w, TextPath((0, 0), text, size=22 * 100 / 72).get_extents().width + 44)
+    need = TextPath((0, 0), text, size=22 * 100 / 72).get_extents().width + 44
+    if need > w:
+        cx -= (need - w) / 2
+        w = need
     rounded(ax, cx - w / 2, cy - 28, w, 56, 28, fc=color, ec="none", zorder=2)
     label(ax, cx, cy - 1, text, "white", 22, 1.0, zorder=3)
 
@@ -530,8 +534,13 @@ SPECIAL = [
     ),
 ]
 SAME = [
-    ("fn", r"$X\!+\!X$", (NORMAL, _n(0, 0.8), r"$X$"), (NORMAL, _n(0, 1.6), r"$2X$")),
-    ("fn", r"$X\!+\!X\!+\!X$", (NORMAL, _n(0, 0.8), r"$X$"), (NORMAL, _n(0, 2.4), r"$3X$")),
+    (
+        "fn",
+        r"$X\!+\!\cdots\!+\!X$",
+        (NORMAL, _n(0, 0.8), r"$X$"),
+        (NORMAL, _n(0, 2.0), r"$nX$"),
+        FN_SAME,
+    ),
     ("fn", r"$X\!-\!X$", (NORMAL, _n(0, 0.8), r"$X$"), (INK, point, r"$0$")),
 ]
 CONSTANT = [

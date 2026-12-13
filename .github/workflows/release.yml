@@ -2,7 +2,8 @@ name: Release
 
 # Every push to main (i.e. every merged PR) publishes a new release:
 #   1. If the version in pyproject.toml is already tagged, bump the patch
-#      version and push a "Release X.Y.Z" commit to main. If it isn't tagged
+#      version, redraw the README infographic (its footer shows the version)
+#      and push a "Release X.Y.Z" commit to main. If it isn't tagged
 #      (someone bumped minor/major in their PR, or an earlier release failed
 #      after bumping), release that version as is.
 #   2. Test and build that commit.
@@ -54,7 +55,9 @@ jobs:
           if git ls-remote --exit-code --tags origin "refs/tags/$version" >/dev/null; then
             uv version --bump patch
             version="$(uv version --short)"
-            git add pyproject.toml uv.lock
+            # Redraw the README infographic, whose footer shows the version.
+            uv run --locked python scripts/make_brand_assets.py
+            git add pyproject.toml uv.lock docs/assets/algebra.png docs/assets/algebra.svg
             git commit -m "Release $version"
             git push origin HEAD:main
           else
