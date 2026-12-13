@@ -12,6 +12,8 @@ it.
 | A symmetric quantity with extreme outliers, such as a ratio of two noisy readings | [Cauchy](#cauchy) | any real number |
 | The number of successes out of a fixed number of tries | [Binomial](#binomial) | $0, 1, \dots, n$ |
 | The number of events in a stretch of time or space, with no fixed cap | [Poisson](#poisson) | $0, 1, 2, \dots$ |
+| The number of failed tries before the first success | [Geometric](#geometric) | $0, 1, 2, \dots$ |
+| The number of failed tries before the $r$-th success, or a count more spread out than Poisson | [NegativeBinomial](#negativebinomial) | $0, 1, 2, \dots$ |
 | A positive amount with a long right tail, built up by multiplying factors | [Lognormal](#lognormal) | $x > 0$ |
 | The waiting time until the next random event | [Exponential](#exponential) | $x \ge 0$ |
 | A total of several waiting times, or a skewed positive amount | [Gamma](#gamma) | $x > 0$ |
@@ -176,6 +178,85 @@ calls = phone + chat
 
 # Enough staff for 9 out of 10 hours: the 90th percentile of the count.
 staffing = calls.quantile(0.9)  # 9 calls.
+```
+
+## Geometric
+
+![Geometric(0.5) and Geometric(0.2)](assets/distributions/geometric.png)
+
+`Geometric(p)`: the number of failed tries before the first success, when each
+try succeeds with probability $p$, independently. Its mean is $(1 - p) / p$.
+It is the Negative Binomial with $r = 1$, and `Geometric(p)` gives you exactly
+that `NegativeBinomial(r=1, p=p)`, so every Negative Binomial rule applies.
+
+**Typical quantities.** Failed login attempts before one gets through, sales
+calls before the first sale, retries before a flaky request succeeds, rolls of
+a die before the first six, months before a part fails when each month carries
+the same risk.
+
+**Keep in mind.**
+
+* Discrete: $0, 1, 2, \dots$ with no upper limit, and the most likely value is
+  $0$. It counts failures, not tries: the number of tries including the
+  success is one more, `Geometric(p) + 1`, with mean $1 / p$.
+* Memoryless: after 10 failures, the number still to come has the same
+  distribution as at the start. That is right for independent tries with a
+  fixed $p$, and wrong when each try teaches you something or wears something
+  out.
+* Exact rule: independent Geometrics with the same $p$ add up to a Negative
+  Binomial, $\mathrm{Geometric}(p) + \mathrm{Geometric}(p) = \mathrm{NegativeBinomial}(2, p)$.
+  The first success of several independent Geometrics, `minimum(X, Y)`, is
+  Geometric again, $\mathrm{Geometric}\bigl(1 - (1 - p_1)(1 - p_2)\bigr)$.
+
+```python
+from distribution_algebra import Geometric
+
+# A flaky request succeeds 80% of the time. Failed tries before it gets through:
+failures = Geometric(p=0.8)
+
+average = failures.mean  # 0.25 failures.
+
+# How many retries to allow so that 99.9% of requests get through in the end:
+# the 99.9th percentile of the number of failures. Exact, no sampling.
+retries = failures.quantile(0.999)  # 4 retries.
+```
+
+## NegativeBinomial
+
+![NegativeBinomial(3, 0.5) and NegativeBinomial(5, 0.4)](assets/distributions/negative_binomial.png)
+
+`NegativeBinomial(r, p)`: the number of failed tries before the $r$-th success,
+when each try succeeds with probability $p$, independently. Its mean is
+$r(1 - p) / p$ and its variance $r(1 - p) / p^2$, always more than the mean.
+
+**Typical quantities.** Sales calls missed before closing $r$ deals, games
+lost before a team's $r$-th win, defective parts made before $r$ good ones. With
+a shape $r$ that need not be a whole number, it is the usual model for counts
+that are more spread out than a Poisson: insurance claims per policy, accidents
+per driver, hospital visits per patient, bug reports per module.
+
+**Keep in mind.**
+
+* Discrete: $0, 1, 2, \dots$ with no upper limit. It counts failures, not
+  tries: the number of tries including the $r$-th success is $X + r$.
+* The variance is the mean times $1 / p$, so a small $p$ gives a long right
+  tail. As $r$ grows with the mean held fixed, it gets closer to a Poisson.
+* Exact rule: independent Negative Binomials with the same $p$ add up,
+  $\mathrm{NegativeBinomial}(r_1, p) + \mathrm{NegativeBinomial}(r_2, p) = \mathrm{NegativeBinomial}(r_1 + r_2, p)$.
+
+```python
+from distribution_algebra import NegativeBinomial
+
+# A sales rep closes each call with probability 0.2. Calls missed before the
+# 3rd sale this week, and before 2 more sales next week:
+this_week = NegativeBinomial(r=3, p=0.2)
+next_week = NegativeBinomial(r=2, p=0.2)
+
+# Same p, so the total is exactly NegativeBinomial(5, 0.2).
+missed = this_week + next_week
+
+average = missed.mean          # 20 missed calls.
+bad_case = missed.quantile(0.95)  # 39: a slow fortnight.
 ```
 
 ## Lognormal

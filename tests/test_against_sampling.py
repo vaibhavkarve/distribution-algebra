@@ -30,7 +30,9 @@ from distribution_algebra.config import Config, config_context
 from distribution_algebra.distribution import UnivariateDistribution, VectorizedDistribution
 from distribution_algebra.exponential import Exponential
 from distribution_algebra.gamma import Gamma
+from distribution_algebra.geometric import Geometric
 from distribution_algebra.lognormal import Lognormal
+from distribution_algebra.negative_binomial import NegativeBinomial
 from distribution_algebra.normal import Normal
 from distribution_algebra.poisson import Poisson
 from distribution_algebra.uniform import Uniform
@@ -73,6 +75,9 @@ CASES: dict[str, tuple[Any, Any]] = {
     "Cauchy": (Cauchy(loc=1.5, scale=0.5), scipy.stats.cauchy(loc=1.5, scale=0.5)),
     "Poisson": (Poisson(lam=3.7), scipy.stats.poisson(mu=3.7)),
     "Binomial": (Binomial(n=12, p=0.3), scipy.stats.binom(n=12, p=0.3)),
+    "NegativeBinomial": (NegativeBinomial(r=2.5, p=0.4), scipy.stats.nbinom(n=2.5, p=0.4)),
+    # scipy's geom counts trials, from 1; shifting it by -1 counts failures.
+    "Geometric": (Geometric(p=0.3), scipy.stats.geom(p=0.3, loc=-1)),
 }
 CONTINUOUS = [
     "Normal",
@@ -87,7 +92,7 @@ CONTINUOUS = [
     "Uniform",
     "Cauchy",
 ]
-DISCRETE = ["Poisson", "Binomial"]
+DISCRETE = ["Poisson", "Binomial", "NegativeBinomial", "Geometric"]
 
 
 def _cases(names: Iterable[str] = CASES, **kwargs: Any) -> list[Any]:
@@ -182,6 +187,10 @@ P: Any = Poisson(lam=3.7)
 Q: Any = Poisson(lam=1.2)
 BIN1: Any = Binomial(n=12, p=0.3)
 BIN2: Any = Binomial(n=5, p=0.3)
+NB1: Any = NegativeBinomial(r=2.5, p=0.4)
+NB2: Any = NegativeBinomial(r=1.5, p=0.4)
+GEO: Any = Geometric(p=0.4)  # Same p as NB1 and NB2.
+GEO2: Any = Geometric(p=0.4)  # Same law as GEO, but an independent variable.
 
 
 def _d(dist: Any) -> NDArray[Any]:
@@ -255,6 +264,11 @@ RULES: list[Any] = [
     # Discrete
     pytest.param(lambda: P + Q, lambda: _d(P) + _d(Q), id="Poisson+Poisson"),
     pytest.param(lambda: BIN1 + BIN2, lambda: _d(BIN1) + _d(BIN2), id="Binomial+Binomial"),
+    pytest.param(
+        lambda: NB1 + NB2, lambda: _d(NB1) + _d(NB2), id="NegativeBinomial+NegativeBinomial"
+    ),
+    pytest.param(lambda: GEO + GEO2, lambda: _d(GEO) + _d(GEO2), id="Geometric+Geometric"),
+    pytest.param(lambda: GEO + NB1, lambda: _d(GEO) + _d(NB1), id="Geometric+NegativeBinomial"),
 ]
 
 

@@ -79,7 +79,9 @@ nav:
         - exponential: exponential.md
         - functions: functions.md
         - gamma: gamma.md
+        - geometric: geometric.md
         - lognormal: lognormal.md
+        - negative_binomial: negative_binomial.md
         - normal: normal.md
         - plotting: plotting.md
         - poisson: poisson.md

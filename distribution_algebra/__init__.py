@@ -36,7 +36,9 @@ from distribution_algebra.event import Event
 from distribution_algebra.exponential import Exponential
 from distribution_algebra.functions import cos, exp, log, maximum, minimum, sin
 from distribution_algebra.gamma import Gamma
+from distribution_algebra.geometric import Geometric
 from distribution_algebra.lognormal import Lognormal
+from distribution_algebra.negative_binomial import NegativeBinomial
 from distribution_algebra.normal import Normal
 from distribution_algebra.poisson import Poisson
 from distribution_algebra.probability import P
@@ -51,6 +53,8 @@ __all__ = [
     "Beta4",
     "Poisson",
     "Binomial",
+    "NegativeBinomial",
+    "Geometric",
     "Gamma",
     "Exponential",
     "ChiSquared",

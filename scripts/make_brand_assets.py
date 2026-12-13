@@ -52,7 +52,8 @@ GAMMA = "#2c7fb8"  # Sky blue, darkened.
 EXPON = "#007a7a"  # Teal.
 CHI2 = "#b2182b"  # Crimson: vermillion shifted toward red and darkened.
 UNIFORM = "#857f00"  # Yellow, darkened to olive.
-CAUCHY = "#8c564b"  # Orange, darkened to brown.
+CAUCHY = "#6a3d9a"  # Purple.
+NEGBIN = "#8c564b"  # Brown: orange darkened toward red.
 SAMPLES = "#4b5563"  # Slate: no family, just a sample.
 
 # Operator and function keys carry white glyphs, so each has at least 5:1
@@ -355,6 +356,13 @@ def binom(n, p, ref=None):
     )
 
 
+def nbinom(r, p, ref=None):
+    """Return a key-drawing function for a Negative Binomial mass function."""
+    return lambda ax, a, b, y, h, c: bars(
+        ax, a, b, y, h, c, lambda k: stats.nbinom.pmf(k, r, p), np.arange(0, 13), ref=ref
+    )
+
+
 def beta(a_, b_):
     """Return a key-drawing function for a Beta(`a_`, `b_`) density."""
     return lambda ax, a, b, y, h, c: curve(
@@ -424,6 +432,7 @@ def samples(ax, a, b, y, h, c):
 NREF = stats.norm.pdf(0, 0, 0.8)
 PREF = stats.poisson.pmf(1, 2)
 BREF = stats.binom.pmf(2, 5, 0.5)
+NBREF = stats.nbinom.pmf(1, 2, 0.5)
 GREF = stats.gamma.pdf(0.8, 2, scale=0.8)
 UREF = stats.uniform.pdf(0.5, 0, 2)
 CREF = stats.cauchy.pdf(0, 0, 0.6)
@@ -479,6 +488,7 @@ LABEL = {
     "C": r"$\chi^2$",
     "U": r"$\mathrm{Unif}$",
     "Ca": r"$\mathrm{Cauchy}$",
+    "NB": r"$\mathrm{NegBin}$",
 }
 
 # Rows are ("op", left key, operator, operator color, right key, result key) for
@@ -532,6 +542,14 @@ SUMS = [
         OP_ADD,
         (CAUCHY, cauchy(1.6, 0.8, CREF), LABEL["Ca"]),
         (CAUCHY, cauchy(0.4, 1.4, CREF), LABEL["Ca"]),
+    ),
+    (
+        "op",
+        (NEGBIN, nbinom(2, 0.5, NBREF), LABEL["NB"]),
+        r"$+$",
+        OP_ADD,
+        (NEGBIN, nbinom(3, 0.5, NBREF), LABEL["NB"]),
+        (NEGBIN, nbinom(5, 0.5, NBREF), LABEL["NB"]),
     ),
 ]
 PRODUCTS = [
@@ -588,6 +606,14 @@ EXTREMA = [
     ),
     (
         "op",
+        (NEGBIN, nbinom(1, 0.3, 0.64), r"$\mathrm{Geom}(p)$"),
+        r"$\min$",
+        OP_ADD,
+        (NEGBIN, nbinom(1, 0.4, 0.64), r"$\mathrm{Geom}(q)$"),
+        (NEGBIN, nbinom(1, 0.58, 0.64), r"$\mathrm{Geom}(p\!+\!q\!-\!pq)$"),
+    ),
+    (
+        "op",
         (BINOMIAL, bernoulli(0.7), r"$\mathrm{Bin}(1,p)$"),
         r"$\min$",
         OP_ADD,
@@ -639,6 +665,12 @@ SPECIAL = [
             ),
             r"$\mathrm{Gamma}(\frac{k}{2},2)$",
         ),
+    ),
+    (
+        "fn",
+        None,
+        (NEGBIN, nbinom(1, 0.4), r"$\mathrm{Geom}$"),
+        (NEGBIN, nbinom(1, 0.4), r"$\mathrm{NegBin}(1,p)$"),
     ),
 ]
 SAME = [

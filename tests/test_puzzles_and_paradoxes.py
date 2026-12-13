@@ -80,6 +80,15 @@ EXPECTED: dict[str, dict[str, tuple[float, float]]] = {
         "p_near_exact": (0.5, EXACT),
         "p_average_near": (0.5, EXACT),
     },
+    "Coupon collector's problem": {
+        "average": (6 * sum(1 / k for k in range(1, 7)), EXACT),
+        "last_face": (6, EXACT),
+        # P(T > n) by inclusion-exclusion over the faces not yet seen after n rolls.
+        "p_more_than_18": (
+            sum((-1) ** (j + 1) * comb(6, j) * (1 - j / 6) ** 18 for j in range(1, 6)),
+            SAMPLED,
+        ),
+    },
     "Buffon's needle": {
         "p_cross": (2 / pi, SAMPLED),
         "pi_estimate": (pi, 0.03),
