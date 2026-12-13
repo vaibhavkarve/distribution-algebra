@@ -265,18 +265,33 @@ def logo(path: Path) -> None:
     save(fig, path, dpi=128 if path.suffix == ".png" else 100, transparent=True)
 
 
+BANNER_W, BANNER_H = 1600, 420
+
+
+def banner_content(ax, ox=0, oy=0):
+    """Draw the banner (logo, name, tagline and an example rule) in a box whose lower left is (ox, oy)."""
+    logo_c(ax, ox + 70, oy + 40, 0.85)
+    label(ax, ox + 460, oy + 250, "distribution-algebra", INK, 60, 1.2, va="baseline", ha="left")
+    label(
+        ax,
+        ox + 464,
+        oy + 178,
+        "a calculator for random variables",
+        MUTED,
+        28,
+        0.8,
+        va="baseline",
+        ha="left",
+    )
+    ax.plot([ox + 464, ox + 1530], [oy + 140, oy + 140], color=HAIRLINE, lw=1.4)
+    eq = r"$X \sim \mathcal{N}(\mu_1, \sigma_1^2),\ \ Y \sim \mathcal{N}(\mu_2, \sigma_2^2)\ \ \Longrightarrow\ \ X + Y \sim \mathcal{N}(\mu_1 + \mu_2,\ \sigma_1^2 + \sigma_2^2)$"
+    label(ax, ox + 464, oy + 86, eq, INK, 21, 0.5, va="baseline", ha="left")
+
+
 def banner(path: Path) -> None:
     """Draw the README banner (logo, name, tagline and an example rule) and save it to `path`."""
-    W, H = 1600, 420
-    fig, ax = canvas(W / 100, H / 100)
-    logo_c(ax, 70, 40, 0.85)
-    label(ax, 460, 250, "distribution-algebra", INK, 60, 1.2, va="baseline", ha="left")
-    label(
-        ax, 464, 178, "a calculator for random variables", MUTED, 28, 0.8, va="baseline", ha="left"
-    )
-    ax.plot([464, 1530], [140, 140], color=HAIRLINE, lw=1.4)
-    eq = r"$X \sim \mathcal{N}(\mu_1, \sigma_1^2),\ \ Y \sim \mathcal{N}(\mu_2, \sigma_2^2)\ \ \Longrightarrow\ \ X + Y \sim \mathcal{N}(\mu_1 + \mu_2,\ \sigma_1^2 + \sigma_2^2)$"
-    label(ax, 464, 86, eq, INK, 21, 0.5, va="baseline", ha="left")
+    fig, ax = canvas(BANNER_W / 100, BANNER_H / 100)
+    banner_content(ax)
     save(fig, path, dpi=100 if path.suffix == ".svg" else 200, facecolor=PAPER)
 
 
@@ -695,12 +710,15 @@ def infographic(path: Path) -> None:
     pitch, head = 190, 78
     colw = 2 * 60 + 3 * KEY_W + 160
     W = 2 * colw + 40
-    H = max(sum(head + len(rows) * pitch for _, rows in col) for col in COLUMNS) + 90 + FOOTER_H
+    body = max(sum(head + len(rows) * pitch for _, rows in col) for col in COLUMNS) + 90
+    H = BANNER_H + body + FOOTER_H
     fig, ax = canvas(W / 100, H / 100)
+    banner_content(ax, (W - BANNER_W) / 2, H - BANNER_H)
+    ax.plot([80, W - 80], [H - BANNER_H, H - BANNER_H], color=HAIRLINE, lw=1.2)
     for ci, col in enumerate(COLUMNS):
         x0 = 20 + ci * colw
         x = x0 + 60
-        y = H - 50
+        y = H - BANNER_H - 50
         for title, rows in col:
             label(ax, x, y - 34, title, INK, 22, 0.7, ha="left", va="baseline")
             ax.plot([x, x0 + colw - 60], [y - 50, y - 50], color=HAIRLINE, lw=1.2)
@@ -722,7 +740,7 @@ def infographic(path: Path) -> None:
                 glyph(ax, x + 2 * KEY_W + 120, cy, "=", 16, INK, 3.6)
                 key(ax, x + 2 * KEY_W + 160, ky, *res)
                 y -= pitch
-    ax.plot([20 + colw, 20 + colw], [60 + FOOTER_H, H - 60], color=HAIRLINE, lw=1.2)
+    ax.plot([20 + colw, 20 + colw], [60 + FOOTER_H, H - BANNER_H - 60], color=HAIRLINE, lw=1.2)
     label(ax, W / 2, 50, footer(), MUTED, 16, 0.4)
     save(fig, path, dpi=100 if path.suffix == ".svg" else 110, facecolor=PAPER)
 
