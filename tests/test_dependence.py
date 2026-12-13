@@ -13,8 +13,11 @@ from distribution_algebra.binomial import Binomial
 from distribution_algebra.chisquared import ChiSquared
 from distribution_algebra.config import Config
 from distribution_algebra.distribution import (
+    _MAX_FOLD_DEPTH,
     UnivariateDistribution,
     VectorizedDistribution,
+    _affine,
+    _Node,
 )
 from distribution_algebra.exponential import Exponential
 from distribution_algebra.gamma import Gamma
@@ -189,3 +192,60 @@ def test_long_sum_with_a_reused_term(monkeypatch: pytest.MonkeyPatch) -> None:
     rest = total - terms[0]
     assert rest.mean == pytest.approx(1_499.0, rel=0.01)
     assert rest.var == pytest.approx(1_499.0, rel=0.1)
+
+
+X_FOLD = Normal(mean=1.0, var=1.0)
+
+
+@pytest.mark.parametrize(
+    ("expression", "expected"),
+    [
+        (lambda x: x + x + x, Normal(mean=3.0, var=9.0)),
+        (lambda x: 2 * x + x, Normal(mean=3.0, var=9.0)),
+        (lambda x: sum([x, x]), Normal(mean=2.0, var=4.0)),
+        (lambda x: sum([x] * 10), Normal(mean=10.0, var=100.0)),
+        (lambda x: 2 * x - x, Normal(mean=1.0, var=1.0)),
+        (lambda x: -x + x / 2, Normal(mean=-0.5, var=0.25)),
+        (lambda x: (x + 1) + x, Normal(mean=3.0, var=4.0)),
+        (lambda x: (1 + x) + x, Normal(mean=3.0, var=4.0)),
+        (lambda x: (x - 1) / 2 + x, Normal(mean=1.0, var=2.25)),
+        (lambda x: (5 - x) + x + x, Normal(mean=6.0, var=1.0)),
+    ],
+)
+def test_reused_variable_in_a_chain_stays_exact(expression: Any, expected: Any) -> None:
+    """A sum or difference of affine expressions in one variable folds into `a * X + b`."""
+    assert expression(X_FOLD) == expected
+
+
+def test_reused_exponential_chain_stays_exact() -> None:
+    e = Exponential(rate=2.0)
+    assert e + e + e == Exponential(rate=2.0 / 3)
+
+
+@pytest.mark.parametrize(
+    "expression",
+    [
+        lambda x: (x + 1) - x,  # The variable cancels: a constant, left to sampling.
+        lambda x: (x + 1) * x,  # Not a sum or difference.
+        lambda x: x**2 + x,  # Not affine in x.
+        lambda x: (x + Normal(mean=0.0, var=1.0)) + x,  # Affine in two variables.
+    ],
+)
+def test_non_affine_chains_are_sampled(expression: Any) -> None:
+    assert isinstance(expression(X_FOLD), VectorizedDistribution)
+
+
+def test_affine_edge_cases() -> None:
+    assert _affine(_Node(op_name="__truediv__", operands=(X_FOLD, 0), leaves=frozenset())) is None
+    assert _affine(_Node(op_name="__neg__", operands=(3.0,), leaves=frozenset())) is None
+    deep: Any = X_FOLD
+    for _ in range(_MAX_FOLD_DEPTH + 2):
+        deep = _Node(op_name="__neg__", operands=(deep,), leaves=frozenset())
+    assert _affine(deep) is None
+
+
+def test_affine_fold_with_infinite_shift() -> None:
+    # `int(inf)` would raise; `float.is_integer` is False for inf, so it stays a float.
+    shifted = (X_FOLD + float("inf")) + X_FOLD
+    assert isinstance(shifted, Normal)
+    assert shifted.mean == float("inf")
