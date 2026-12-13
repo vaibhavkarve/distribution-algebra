@@ -9,17 +9,16 @@ $$
 
 mean $k\theta$ and variance $k\theta^2$. It models positive quantities such as
 waiting times and sizes. The Exponential distribution with mean $\theta$ is
-$\mathrm{Gamma}(1, \theta)$, and the Chi-squared distribution with $\nu$ degrees of
-freedom is $\mathrm{Gamma}(\nu / 2, 2)$.
+$\mathrm{Gamma}(1, \theta)$, which is what `Exponential` returns, and the
+Chi-squared distribution with $\nu$ degrees of freedom is $\mathrm{Gamma}(\nu / 2, 2)$.
 
 Exact rules, for independent operands:
 
 * $c \cdot \mathrm{Gamma}(k, \theta) = \mathrm{Gamma}(k, c\theta)$ for $c > 0$, and so
   $\mathrm{Gamma}(k, \theta) / c = \mathrm{Gamma}(k, \theta / c)$.
 * $\mathrm{Gamma}(k_1, \theta) + \mathrm{Gamma}(k_2, \theta) = \mathrm{Gamma}(k_1 + k_2, \theta)$
-  when both have the same scale. An `Exponential` with rate $1 / \theta$ counts as
-  $\mathrm{Gamma}(1, \theta)$ here, and a `ChiSquared` with $\nu$ degrees of freedom
-  counts as $\mathrm{Gamma}(\nu / 2, 2)$.
+  when both have the same scale. A `ChiSquared` with $\nu$ degrees of freedom counts
+  as $\mathrm{Gamma}(\nu / 2, 2)$ here.
 
 Every other operation falls back to Monte Carlo sampling.
 """
@@ -137,22 +136,17 @@ class Gamma(UnivariateDistribution[np.float64]):
         r"""Return `self + other`.
 
         Two independent Gamma variables with the same scale $\theta$ add up to
-        $\mathrm{Gamma}(k_1 + k_2, \theta)$. An independent `Exponential` with rate
-        $1 / \theta$ is $\mathrm{Gamma}(1, \theta)$, so adding it gives
-        $\mathrm{Gamma}(k_1 + 1, \theta)$. Likewise an independent `ChiSquared` with
+        $\mathrm{Gamma}(k_1 + k_2, \theta)$. An independent `ChiSquared` with
         $\nu$ degrees of freedom is $\mathrm{Gamma}(\nu / 2, 2)$, so when $\theta = 2$
         adding it gives $\mathrm{Gamma}(k_1 + \nu / 2, 2)$. Anything else falls back to
         sampling.
         """
-        # Imported here because `exponential` and `chisquared` import this module.
+        # Imported here because `chisquared` imports this module.
         from distribution_algebra.chisquared import ChiSquared
-        from distribution_algebra.exponential import Exponential
 
         match other:
             case Gamma() if other.scale == self.scale:
                 return Gamma(shape=self.shape + other.shape, scale=self.scale)
-            case Exponential() if other.scale == self.scale:
-                return Gamma(shape=self.shape + 1, scale=self.scale)
             case ChiSquared() if self.scale == 2:
                 return Gamma(shape=self.shape + other.df / 2, scale=self.scale)
             case _:

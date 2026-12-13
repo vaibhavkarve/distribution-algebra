@@ -1080,7 +1080,7 @@ class UnivariateDistribution(Algebra, Generic[T_in]):
         Parameters are compared with an absolute tolerance of `Config.abs_tol`, so
         results of floating-point arithmetic still compare equal to the exact value.
         Distributions of different classes are never equal, even when they describe
-        the same law (such as `ChiSquared(df=2)` and `Exponential(rate=0.5)`).
+        the same law (such as `ChiSquared(df=2)` and `Gamma(shape=1, scale=2)`).
         """
         match other:
             case UnivariateDistribution():

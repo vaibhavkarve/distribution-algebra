@@ -177,7 +177,8 @@ bad_case = next_year.quantile(0.95)  # About 5,300: the heavy right tail.
 
 `Exponential(rate)`: the waiting time until the next event when events happen
 independently at an average rate of $\lambda$ per unit of time. Its mean is
-$1 / \lambda$.
+$1 / \lambda$. It is the Gamma with shape 1, and `Exponential(rate)` gives you
+exactly that `Gamma(shape=1, scale=1 / rate)`, so every Gamma rule applies.
 
 **Typical quantities.** The time until the next customer arrives, the next call
 comes in, the next request hits a server or the next earthquake strikes; the
