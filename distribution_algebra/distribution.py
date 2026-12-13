@@ -409,6 +409,27 @@ _REFLECTED_OPERATORS: tuple[str, ...] = (
     "__rpow__",
 )
 _TRACKED_OPERATORS: tuple[str, ...] = (*_BINARY_OPERATORS, *_REFLECTED_OPERATORS, "__neg__")
+# For each operator, the constant that leaves its left operand unchanged: `X + 0`,
+# `0 + X`, `X - 0`, `X * 1`, `1 * X`, `X / 1` and `X ** 1` are all just `X`.
+_IDENTITY_ELEMENTS: dict[str, int] = {
+    "__add__": 0,
+    "__radd__": 0,
+    "__sub__": 0,
+    "__mul__": 1,
+    "__rmul__": 1,
+    "__truediv__": 1,
+    "__pow__": 1,
+}
+
+
+def _is_identity(op_name: str, other: Any) -> bool:
+    """Return True if `X op other` is `X` itself, such as `X + 0` or `X * 1`."""
+    return (
+        isinstance(other, (int, float))
+        and not isinstance(other, bool)
+        and op_name in _IDENTITY_ELEMENTS
+        and other == _IDENTITY_ELEMENTS[op_name]
+    )
 
 
 @attr.frozen
@@ -563,6 +584,7 @@ def _tracked(op_name: str, method: Callable[..., Any]) -> Callable[..., Any]:
 
     The wrapped operator:
 
+    * returns `X` itself for an identity such as `X + 0` or `X * 1`;
     * computes `X op X` (the same object on both sides) as a function of one
       variable, using `_self_op` for named distributions;
     * computes `A op B`, where `A` and `B` were both built from some common variable
@@ -583,6 +605,14 @@ def _tracked(op_name: str, method: Callable[..., Any]) -> Callable[..., Any]:
         """Compute `self op *args`, sharing draws of any variable used more than once."""
         if _EVALUATING.get():
             return method(self, *args)
+        if (
+            args
+            and isinstance(self, UnivariateDistribution)
+            and _is_identity(op_name, args[0])
+        ):
+            # Keep the exact distribution, so that `sum(xs)` (which starts from 0)
+            # and `math.prod(xs)` (which starts from 1) stay exact.
+            return self
         operands = (self, *args)
         if args and args[0] is self:
             if op_name in _BINARY_OPERATORS and isinstance(self, UnivariateDistribution):
