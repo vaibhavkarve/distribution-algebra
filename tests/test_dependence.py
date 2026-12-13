@@ -242,3 +242,10 @@ def test_affine_edge_cases() -> None:
     for _ in range(_MAX_FOLD_DEPTH + 2):
         deep = _Node(op_name="__neg__", operands=(deep,), leaves=frozenset())
     assert _affine(deep) is None
+
+
+def test_affine_fold_with_infinite_shift() -> None:
+    # `int(inf)` would raise; `float.is_integer` is False for inf, so it stays a float.
+    shifted = (X_FOLD + float("inf")) + X_FOLD
+    assert isinstance(shifted, Normal)
+    assert shifted.mean == float("inf")

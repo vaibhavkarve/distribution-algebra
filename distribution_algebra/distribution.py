@@ -553,7 +553,7 @@ def _affine(ref: Any, depth: int = 0) -> tuple[float, float, Any] | None:
 
 def _tidy(number: float) -> float | int:
     """Return `number` as an int when it is a whole number, so integer rules still apply."""
-    return int(number) if number == int(number) else number
+    return int(number) if float(number).is_integer() else number
 
 
 def _fold_linear(op_name: str, left: Any, right: Any) -> Any:
