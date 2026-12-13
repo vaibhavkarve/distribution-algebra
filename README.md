@@ -232,6 +232,13 @@ coverage check, pass `--no-cov`, for example
 The full API reference lives at
 [vaibhavkarve.github.io/distribution-algebra](https://vaibhavkarve.github.io/distribution-algebra/).
 
+## Contributing
+
+Bug reports, feature requests, and problem ideas are welcome as
+[issues](https://github.com/vaibhavkarve/distribution-algebra/issues/new/choose).
+Pull requests are limited to the project's collaborators. See
+[CONTRIBUTING.md](https://github.com/vaibhavkarve/distribution-algebra/blob/main/CONTRIBUTING.md).
+
 ## License
 
 `distribution-algebra` is written by [Vaibhav Karve](https://vaibhavkarve.github.io)
