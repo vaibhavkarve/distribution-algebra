@@ -19,12 +19,6 @@ from distribution_algebra import (
     VectorizedDistribution,
     truncate,
 )
-from distribution_algebra.config import Config
-
-
-@pytest.fixture(autouse=True)
-def large_sample_size(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(Config, "sample_size", 100_000)
 
 
 def phi(z: float) -> float:

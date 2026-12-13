@@ -11,7 +11,7 @@ from hypothesis import strategies as st
 from distribution_algebra.beta import Beta
 from distribution_algebra.beta4 import Beta4
 from distribution_algebra.binomial import Binomial
-from distribution_algebra.config import Config
+from distribution_algebra.config import Config, config_context
 from distribution_algebra.distribution import UnivariateDistribution, VectorizedDistribution
 from distribution_algebra.lognormal import Lognormal
 from distribution_algebra.normal import Normal
@@ -187,8 +187,8 @@ def test_all_unary_operations(dist: DistributionUnion) -> None:
             assert isinstance(negative, VectorizedDistribution)
 
 
-def test_changes_to_sample_size(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_changes_to_sample_size() -> None:
     normal = Normal(mean=0, var=1)
     assert normal.to_vectorized().sample.shape == (Config.sample_size,)
-    monkeypatch.setattr(Config, "sample_size", 10)
-    assert normal.to_vectorized().sample.shape == (10,)
+    with config_context(sample_size=10):
+        assert normal.to_vectorized().sample.shape == (10,)

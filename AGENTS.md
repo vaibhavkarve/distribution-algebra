@@ -55,8 +55,12 @@ whoever or whatever makes it.
   fixed number. A fixed number would also cap the thorough profile.
 - Search harder with `uv run pytest tests --no-cov --hypothesis-profile=thorough`
   (5,000 examples per property).
-- Tests that sample need a fixture that sets `Config.sample_size` and
-  `Config.rng`, because other tests leave the sample size small.
+- No monkeypatching (`pytest.MonkeyPatch`, `unittest.mock.patch`, or
+  assigning to `Config` attributes). To change a setting for a test, use
+  `config_context` as a `with` block, a decorator or a fixture
+  (`with config_context(rng=SEED): yield`). It restores every setting on exit,
+  so no test leaks a setting into another. Seed tests whose answers depend on
+  the draws with `config_context(rng=SEED)`.
 
 ## Adding a named distribution
 

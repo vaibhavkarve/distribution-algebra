@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Check `truncate`, the `Truncated` distribution and every `cdf`."""
 
+from collections.abc import Iterator
 from math import exp, inf, isclose, sqrt
 from typing import Any
 
@@ -26,7 +27,7 @@ from distribution_algebra import (
     VectorizedDistribution,
     truncate,
 )
-from distribution_algebra.config import Config
+from distribution_algebra.config import config_context
 from tests.conftest import (
     inner_probabilities,
     named_distributions,
@@ -42,10 +43,9 @@ slow_property = settings(max_examples=max(10, settings().max_examples * 3 // 10)
 
 
 @pytest.fixture(autouse=True)
-def large_sample_size(monkeypatch: pytest.MonkeyPatch) -> None:
-    # Other tests shrink the library-wide sample size; these checks need a real one.
-    monkeypatch.setattr(Config, "sample_size", 100_000)
-    monkeypatch.setattr(Config, "rng", np.random.default_rng(SEED))
+def seeded_rng() -> Iterator[None]:
+    with config_context(rng=SEED):
+        yield
 
 @given(named_distributions(), inner_probabilities)
 @with_every_named_distribution(q=0.3)

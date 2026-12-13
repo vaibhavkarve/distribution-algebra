@@ -13,8 +13,19 @@ seed(42)
 b = (Normal(mean=0, var=1) + Normal(mean=1, var=2)).mean
 assert a == b
 ```
+
+Use `config_context` to change settings for a block of code only:
+
+```python
+from distribution_algebra import Normal, config_context
+
+with config_context(sample_size=1_000, rng=0):
+    quick = Normal(mean=0, var=1).to_vectorized()
+```
 """
 
+from collections.abc import Generator
+from contextlib import contextmanager
 from typing import ClassVar, TypeAlias
 
 import numpy as np
@@ -62,6 +73,51 @@ def seed(value: int | None = None) -> None:
           later results non-reproducible again.
     """
     Config.rng = np.random.default_rng(value)
+
+
+@contextmanager
+def config_context(
+    *,
+    rng: RngLike = None,
+    sample_size: int | None = None,
+    support_min: float | None = None,
+    support_max: float | None = None,
+    abs_tol: float | None = None,
+) -> Generator[None]:
+    """Change library-wide settings inside a `with` block, and restore them on exit.
+
+    Every `Config` setting is restored when the block ends, even if it raises,
+    including any change made inside the block, such as a call to `seed`.
+
+    Params:
+       rng: the generator to use inside the block. An int seeds a fresh
+          generator, and `None` keeps the current one.
+       sample_size: the `Config.sample_size` to use inside the block, or `None`
+          to keep the current one.
+       support_min: the `Config.support_min` to use inside the block, or `None`
+          to keep the current one.
+       support_max: the `Config.support_max` to use inside the block, or `None`
+          to keep the current one.
+       abs_tol: the `Config.abs_tol` to use inside the block, or `None` to keep
+          the current one.
+    """
+    saved = (Config.rng, Config.sample_size, Config.support_min, Config.support_max, Config.abs_tol)
+    if rng is not None:
+        Config.rng = resolve_rng(rng)
+    if sample_size is not None:
+        Config.sample_size = sample_size
+    if support_min is not None:
+        Config.support_min = support_min
+    if support_max is not None:
+        Config.support_max = support_max
+    if abs_tol is not None:
+        Config.abs_tol = abs_tol
+    try:
+        yield
+    finally:
+        Config.rng, Config.sample_size, Config.support_min, Config.support_max, Config.abs_tol = (
+            saved
+        )
 
 
 def resolve_rng(rng: RngLike = None) -> np.random.Generator:

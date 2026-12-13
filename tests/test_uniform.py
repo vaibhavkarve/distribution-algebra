@@ -7,8 +7,8 @@ import pytest
 from hypothesis import assume, given
 from hypothesis import strategies as st
 
-from distribution_algebra import Beta, Normal, Uniform, seed
-from distribution_algebra.config import Config
+from distribution_algebra import Beta, Normal, Uniform
+from distribution_algebra.config import config_context
 from distribution_algebra.distribution import VectorizedDistribution
 
 finite = st.floats(min_value=-1e3, max_value=1e3)
@@ -55,10 +55,9 @@ def test_times_zero_is_point_mass() -> None:
     assert not zero.sample.any()
 
 
-def test_sum_of_two_is_triangular(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(Config, "sample_size", 100_000)
+@config_context(rng=0)
+def test_sum_of_two_is_triangular() -> None:
     # Two independent Uniform(0, 1) add up to a triangle on [0, 2], peaked at 1.
-    seed(0)
     total = Uniform(low=0.0, high=1.0) + Uniform(low=0.0, high=1.0)
     assert isinstance(total, VectorizedDistribution)
     assert float(total.mean) == pytest.approx(1.0, abs=0.01)

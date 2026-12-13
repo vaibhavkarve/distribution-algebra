@@ -18,7 +18,8 @@ Comparisons give events, and `P` gives their probability:
 `exp`, `log`, `sin` and `cos` apply a function to a random variable:
 `exp(Normal(mean=0, var=1))` is a Lognormal.
 
-Call `seed` to make sampled results reproducible.
+Call `seed` to make sampled results reproducible, and `config_context` to change
+settings such as the sample size for one block of code.
 """
 
 import logging
@@ -27,7 +28,7 @@ from distribution_algebra.beta import Beta
 from distribution_algebra.beta4 import Beta4
 from distribution_algebra.binomial import Binomial
 from distribution_algebra.chisquared import ChiSquared
-from distribution_algebra.config import seed
+from distribution_algebra.config import config_context, seed
 from distribution_algebra.distribution import UnivariateDistribution, VectorizedDistribution
 from distribution_algebra.event import Event
 from distribution_algebra.exponential import Exponential
@@ -57,6 +58,7 @@ __all__ = [
     "UnivariateDistribution",
     "VectorizedDistribution",
     "seed",
+    "config_context",
     "P",
     "Event",
     "exp",

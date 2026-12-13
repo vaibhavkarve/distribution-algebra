@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Tests for exp, log, sin and cos of a random variable."""
 
+from collections.abc import Iterator
 from math import isclose
 from typing import Any
 
@@ -20,7 +21,7 @@ from distribution_algebra import (
     log,
     sin,
 )
-from distribution_algebra.config import Config
+from distribution_algebra.config import config_context
 from tests.conftest import named_distributions, with_every_named_distribution
 
 SEED = 86
@@ -34,10 +35,9 @@ sampled = settings(max_examples=max(10, settings().max_examples * 3 // 10))
 
 
 @pytest.fixture(autouse=True)
-def sample_size(monkeypatch: pytest.MonkeyPatch) -> None:
-    # Other tests shrink the library-wide sample size; these checks need a real one.
-    monkeypatch.setattr(Config, "sample_size", SAMPLE_SIZE)
-    monkeypatch.setattr(Config, "rng", np.random.default_rng(SEED))
+def sample_size() -> Iterator[None]:
+    with config_context(sample_size=SAMPLE_SIZE, rng=SEED):
+        yield
 
 
 normal_parameters = st.tuples(

@@ -39,6 +39,7 @@ import numpy as np
 
 try:
     import matplotlib.pyplot as plt
+    from matplotlib.figure import Figure
     from matplotlib.lines import Line2D
     from matplotlib.patches import Polygon
 except ModuleNotFoundError as err:  # pragma: no cover
@@ -152,14 +153,14 @@ def plot_vectorized_distribution(
     )
 
 
-def plot_all_distributions() -> None:
-    """Show a gallery of every named distribution, one per subplot.
+def plot_all_distributions() -> Figure:
+    """Return a gallery of every named distribution, one per subplot.
 
     Run `python -m distribution_algebra.plotting` to see it.
     """
     plt.xkcd()
     axes: tuple[tuple[plt.Axes, ...], ...]
-    _, axes = plt.subplots(2, 3, figsize=(16, 9))  # type: ignore[assignment]
+    fig, axes = plt.subplots(2, 3, figsize=(16, 9))  # type: ignore[assignment]
 
     # Normal distributions.
     ax: plt.Axes = axes[0][0]
@@ -210,8 +211,9 @@ def plot_all_distributions() -> None:
 
     plt.tight_layout(rect=(0, 0.03, 1, 0.95))
     plt.suptitle("Plotting various univariate random distributions")
-    plt.show()
+    return fig
 
 
 if __name__ == "__main__":
     plot_all_distributions()
+    plt.show()
