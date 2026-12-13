@@ -17,6 +17,7 @@ import numpy as np
 from matplotlib import patheffects
 from matplotlib.patches import FancyBboxPatch, PathPatch
 from matplotlib.path import Path as MplPath
+from matplotlib.textpath import TextPath
 from scipy import stats
 
 plt.rcParams.update(
@@ -418,7 +419,11 @@ def scaled_lognorm(s_, scale):
 
 
 def fn_key(ax, cx, cy, text, color, w=124):
-    """A calculator function key (such as `cX` or `1 - X`), shown as a pill."""
+    """A calculator function key (such as `cX` or `1 - X`), shown as a pill.
+
+    The pill is `w` wide, or wider if `text` needs the room.
+    """
+    w = max(w, TextPath((0, 0), text, size=22 * 100 / 72).get_extents().width + 44)
     rounded(ax, cx - w / 2, cy - 28, w, 56, 28, fc=color, ec="none", zorder=2)
     label(ax, cx, cy - 1, text, "white", 22, 1.0, zorder=3)
 
@@ -529,6 +534,7 @@ PRODUCTS = [
 ]
 SAME = [
     ("fn", r"$X\!+\!X$", (NORMAL, _n(0, 0.8), r"$X$"), (NORMAL, _n(0, 1.6), r"$2X$")),
+    ("fn", r"$X\!+\!X\!+\!X$", (NORMAL, _n(0, 0.8), r"$X$"), (NORMAL, _n(0, 2.4), r"$3X$")),
     ("fn", r"$X\!-\!X$", (NORMAL, _n(0, 0.8), r"$X$"), (INK, point, r"$0$")),
 ]
 CONSTANT = [
@@ -665,7 +671,7 @@ COLUMNS = [
     [
         ("Sums and differences", SUMS),
         ("Products and quotients", PRODUCTS),
-        ("The same variable twice", SAME),
+        ("The same variable, reused", SAME),
         ("Everything else", FALLBACK),
     ],
     [("With a constant", CONSTANT), ("Truncation and probabilities", QUERIES)],
