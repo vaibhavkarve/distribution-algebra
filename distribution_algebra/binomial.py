@@ -19,6 +19,7 @@ Exact rules, for independent operands:
 Every other operation falls back to Monte Carlo sampling.
 """
 
+import warnings
 from math import floor
 from typing import Any
 
@@ -125,9 +126,30 @@ class Binomial(UnivariateDistribution[np.int_]):
         )
 
     def _ppf(self, q: float) -> float:
-        """Return scipy's exact inverse CDF at `q`."""
-        # scipy returns -1 at q = 0; `quantile` clips that to the support minimum.
-        return float(scipy.stats.binom.ppf(q, n=self.n, p=self.p))
+        """Return the exact inverse CDF at `q`: the smallest `k` with `cdf(k) >= q`.
+
+        scipy's `binom.ppf` is usually right and is used as a first guess. Far in a
+        tail it can be off by one or more, and near `q = 1` with a tiny `p` it warns
+        that it cannot bracket a root. So the guess is checked against the cdf, and
+        when it fails the answer is found by bisection on the cdf instead. As for
+        every distribution, `q = 1` gives the top of the support, `n`.
+        """
+        if q >= 1:
+            return float(self.n)
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", RuntimeWarning)
+            guess = scipy.stats.binom.ppf(q, n=self.n, p=self.p)
+        k = int(np.clip(np.nan_to_num(guess), 0, self.n))
+        if self.cdf(k) >= q and (k == 0 or self.cdf(k - 1) < q):
+            return float(k)
+        low, high = 0, self.n  # cdf(n) = 1 >= q, so the answer is in [low, high].
+        while low < high:
+            middle = (low + high) // 2
+            if self.cdf(middle) >= q:
+                high = middle
+            else:
+                low = middle + 1
+        return float(low)
 
     def __add__(self, other: Any) -> Any:
         r"""Return `self + other`.

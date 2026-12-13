@@ -137,14 +137,18 @@ class Beta(UnivariateDistribution[np.float64]):
 
         Near 0 the cdf is $P(X \le x) = x^\alpha / (\alpha B(\alpha, \beta))$ up to a
         relative error of order $(\beta + 1) x$, so where that gives $x < 10^{-20}$ it is
-        inverted directly. There scipy's root finder can give up (from $q$ around
-        $10^{-150}$) and return nan. Elsewhere this is scipy's inverse CDF.
+        inverted directly. Elsewhere this is `scipy.special.betaincinv`.
+
+        Not `scipy.stats.beta.ppf`: its root finder can stop early for a small `q`
+        and return a wrong value or nan, with at most a warning (scipy issue 26531).
+        For example it gives `2.5e-24` for `q=1e-9` with shapes `(0.5, 2)`, where the
+        answer is `4.4e-19`.
         """
         if q > 0:
             log_x = log(q) + log(self.alpha) + scipy.special.betaln(self.alpha, self.beta)
             if log_x < self.alpha * _LOG_TINY:
                 return exp(log_x / self.alpha)
-        return float(scipy.stats.beta.ppf(q, a=self.alpha, b=self.beta))
+        return float(scipy.special.betaincinv(self.alpha, self.beta, q))
 
     def __rsub__(self, other: Any) -> Any:
         r"""Return `other - self`.
