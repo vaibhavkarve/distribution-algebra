@@ -28,8 +28,10 @@ from distribution_algebra.truncation import truncate
 
 @pytest.fixture(autouse=True)
 def _sample_size(monkeypatch: pytest.MonkeyPatch) -> None:
-    # Other tests may leave Config.sample_size tiny; sampled checks need more.
+    # Other tests may leave Config.sample_size tiny; sampled checks need more. A fixed
+    # seed keeps their sampled answers, such as a sampled quantile, reproducible.
     monkeypatch.setattr(Config, "sample_size", 20_000)
+    monkeypatch.setattr(Config, "rng", np.random.default_rng(20261213))
 
 
 class Dice(UnivariateDistribution[np.int_]):
@@ -102,10 +104,7 @@ class Logistic(UnivariateDistribution[np.float64]):
         return 1 / (1 + np.exp(-np.asarray(x, dtype=np.float64)))
 
 
-def test_truncating_a_user_defined_distribution(monkeypatch: pytest.MonkeyPatch) -> None:
-    # The sampled quantile below has a standard error of about 0.05, so seed it to
-    # keep the 0.1 tolerance from failing a few percent of runs.
-    monkeypatch.setattr(Config, "rng", np.random.default_rng(0))
+def test_truncating_a_user_defined_distribution() -> None:
     # The negative half of the standard logistic has mean -2 log 2.
     lower_half = truncate(Logistic(), high=0.0)
     assert lower_half.mean == pytest.approx(-2 * log(2), abs=1e-6)
