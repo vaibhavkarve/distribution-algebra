@@ -380,6 +380,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#probabilities" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Probabilities
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#development" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -792,6 +803,34 @@
   
   
     <li class="md-nav__item">
+      <a href="event/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    event
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="exponential/" class="md-nav__link">
         
   
@@ -960,6 +999,34 @@
   
   
     <li class="md-nav__item">
+      <a href="probability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    probability
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="truncation/" class="md-nav__link">
         
   
@@ -1100,6 +1167,17 @@
     <span class="md-ellipsis">
       
         Reproducible results and summaries
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#probabilities" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Probabilities
       
     </span>
   </a>
@@ -1286,6 +1364,9 @@ For classic probability puzzles solved with the library, see
 <li><strong>Truncation:</strong> <code>truncate(X, low, high)</code> is X given that it lies in <code>[low, high]</code>,
   with an exact pdf, cdf, quantiles, mean and variance (closed form for a truncated
   Normal).</li>
+<li><strong>Probabilities of events:</strong> <code>P(X &gt; 3)</code>, <code>P(X &lt;= Y)</code> and so on, exact from the cdf
+  for named distributions and for differences with a closed form (see
+  <a href="#probabilities">Probabilities</a>).</li>
 <li><strong>Monte Carlo everywhere else:</strong> any other combination becomes a <code>Vectorized</code>
   distribution backed by random samples. Exact and sampled results are
   summarized the same way, with <code>mean</code>, <code>median</code>, <code>quantile</code> and <code>ci</code>.</li>
@@ -1375,12 +1456,30 @@ exactly instead of from a sample:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nb">print</span><span class="p">(</span><span class="n">Normal</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">var</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span><span class="o">.</span><span class="n">ci</span><span class="p">(</span><span class="mf">0.95</span><span class="p">))</span>  <span class="c1"># (-1.959..., 1.959...)</span>
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="nb">print</span><span class="p">(</span><span class="n">Poisson</span><span class="p">(</span><span class="n">lam</span><span class="o">=</span><span class="mf">2.0</span><span class="p">)</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mf">0.9</span><span class="p">))</span>      <span class="c1"># 4.0</span>
 </code></pre></div>
+<h2 id="probabilities">Probabilities</h2>
+<p>Comparing a distribution with <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code> or <code>&gt;=</code> gives an event, and <code>P</code>
+gives its probability:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Normal</span><span class="p">,</span> <span class="n">P</span><span class="p">,</span> <span class="n">Poisson</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="n">x</span> <span class="o">=</span> <span class="n">Normal</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">var</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="n">y</span> <span class="o">=</span> <span class="n">Normal</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">var</span><span class="o">=</span><span class="mf">3.0</span><span class="p">)</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="n">P</span><span class="p">(</span><span class="n">x</span> <span class="o">&gt;</span> <span class="mf">1.96</span><span class="p">)</span>              <span class="c1"># 0.0249..., exact.</span>
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="n">P</span><span class="p">(</span><span class="n">x</span> <span class="o">&gt;</span> <span class="n">y</span><span class="p">)</span>                 <span class="c1"># 0.3085..., exact, since x - y is Normal.</span>
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="n">P</span><span class="p">(</span><span class="n">Poisson</span><span class="p">(</span><span class="n">lam</span><span class="o">=</span><span class="mf">2.0</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="mi">3</span><span class="p">)</span> <span class="c1"># 0.3233...; for discrete variables &gt;= and &gt; differ.</span>
+<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="n">P</span><span class="p">(</span><span class="n">x</span> <span class="o">+</span> <span class="mi">1</span> <span class="o">&gt;</span> <span class="n">x</span><span class="p">)</span>             <span class="c1"># 1.0, since both sides share x.</span>
+</code></pre></div>
+<p>A comparison against a number is exact for every named distribution. A
+comparison between two distributions is <code>P(x - y &gt; 0)</code>, so it is exact when
+<code>x - y</code> has a closed form and estimated from a sample otherwise. An event is
+not a <code>bool</code>, so <code>if x &gt; 0:</code> raises an error instead of quietly picking a
+branch. <code>==</code> still compares parameters.</p>
 <h2 id="development">Development</h2>
 <p>The project is managed with <a href="https://docs.astral.sh/uv/">uv</a> and
 <a href="https://just.systems/">just</a>. After a change, run these in order:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>just<span class="w"> </span>lint<span class="w">       </span><span class="c1"># ruff, including docstring rules (Google style).</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>just<span class="w"> </span>typecheck<span class="w">  </span><span class="c1"># ty.</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>just<span class="w"> </span><span class="nb">test</span><span class="w">       </span><span class="c1"># pytest on Python 3.11 and 3.14, failing below 100% coverage.</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>just<span class="w"> </span>lint<span class="w">       </span><span class="c1"># ruff, including docstring rules (Google style).</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>just<span class="w"> </span>typecheck<span class="w">  </span><span class="c1"># ty.</span>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>just<span class="w"> </span><span class="nb">test</span><span class="w">       </span><span class="c1"># pytest on Python 3.11 and 3.14, failing below 100% coverage.</span>
 </code></pre></div>
 <p>CI runs the same checks on every pull request. To run a few tests without the
 coverage check, pass <code>--no-cov</code>, for example

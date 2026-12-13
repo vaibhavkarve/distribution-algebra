@@ -507,6 +507,50 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#distribution_algebra.algebra.Algebra.__ge__" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        __ge__
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#distribution_algebra.algebra.Algebra.__gt__" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        __gt__
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#distribution_algebra.algebra.Algebra.__le__" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        __le__
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#distribution_algebra.algebra.Algebra.__lt__" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        __lt__
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#distribution_algebra.algebra.Algebra.__mul__" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -833,6 +877,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../event/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    event
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../exponential/" class="md-nav__link">
         
   
@@ -1001,6 +1073,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../probability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    probability
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../truncation/" class="md-nav__link">
         
   
@@ -1109,6 +1209,50 @@
     <span class="md-ellipsis">
       
         __add__
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#distribution_algebra.algebra.Algebra.__ge__" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        __ge__
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#distribution_algebra.algebra.Algebra.__gt__" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        __gt__
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#distribution_algebra.algebra.Algebra.__le__" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        __le__
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#distribution_algebra.algebra.Algebra.__lt__" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        __lt__
       
     </span>
   </a>
@@ -1265,6 +1409,9 @@ abstract-method definitions. Addition and multiplication are commutative, so
 their right-operators simply swap the arguments. Subtraction is reduced to
 negation and addition. Division and exponentiation are not commutative, so
 <code>__rtruediv__</code> and <code>__rpow__</code> must be implemented by each concrete subclass.</p>
+<p>Comparisons (<code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>, <code>&gt;=</code>) do not return a <code>bool</code>. They build an
+<code>Event</code>, whose probability <code>distribution_algebra.P</code> computes. <code>==</code> keeps its
+usual meaning of equal parameters.</p>
 
 
 
@@ -1319,13 +1466,7 @@ right-operators (<code>__rtruediv__</code>, <code>__rpow__</code>) as abstract m
 
               <details class="mkdocstrings-source">
                 <summary>Source code in <code>distribution_algebra/algebra.py</code></summary>
-                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#distribution_algebra.algebra.Algebra--source--__codelineno-0-15">15</a></span>
-<span class="normal"><a href="#distribution_algebra.algebra.Algebra--source--__codelineno-0-16">16</a></span>
-<span class="normal"><a href="#distribution_algebra.algebra.Algebra--source--__codelineno-0-17">17</a></span>
-<span class="normal"><a href="#distribution_algebra.algebra.Algebra--source--__codelineno-0-18">18</a></span>
-<span class="normal"><a href="#distribution_algebra.algebra.Algebra--source--__codelineno-0-19">19</a></span>
-<span class="normal"><a href="#distribution_algebra.algebra.Algebra--source--__codelineno-0-20">20</a></span>
-<span class="normal"><a href="#distribution_algebra.algebra.Algebra--source--__codelineno-0-21">21</a></span>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#distribution_algebra.algebra.Algebra--source--__codelineno-0-21">21</a></span>
 <span class="normal"><a href="#distribution_algebra.algebra.Algebra--source--__codelineno-0-22">22</a></span>
 <span class="normal"><a href="#distribution_algebra.algebra.Algebra--source--__codelineno-0-23">23</a></span>
 <span class="normal"><a href="#distribution_algebra.algebra.Algebra--source--__codelineno-0-24">24</a></span>
@@ -1380,68 +1521,106 @@ right-operators (<code>__rtruediv__</code>, <code>__rpow__</code>) as abstract m
 <span class="normal"><a href="#distribution_algebra.algebra.Algebra--source--__codelineno-0-73">73</a></span>
 <span class="normal"><a href="#distribution_algebra.algebra.Algebra--source--__codelineno-0-74">74</a></span>
 <span class="normal"><a href="#distribution_algebra.algebra.Algebra--source--__codelineno-0-75">75</a></span>
-<span class="normal"><a href="#distribution_algebra.algebra.Algebra--source--__codelineno-0-76">76</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-15" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-15"></a><span class="k">class</span><span class="w"> </span><span class="nc">Algebra</span><span class="p">:</span>
-<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-16" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-16"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;An abstract class for enforcing the definition of operations we care about.</span>
-<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-17" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-17"></a>
-<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-18" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-18"></a><span class="sd">    We specify left-operators, negation, and the non-commutative</span>
-<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-19" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-19"></a><span class="sd">    right-operators (`__rtruediv__`, `__rpow__`) as abstract methods.</span>
-<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-20" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-20"></a><span class="sd">    `__radd__`, `__rmul__` and `__rsub__` are derived from the left-operators.</span>
-<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-21" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-21"></a>
-<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-22" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-22"></a><span class="sd">    Note:</span>
-<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-23" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-23"></a><span class="sd">       This class is for internal use only.</span>
-<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-24" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-24"></a><span class="sd">    &quot;&quot;&quot;</span>
-<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-25" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-25"></a>
-<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-26" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-26"></a>    <span class="nd">@abstractmethod</span>
-<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-27" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-27"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__add__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
-<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-28" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-28"></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;An abstract left-addition method.&quot;&quot;&quot;</span>
-<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-29" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-29"></a>        <span class="o">...</span>
-<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-30" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-30"></a>
-<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-31" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-31"></a>    <span class="nd">@abstractmethod</span>
-<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-32" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-32"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__sub__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
-<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-33" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-33"></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;An abstract left-subtraction method.&quot;&quot;&quot;</span>
-<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-34" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-34"></a>        <span class="o">...</span>
-<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-35" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-35"></a>
-<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-36" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-36"></a>    <span class="nd">@abstractmethod</span>
-<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-37" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-37"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__mul__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
-<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-38" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-38"></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;An abstract left-multiplication method.&quot;&quot;&quot;</span>
-<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-39" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-39"></a>        <span class="o">...</span>
-<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-40" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-40"></a>
-<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-41" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-41"></a>    <span class="nd">@abstractmethod</span>
-<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-42" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-42"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__truediv__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
-<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-43" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-43"></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;An abstract left-division method.&quot;&quot;&quot;</span>
-<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-44" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-44"></a>        <span class="o">...</span>
-<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-45" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-45"></a>
-<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-46" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-46"></a>    <span class="nd">@abstractmethod</span>
-<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-47" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-47"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__pow__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
-<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-48" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-48"></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;An abstract left-power (or left-exponentiation) method.&quot;&quot;&quot;</span>
-<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-49" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-49"></a>        <span class="o">...</span>
-<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-50" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-50"></a>
-<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-51" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-51"></a>    <span class="nd">@abstractmethod</span>
-<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-52" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-52"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__rtruediv__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
-<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-53" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-53"></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;An abstract right-division method, computing `other / self`.&quot;&quot;&quot;</span>
-<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-54" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-54"></a>        <span class="o">...</span>
-<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-55" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-55"></a>
-<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-56" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-56"></a>    <span class="nd">@abstractmethod</span>
-<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-57" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-57"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__rpow__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
-<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-58" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-58"></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;An abstract right-power method, computing `other ** self`.&quot;&quot;&quot;</span>
-<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-59" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-59"></a>        <span class="o">...</span>
-<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-60" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-60"></a>
-<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-61" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-61"></a>    <span class="nd">@abstractmethod</span>
-<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-62" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-62"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__neg__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
-<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-63" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-63"></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;An abstract negation (additive inverse) method.&quot;&quot;&quot;</span>
-<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-64" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-64"></a>        <span class="o">...</span>
-<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-65" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-65"></a>
-<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-66" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-66"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__radd__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
-<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-67" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-67"></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;Compute `other + self`. Addition is commutative, so this is `self + other`.&quot;&quot;&quot;</span>
-<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-68" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-68"></a>        <span class="k">return</span> <span class="bp">self</span> <span class="o">+</span> <span class="n">other</span>
-<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-69" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-69"></a>
-<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-70" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-70"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__rmul__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
-<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-71" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-71"></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;Compute `other * self`. Multiplication is commutative, so this is `self * other`.&quot;&quot;&quot;</span>
-<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-72" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-72"></a>        <span class="k">return</span> <span class="bp">self</span> <span class="o">*</span> <span class="n">other</span>
-<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-73" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-73"></a>
-<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-74" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-74"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__rsub__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
-<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-75" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-75"></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;Compute `other - self` as `(-self) + other`.&quot;&quot;&quot;</span>
-<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-76" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-76"></a>        <span class="k">return</span> <span class="o">-</span><span class="bp">self</span> <span class="o">+</span> <span class="n">other</span>
+<span class="normal"><a href="#distribution_algebra.algebra.Algebra--source--__codelineno-0-76">76</a></span>
+<span class="normal"><a href="#distribution_algebra.algebra.Algebra--source--__codelineno-0-77">77</a></span>
+<span class="normal"><a href="#distribution_algebra.algebra.Algebra--source--__codelineno-0-78">78</a></span>
+<span class="normal"><a href="#distribution_algebra.algebra.Algebra--source--__codelineno-0-79">79</a></span>
+<span class="normal"><a href="#distribution_algebra.algebra.Algebra--source--__codelineno-0-80">80</a></span>
+<span class="normal"><a href="#distribution_algebra.algebra.Algebra--source--__codelineno-0-81">81</a></span>
+<span class="normal"><a href="#distribution_algebra.algebra.Algebra--source--__codelineno-0-82">82</a></span>
+<span class="normal"><a href="#distribution_algebra.algebra.Algebra--source--__codelineno-0-83">83</a></span>
+<span class="normal"><a href="#distribution_algebra.algebra.Algebra--source--__codelineno-0-84">84</a></span>
+<span class="normal"><a href="#distribution_algebra.algebra.Algebra--source--__codelineno-0-85">85</a></span>
+<span class="normal"><a href="#distribution_algebra.algebra.Algebra--source--__codelineno-0-86">86</a></span>
+<span class="normal"><a href="#distribution_algebra.algebra.Algebra--source--__codelineno-0-87">87</a></span>
+<span class="normal"><a href="#distribution_algebra.algebra.Algebra--source--__codelineno-0-88">88</a></span>
+<span class="normal"><a href="#distribution_algebra.algebra.Algebra--source--__codelineno-0-89">89</a></span>
+<span class="normal"><a href="#distribution_algebra.algebra.Algebra--source--__codelineno-0-90">90</a></span>
+<span class="normal"><a href="#distribution_algebra.algebra.Algebra--source--__codelineno-0-91">91</a></span>
+<span class="normal"><a href="#distribution_algebra.algebra.Algebra--source--__codelineno-0-92">92</a></span>
+<span class="normal"><a href="#distribution_algebra.algebra.Algebra--source--__codelineno-0-93">93</a></span>
+<span class="normal"><a href="#distribution_algebra.algebra.Algebra--source--__codelineno-0-94">94</a></span>
+<span class="normal"><a href="#distribution_algebra.algebra.Algebra--source--__codelineno-0-95">95</a></span>
+<span class="normal"><a href="#distribution_algebra.algebra.Algebra--source--__codelineno-0-96">96</a></span>
+<span class="normal"><a href="#distribution_algebra.algebra.Algebra--source--__codelineno-0-97">97</a></span>
+<span class="normal"><a href="#distribution_algebra.algebra.Algebra--source--__codelineno-0-98">98</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-21" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-21"></a><span class="k">class</span><span class="w"> </span><span class="nc">Algebra</span><span class="p">:</span>
+<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-22" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-22"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;An abstract class for enforcing the definition of operations we care about.</span>
+<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-23" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-23"></a>
+<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-24" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-24"></a><span class="sd">    We specify left-operators, negation, and the non-commutative</span>
+<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-25" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-25"></a><span class="sd">    right-operators (`__rtruediv__`, `__rpow__`) as abstract methods.</span>
+<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-26" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-26"></a><span class="sd">    `__radd__`, `__rmul__` and `__rsub__` are derived from the left-operators.</span>
+<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-27" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-27"></a>
+<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-28" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-28"></a><span class="sd">    Note:</span>
+<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-29" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-29"></a><span class="sd">       This class is for internal use only.</span>
+<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-30" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-30"></a><span class="sd">    &quot;&quot;&quot;</span>
+<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-31" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-31"></a>
+<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-32" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-32"></a>    <span class="nd">@abstractmethod</span>
+<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-33" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-33"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__add__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-34" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-34"></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;An abstract left-addition method.&quot;&quot;&quot;</span>
+<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-35" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-35"></a>        <span class="o">...</span>
+<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-36" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-36"></a>
+<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-37" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-37"></a>    <span class="nd">@abstractmethod</span>
+<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-38" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-38"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__sub__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-39" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-39"></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;An abstract left-subtraction method.&quot;&quot;&quot;</span>
+<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-40" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-40"></a>        <span class="o">...</span>
+<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-41" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-41"></a>
+<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-42" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-42"></a>    <span class="nd">@abstractmethod</span>
+<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-43" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-43"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__mul__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-44" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-44"></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;An abstract left-multiplication method.&quot;&quot;&quot;</span>
+<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-45" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-45"></a>        <span class="o">...</span>
+<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-46" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-46"></a>
+<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-47" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-47"></a>    <span class="nd">@abstractmethod</span>
+<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-48" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-48"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__truediv__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-49" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-49"></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;An abstract left-division method.&quot;&quot;&quot;</span>
+<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-50" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-50"></a>        <span class="o">...</span>
+<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-51" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-51"></a>
+<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-52" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-52"></a>    <span class="nd">@abstractmethod</span>
+<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-53" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-53"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__pow__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-54" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-54"></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;An abstract left-power (or left-exponentiation) method.&quot;&quot;&quot;</span>
+<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-55" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-55"></a>        <span class="o">...</span>
+<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-56" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-56"></a>
+<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-57" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-57"></a>    <span class="nd">@abstractmethod</span>
+<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-58" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-58"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__rtruediv__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-59" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-59"></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;An abstract right-division method, computing `other / self`.&quot;&quot;&quot;</span>
+<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-60" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-60"></a>        <span class="o">...</span>
+<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-61" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-61"></a>
+<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-62" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-62"></a>    <span class="nd">@abstractmethod</span>
+<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-63" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-63"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__rpow__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-64" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-64"></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;An abstract right-power method, computing `other ** self`.&quot;&quot;&quot;</span>
+<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-65" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-65"></a>        <span class="o">...</span>
+<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-66" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-66"></a>
+<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-67" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-67"></a>    <span class="nd">@abstractmethod</span>
+<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-68" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-68"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__neg__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-69" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-69"></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;An abstract negation (additive inverse) method.&quot;&quot;&quot;</span>
+<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-70" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-70"></a>        <span class="o">...</span>
+<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-71" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-71"></a>
+<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-72" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-72"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__radd__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-73" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-73"></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;Compute `other + self`. Addition is commutative, so this is `self + other`.&quot;&quot;&quot;</span>
+<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-74" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-74"></a>        <span class="k">return</span> <span class="bp">self</span> <span class="o">+</span> <span class="n">other</span>
+<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-75" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-75"></a>
+<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-76" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-76"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__rmul__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-77" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-77"></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;Compute `other * self`. Multiplication is commutative, so this is `self * other`.&quot;&quot;&quot;</span>
+<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-78" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-78"></a>        <span class="k">return</span> <span class="bp">self</span> <span class="o">*</span> <span class="n">other</span>
+<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-79" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-79"></a>
+<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-80" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-80"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__rsub__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-81" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-81"></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;Compute `other - self` as `(-self) + other`.&quot;&quot;&quot;</span>
+<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-82" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-82"></a>        <span class="k">return</span> <span class="o">-</span><span class="bp">self</span> <span class="o">+</span> <span class="n">other</span>
+<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-83" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-83"></a>
+<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-84" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-84"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__lt__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Event</span><span class="p">:</span>
+<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-85" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-85"></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;Return the event `self &lt; other`. Pass it to `P` for its probability.&quot;&quot;&quot;</span>
+<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-86" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-86"></a>        <span class="k">return</span> <span class="n">Event</span><span class="p">(</span><span class="n">left</span><span class="o">=</span><span class="bp">self</span><span class="p">,</span> <span class="n">op</span><span class="o">=</span><span class="s2">&quot;&lt;&quot;</span><span class="p">,</span> <span class="n">right</span><span class="o">=</span><span class="n">other</span><span class="p">)</span>
+<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-87" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-87"></a>
+<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-88" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-88"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__le__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Event</span><span class="p">:</span>
+<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-89" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-89"></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;Return the event `self &lt;= other`. Pass it to `P` for its probability.&quot;&quot;&quot;</span>
+<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-90" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-90"></a>        <span class="k">return</span> <span class="n">Event</span><span class="p">(</span><span class="n">left</span><span class="o">=</span><span class="bp">self</span><span class="p">,</span> <span class="n">op</span><span class="o">=</span><span class="s2">&quot;&lt;=&quot;</span><span class="p">,</span> <span class="n">right</span><span class="o">=</span><span class="n">other</span><span class="p">)</span>
+<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-91" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-91"></a>
+<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-92" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-92"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__gt__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Event</span><span class="p">:</span>
+<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-93" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-93"></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;Return the event `self &gt; other`. Pass it to `P` for its probability.&quot;&quot;&quot;</span>
+<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-94" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-94"></a>        <span class="k">return</span> <span class="n">Event</span><span class="p">(</span><span class="n">left</span><span class="o">=</span><span class="bp">self</span><span class="p">,</span> <span class="n">op</span><span class="o">=</span><span class="s2">&quot;&gt;&quot;</span><span class="p">,</span> <span class="n">right</span><span class="o">=</span><span class="n">other</span><span class="p">)</span>
+<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-95" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-95"></a>
+<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-96" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-96"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__ge__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Event</span><span class="p">:</span>
+<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-97" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-97"></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;Return the event `self &gt;= other`. Pass it to `P` for its probability.&quot;&quot;&quot;</span>
+<a id="distribution_algebra.algebra.Algebra--source--__codelineno-0-98" name="distribution_algebra.algebra.Algebra--source--__codelineno-0-98"></a>        <span class="k">return</span> <span class="n">Event</span><span class="p">(</span><span class="n">left</span><span class="o">=</span><span class="bp">self</span><span class="p">,</span> <span class="n">op</span><span class="o">=</span><span class="s2">&quot;&gt;=&quot;</span><span class="p">,</span> <span class="n">right</span><span class="o">=</span><span class="n">other</span><span class="p">)</span>
 </code></pre></div></td></tr></table></div>
               </details>
 
@@ -1480,13 +1659,129 @@ right-operators (<code>__rtruediv__</code>, <code>__rpow__</code>) as abstract m
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>distribution_algebra/algebra.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#distribution_algebra.algebra.Algebra.__add__--source--__codelineno-0-26">26</a></span>
-<span class="normal"><a href="#distribution_algebra.algebra.Algebra.__add__--source--__codelineno-0-27">27</a></span>
-<span class="normal"><a href="#distribution_algebra.algebra.Algebra.__add__--source--__codelineno-0-28">28</a></span>
-<span class="normal"><a href="#distribution_algebra.algebra.Algebra.__add__--source--__codelineno-0-29">29</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="distribution_algebra.algebra.Algebra.__add__--source--__codelineno-0-26" name="distribution_algebra.algebra.Algebra.__add__--source--__codelineno-0-26"></a><span class="nd">@abstractmethod</span>
-<a id="distribution_algebra.algebra.Algebra.__add__--source--__codelineno-0-27" name="distribution_algebra.algebra.Algebra.__add__--source--__codelineno-0-27"></a><span class="k">def</span><span class="w"> </span><span class="fm">__add__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
-<a id="distribution_algebra.algebra.Algebra.__add__--source--__codelineno-0-28" name="distribution_algebra.algebra.Algebra.__add__--source--__codelineno-0-28"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;An abstract left-addition method.&quot;&quot;&quot;</span>
-<a id="distribution_algebra.algebra.Algebra.__add__--source--__codelineno-0-29" name="distribution_algebra.algebra.Algebra.__add__--source--__codelineno-0-29"></a>    <span class="o">...</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#distribution_algebra.algebra.Algebra.__add__--source--__codelineno-0-32">32</a></span>
+<span class="normal"><a href="#distribution_algebra.algebra.Algebra.__add__--source--__codelineno-0-33">33</a></span>
+<span class="normal"><a href="#distribution_algebra.algebra.Algebra.__add__--source--__codelineno-0-34">34</a></span>
+<span class="normal"><a href="#distribution_algebra.algebra.Algebra.__add__--source--__codelineno-0-35">35</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="distribution_algebra.algebra.Algebra.__add__--source--__codelineno-0-32" name="distribution_algebra.algebra.Algebra.__add__--source--__codelineno-0-32"></a><span class="nd">@abstractmethod</span>
+<a id="distribution_algebra.algebra.Algebra.__add__--source--__codelineno-0-33" name="distribution_algebra.algebra.Algebra.__add__--source--__codelineno-0-33"></a><span class="k">def</span><span class="w"> </span><span class="fm">__add__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+<a id="distribution_algebra.algebra.Algebra.__add__--source--__codelineno-0-34" name="distribution_algebra.algebra.Algebra.__add__--source--__codelineno-0-34"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;An abstract left-addition method.&quot;&quot;&quot;</span>
+<a id="distribution_algebra.algebra.Algebra.__add__--source--__codelineno-0-35" name="distribution_algebra.algebra.Algebra.__add__--source--__codelineno-0-35"></a>    <span class="o">...</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="distribution_algebra.algebra.Algebra.__ge__" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">__ge__</span>
+
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">__ge__</span><span class="p">(</span><span class="n">other</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Event</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Return the event <code>self &gt;= other</code>. Pass it to <code>P</code> for its probability.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>distribution_algebra/algebra.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#distribution_algebra.algebra.Algebra.__ge__--source--__codelineno-0-96">96</a></span>
+<span class="normal"><a href="#distribution_algebra.algebra.Algebra.__ge__--source--__codelineno-0-97">97</a></span>
+<span class="normal"><a href="#distribution_algebra.algebra.Algebra.__ge__--source--__codelineno-0-98">98</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="distribution_algebra.algebra.Algebra.__ge__--source--__codelineno-0-96" name="distribution_algebra.algebra.Algebra.__ge__--source--__codelineno-0-96"></a><span class="k">def</span><span class="w"> </span><span class="fm">__ge__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Event</span><span class="p">:</span>
+<a id="distribution_algebra.algebra.Algebra.__ge__--source--__codelineno-0-97" name="distribution_algebra.algebra.Algebra.__ge__--source--__codelineno-0-97"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;Return the event `self &gt;= other`. Pass it to `P` for its probability.&quot;&quot;&quot;</span>
+<a id="distribution_algebra.algebra.Algebra.__ge__--source--__codelineno-0-98" name="distribution_algebra.algebra.Algebra.__ge__--source--__codelineno-0-98"></a>    <span class="k">return</span> <span class="n">Event</span><span class="p">(</span><span class="n">left</span><span class="o">=</span><span class="bp">self</span><span class="p">,</span> <span class="n">op</span><span class="o">=</span><span class="s2">&quot;&gt;=&quot;</span><span class="p">,</span> <span class="n">right</span><span class="o">=</span><span class="n">other</span><span class="p">)</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="distribution_algebra.algebra.Algebra.__gt__" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">__gt__</span>
+
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">__gt__</span><span class="p">(</span><span class="n">other</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Event</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Return the event <code>self &gt; other</code>. Pass it to <code>P</code> for its probability.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>distribution_algebra/algebra.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#distribution_algebra.algebra.Algebra.__gt__--source--__codelineno-0-92">92</a></span>
+<span class="normal"><a href="#distribution_algebra.algebra.Algebra.__gt__--source--__codelineno-0-93">93</a></span>
+<span class="normal"><a href="#distribution_algebra.algebra.Algebra.__gt__--source--__codelineno-0-94">94</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="distribution_algebra.algebra.Algebra.__gt__--source--__codelineno-0-92" name="distribution_algebra.algebra.Algebra.__gt__--source--__codelineno-0-92"></a><span class="k">def</span><span class="w"> </span><span class="fm">__gt__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Event</span><span class="p">:</span>
+<a id="distribution_algebra.algebra.Algebra.__gt__--source--__codelineno-0-93" name="distribution_algebra.algebra.Algebra.__gt__--source--__codelineno-0-93"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;Return the event `self &gt; other`. Pass it to `P` for its probability.&quot;&quot;&quot;</span>
+<a id="distribution_algebra.algebra.Algebra.__gt__--source--__codelineno-0-94" name="distribution_algebra.algebra.Algebra.__gt__--source--__codelineno-0-94"></a>    <span class="k">return</span> <span class="n">Event</span><span class="p">(</span><span class="n">left</span><span class="o">=</span><span class="bp">self</span><span class="p">,</span> <span class="n">op</span><span class="o">=</span><span class="s2">&quot;&gt;&quot;</span><span class="p">,</span> <span class="n">right</span><span class="o">=</span><span class="n">other</span><span class="p">)</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="distribution_algebra.algebra.Algebra.__le__" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">__le__</span>
+
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">__le__</span><span class="p">(</span><span class="n">other</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Event</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Return the event <code>self &lt;= other</code>. Pass it to <code>P</code> for its probability.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>distribution_algebra/algebra.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#distribution_algebra.algebra.Algebra.__le__--source--__codelineno-0-88">88</a></span>
+<span class="normal"><a href="#distribution_algebra.algebra.Algebra.__le__--source--__codelineno-0-89">89</a></span>
+<span class="normal"><a href="#distribution_algebra.algebra.Algebra.__le__--source--__codelineno-0-90">90</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="distribution_algebra.algebra.Algebra.__le__--source--__codelineno-0-88" name="distribution_algebra.algebra.Algebra.__le__--source--__codelineno-0-88"></a><span class="k">def</span><span class="w"> </span><span class="fm">__le__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Event</span><span class="p">:</span>
+<a id="distribution_algebra.algebra.Algebra.__le__--source--__codelineno-0-89" name="distribution_algebra.algebra.Algebra.__le__--source--__codelineno-0-89"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;Return the event `self &lt;= other`. Pass it to `P` for its probability.&quot;&quot;&quot;</span>
+<a id="distribution_algebra.algebra.Algebra.__le__--source--__codelineno-0-90" name="distribution_algebra.algebra.Algebra.__le__--source--__codelineno-0-90"></a>    <span class="k">return</span> <span class="n">Event</span><span class="p">(</span><span class="n">left</span><span class="o">=</span><span class="bp">self</span><span class="p">,</span> <span class="n">op</span><span class="o">=</span><span class="s2">&quot;&lt;=&quot;</span><span class="p">,</span> <span class="n">right</span><span class="o">=</span><span class="n">other</span><span class="p">)</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="distribution_algebra.algebra.Algebra.__lt__" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">__lt__</span>
+
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">__lt__</span><span class="p">(</span><span class="n">other</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Event</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Return the event <code>self &lt; other</code>. Pass it to <code>P</code> for its probability.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>distribution_algebra/algebra.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#distribution_algebra.algebra.Algebra.__lt__--source--__codelineno-0-84">84</a></span>
+<span class="normal"><a href="#distribution_algebra.algebra.Algebra.__lt__--source--__codelineno-0-85">85</a></span>
+<span class="normal"><a href="#distribution_algebra.algebra.Algebra.__lt__--source--__codelineno-0-86">86</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="distribution_algebra.algebra.Algebra.__lt__--source--__codelineno-0-84" name="distribution_algebra.algebra.Algebra.__lt__--source--__codelineno-0-84"></a><span class="k">def</span><span class="w"> </span><span class="fm">__lt__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Event</span><span class="p">:</span>
+<a id="distribution_algebra.algebra.Algebra.__lt__--source--__codelineno-0-85" name="distribution_algebra.algebra.Algebra.__lt__--source--__codelineno-0-85"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;Return the event `self &lt; other`. Pass it to `P` for its probability.&quot;&quot;&quot;</span>
+<a id="distribution_algebra.algebra.Algebra.__lt__--source--__codelineno-0-86" name="distribution_algebra.algebra.Algebra.__lt__--source--__codelineno-0-86"></a>    <span class="k">return</span> <span class="n">Event</span><span class="p">(</span><span class="n">left</span><span class="o">=</span><span class="bp">self</span><span class="p">,</span> <span class="n">op</span><span class="o">=</span><span class="s2">&quot;&lt;&quot;</span><span class="p">,</span> <span class="n">right</span><span class="o">=</span><span class="n">other</span><span class="p">)</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -1515,13 +1810,13 @@ right-operators (<code>__rtruediv__</code>, <code>__rpow__</code>) as abstract m
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>distribution_algebra/algebra.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#distribution_algebra.algebra.Algebra.__mul__--source--__codelineno-0-36">36</a></span>
-<span class="normal"><a href="#distribution_algebra.algebra.Algebra.__mul__--source--__codelineno-0-37">37</a></span>
-<span class="normal"><a href="#distribution_algebra.algebra.Algebra.__mul__--source--__codelineno-0-38">38</a></span>
-<span class="normal"><a href="#distribution_algebra.algebra.Algebra.__mul__--source--__codelineno-0-39">39</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="distribution_algebra.algebra.Algebra.__mul__--source--__codelineno-0-36" name="distribution_algebra.algebra.Algebra.__mul__--source--__codelineno-0-36"></a><span class="nd">@abstractmethod</span>
-<a id="distribution_algebra.algebra.Algebra.__mul__--source--__codelineno-0-37" name="distribution_algebra.algebra.Algebra.__mul__--source--__codelineno-0-37"></a><span class="k">def</span><span class="w"> </span><span class="fm">__mul__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
-<a id="distribution_algebra.algebra.Algebra.__mul__--source--__codelineno-0-38" name="distribution_algebra.algebra.Algebra.__mul__--source--__codelineno-0-38"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;An abstract left-multiplication method.&quot;&quot;&quot;</span>
-<a id="distribution_algebra.algebra.Algebra.__mul__--source--__codelineno-0-39" name="distribution_algebra.algebra.Algebra.__mul__--source--__codelineno-0-39"></a>    <span class="o">...</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#distribution_algebra.algebra.Algebra.__mul__--source--__codelineno-0-42">42</a></span>
+<span class="normal"><a href="#distribution_algebra.algebra.Algebra.__mul__--source--__codelineno-0-43">43</a></span>
+<span class="normal"><a href="#distribution_algebra.algebra.Algebra.__mul__--source--__codelineno-0-44">44</a></span>
+<span class="normal"><a href="#distribution_algebra.algebra.Algebra.__mul__--source--__codelineno-0-45">45</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="distribution_algebra.algebra.Algebra.__mul__--source--__codelineno-0-42" name="distribution_algebra.algebra.Algebra.__mul__--source--__codelineno-0-42"></a><span class="nd">@abstractmethod</span>
+<a id="distribution_algebra.algebra.Algebra.__mul__--source--__codelineno-0-43" name="distribution_algebra.algebra.Algebra.__mul__--source--__codelineno-0-43"></a><span class="k">def</span><span class="w"> </span><span class="fm">__mul__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+<a id="distribution_algebra.algebra.Algebra.__mul__--source--__codelineno-0-44" name="distribution_algebra.algebra.Algebra.__mul__--source--__codelineno-0-44"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;An abstract left-multiplication method.&quot;&quot;&quot;</span>
+<a id="distribution_algebra.algebra.Algebra.__mul__--source--__codelineno-0-45" name="distribution_algebra.algebra.Algebra.__mul__--source--__codelineno-0-45"></a>    <span class="o">...</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -1550,13 +1845,13 @@ right-operators (<code>__rtruediv__</code>, <code>__rpow__</code>) as abstract m
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>distribution_algebra/algebra.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#distribution_algebra.algebra.Algebra.__neg__--source--__codelineno-0-61">61</a></span>
-<span class="normal"><a href="#distribution_algebra.algebra.Algebra.__neg__--source--__codelineno-0-62">62</a></span>
-<span class="normal"><a href="#distribution_algebra.algebra.Algebra.__neg__--source--__codelineno-0-63">63</a></span>
-<span class="normal"><a href="#distribution_algebra.algebra.Algebra.__neg__--source--__codelineno-0-64">64</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="distribution_algebra.algebra.Algebra.__neg__--source--__codelineno-0-61" name="distribution_algebra.algebra.Algebra.__neg__--source--__codelineno-0-61"></a><span class="nd">@abstractmethod</span>
-<a id="distribution_algebra.algebra.Algebra.__neg__--source--__codelineno-0-62" name="distribution_algebra.algebra.Algebra.__neg__--source--__codelineno-0-62"></a><span class="k">def</span><span class="w"> </span><span class="fm">__neg__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
-<a id="distribution_algebra.algebra.Algebra.__neg__--source--__codelineno-0-63" name="distribution_algebra.algebra.Algebra.__neg__--source--__codelineno-0-63"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;An abstract negation (additive inverse) method.&quot;&quot;&quot;</span>
-<a id="distribution_algebra.algebra.Algebra.__neg__--source--__codelineno-0-64" name="distribution_algebra.algebra.Algebra.__neg__--source--__codelineno-0-64"></a>    <span class="o">...</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#distribution_algebra.algebra.Algebra.__neg__--source--__codelineno-0-67">67</a></span>
+<span class="normal"><a href="#distribution_algebra.algebra.Algebra.__neg__--source--__codelineno-0-68">68</a></span>
+<span class="normal"><a href="#distribution_algebra.algebra.Algebra.__neg__--source--__codelineno-0-69">69</a></span>
+<span class="normal"><a href="#distribution_algebra.algebra.Algebra.__neg__--source--__codelineno-0-70">70</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="distribution_algebra.algebra.Algebra.__neg__--source--__codelineno-0-67" name="distribution_algebra.algebra.Algebra.__neg__--source--__codelineno-0-67"></a><span class="nd">@abstractmethod</span>
+<a id="distribution_algebra.algebra.Algebra.__neg__--source--__codelineno-0-68" name="distribution_algebra.algebra.Algebra.__neg__--source--__codelineno-0-68"></a><span class="k">def</span><span class="w"> </span><span class="fm">__neg__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+<a id="distribution_algebra.algebra.Algebra.__neg__--source--__codelineno-0-69" name="distribution_algebra.algebra.Algebra.__neg__--source--__codelineno-0-69"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;An abstract negation (additive inverse) method.&quot;&quot;&quot;</span>
+<a id="distribution_algebra.algebra.Algebra.__neg__--source--__codelineno-0-70" name="distribution_algebra.algebra.Algebra.__neg__--source--__codelineno-0-70"></a>    <span class="o">...</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -1585,13 +1880,13 @@ right-operators (<code>__rtruediv__</code>, <code>__rpow__</code>) as abstract m
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>distribution_algebra/algebra.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#distribution_algebra.algebra.Algebra.__pow__--source--__codelineno-0-46">46</a></span>
-<span class="normal"><a href="#distribution_algebra.algebra.Algebra.__pow__--source--__codelineno-0-47">47</a></span>
-<span class="normal"><a href="#distribution_algebra.algebra.Algebra.__pow__--source--__codelineno-0-48">48</a></span>
-<span class="normal"><a href="#distribution_algebra.algebra.Algebra.__pow__--source--__codelineno-0-49">49</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="distribution_algebra.algebra.Algebra.__pow__--source--__codelineno-0-46" name="distribution_algebra.algebra.Algebra.__pow__--source--__codelineno-0-46"></a><span class="nd">@abstractmethod</span>
-<a id="distribution_algebra.algebra.Algebra.__pow__--source--__codelineno-0-47" name="distribution_algebra.algebra.Algebra.__pow__--source--__codelineno-0-47"></a><span class="k">def</span><span class="w"> </span><span class="fm">__pow__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
-<a id="distribution_algebra.algebra.Algebra.__pow__--source--__codelineno-0-48" name="distribution_algebra.algebra.Algebra.__pow__--source--__codelineno-0-48"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;An abstract left-power (or left-exponentiation) method.&quot;&quot;&quot;</span>
-<a id="distribution_algebra.algebra.Algebra.__pow__--source--__codelineno-0-49" name="distribution_algebra.algebra.Algebra.__pow__--source--__codelineno-0-49"></a>    <span class="o">...</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#distribution_algebra.algebra.Algebra.__pow__--source--__codelineno-0-52">52</a></span>
+<span class="normal"><a href="#distribution_algebra.algebra.Algebra.__pow__--source--__codelineno-0-53">53</a></span>
+<span class="normal"><a href="#distribution_algebra.algebra.Algebra.__pow__--source--__codelineno-0-54">54</a></span>
+<span class="normal"><a href="#distribution_algebra.algebra.Algebra.__pow__--source--__codelineno-0-55">55</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="distribution_algebra.algebra.Algebra.__pow__--source--__codelineno-0-52" name="distribution_algebra.algebra.Algebra.__pow__--source--__codelineno-0-52"></a><span class="nd">@abstractmethod</span>
+<a id="distribution_algebra.algebra.Algebra.__pow__--source--__codelineno-0-53" name="distribution_algebra.algebra.Algebra.__pow__--source--__codelineno-0-53"></a><span class="k">def</span><span class="w"> </span><span class="fm">__pow__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+<a id="distribution_algebra.algebra.Algebra.__pow__--source--__codelineno-0-54" name="distribution_algebra.algebra.Algebra.__pow__--source--__codelineno-0-54"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;An abstract left-power (or left-exponentiation) method.&quot;&quot;&quot;</span>
+<a id="distribution_algebra.algebra.Algebra.__pow__--source--__codelineno-0-55" name="distribution_algebra.algebra.Algebra.__pow__--source--__codelineno-0-55"></a>    <span class="o">...</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -1616,11 +1911,11 @@ right-operators (<code>__rtruediv__</code>, <code>__rpow__</code>) as abstract m
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>distribution_algebra/algebra.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#distribution_algebra.algebra.Algebra.__radd__--source--__codelineno-0-66">66</a></span>
-<span class="normal"><a href="#distribution_algebra.algebra.Algebra.__radd__--source--__codelineno-0-67">67</a></span>
-<span class="normal"><a href="#distribution_algebra.algebra.Algebra.__radd__--source--__codelineno-0-68">68</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="distribution_algebra.algebra.Algebra.__radd__--source--__codelineno-0-66" name="distribution_algebra.algebra.Algebra.__radd__--source--__codelineno-0-66"></a><span class="k">def</span><span class="w"> </span><span class="fm">__radd__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
-<a id="distribution_algebra.algebra.Algebra.__radd__--source--__codelineno-0-67" name="distribution_algebra.algebra.Algebra.__radd__--source--__codelineno-0-67"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;Compute `other + self`. Addition is commutative, so this is `self + other`.&quot;&quot;&quot;</span>
-<a id="distribution_algebra.algebra.Algebra.__radd__--source--__codelineno-0-68" name="distribution_algebra.algebra.Algebra.__radd__--source--__codelineno-0-68"></a>    <span class="k">return</span> <span class="bp">self</span> <span class="o">+</span> <span class="n">other</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#distribution_algebra.algebra.Algebra.__radd__--source--__codelineno-0-72">72</a></span>
+<span class="normal"><a href="#distribution_algebra.algebra.Algebra.__radd__--source--__codelineno-0-73">73</a></span>
+<span class="normal"><a href="#distribution_algebra.algebra.Algebra.__radd__--source--__codelineno-0-74">74</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="distribution_algebra.algebra.Algebra.__radd__--source--__codelineno-0-72" name="distribution_algebra.algebra.Algebra.__radd__--source--__codelineno-0-72"></a><span class="k">def</span><span class="w"> </span><span class="fm">__radd__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+<a id="distribution_algebra.algebra.Algebra.__radd__--source--__codelineno-0-73" name="distribution_algebra.algebra.Algebra.__radd__--source--__codelineno-0-73"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;Compute `other + self`. Addition is commutative, so this is `self + other`.&quot;&quot;&quot;</span>
+<a id="distribution_algebra.algebra.Algebra.__radd__--source--__codelineno-0-74" name="distribution_algebra.algebra.Algebra.__radd__--source--__codelineno-0-74"></a>    <span class="k">return</span> <span class="bp">self</span> <span class="o">+</span> <span class="n">other</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -1645,11 +1940,11 @@ right-operators (<code>__rtruediv__</code>, <code>__rpow__</code>) as abstract m
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>distribution_algebra/algebra.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#distribution_algebra.algebra.Algebra.__rmul__--source--__codelineno-0-70">70</a></span>
-<span class="normal"><a href="#distribution_algebra.algebra.Algebra.__rmul__--source--__codelineno-0-71">71</a></span>
-<span class="normal"><a href="#distribution_algebra.algebra.Algebra.__rmul__--source--__codelineno-0-72">72</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="distribution_algebra.algebra.Algebra.__rmul__--source--__codelineno-0-70" name="distribution_algebra.algebra.Algebra.__rmul__--source--__codelineno-0-70"></a><span class="k">def</span><span class="w"> </span><span class="fm">__rmul__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
-<a id="distribution_algebra.algebra.Algebra.__rmul__--source--__codelineno-0-71" name="distribution_algebra.algebra.Algebra.__rmul__--source--__codelineno-0-71"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;Compute `other * self`. Multiplication is commutative, so this is `self * other`.&quot;&quot;&quot;</span>
-<a id="distribution_algebra.algebra.Algebra.__rmul__--source--__codelineno-0-72" name="distribution_algebra.algebra.Algebra.__rmul__--source--__codelineno-0-72"></a>    <span class="k">return</span> <span class="bp">self</span> <span class="o">*</span> <span class="n">other</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#distribution_algebra.algebra.Algebra.__rmul__--source--__codelineno-0-76">76</a></span>
+<span class="normal"><a href="#distribution_algebra.algebra.Algebra.__rmul__--source--__codelineno-0-77">77</a></span>
+<span class="normal"><a href="#distribution_algebra.algebra.Algebra.__rmul__--source--__codelineno-0-78">78</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="distribution_algebra.algebra.Algebra.__rmul__--source--__codelineno-0-76" name="distribution_algebra.algebra.Algebra.__rmul__--source--__codelineno-0-76"></a><span class="k">def</span><span class="w"> </span><span class="fm">__rmul__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+<a id="distribution_algebra.algebra.Algebra.__rmul__--source--__codelineno-0-77" name="distribution_algebra.algebra.Algebra.__rmul__--source--__codelineno-0-77"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;Compute `other * self`. Multiplication is commutative, so this is `self * other`.&quot;&quot;&quot;</span>
+<a id="distribution_algebra.algebra.Algebra.__rmul__--source--__codelineno-0-78" name="distribution_algebra.algebra.Algebra.__rmul__--source--__codelineno-0-78"></a>    <span class="k">return</span> <span class="bp">self</span> <span class="o">*</span> <span class="n">other</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -1678,13 +1973,13 @@ right-operators (<code>__rtruediv__</code>, <code>__rpow__</code>) as abstract m
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>distribution_algebra/algebra.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#distribution_algebra.algebra.Algebra.__rpow__--source--__codelineno-0-56">56</a></span>
-<span class="normal"><a href="#distribution_algebra.algebra.Algebra.__rpow__--source--__codelineno-0-57">57</a></span>
-<span class="normal"><a href="#distribution_algebra.algebra.Algebra.__rpow__--source--__codelineno-0-58">58</a></span>
-<span class="normal"><a href="#distribution_algebra.algebra.Algebra.__rpow__--source--__codelineno-0-59">59</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="distribution_algebra.algebra.Algebra.__rpow__--source--__codelineno-0-56" name="distribution_algebra.algebra.Algebra.__rpow__--source--__codelineno-0-56"></a><span class="nd">@abstractmethod</span>
-<a id="distribution_algebra.algebra.Algebra.__rpow__--source--__codelineno-0-57" name="distribution_algebra.algebra.Algebra.__rpow__--source--__codelineno-0-57"></a><span class="k">def</span><span class="w"> </span><span class="fm">__rpow__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
-<a id="distribution_algebra.algebra.Algebra.__rpow__--source--__codelineno-0-58" name="distribution_algebra.algebra.Algebra.__rpow__--source--__codelineno-0-58"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;An abstract right-power method, computing `other ** self`.&quot;&quot;&quot;</span>
-<a id="distribution_algebra.algebra.Algebra.__rpow__--source--__codelineno-0-59" name="distribution_algebra.algebra.Algebra.__rpow__--source--__codelineno-0-59"></a>    <span class="o">...</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#distribution_algebra.algebra.Algebra.__rpow__--source--__codelineno-0-62">62</a></span>
+<span class="normal"><a href="#distribution_algebra.algebra.Algebra.__rpow__--source--__codelineno-0-63">63</a></span>
+<span class="normal"><a href="#distribution_algebra.algebra.Algebra.__rpow__--source--__codelineno-0-64">64</a></span>
+<span class="normal"><a href="#distribution_algebra.algebra.Algebra.__rpow__--source--__codelineno-0-65">65</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="distribution_algebra.algebra.Algebra.__rpow__--source--__codelineno-0-62" name="distribution_algebra.algebra.Algebra.__rpow__--source--__codelineno-0-62"></a><span class="nd">@abstractmethod</span>
+<a id="distribution_algebra.algebra.Algebra.__rpow__--source--__codelineno-0-63" name="distribution_algebra.algebra.Algebra.__rpow__--source--__codelineno-0-63"></a><span class="k">def</span><span class="w"> </span><span class="fm">__rpow__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+<a id="distribution_algebra.algebra.Algebra.__rpow__--source--__codelineno-0-64" name="distribution_algebra.algebra.Algebra.__rpow__--source--__codelineno-0-64"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;An abstract right-power method, computing `other ** self`.&quot;&quot;&quot;</span>
+<a id="distribution_algebra.algebra.Algebra.__rpow__--source--__codelineno-0-65" name="distribution_algebra.algebra.Algebra.__rpow__--source--__codelineno-0-65"></a>    <span class="o">...</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -1709,11 +2004,11 @@ right-operators (<code>__rtruediv__</code>, <code>__rpow__</code>) as abstract m
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>distribution_algebra/algebra.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#distribution_algebra.algebra.Algebra.__rsub__--source--__codelineno-0-74">74</a></span>
-<span class="normal"><a href="#distribution_algebra.algebra.Algebra.__rsub__--source--__codelineno-0-75">75</a></span>
-<span class="normal"><a href="#distribution_algebra.algebra.Algebra.__rsub__--source--__codelineno-0-76">76</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="distribution_algebra.algebra.Algebra.__rsub__--source--__codelineno-0-74" name="distribution_algebra.algebra.Algebra.__rsub__--source--__codelineno-0-74"></a><span class="k">def</span><span class="w"> </span><span class="fm">__rsub__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
-<a id="distribution_algebra.algebra.Algebra.__rsub__--source--__codelineno-0-75" name="distribution_algebra.algebra.Algebra.__rsub__--source--__codelineno-0-75"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;Compute `other - self` as `(-self) + other`.&quot;&quot;&quot;</span>
-<a id="distribution_algebra.algebra.Algebra.__rsub__--source--__codelineno-0-76" name="distribution_algebra.algebra.Algebra.__rsub__--source--__codelineno-0-76"></a>    <span class="k">return</span> <span class="o">-</span><span class="bp">self</span> <span class="o">+</span> <span class="n">other</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#distribution_algebra.algebra.Algebra.__rsub__--source--__codelineno-0-80">80</a></span>
+<span class="normal"><a href="#distribution_algebra.algebra.Algebra.__rsub__--source--__codelineno-0-81">81</a></span>
+<span class="normal"><a href="#distribution_algebra.algebra.Algebra.__rsub__--source--__codelineno-0-82">82</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="distribution_algebra.algebra.Algebra.__rsub__--source--__codelineno-0-80" name="distribution_algebra.algebra.Algebra.__rsub__--source--__codelineno-0-80"></a><span class="k">def</span><span class="w"> </span><span class="fm">__rsub__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+<a id="distribution_algebra.algebra.Algebra.__rsub__--source--__codelineno-0-81" name="distribution_algebra.algebra.Algebra.__rsub__--source--__codelineno-0-81"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;Compute `other - self` as `(-self) + other`.&quot;&quot;&quot;</span>
+<a id="distribution_algebra.algebra.Algebra.__rsub__--source--__codelineno-0-82" name="distribution_algebra.algebra.Algebra.__rsub__--source--__codelineno-0-82"></a>    <span class="k">return</span> <span class="o">-</span><span class="bp">self</span> <span class="o">+</span> <span class="n">other</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -1742,13 +2037,13 @@ right-operators (<code>__rtruediv__</code>, <code>__rpow__</code>) as abstract m
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>distribution_algebra/algebra.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#distribution_algebra.algebra.Algebra.__rtruediv__--source--__codelineno-0-51">51</a></span>
-<span class="normal"><a href="#distribution_algebra.algebra.Algebra.__rtruediv__--source--__codelineno-0-52">52</a></span>
-<span class="normal"><a href="#distribution_algebra.algebra.Algebra.__rtruediv__--source--__codelineno-0-53">53</a></span>
-<span class="normal"><a href="#distribution_algebra.algebra.Algebra.__rtruediv__--source--__codelineno-0-54">54</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="distribution_algebra.algebra.Algebra.__rtruediv__--source--__codelineno-0-51" name="distribution_algebra.algebra.Algebra.__rtruediv__--source--__codelineno-0-51"></a><span class="nd">@abstractmethod</span>
-<a id="distribution_algebra.algebra.Algebra.__rtruediv__--source--__codelineno-0-52" name="distribution_algebra.algebra.Algebra.__rtruediv__--source--__codelineno-0-52"></a><span class="k">def</span><span class="w"> </span><span class="fm">__rtruediv__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
-<a id="distribution_algebra.algebra.Algebra.__rtruediv__--source--__codelineno-0-53" name="distribution_algebra.algebra.Algebra.__rtruediv__--source--__codelineno-0-53"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;An abstract right-division method, computing `other / self`.&quot;&quot;&quot;</span>
-<a id="distribution_algebra.algebra.Algebra.__rtruediv__--source--__codelineno-0-54" name="distribution_algebra.algebra.Algebra.__rtruediv__--source--__codelineno-0-54"></a>    <span class="o">...</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#distribution_algebra.algebra.Algebra.__rtruediv__--source--__codelineno-0-57">57</a></span>
+<span class="normal"><a href="#distribution_algebra.algebra.Algebra.__rtruediv__--source--__codelineno-0-58">58</a></span>
+<span class="normal"><a href="#distribution_algebra.algebra.Algebra.__rtruediv__--source--__codelineno-0-59">59</a></span>
+<span class="normal"><a href="#distribution_algebra.algebra.Algebra.__rtruediv__--source--__codelineno-0-60">60</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="distribution_algebra.algebra.Algebra.__rtruediv__--source--__codelineno-0-57" name="distribution_algebra.algebra.Algebra.__rtruediv__--source--__codelineno-0-57"></a><span class="nd">@abstractmethod</span>
+<a id="distribution_algebra.algebra.Algebra.__rtruediv__--source--__codelineno-0-58" name="distribution_algebra.algebra.Algebra.__rtruediv__--source--__codelineno-0-58"></a><span class="k">def</span><span class="w"> </span><span class="fm">__rtruediv__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+<a id="distribution_algebra.algebra.Algebra.__rtruediv__--source--__codelineno-0-59" name="distribution_algebra.algebra.Algebra.__rtruediv__--source--__codelineno-0-59"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;An abstract right-division method, computing `other / self`.&quot;&quot;&quot;</span>
+<a id="distribution_algebra.algebra.Algebra.__rtruediv__--source--__codelineno-0-60" name="distribution_algebra.algebra.Algebra.__rtruediv__--source--__codelineno-0-60"></a>    <span class="o">...</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -1777,13 +2072,13 @@ right-operators (<code>__rtruediv__</code>, <code>__rpow__</code>) as abstract m
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>distribution_algebra/algebra.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#distribution_algebra.algebra.Algebra.__sub__--source--__codelineno-0-31">31</a></span>
-<span class="normal"><a href="#distribution_algebra.algebra.Algebra.__sub__--source--__codelineno-0-32">32</a></span>
-<span class="normal"><a href="#distribution_algebra.algebra.Algebra.__sub__--source--__codelineno-0-33">33</a></span>
-<span class="normal"><a href="#distribution_algebra.algebra.Algebra.__sub__--source--__codelineno-0-34">34</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="distribution_algebra.algebra.Algebra.__sub__--source--__codelineno-0-31" name="distribution_algebra.algebra.Algebra.__sub__--source--__codelineno-0-31"></a><span class="nd">@abstractmethod</span>
-<a id="distribution_algebra.algebra.Algebra.__sub__--source--__codelineno-0-32" name="distribution_algebra.algebra.Algebra.__sub__--source--__codelineno-0-32"></a><span class="k">def</span><span class="w"> </span><span class="fm">__sub__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
-<a id="distribution_algebra.algebra.Algebra.__sub__--source--__codelineno-0-33" name="distribution_algebra.algebra.Algebra.__sub__--source--__codelineno-0-33"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;An abstract left-subtraction method.&quot;&quot;&quot;</span>
-<a id="distribution_algebra.algebra.Algebra.__sub__--source--__codelineno-0-34" name="distribution_algebra.algebra.Algebra.__sub__--source--__codelineno-0-34"></a>    <span class="o">...</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#distribution_algebra.algebra.Algebra.__sub__--source--__codelineno-0-37">37</a></span>
+<span class="normal"><a href="#distribution_algebra.algebra.Algebra.__sub__--source--__codelineno-0-38">38</a></span>
+<span class="normal"><a href="#distribution_algebra.algebra.Algebra.__sub__--source--__codelineno-0-39">39</a></span>
+<span class="normal"><a href="#distribution_algebra.algebra.Algebra.__sub__--source--__codelineno-0-40">40</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="distribution_algebra.algebra.Algebra.__sub__--source--__codelineno-0-37" name="distribution_algebra.algebra.Algebra.__sub__--source--__codelineno-0-37"></a><span class="nd">@abstractmethod</span>
+<a id="distribution_algebra.algebra.Algebra.__sub__--source--__codelineno-0-38" name="distribution_algebra.algebra.Algebra.__sub__--source--__codelineno-0-38"></a><span class="k">def</span><span class="w"> </span><span class="fm">__sub__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+<a id="distribution_algebra.algebra.Algebra.__sub__--source--__codelineno-0-39" name="distribution_algebra.algebra.Algebra.__sub__--source--__codelineno-0-39"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;An abstract left-subtraction method.&quot;&quot;&quot;</span>
+<a id="distribution_algebra.algebra.Algebra.__sub__--source--__codelineno-0-40" name="distribution_algebra.algebra.Algebra.__sub__--source--__codelineno-0-40"></a>    <span class="o">...</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -1812,13 +2107,13 @@ right-operators (<code>__rtruediv__</code>, <code>__rpow__</code>) as abstract m
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>distribution_algebra/algebra.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#distribution_algebra.algebra.Algebra.__truediv__--source--__codelineno-0-41">41</a></span>
-<span class="normal"><a href="#distribution_algebra.algebra.Algebra.__truediv__--source--__codelineno-0-42">42</a></span>
-<span class="normal"><a href="#distribution_algebra.algebra.Algebra.__truediv__--source--__codelineno-0-43">43</a></span>
-<span class="normal"><a href="#distribution_algebra.algebra.Algebra.__truediv__--source--__codelineno-0-44">44</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="distribution_algebra.algebra.Algebra.__truediv__--source--__codelineno-0-41" name="distribution_algebra.algebra.Algebra.__truediv__--source--__codelineno-0-41"></a><span class="nd">@abstractmethod</span>
-<a id="distribution_algebra.algebra.Algebra.__truediv__--source--__codelineno-0-42" name="distribution_algebra.algebra.Algebra.__truediv__--source--__codelineno-0-42"></a><span class="k">def</span><span class="w"> </span><span class="fm">__truediv__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
-<a id="distribution_algebra.algebra.Algebra.__truediv__--source--__codelineno-0-43" name="distribution_algebra.algebra.Algebra.__truediv__--source--__codelineno-0-43"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;An abstract left-division method.&quot;&quot;&quot;</span>
-<a id="distribution_algebra.algebra.Algebra.__truediv__--source--__codelineno-0-44" name="distribution_algebra.algebra.Algebra.__truediv__--source--__codelineno-0-44"></a>    <span class="o">...</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#distribution_algebra.algebra.Algebra.__truediv__--source--__codelineno-0-47">47</a></span>
+<span class="normal"><a href="#distribution_algebra.algebra.Algebra.__truediv__--source--__codelineno-0-48">48</a></span>
+<span class="normal"><a href="#distribution_algebra.algebra.Algebra.__truediv__--source--__codelineno-0-49">49</a></span>
+<span class="normal"><a href="#distribution_algebra.algebra.Algebra.__truediv__--source--__codelineno-0-50">50</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="distribution_algebra.algebra.Algebra.__truediv__--source--__codelineno-0-47" name="distribution_algebra.algebra.Algebra.__truediv__--source--__codelineno-0-47"></a><span class="nd">@abstractmethod</span>
+<a id="distribution_algebra.algebra.Algebra.__truediv__--source--__codelineno-0-48" name="distribution_algebra.algebra.Algebra.__truediv__--source--__codelineno-0-48"></a><span class="k">def</span><span class="w"> </span><span class="fm">__truediv__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+<a id="distribution_algebra.algebra.Algebra.__truediv__--source--__codelineno-0-49" name="distribution_algebra.algebra.Algebra.__truediv__--source--__codelineno-0-49"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;An abstract left-division method.&quot;&quot;&quot;</span>
+<a id="distribution_algebra.algebra.Algebra.__truediv__--source--__codelineno-0-50" name="distribution_algebra.algebra.Algebra.__truediv__--source--__codelineno-0-50"></a>    <span class="o">...</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
