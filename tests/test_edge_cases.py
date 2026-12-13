@@ -231,3 +231,17 @@ def test_sampling_a_very_wide_discrete_distribution_far_in_its_tail() -> None:
     assert sample.dtype == np.int_
     assert (sample >= low).all()
     assert np.median(sample) < low + sd
+
+
+def test_vectorized_cdf() -> None:
+    sampled = VectorizedDistribution(sample=np.array([1, 2, 2, 3]), is_continuous=False)
+    assert sampled.cdf(0) == 0.0
+    assert sampled.cdf(2) == 0.75
+    np.testing.assert_allclose(sampled.cdf([1, 2.5, 3]), [0.25, 0.75, 1.0])
+
+
+def test_vectorized_cdf_matches_exact() -> None:
+    # A ratio of Normals falls back to sampling; it is a standard Cauchy.
+    ratio = Normal(mean=0.0, var=1.0) / Normal(mean=0.0, var=1.0)
+    assert isinstance(ratio, VectorizedDistribution)
+    assert abs(float(ratio.cdf(1.0)) - 0.75) < 0.02
