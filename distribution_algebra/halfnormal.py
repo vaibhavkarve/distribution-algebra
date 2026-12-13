@@ -75,20 +75,26 @@ class HalfNormal(UnivariateDistribution[np.float64]):
         return cast(NDArray[np.float64], scipy.stats.halfnorm.pdf(linspace, scale=self.scale))
 
     def cdf(self, x: Any) -> NDArray[np.float64]:
-        r"""Return scipy's exact cumulative distribution function $P(X \le x)$ at each point of `x`."""
-        return np.asarray(scipy.stats.halfnorm.cdf(x, scale=self.scale), dtype=np.float64)
+        r"""Return the exact cumulative distribution function $P(X \le x) = \mathrm{erf}(x / \sigma\sqrt{2})$.
+
+        Computed with `erf` itself, which stays accurate for tiny $x$, where
+        $2\Phi(x / \sigma) - 1$ (as in `scipy.stats.halfnorm`) loses its digits.
+        """
+        points = np.maximum(np.asarray(x, dtype=np.float64), 0.0)
+        return np.asarray(scipy.special.erf(points / (self.scale * sqrt(2))), dtype=np.float64)
 
     def _sf(self, x: Any) -> NDArray[np.float64]:
-        """Return scipy's exact survival function $P(X > x)$, accurate far into the upper tail."""
-        return np.asarray(scipy.stats.halfnorm.sf(x, scale=self.scale), dtype=np.float64)
+        r"""Return the exact survival function $P(X > x) = \mathrm{erfc}(x / \sigma\sqrt{2})$, accurate far into the upper tail."""
+        points = np.maximum(np.asarray(x, dtype=np.float64), 0.0)
+        return np.asarray(scipy.special.erfc(points / (self.scale * sqrt(2))), dtype=np.float64)
 
     def _isf(self, q: float) -> float:
-        """Return scipy's exact inverse survival function at `q`."""
-        return float(scipy.stats.halfnorm.isf(q, scale=self.scale))
+        r"""Return the exact inverse survival function $\sigma\sqrt{2}\,\mathrm{erfc}^{-1}(q)$."""
+        return self.scale * sqrt(2) * float(scipy.special.erfcinv(q))
 
     def _ppf(self, q: float) -> float:
-        """Return scipy's exact inverse CDF at `q`."""
-        return float(scipy.stats.halfnorm.ppf(q, scale=self.scale))
+        r"""Return the exact inverse CDF $\sigma\sqrt{2}\,\mathrm{erf}^{-1}(q)$, accurate for tiny `q`."""
+        return self.scale * sqrt(2) * float(scipy.special.erfinv(q))
 
     @property
     def mean(self) -> float:
@@ -103,7 +109,7 @@ class HalfNormal(UnivariateDistribution[np.float64]):
     @property
     def median(self) -> float:
         r"""Median $\sigma \sqrt{2}\, \mathrm{erf}^{-1}(1/2)$, about $0.674\sigma$."""
-        return self.scale * sqrt(2) * float(scipy.special.erfinv(0.5))
+        return self._ppf(0.5)
 
     @property
     def mode(self) -> float:

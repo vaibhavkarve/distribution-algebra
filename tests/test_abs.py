@@ -20,7 +20,7 @@ from distribution_algebra import (
     VectorizedDistribution,
     truncate,
 )
-from distribution_algebra.config import Config
+from distribution_algebra.config import config_context
 from tests.conftest import named_distributions, with_every_named_distribution
 
 SAMPLE_SIZE = 20_000
@@ -33,11 +33,9 @@ variances = st.floats(min_value=1e-6, max_value=1e6)
 
 @pytest.fixture(autouse=True)
 def sample_size() -> Iterator[None]:
-    """Use a real sample size and a seeded generator, and restore both afterwards."""
-    rng, size = Config.rng, Config.sample_size
-    Config.rng, Config.sample_size = np.random.default_rng(85), SAMPLE_SIZE
-    yield
-    Config.rng, Config.sample_size = rng, size
+    """Use a real sample size and a seeded generator for every test here."""
+    with config_context(sample_size=SAMPLE_SIZE, rng=85):
+        yield
 
 
 # --- abs of any variable ------------------------------------------------------------
@@ -54,10 +52,11 @@ def test_abs_has_the_law_of_the_absolute_value(named: tuple[Any, Any]) -> None:
         assert result is dist
         return
     assert P(result < 0) == 0
-    # E|X|, within 6 standard errors of a sample of |X|.
-    expected = ref.expect(abs)
-    spread = sqrt(max(ref.var() + ref.mean() ** 2 - expected**2, 0.0))
-    assert isclose(result.mean, expected, abs_tol=6 * spread / sqrt(SAMPLE_SIZE) + 1e-9)
+    # P(|X| <= t) = P(-t <= X <= t) for a continuous X, within 6 standard errors of
+    # a sampled share. At t = |median of X| the share is far from 0 and 1.
+    t = abs(ref.median())
+    expected = ref.cdf(t) - ref.cdf(-t)
+    assert isclose(P(result <= t), expected, abs_tol=6 * 0.5 / sqrt(SAMPLE_SIZE))
 
 
 @given(var=variances)
