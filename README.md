@@ -1,51 +1,133 @@
-# distribution-algebra
-A python package that implements an easy-to-use interface for random
-variables, statistical distributions, and their algebra.
+<p align="center">
+  <a href="https://github.com/vaibhavkarve/distribution-algebra">
+    <img src="https://github.com/vaibhavkarve/distribution-algebra/raw/main/docs/assets/banner.png"
+         alt="distribution-algebra: a calculator for random variables" width="100%">
+  </a>
+</p>
 
-This Python package is brought to you by [Vaibhav Karve](https://vaibhavkarve.github.io).
+<p align="center">
+  <a href="https://pypi.org/project/distribution-algebra/"><img src="https://img.shields.io/pypi/v/distribution-algebra?color=2a9d8f" alt="PyPI version"></a>
+  <a href="https://pypi.org/project/distribution-algebra/"><img src="https://img.shields.io/pypi/pyversions/distribution-algebra" alt="Supported Python versions"></a>
+  <a href="https://github.com/vaibhavkarve/distribution-algebra/actions/workflows/ci.yml"><img src="https://github.com/vaibhavkarve/distribution-algebra/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
+  <a href="https://github.com/vaibhavkarve/distribution-algebra/actions/workflows/ci.yml"><img src="https://img.shields.io/badge/coverage-100%25-2a9d8f" alt="Test coverage: 100%"></a>
+  <a href="https://vaibhavkarve.github.io/distribution-algebra/"><img src="https://img.shields.io/badge/docs-mkdocs-3a7bd5" alt="Documentation"></a>
+  <a href="https://github.com/vaibhavkarve/distribution-algebra/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-BSD--3--Clause-6c5ce7" alt="License: BSD-3-Clause"></a>
+  <br>
+  <a href="https://pypistats.org/packages/distribution-algebra"><img src="https://img.shields.io/pypi/dm/distribution-algebra?color=e9b949" alt="Monthly downloads"></a>
+  <a href="https://pepy.tech/projects/distribution-algebra"><img src="https://static.pepy.tech/badge/distribution-algebra" alt="Total downloads"></a>
+  <a href="https://peps.python.org/pep-0561/"><img src="https://img.shields.io/badge/types-typed-2a9d8f" alt="Typed (PEP 561)"></a>
+  <a href="https://github.com/astral-sh/ty"><img src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ty/main/assets/badge/v0.json" alt="Checked with ty"></a>
+  <a href="https://github.com/astral-sh/ruff"><img src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json" alt="Linted with Ruff"></a>
+  <a href="https://github.com/astral-sh/uv"><img src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/uv/main/assets/badge/v0.json" alt="Managed with uv"></a>
+  <a href="https://0rwx.com/"><img src="https://github.com/vaibhavkarve/distribution-algebra/raw/main/docs/assets/ai-w.png" width="20" height="20" alt="AI:W, AI collaboration"></a>
+</p>
 
-`distribution-algebra` recognizes Normal, Lognormal, Beta, Poisson and Binomial
-distributions. The package implements an interface to easily construct
-user-defined Univariate distributions as well Vectorized distributions.
+<div align="center">
+<table>
+  <tr>
+    <td align="center" width="96">
+      <a href="https://0rwx.com/"><img src="https://github.com/vaibhavkarve/distribution-algebra/raw/main/docs/assets/ai-w.png" width="80" height="80" alt="AI:W, AI collaboration"></a>
+    </td>
+    <td>
+      <b>Written by AI, directed and reviewed by a human.</b><br>
+      Every feature and idea in this library is chosen and shaped by a person.<br>
+      AI writes the code, and a person reviews every line before it is merged.
+    </td>
+  </tr>
+</table>
+</div>
 
-Additional features include:
-- A `plot` function for probability density/mass function plotting, with a
-  matplotlib backend or a [Vega-Altair](https://altair-viz.github.io/) backend
+**distribution-algebra is a calculator for random variables.** Write uncertain
+quantities as probability distributions, then add, subtract, multiply, divide
+and exponentiate them like ordinary numbers. Where a sum or product has an exact
+closed form, you get it back exactly. Everywhere else, the library falls back to
+Monte Carlo sampling, with the same operators.
+
+```python
+from distribution_algebra import Normal, Poisson
+
+x = Normal(mean=1.0, var=9.0)
+y = Normal(mean=1.0, var=16.0)
+x + y                 # Normal(mean=2.0, var=25.0), exact.
+
+z = x * Poisson(lam=3.0)   # No closed form, so this is a Monte Carlo sample.
+z.mean, z.quantile(0.95)
+```
+
+<p align="center">
+  <img src="https://github.com/vaibhavkarve/distribution-algebra/raw/main/docs/assets/algebra.png"
+       alt="Every exact rule: Normal plus or minus Normal is Normal; Poisson plus Poisson is Poisson; Binomial plus Binomial with the same p is Binomial; Gamma plus Gamma with the same scale is Gamma; Exponential plus Exponential with the same rate is Gamma; Chi-squared plus Chi-squared is Chi-squared; Lognormal times or divided by Lognormal is Lognormal; aX+b of a Normal is Normal; c to the power of a Normal is Lognormal; cX, c/X and X to the c of a Lognormal are Lognormal; cX of a Gamma is Gamma; cX of an Exponential is Exponential; cX of a Chi-squared is Gamma; the square of a standard Normal is Chi-squared; aX+b of a Uniform is Uniform; 1 minus a Beta is a Beta; 0 times anything is 0; X+X is 2X and X-X is 0 for the same variable; anything else becomes Monte Carlo samples"
+       width="760">
+</p>
+
+## Installation
+
+```shell
+pip install distribution-algebra            # Core library.
+pip install "distribution-algebra[plot]"    # Adds matplotlib plotting.
+pip install "distribution-algebra[altair]"  # Adds Vega-Altair plotting.
+```
+
+Python 3.11 or newer is required.
+
+## What can you use it for?
+
+Any time a number in your model is really a range of possible values, you can
+write it as a distribution and let the arithmetic carry the uncertainty through.
+A few common shapes of problem:
+
+- **Risk estimation.** Combine how likely an event is with how costly it would
+  be, and read off the expected loss and the bad-case tail (say, the 95th
+  percentile). The same pattern fits operational, financial, safety and
+  security risk.
+- **Monte Carlo simulation without the boilerplate.** Instead of writing sampling
+  loops, write the formula. `revenue = units * price - costs` works when every
+  term is a distribution.
+- **Forecasting and planning.** Project timelines, budgets, demand and capacity
+  are sums and products of uncertain parts. Add up task durations, multiply
+  demand by unit cost, and get a distribution of outcomes instead of a single
+  guess.
+- **Counting things.** Arrivals, failures, defects or support tickets per day are
+  often Poisson or Binomial. Their sums stay in the same family, so totals across
+  teams, machines or days come out exact.
+- **Growth and compounding.** Quantities that multiply, such as returns, growth
+  rates and scaling factors, are naturally Lognormal, and products of Lognormals
+  stay Lognormal.
+- **Teaching and exploring probability.** See what happens to a distribution's
+  shape, mean and spread when you add, scale or multiply it, and plot the result.
+
+For worked examples of each, see [Use cases](https://vaibhavkarve.github.io/distribution-algebra/use-cases/).
+For classic probability puzzles solved with the library, see
+[Puzzles and paradoxes](https://vaibhavkarve.github.io/distribution-algebra/puzzles-and-paradoxes/).
+
+## Features
+
+- **Distributions:** `Normal`, `Lognormal`, `Gamma`, `Exponential`, `ChiSquared`, `Uniform`, `Beta`, `Beta4` (a Beta stretched onto any
+  interval), `Poisson` and `Binomial`, as well as user-defined univariate distributions and sample-based `Vectorized`
+  distributions.
+- **Exact algebra where it exists:**
+  - Normal ± Normal is Normal, and so is any affine transform `a * X + b`.
+  - Poisson + Poisson is Poisson.
+  - Binomial + Binomial with the same success probability `p` is Binomial.
+  - Gamma + Gamma with the same scale is Gamma, and so is `c * Gamma` for `c > 0`.
+  - Exponential + Exponential with the same rate is Gamma (and so is Exponential +
+    Gamma with a matching scale), and `c * Exponential` is Exponential for `c > 0`.
+  - ChiSquared + ChiSquared is ChiSquared, `c * ChiSquared` is Gamma for `c > 0`, and
+    the square of a standard Normal, `Normal(0, 1) ** 2`, is `ChiSquared(1)`.
+  - `a * Uniform + b` is Uniform for any number `a ≠ 0` (the ends swap when `a < 0`).
+  - Lognormal × Lognormal and Lognormal ÷ Lognormal are Lognormal, as are
+    `Lognormal ** c` and `c ** Normal`.
+- **Truncation:** `truncate(X, low, high)` is X given that it lies in `[low, high]`,
+  with an exact pdf, cdf, quantiles, mean and variance (closed form for a truncated
+  Normal).
+- **Monte Carlo everywhere else:** any other combination becomes a `Vectorized`
+  distribution backed by random samples. Exact and sampled results are
+  summarized the same way, with `mean`, `median`, `quantile` and `ci`.
+- **`draw`** samples of any size from any distribution, and **`plot`** its density
+  or mass function with matplotlib or [Vega-Altair](https://altair-viz.github.io/)
   (see [Plotting](#plotting)).
-- A `draw` function for drawing random samples of specified size from a given distribution.
-- Addition and multiplication operations defined directly on distributions:
-  - For example, the sum of two Normal (Poisson) distributions is Normal (Poisson).
-  - The sum of two Binomial distributions with the same success probability `p` is Binomial.
-  - The product of two Lognormal distributions is Lognormal.
-  - The sum of two arbitrary univariate distributions is expressed as a Vectorized distribution.
-
-
-![Example plot](https://github.com/vaibhavkarve/distribution-algebra/raw/main/docs/example_plot_univariate.png)
-
-
-This package is written in Python v3.11, and is publicly available
-under the [GNU-GPL-v3.0
-license](https://github.com/vaibhavkarve/normal-form/blob/main/LICENSE).
-
-
-# Installation and usage
-
-To get started on using this package,
-
-1.  Install Python 3.11 or higher.
-2.  `python3.11 -m pip install distribution-algebra`
-    (add the `plot` extra for matplotlib plotting or the `altair` extra for
-    Altair plotting, as in `python3.11 -m pip install "distribution-algebra[altair]"`)
-3.  Use it in a python script (or interactive REPL)
-
-    ```python
-    from distribution_algebra import Beta, Binomial, Lognormal, Normal, Poisson
-
-    x: Normal = Normal(mean=1.0, var=9.0)
-	y: Normal = Normal(mean=1.0, var=16.0)
-
-	assert x + y == Normal(mean=2.0, var=25.0)
-    ```
+- **Fully typed** and checked with ty, with a docstring on every module, class
+  and function, and 100% line and branch test coverage.
 
 ## Plotting
 
@@ -74,27 +156,34 @@ the pdf on top, and discrete distributions as bars with the pmf on top.
 
 ## Independence
 
-Every operation treats its two operands as independent random variables.
-`Normal(mean=1.0, var=9.0) + Normal(mean=1.0, var=9.0)` is the sum of two
-independent draws, so its variance is 18.
+Each distribution object is one random variable, and different objects are
+independent. `Normal(mean=1.0, var=9.0) + Normal(mean=1.0, var=9.0)` is the sum
+of two independent draws, so its variance is 18.
 
-The exception is an operation whose operands are the same Python object. Then
-both sides are one random variable:
+A variable used more than once in an expression is the same random variable
+every time, even through intermediate results:
 
 ```python
+from distribution_algebra import Binomial, Normal
+
 x: Normal = Normal(mean=1.0, var=9.0)
 
 assert x + x == Normal(mean=2.0, var=36.0)  # Same as 2 * x, not two independent draws.
-x - x  # Always 0.
-x * x  # Same as x ** 2.
-x / x  # Always 1.
+x - x        # Always 0.
+x * x        # Same as x ** 2.
+x / x        # Always 1.
+(2 * x) - x  # Same as x: variance 9, not 45.
+
+# Wealth after 20 rounds that each gain 50% or lose 40%. Wins and losses
+# come from the same `wins`, so they always add up to 20.
+wins = Binomial(n=20, p=0.5)
+wealth = 1.5**wins * 0.6 ** (20 - wins)  # Mean about 1.05**20.
 ```
 
-Dependence is not tracked through intermediate results. In `(x + 1) + x`, the
-left operand `x + 1` is a new object, so it is treated as independent of `x`.
-Write such expressions so that each variable appears once, such as `2 * x + 1`.
+When both sides of an operation share a variable, the result is sampled with
+each shared variable drawn once. Otherwise the exact closed forms still apply.
 
-# Reproducible results and summaries
+## Reproducible results and summaries
 
 Operations without a closed form (for example `Normal * Poisson`) are
 computed from random samples, so by default each run gives slightly
@@ -114,3 +203,43 @@ print(z.mean, z.std, z.median)
 print(z.quantile(0.9))  # 90th percentile.
 print(z.ci(0.95))       # Central interval holding 95% of the sample.
 ```
+
+Named distributions have the same `quantile` and `ci` methods, computed
+exactly instead of from a sample:
+
+```python
+print(Normal(mean=0.0, var=1.0).ci(0.95))  # (-1.959..., 1.959...)
+print(Poisson(lam=2.0).quantile(0.9))      # 4.0
+```
+
+## Development
+
+The project is managed with [uv](https://docs.astral.sh/uv/) and
+[just](https://just.systems/). After a change, run these in order:
+
+```shell
+just lint       # ruff, including docstring rules (Google style).
+just typecheck  # ty.
+just test       # pytest on Python 3.11 and 3.14, failing below 100% coverage.
+```
+
+CI runs the same checks on every pull request. To run a few tests without the
+coverage check, pass `--no-cov`, for example
+`uv run pytest tests/test_normal.py --no-cov`.
+
+## Documentation
+
+The full API reference lives at
+[vaibhavkarve.github.io/distribution-algebra](https://vaibhavkarve.github.io/distribution-algebra/).
+
+## Contributing
+
+Bug reports, feature requests, and problem ideas are welcome as
+[issues](https://github.com/vaibhavkarve/distribution-algebra/issues/new/choose).
+Pull requests are limited to the project's collaborators. See
+[CONTRIBUTING.md](https://github.com/vaibhavkarve/distribution-algebra/blob/main/CONTRIBUTING.md).
+
+## License
+
+`distribution-algebra` is written by [Vaibhav Karve](https://vaibhavkarve.github.io)
+and released under the [BSD 3-Clause License](https://github.com/vaibhavkarve/distribution-algebra/blob/main/LICENSE).

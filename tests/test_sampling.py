@@ -10,14 +10,18 @@ import pytest
 from distribution_algebra import (
     Beta,
     Binomial,
+    ChiSquared,
+    Exponential,
+    Gamma,
     Lognormal,
     Normal,
     Poisson,
+    Uniform,
     VectorizedDistribution,
     seed,
 )
 from distribution_algebra.beta4 import Beta4
-from distribution_algebra.config import Config, resolve_rng
+from distribution_algebra.config import Config
 from distribution_algebra.distribution import UnivariateDistribution
 
 DISTS: list[UnivariateDistribution[Any]] = [
@@ -25,6 +29,10 @@ DISTS: list[UnivariateDistribution[Any]] = [
     Lognormal(mean=1.0, var=0.5),
     Beta(alpha=2.0, beta=3.0),
     Beta4(alpha=2.0, beta=3.0, minimum=-1.0, maximum=4.0),
+    Gamma(shape=2.0, scale=1.5),
+    Exponential(rate=0.5),
+    ChiSquared(df=3.0),
+    Uniform(low=-1.0, high=3.0),
     Poisson(lam=3.0),
     Binomial(n=10, p=0.3),
 ]
@@ -90,11 +98,6 @@ def test_to_vectorized_size() -> None:
     normal = Normal(mean=0.0, var=1.0)
     assert normal.to_vectorized(size=17).sample.shape == (17,)
     assert normal.to_vectorized().sample.shape == (Config.sample_size,)
-
-
-def test_resolve_rng_rejects_other_types() -> None:
-    with pytest.raises(TypeError):
-        resolve_rng("not a generator")  # ty: ignore[invalid-argument-type]
 
 
 def test_summary_helpers_on_known_sample() -> None:

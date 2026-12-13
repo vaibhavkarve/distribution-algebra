@@ -13,28 +13,30 @@ working with vectorized distributions is easier since it allows us to
 apply algebraic operations to them.
 
 Independence:
-   Every binary operation treats its two operands as *independent*
-   random variables. `Normal(mean=0, var=1) + Normal(mean=0, var=1)` is the sum of two
-   independent draws, so it has variance 2.
+   Each distribution object is one random variable, and different objects
+   are *independent*. `Normal(mean=0, var=1) + Normal(mean=0, var=1)` is the sum
+   of two independent draws, so it has variance 2. Two distinct but equal
+   objects, such as `Normal(mean=0, var=1)` written twice, are independent.
 
-   The one exception is when both operands are the *same Python
-   object*. Then the operation is a function of a single random
-   variable: `X + X` is `2 * X`, `X * X` is `X ** 2`, `X - X` is
-   always 0 and `X / X` is always 1. Two distinct but equal objects,
-   such as `Normal(mean=0, var=1)` written twice, are still independent.
+   A variable used more than once is the same random variable every time,
+   including when it is reused through intermediate results: `X + X` is
+   `2 * X`, `X * X` is `X ** 2`, `X - X` is always 0, `(X + 1) + X` is
+   `2 * X + 1` and `(2 * X) - X` is `X`. Every result remembers which variables
+   it was built from. When both operands of an operation share a variable, the
+   result is computed by sampling, with every shared variable drawn once.
+   Otherwise each operation keeps its exact closed form.
 
-   Dependence is not tracked through intermediate results. In
-   `(X + 1) + X` the left operand is a new object, so it is treated
-   as independent of `X` even though it is not. Write such
-   expressions so that a repeated variable appears once, for example
-   `2 * X + 1`.
+   A truncated distribution (see `truncate`) is a new variable, independent
+   of the one it was truncated from.
 
 """
 
 import functools
 import warnings
+import weakref
 from abc import abstractmethod
 from collections.abc import Callable
+from contextvars import ContextVar
 from math import isclose
 from typing import Any, Generic, Literal, TypeVar, get_args
 
@@ -46,6 +48,23 @@ from distribution_algebra.algebra import Algebra
 from distribution_algebra.config import Config, RngLike
 
 T_in = TypeVar("T_in", np.float64, np.int_)
+
+
+def _check_quantile(q: float) -> None:
+    """Raise ValueError unless `q` is a probability in [0, 1]."""
+    if not 0.0 <= q <= 1.0:
+        raise ValueError(f"Quantile must be in [0, 1], got {q}.")
+
+
+def _tail(level: float) -> float:
+    """Return the probability in each tail of a central interval of the given `level`.
+
+    Raises:
+       ValueError: if `level` is outside (0, 1).
+    """
+    if not 0.0 < level < 1.0:
+        raise ValueError(f"Interval level must be in (0, 1), got {level}.")
+    return (1.0 - level) / 2.0
 
 
 @attr.frozen(kw_only=True)
@@ -75,6 +94,14 @@ class VectorizedDistribution(Algebra, Generic[T_in]):
     def check_is_continuous(
         self, _: Literal["is_continuous"], is_continuous_value: bool
     ) -> None:
+        """Check that `is_continuous` matches the dtype of `sample`.
+
+        Raises:
+           ValueError: if an integer sample is marked continuous, or a float sample
+              is marked discrete.
+           TypeError: if the sample is neither integer nor float. ty cannot catch
+              this, because numpy arrays do not carry their dtype in their static type.
+        """
         match self.sample.dtype:
             case np.int_ if is_continuous_value:
                 raise ValueError("An integer sample must have is_continuous=False.")
@@ -129,8 +156,7 @@ class VectorizedDistribution(Algebra, Generic[T_in]):
         Raises:
            ValueError: if `q` is outside [0, 1].
         """
-        if not 0.0 <= q <= 1.0:
-            raise ValueError(f"Quantile must be in [0, 1], got {q}.")
+        _check_quantile(q)
         return np.float64(np.quantile(self.sample, q))
 
     def ci(self, level: float = 0.95) -> tuple[np.float64, np.float64]:
@@ -145,9 +171,7 @@ class VectorizedDistribution(Algebra, Generic[T_in]):
         Raises:
            ValueError: if `level` is outside (0, 1).
         """
-        if not 0.0 < level < 1.0:
-            raise ValueError(f"Interval level must be in (0, 1), got {level}.")
-        tail = (1.0 - level) / 2.0
+        tail = _tail(level)
         low, high = np.quantile(self.sample, [tail, 1.0 - tail])
         return np.float64(low), np.float64(high)
 
@@ -235,7 +259,9 @@ class VectorizedDistribution(Algebra, Generic[T_in]):
 
         Warns:
            - UserWarning: if computing `VectorizedDistribution ** (VectorizedDistribution | Number)`
-             would result in raising a negative number to any power.
+             would result in raising a negative number to any power. A whole-number
+             constant power of a negative number, such as a square, is well defined and
+             does not warn.
            - UserWarning: if computing `VectorizedDistribution ** (VectorizedDistribution | Number)`
              would result in a `0 ** 0` computation.
         """
@@ -253,7 +279,8 @@ class VectorizedDistribution(Algebra, Generic[T_in]):
                     is_continuous=self.is_continuous or other.is_continuous,
                 )
             case float() | int():
-                if (self.sample < 0).any():
+                # A negative base is fine for a whole-number power, such as a square.
+                if (self.sample < 0).any() and not float(other).is_integer():
                     warnings.warn("All entries in base array should be positive.", stacklevel=2)
                 if not other and (self.sample == 0).any():
                     warnings.warn(
@@ -314,7 +341,7 @@ class VectorizedDistribution(Algebra, Generic[T_in]):
         match other:
             case VectorizedDistribution():
                 return other / self
-            case float() | int():
+            case _:
                 if (self.sample == 0).any():
                     warnings.warn(
                         "All entries in denominator array should be non-zero.", stacklevel=2
@@ -322,8 +349,6 @@ class VectorizedDistribution(Algebra, Generic[T_in]):
                 return VectorizedDistribution(
                     sample=other / self.sample, is_continuous=True
                 )
-            case _:
-                return NotImplemented
 
     def __rpow__(self, other: Any) -> Any:
         """Return the right-power `other ** self` of a number and a VectorizedDistribution.
@@ -339,7 +364,7 @@ class VectorizedDistribution(Algebra, Generic[T_in]):
         match other:
             case VectorizedDistribution():
                 return other ** self
-            case float() | int():
+            case _:
                 if other < 0:
                     warnings.warn("Base should be positive.", stacklevel=2)
                 if not other and (self.sample == 0).any():
@@ -355,8 +380,6 @@ class VectorizedDistribution(Algebra, Generic[T_in]):
                     sample=base**self.sample,
                     is_continuous=self.is_continuous or isinstance(base, float),
                 )
-            case _:
-                return NotImplemented
 
     def __neg__(self) -> Any:
         """Return the negative of a VectorizedDistribution.
@@ -369,33 +392,7 @@ class VectorizedDistribution(Algebra, Generic[T_in]):
                                       is_continuous=self.is_continuous)
 
 
-_SAME_OPERAND_MARKER = "_handles_same_operand"
-
-
-def _same_operand_aware(
-    op_name: str, method: Callable[[Any, Any], Any]
-) -> Callable[[Any, Any], Any]:
-    """Wrap a binary operator so that `X op X` uses one random variable, not two.
-
-    When `other is self`, the operation is rewritten as a function of a
-    single draw instead of being passed on to `method`, which would treat
-    the two operands as independent.
-
-    Note:
-       This function is for internal use only.
-    """
-    if getattr(method, _SAME_OPERAND_MARKER, False):
-        return method
-
-    @functools.wraps(method)
-    def wrapper(self: Any, other: Any) -> Any:
-        if other is self:
-            return self._self_op(op_name)
-        return method(self, other)
-
-    setattr(wrapper, _SAME_OPERAND_MARKER, True)
-    return wrapper
-
+_TRACKED_MARKER = "_tracks_dependence"
 
 _BINARY_OPERATORS: tuple[str, ...] = (
     "__add__",
@@ -404,24 +401,216 @@ _BINARY_OPERATORS: tuple[str, ...] = (
     "__truediv__",
     "__pow__",
 )
+_REFLECTED_OPERATORS: tuple[str, ...] = (
+    "__radd__",
+    "__rsub__",
+    "__rmul__",
+    "__rtruediv__",
+    "__rpow__",
+)
+_TRACKED_OPERATORS: tuple[str, ...] = (*_BINARY_OPERATORS, *_REFLECTED_OPERATORS, "__neg__")
+
+
+@attr.frozen
+class _Node:
+    """How a distribution was computed: an operator applied to operands.
+
+    Params:
+       op_name: the operator's method name, such as `"__add__"` or `"__neg__"`.
+       operands: the operator's arguments, `self` first. Each one is a `_Node`
+          for a computed distribution, the distribution itself for a base variable
+          (one that no operator produced), or a plain number.
+       leaves: `id`s of the base variables that the result depends on.
+
+    Note:
+       This class is for internal use only.
+    """
+
+    op_name: str
+    operands: tuple[Any, ...]
+    leaves: frozenset[int]
+
+
+# Maps `id(distribution)` to the `_Node` recording how it was computed. Keyed by
+# identity, because equal but distinct distributions are independent variables.
+_LINEAGE: dict[int, _Node] = {}
+
+# True while `_evaluate_jointly` is running, so operators it applies to raw samples
+# are neither redirected nor recorded.
+_EVALUATING: ContextVar[bool] = ContextVar("_EVALUATING", default=False)
+
+
+def _is_distribution(value: Any) -> bool:
+    """Return True if `value` is a named or vectorized distribution."""
+    return isinstance(value, UnivariateDistribution | VectorizedDistribution)
+
+
+def _ref(value: Any) -> Any:
+    """Return what a `_Node` stores for `value`: its own node, the variable itself, or the number."""
+    if _is_distribution(value):
+        return _LINEAGE.get(id(value), value)
+    return value
+
+
+def _leaves(value: Any) -> frozenset[int]:
+    """Return the `id`s of the base variables that `value` depends on (none for a number)."""
+    match _ref(value):
+        case _Node() as node:
+            return node.leaves
+        case ref if _is_distribution(ref):
+            return frozenset({id(ref)})
+        case _:
+            return frozenset()
+
+
+def _forget(key: int) -> None:
+    """Drop the lineage of a distribution that has been garbage-collected."""
+    _LINEAGE.pop(key, None)
+
+
+def _record(result: Any, op_name: str, operands: tuple[Any, ...]) -> None:
+    """Remember that `result` is `op_name` applied to `operands`.
+
+    Nothing is recorded when the operator returned something other than a new
+    distribution (such as `NotImplemented`, or one of its own operands unchanged).
+    """
+    if not _is_distribution(result) or any(result is operand for operand in operands):
+        return
+    refs = tuple(_ref(operand) for operand in operands)
+    leaves = frozenset().union(*(_leaves(operand) for operand in operands))
+    key = id(result)
+    if key not in _LINEAGE:
+        weakref.finalize(result, _forget, key)
+    _LINEAGE[key] = _Node(op_name=op_name, operands=refs, leaves=leaves)
+
+
+def _evaluate_jointly(op_name: str, operands: tuple[Any, ...]) -> Any:
+    """Compute `op_name` on `operands` from one shared draw of every base variable.
+
+    Each base variable is drawn once, and every expression that uses it is computed
+    from that one draw, so a variable appearing on both sides is one random variable.
+    Base variables that are already vectorized use their own sample.
+    """
+    values: dict[int, Any] = {}
+
+    def sample_size() -> int:
+        """Return the size of a vectorized base variable's sample, else `Config.sample_size`."""
+        sizes = [
+            len(leaf.sample)
+            for leaf in _base_variables(operands)
+            if isinstance(leaf, VectorizedDistribution)
+        ]
+        return sizes[0] if sizes else Config.sample_size
+
+    size = sample_size()
+
+    def evaluate(root: Any) -> Any:
+        """Return the vectorized value of a stored operand, reusing earlier results.
+
+        Walks the expression with an explicit stack rather than recursion, so that
+        long chains such as a sum of thousands of terms do not hit Python's
+        recursion limit.
+        """
+        stack = [root]
+        while stack:
+            ref = stack[-1]
+            match ref:
+                case _Node() if id(ref) not in values:
+                    pending = [
+                        operand
+                        for operand in ref.operands
+                        if isinstance(operand, _Node | UnivariateDistribution)
+                        and id(operand) not in values
+                    ]
+                    if pending:
+                        stack.extend(pending)
+                        continue
+                    args = tuple(values.get(id(operand), operand) for operand in ref.operands)
+                    values[id(ref)] = getattr(args[0], ref.op_name)(*args[1:])
+                case UnivariateDistribution() if id(ref) not in values:
+                    values[id(ref)] = ref.to_vectorized(size=size)
+                case _:
+                    # Already computed, a vectorized base variable, or a number.
+                    pass
+            stack.pop()
+        return values.get(id(root), root)
+
+    token = _EVALUATING.set(True)
+    try:
+        args = tuple(evaluate(_ref(operand)) for operand in operands)
+        return getattr(args[0], op_name)(*args[1:])
+    finally:
+        _EVALUATING.reset(token)
+
+
+def _base_variables(operands: tuple[Any, ...]) -> list[Any]:
+    """Return every base variable reachable from `operands`, each once."""
+    seen: dict[int, Any] = {}
+    stack = [_ref(operand) for operand in operands]
+    while stack:
+        match stack.pop():
+            case _Node() as node:
+                stack.extend(node.operands)
+            case ref if _is_distribution(ref):
+                seen[id(ref)] = ref
+            case _:
+                pass
+    return list(seen.values())
+
+
+def _tracked(op_name: str, method: Callable[..., Any]) -> Callable[..., Any]:
+    """Wrap an operator so that a variable used more than once is one random variable.
+
+    The wrapped operator:
+
+    * computes `X op X` (the same object on both sides) as a function of one
+      variable, using `_self_op` for named distributions;
+    * computes `A op B`, where `A` and `B` were both built from some common variable
+      `X`, from one shared draw of every variable involved;
+    * otherwise calls `method`, which treats its operands as independent;
+    * records how the result was computed, so that later operations can tell what
+      it depends on.
+
+    Callers skip methods that are already wrapped (they carry the
+    `_TRACKED_MARKER` attribute), so a method is never wrapped twice.
+
+    Note:
+       This function is for internal use only.
+    """
+
+    @functools.wraps(method)
+    def wrapper(self: Any, *args: Any) -> Any:
+        """Compute `self op *args`, sharing draws of any variable used more than once."""
+        if _EVALUATING.get():
+            return method(self, *args)
+        operands = (self, *args)
+        if args and args[0] is self:
+            if op_name in _BINARY_OPERATORS and isinstance(self, UnivariateDistribution):
+                result = self._self_op(op_name)
+            else:
+                result = method(self, *args)
+        elif args and _leaves(self) & _leaves(args[0]):
+            result = _evaluate_jointly(op_name, operands)
+        else:
+            result = method(self, *args)
+        _record(result, op_name, operands)
+        return result
+
+    setattr(wrapper, _TRACKED_MARKER, True)
+    return wrapper
 
 
 def point_mass(value: int) -> VectorizedDistribution[np.int_]:
-    """Return a degenerate distribution that always takes the given integer value.
+    r"""Return a degenerate distribution that always takes the given integer value.
 
     Used when an operation collapses a named distribution to a constant, such as
     `Normal(...) * 0` or `Lognormal(...) ** 0`, whose result has zero variance and
     so cannot be expressed as the named distribution itself.
 
-    A point mass is discrete (`P(X = value) = 1`; it has a probability mass function
+    A point mass is discrete ($P(X = \text{value}) = 1$; it has a probability mass function
     but no density), so the result has `is_continuous=False`. Discrete
     distributions store integer samples, so `value` must be an integer.
-
-    Raises:
-       TypeError: if `value` is not an `int`.
     """
-    if not isinstance(value, int):
-        raise TypeError(f"point_mass needs an integer value, not {value!r}.")
     return VectorizedDistribution(
         sample=np.full(Config.sample_size, value, dtype=np.int_), is_continuous=False
     )
@@ -447,24 +636,25 @@ class UnivariateDistribution(Algebra, Generic[T_in]):
          this class.
        * We set `unsafe_hash=True` to make this class hashable (it is immutable
          after all).
-       * Binary operators treat `X op X` (the same object on both sides) as a
-         function of one random variable. Subclasses get this automatically,
-         including for operators they override (see `__init_subclass__`).
+       * Operators treat every use of one variable in an expression as the same
+         random variable, as described in the module docstring. Subclasses get
+         this automatically, including for operators they override (see
+         `__init_subclass__`).
     """
 
     def __init_subclass__(cls, **kwargs: Any) -> None:
-        """Make every binary operator a subclass defines aware of `X op X`."""
+        """Make every operator a subclass defines track the variables it is built from."""
         super().__init_subclass__(**kwargs)
-        for op_name in _BINARY_OPERATORS:
+        for op_name in _TRACKED_OPERATORS:
             method = cls.__dict__.get(op_name)
-            if not callable(method) or getattr(method, _SAME_OPERAND_MARKER, False):
+            if not callable(method) or getattr(method, _TRACKED_MARKER, False):
                 continue
             # Keep the unwrapped method in the class namespace too. With
             # `attr.frozen`, attrs rebuilds the class and repoints each method's
             # zero-argument `super()` at the new class, but it only finds
             # methods that sit directly in the namespace, not inside a wrapper.
             setattr(cls, f"_unwrapped{op_name}", method)
-            setattr(cls, op_name, _same_operand_aware(op_name, method))
+            setattr(cls, op_name, _tracked(op_name, method))
 
     def _self_op(self, op_name: str) -> Any:
         """Return `self op self`, where both operands are one random variable.
@@ -498,13 +688,8 @@ class UnivariateDistribution(Algebra, Generic[T_in]):
         """
         orig_bases: tuple[Any, ...] = getattr(self, "__orig_bases__")  # noqa: B009 (not visible to type checkers)
         T_in_at_runtime: type = get_args(orig_bases[0])[0]
-        match T_in_at_runtime:
-            case np.int_ | np.int_:
-                return False
-            case np.float64:
-                return True
-            case _:
-                raise TypeError(f"Found unsupported type {T_in_at_runtime}")
+        # `T_in` is constrained to these two types, which ty checks.
+        return T_in_at_runtime is not np.int_
 
     @property
     @abstractmethod
@@ -552,6 +737,76 @@ class UnivariateDistribution(Algebra, Generic[T_in]):
            distributions.
 
         """
+
+    def _ppf(self, q: float) -> float:
+        """Return the exact inverse of the cumulative distribution function at `q`.
+
+        Subclasses override this with a closed form (usually scipy's `ppf`). The
+        default estimates it from a fresh sample, so that user-defined subclasses
+        still get `quantile` and `ci`.
+        """
+        return float(self.to_vectorized().quantile(q))
+
+    def cdf(self, x: Any) -> NDArray[np.float64]:
+        r"""Return the cumulative distribution function $P(X \le x)$ at each point of `x`.
+
+        Exact for every named distribution in this library. The default estimates
+        it from a fresh sample, so that user-defined subclasses still get `cdf`.
+
+        Params:
+           x: a number or an array of points.
+        """
+        sample = np.sort(self.to_vectorized().sample)
+        points = np.asarray(x, dtype=np.float64)
+        return np.searchsorted(sample, points, side="right") / len(sample)
+
+    def _sf(self, x: Any) -> NDArray[np.float64]:
+        r"""Return the survival function $P(X > x)$ at each point of `x`.
+
+        Subclasses override this when they can compute it more accurately than
+        `1 - cdf(x)`, which loses all precision far in the upper tail.
+        """
+        return 1.0 - np.asarray(self.cdf(x), dtype=np.float64)
+
+    def _isf(self, q: float) -> float:
+        """Return the inverse of the survival function: the `x` with `_sf(x) == q`.
+
+        Subclasses override this alongside `_sf`; the default is `_ppf(1 - q)`.
+        """
+        return self._ppf(1.0 - q)
+
+    def quantile(self, q: float) -> np.float64:
+        r"""Return the `q`-th quantile of the distribution.
+
+        This is the smallest value $x$ with $P(X \le x) \ge q$, computed exactly
+        (no sampling) for every named distribution in this library. Results are
+        clipped to `support`, so `quantile(0)` and `quantile(1)` are the support
+        ends rather than infinities.
+
+        Params:
+           q: probability in the closed interval [0, 1]. For example 0.5 gives the
+              median and 0.95 gives the value below which 95% of the mass lies.
+
+        Raises:
+           ValueError: if `q` is outside [0, 1].
+        """
+        _check_quantile(q)
+        low, high = self.support
+        return np.float64(np.clip(self._ppf(q), low, high))
+
+    def ci(self, level: float = 0.95) -> tuple[np.float64, np.float64]:
+        """Return the central (equal-tailed) interval holding `level` of the probability.
+
+        For `level=0.95` this is the pair of 2.5% and 97.5% quantiles.
+
+        Params:
+           level: coverage probability in the open interval (0, 1).
+
+        Raises:
+           ValueError: if `level` is outside (0, 1).
+        """
+        tail = _tail(level)
+        return self.quantile(tail), self.quantile(1.0 - tail)
 
     def to_vectorized(
         self, size: int | None = None, rng: RngLike = None
@@ -693,12 +948,25 @@ class UnivariateDistribution(Algebra, Generic[T_in]):
         return self.to_vectorized().__rpow__(other)
 
     def __neg__(self) -> Any:
+        """Return `-self`, computed by sampling unless a subclass knows a closed form."""
         return -self.to_vectorized()
 
     def __repr__(self) -> str:
+        """Show the class name and a dict of its parameters.
+
+        This is only a fallback: `attr.frozen` subclasses, which include every named
+        distribution here, get their own `Normal(mean=0, var=1)` style repr instead.
+        """
         return f"{self.__class__.__name__}({vars(self)})"
 
     def __eq__(self, other: Any) -> bool:
+        """Return True if `other` is the same kind of distribution with matching parameters.
+
+        Parameters are compared with an absolute tolerance of `Config.abs_tol`, so
+        results of floating-point arithmetic still compare equal to the exact value.
+        Distributions of different classes are never equal, even when they describe
+        the same law (such as `ChiSquared(df=2)` and `Exponential(rate=0.5)`).
+        """
         match other:
             case UnivariateDistribution():
                 if not isinstance(other, type(self)):
@@ -714,10 +982,8 @@ class UnivariateDistribution(Algebra, Generic[T_in]):
 
 
 # `__init_subclass__` only wraps operators that subclasses define, so wrap the
-# ones that subclasses inherit from `UnivariateDistribution` itself here.
-for _op_name in _BINARY_OPERATORS:
-    setattr(
-        UnivariateDistribution,
-        _op_name,
-        _same_operand_aware(_op_name, getattr(UnivariateDistribution, _op_name)),
-    )
+# ones that subclasses inherit from `UnivariateDistribution` itself here, and
+# those of `VectorizedDistribution`.
+for _cls in (UnivariateDistribution, VectorizedDistribution):
+    for _op_name in _TRACKED_OPERATORS:
+        setattr(_cls, _op_name, _tracked(_op_name, getattr(_cls, _op_name)))

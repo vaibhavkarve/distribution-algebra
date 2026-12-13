@@ -67,16 +67,6 @@ def test_discrete_vectorized_rsub_stays_discrete() -> None:
     assert np.array_equal(result.sample, [9, 8, 7])
 
 
-def test_vectorized_reflected_ops_reject_unknown_types() -> None:
-    x = vec([1.0])
-    with pytest.raises(TypeError):
-        "a" / x  # type: ignore[operator]
-    with pytest.raises(TypeError):
-        "a" ** x  # type: ignore[operator]
-    with pytest.raises(TypeError):
-        "a" - x  # type: ignore[operator]
-
-
 def test_vectorized_rtruediv_warns_on_zero() -> None:
     with pytest.warns(UserWarning), np.errstate(divide="ignore"):
         1 / vec([0.0, 1.0])

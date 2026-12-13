@@ -13,11 +13,16 @@ from distribution_algebra import plotting
 from distribution_algebra.beta import Beta
 from distribution_algebra.beta4 import Beta4
 from distribution_algebra.binomial import Binomial
+from distribution_algebra.chisquared import ChiSquared
 from distribution_algebra.config import Config
 from distribution_algebra.distribution import VectorizedDistribution
+from distribution_algebra.exponential import Exponential
+from distribution_algebra.gamma import Gamma
 from distribution_algebra.lognormal import Lognormal
 from distribution_algebra.normal import Normal
 from distribution_algebra.poisson import Poisson
+from distribution_algebra.truncation import Truncated, truncate
+from distribution_algebra.uniform import Uniform
 
 # Render off-screen so the tests run without a display.
 matplotlib.use("Agg")
@@ -36,10 +41,18 @@ def close_figures() -> Iterator[None]:
         Lognormal(mean=2.0, var=1.0),
         Beta(alpha=2.0, beta=3.0),
         Beta4(alpha=2.0, beta=3.0, minimum=-1.0, maximum=2.0),
+        Gamma(shape=2.0, scale=1.5),
+        Exponential(rate=0.5),
+        ChiSquared(df=3.0),
+        Uniform(low=-1.0, high=3.0),
         Poisson(lam=4.0),
         Binomial(n=10, p=0.4),
+        truncate(Normal(mean=0.0, var=1.0), low=-1.0, high=2.0),
+        truncate(Poisson(lam=3.0), low=1),
     ],
-    ids=lambda d: type(d).__name__,
+    ids=lambda d: (
+        f"Truncated {type(d.base).__name__}" if isinstance(d, Truncated) else type(d).__name__
+    ),
 )
 def test_plot_univariate_draws_pdf_and_histogram(dist: Any) -> None:
     _, ax = plt.subplots()

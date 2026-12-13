@@ -1,0 +1,689 @@
+"""Draw the logo, banner and README infographic into docs/assets/.
+
+Run from the repository root with `just brand`. Needs matplotlib and scipy,
+which the dev dependency group installs. Text is set in Computer Modern
+(matplotlib's mathtext) and saved as outlines, so the SVGs render the same
+everywhere.
+"""
+
+import re
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import numpy as np
+from matplotlib import patheffects
+from matplotlib.patches import FancyBboxPatch, PathPatch
+from matplotlib.path import Path as MplPath
+from scipy import stats
+
+plt.rcParams.update(
+    {
+        "mathtext.fontset": "cm",
+        "font.family": "serif",
+        "font.serif": ["CMU Serif", "cmr10", "DejaVu Serif"],
+        "axes.unicode_minus": False,
+        "svg.fonttype": "path",
+        "svg.hashsalt": "distribution-algebra",
+    }
+)
+
+INK = "#1d2433"
+PAPER = "#fbfaf6"
+# Secondary text: 5.9:1 on PAPER (WCAG AA for body text).
+MUTED = "#5b6170"
+HAIRLINE = "#e4e1d8"
+
+# One color per distribution family, drawn from the Okabe-Ito colorblind-safe
+# palette and darkened where needed so every curve has at least 3:1 contrast
+# on white (WCAG 1.4.11). Families that share a row stay distinguishable under
+# protan, deutan and tritan simulation, and every key also carries a text label,
+# so color is never the only cue.
+NORMAL = "#009e73"  # Bluish green.
+LOGNORMAL = "#d55e00"  # Vermillion.
+BINOMIAL = "#0072b2"  # Blue.
+BETA = "#b07a00"  # Dark yellow.
+POISSON = "#b04e8d"  # Reddish purple.
+GAMMA = "#2c7fb8"  # Sky blue, darkened.
+EXPON = "#007a7a"  # Teal.
+CHI2 = "#b2182b"  # Crimson: vermillion shifted toward red and darkened.
+UNIFORM = "#857f00"  # Yellow, darkened to olive.
+SAMPLES = "#4b5563"  # Slate: no family, just a sample.
+
+# Operator and function keys carry white glyphs, so each has at least 5:1
+# contrast with white. The glyph itself, not the color, says which operator.
+OP_ADD = "#b8430b"
+OP_SUB = "#8a5a00"
+OP_MUL = "#6b3fa0"
+OP_DIV = "#005a8c"
+FN_CONSTANT = OP_SUB
+FN_SAME = OP_MUL
+
+
+def rounded(ax, x, y, w, h, r, **kw):
+    """Add a rounded rectangle with lower-left corner (x, y) and corner radius `r`; return the patch."""
+    p = FancyBboxPatch((x, y), w, h, boxstyle=f"round,pad=0,rounding_size={r}", **kw)
+    ax.add_patch(p)
+    return p
+
+
+def bell(ax, x0, x1, y0, h, color, mu=0.0, sd=1.0, fill=0.22, lw=3.0, span=3.2, z=3):
+    """Draw a filled Gaussian bell between x0 and x1, standing on y0 and `h` tall at its peak.
+
+    `mu` and `sd` place and widen the bell inside the window [-span, span], in
+    standard-Normal units. `fill` is the opacity of the area under the curve.
+    """
+    t = np.linspace(-span, span, 300)
+    y = np.exp(-0.5 * ((t - mu) / sd) ** 2)
+    xs = x0 + (t + span) / (2 * span) * (x1 - x0)
+    ys = y0 + y * h
+    ax.fill_between(xs, y0, ys, color=color, alpha=fill, lw=0, zorder=z)
+    ax.plot(xs, ys, color=color, lw=lw, solid_capstyle="round", zorder=z + 1)
+
+
+def curve(ax, x0, x1, y0, h, color, f, lo, hi, fill=0.22, lw=3.0, z=3, ref=None):
+    """Draw a filled density `f` over [lo, hi], fitted into the box from x0 to x1, standing on y0.
+
+    The curve is scaled so that height `h` means `ref`. Leave `ref` as None to
+    scale this curve's own peak to `h`; pass a shared value so that several
+    curves are drawn to the same vertical scale.
+    """
+    t = np.linspace(lo, hi, 400)
+    y = f(t)
+    y = y / (ref or np.nanmax(y))
+    xs = x0 + (t - lo) / (hi - lo) * (x1 - x0)
+    ys = y0 + y * h
+    ax.fill_between(xs, y0, ys, color=color, alpha=fill, lw=0, zorder=z)
+    ax.plot(xs, ys, color=color, lw=lw, solid_capstyle="round", zorder=z + 1)
+
+
+def bars(ax, x0, x1, y0, h, color, pmf, ks, fill=1.0, gap=0.28, z=3, ref=None):
+    """Draw a probability mass function as rounded bars, one per value in `ks`.
+
+    Bars are scaled like `curve`: height `h` means `ref`, or the tallest bar when
+    `ref` is None. Bars below 3% of that height are left out, so tails don't
+    clutter the key with slivers.
+    """
+    p = np.asarray(pmf(ks), dtype=float)
+    p = p / (ref or p.max())
+    n = len(ks)
+    w = (x1 - x0) / n
+    for i, v in enumerate(p):
+        if v < 0.03:
+            continue
+        ax.add_patch(
+            FancyBboxPatch(
+                (x0 + i * w + w * gap / 2, y0),
+                w * (1 - gap),
+                v * h,
+                boxstyle=f"round,pad=0,rounding_size={min(w * (1 - gap) / 2, v * h / 2) * 0.6}",
+                fc=color,
+                ec="none",
+                alpha=fill,
+                zorder=z,
+            )
+        )
+
+
+def hist(ax, x0, x1, y0, h, color, samples, nbins=28, fill=1.0, z=3):
+    """Draw a histogram of `samples` as `nbins` bars between x0 and x1, the tallest `h` high."""
+    counts, _ = np.histogram(samples, bins=nbins)
+    counts = counts / counts.max()
+    w = (x1 - x0) / nbins
+    for i, v in enumerate(counts):
+        ax.add_patch(
+            plt.Rectangle(
+                (x0 + i * w, y0), w * 0.82, v * h, fc=color, ec="none", alpha=fill, zorder=z
+            )
+        )
+
+
+def save(fig, path, **kw):
+    """Save without a timestamp, so re-running the script gives identical SVGs."""
+    if path.suffix == ".svg":
+        kw["metadata"] = {"Date": None}
+    fig.savefig(path, **kw)
+    plt.close(fig)
+
+
+def label(ax, x, y, text, color, size, weight=0.8, **kw):
+    """Write `text` at (x, y) with a thin outline in its own color.
+
+    The outline thickens Computer Modern's hairline strokes so small labels stay
+    legible. `weight` is the outline width in points.
+    """
+    kw.setdefault("ha", "center")
+    kw.setdefault("va", "center")
+    return ax.text(
+        x,
+        y,
+        text,
+        fontsize=size,
+        color=color,
+        path_effects=[patheffects.withStroke(linewidth=weight, foreground=color)],
+        **kw,
+    )
+
+
+def glyph(ax, cx, cy, kind, r, color, lw, z=3):
+    """Draw an operator as solid strokes (bolder than any font's glyph)."""
+    style = dict(color=color, lw=lw, solid_capstyle="round", zorder=z)
+    if kind in ("+", "-", "/"):
+        ax.plot([cx - r, cx + r], [cy, cy], **style)
+    if kind == "+":
+        ax.plot([cx, cx], [cy - r, cy + r], **style)
+    if kind == "*":
+        d = r * 0.75
+        ax.plot([cx - d, cx + d], [cy - d, cy + d], **style)
+        ax.plot([cx - d, cx + d], [cy + d, cy - d], **style)
+    if kind == "/":
+        for dy in (-0.62 * r, 0.62 * r):
+            ax.add_patch(plt.Circle((cx, cy + dy), r * 0.24, fc=color, ec="none", zorder=z))
+    if kind == "=":
+        for dy in (-0.3 * r, 0.3 * r):
+            ax.plot([cx - r, cx + r], [cy + dy, cy + dy], **style)
+
+
+GLYPH_KIND = {r"$+$": "+", r"$-$": "-", r"$\times$": "*", r"$\div$": "/"}
+
+
+def canvas(w, h, bg=PAPER):
+    """Return a figure and borderless axes of `w` x `h` inches on a `bg` background.
+
+    The axes use pixel coordinates (100 per inch) with equal aspect, so every
+    other function here can place shapes in pixels.
+    """
+    fig = plt.figure(figsize=(w, h), dpi=100)
+    fig.patch.set_facecolor(bg)
+    ax = fig.add_axes([0, 0, 1, 1])
+    ax.set_xlim(0, w * 100)
+    ax.set_ylim(0, h * 100)
+    ax.set_aspect("equal")
+    ax.axis("off")
+    ax.set_facecolor(bg)
+    return fig, ax
+
+
+# The logo's keys sit on the dark calculator body, so they use light tints with
+# ink glyphs instead: at least 6:1 against the body and against their glyphs.
+LOGO_KEYS = [
+    (r"$+$", "#f28c4e"),
+    (r"$-$", "#e9b44c"),
+    (r"$\times$", "#b9a2ef"),
+    (r"$\div$", "#6fbbef"),
+]
+LOGO_SCREEN = "#eef3ea"
+LOGO_CURVE = "#007a5a"  # NORMAL, darkened to 4.7:1 on the screen.
+
+
+def logo_c(ax, ox=0, oy=0, s=1.0):
+    """Tiny calculator: screen with a bell curve and four operator keys."""
+    # A light rim keeps the dark body visible on dark backgrounds too.
+    rounded(
+        ax,
+        ox + 60 * s,
+        oy + 20 * s,
+        280 * s,
+        360 * s,
+        44 * s,
+        fc=INK,
+        ec="#aab1bf",  # 3:1+ on GitHub's dark background, quiet on light ones.
+        lw=2 * s,
+        zorder=1,
+    )
+    rounded(
+        ax, ox + 88 * s, oy + 222 * s, 224 * s, 130 * s, 22 * s, fc=LOGO_SCREEN, ec="none", zorder=2
+    )
+    bell(
+        ax,
+        ox + 104 * s,
+        ox + 296 * s,
+        oy + 240 * s,
+        92 * s,
+        LOGO_CURVE,
+        sd=0.9,
+        fill=0.25,
+        lw=6 * s,
+    )
+    for i, (g, c) in enumerate(LOGO_KEYS):
+        col, row = i % 2, i // 2
+        x = ox + 88 * s + col * 120 * s
+        y = oy + 124 * s - row * 92 * s
+        rounded(ax, x, y, 104 * s, 76 * s, 18 * s, fc=c, ec="none", zorder=2)
+        glyph(ax, x + 52 * s, y + 38 * s, GLYPH_KIND[g], 17 * s, INK, 5.5 * s)
+
+
+def logo(path: Path) -> None:
+    """Draw the calculator logo on a transparent background and save it to `path`."""
+    fig, ax = canvas(4, 4, bg="none")
+    logo_c(ax)
+    save(fig, path, dpi=128 if path.suffix == ".png" else 100, transparent=True)
+
+
+def banner(path: Path) -> None:
+    """Draw the README banner (logo, name, tagline and an example rule) and save it to `path`."""
+    W, H = 1600, 420
+    fig, ax = canvas(W / 100, H / 100)
+    logo_c(ax, 70, 40, 0.85)
+    label(ax, 460, 250, "distribution-algebra", INK, 60, 1.2, va="baseline", ha="left")
+    label(
+        ax, 464, 178, "a calculator for random variables", MUTED, 28, 0.8, va="baseline", ha="left"
+    )
+    ax.plot([464, 1530], [140, 140], color=HAIRLINE, lw=1.4)
+    eq = r"$X \sim \mathcal{N}(\mu_1, \sigma_1^2),\ \ Y \sim \mathcal{N}(\mu_2, \sigma_2^2)\ \ \Longrightarrow\ \ X + Y \sim \mathcal{N}(\mu_1 + \mu_2,\ \sigma_1^2 + \sigma_2^2)$"
+    label(ax, 464, 86, eq, INK, 21, 0.5, va="baseline", ha="left")
+    save(fig, path, dpi=100 if path.suffix == ".svg" else 200, facecolor=PAPER)
+
+
+rng = np.random.default_rng(3)
+KEY_W, KEY_H = 190, 150
+OP_R = 30
+
+
+def key(ax, x, y, color, draw, text):
+    """Draw one calculator key: a raised white tile with a plot on it and a caption below.
+
+    `draw` is a plotting function such as the ones `normal` or `pois` return,
+    and `color` is passed to it.
+    """
+    rounded(ax, x, y - 8, KEY_W, KEY_H, 26, fc=HAIRLINE, ec="none", zorder=1)
+    rounded(ax, x, y, KEY_W, KEY_H, 26, fc="white", ec=HAIRLINE, lw=1.2, zorder=2)
+    draw(ax, x + 22, x + KEY_W - 22, y + 46, KEY_H - 66, color)
+    label(ax, x + KEY_W / 2, y + 24, text, INK, 20, 0.8, zorder=6)
+
+
+def op(ax, x, y, symbol, color):
+    """Draw an operator button: a colored disc with a white `symbol` glyph."""
+    ax.add_patch(plt.Circle((x, y), OP_R, fc=color, ec="none", zorder=2))
+    glyph(ax, x, y, GLYPH_KIND[symbol], 13, "white", 3.6)
+
+
+def normal(mu=0, sd=1, ref=None, lo=-4, hi=4):
+    """Return a key-drawing function for a Normal density over [lo, hi]."""
+    return lambda ax, a, b, y, h, c: curve(
+        ax, a, b, y, h, c, lambda t: stats.norm.pdf(t, mu, sd), lo, hi, ref=ref
+    )
+
+
+def lognorm(s=0.5, ref=None):
+    """Return a key-drawing function for a Lognormal density with shape `s`."""
+    return lambda ax, a, b, y, h, c: curve(
+        ax, a, b, y, h, c, lambda t: stats.lognorm.pdf(t, s), 0.001, 3.5, ref=ref
+    )
+
+
+def pois(lam, ref=None):
+    """Return a key-drawing function for a Poisson mass function with rate `lam`."""
+    return lambda ax, a, b, y, h, c: bars(
+        ax, a, b, y, h, c, lambda k: stats.poisson.pmf(k, lam), np.arange(0, 12), ref=ref
+    )
+
+
+def binom(n, p, ref=None):
+    """Return a key-drawing function for a Binomial mass function."""
+    return lambda ax, a, b, y, h, c: bars(
+        ax, a, b, y, h, c, lambda k: stats.binom.pmf(k, n, p), np.arange(0, 13), ref=ref
+    )
+
+
+def beta(a_, b_):
+    """Return a key-drawing function for a Beta(`a_`, `b_`) density."""
+    return lambda ax, a, b, y, h, c: curve(
+        ax, a, b, y, h, c, lambda t: stats.beta.pdf(t, a_, b_), 0.01, 0.99
+    )
+
+
+def gamma(k, theta, ref=None):
+    """Return a key-drawing function for a Gamma density with shape `k` and scale `theta`."""
+    return lambda ax, a, b, y, h, c: curve(
+        ax, a, b, y, h, c, lambda t: stats.gamma.pdf(t, k, scale=theta), 0.001, 9, ref=ref
+    )
+
+
+def expon(theta, ref=None):
+    """Return a key-drawing function for an Exponential density with scale `theta`."""
+    return lambda ax, a, b, y, h, c: curve(
+        ax, a, b, y, h, c, lambda t: stats.expon.pdf(t, scale=theta), 0.0, 6, ref=ref
+    )
+
+
+def chi2(k, ref=None, hi=12, cap=None):
+    """Return a key-drawing function for a Chi-squared density on [0, hi].
+
+    Below 2 degrees of freedom the density is infinite at 0, so `cap` clips it at
+    that height (in the same units as the density).
+    """
+    return lambda ax, a, b, y, h, c: curve(
+        ax,
+        a,
+        b,
+        y,
+        h,
+        c,
+        lambda t: np.minimum(stats.chi2.pdf(t, k), cap or np.inf),
+        0.0,
+        hi,
+        ref=ref,
+    )
+
+
+def uniform(lo_, hi_, ref=None):
+    """Return a key-drawing function for a Uniform density on [`lo_`, `hi_`]."""
+    return lambda ax, a, b, y, h, c: curve(
+        ax, a, b, y, h, c, lambda t: stats.uniform.pdf(t, lo_, hi_ - lo_), -0.5, 6.5, ref=ref
+    )
+
+
+def samples(ax, a, b, y, h, c):
+    """Draw a histogram of a Monte Carlo sample, standing for a sampled result.
+
+    The sample is Beta(2, 5) times Poisson(4), a combination with no closed form.
+    """
+    s = stats.beta.rvs(2, 5, size=40000, random_state=rng) * stats.poisson.rvs(
+        4, size=40000, random_state=rng
+    )
+    hist(ax, a, b, y, h, c, s[s < 3.2], nbins=26)
+
+
+NREF = stats.norm.pdf(0, 0, 0.8)
+PREF = stats.poisson.pmf(1, 2)
+BREF = stats.binom.pmf(2, 5, 0.5)
+GREF = stats.gamma.pdf(0.8, 2, scale=0.8)
+EREF = stats.expon.pdf(0.0, scale=1.0)
+CREF = stats.chi2.pdf(1.0, 3)
+UREF = stats.uniform.pdf(0.5, 0, 2)
+LREF = stats.lognorm.pdf(np.linspace(0.01, 3, 2000), 0.4).max()
+
+
+def point(ax, a, b, y, h, c):
+    """A point mass: one bar in the middle of an empty axis."""
+    mid = (a + b) / 2
+    rounded(ax, mid - 7, y, 14, h, 5, fc=c, ec="none", zorder=3)
+    ax.plot([a, b], [y, y], color=c, lw=1.2, alpha=0.4, zorder=3)
+
+
+def scaled_lognorm(s_, scale):
+    """Return a key-drawing function for a Lognormal with shape `s_` and the given `scale`.
+
+    All such keys share one vertical scale (that of scale 0.7), so scaling by a
+    constant visibly stretches the curve.
+    """
+    ref = stats.lognorm.pdf(np.linspace(0.01, 4, 2000), s_, scale=0.7).max()
+    return lambda ax, a, b, y, h, c: curve(
+        ax, a, b, y, h, c, lambda t: stats.lognorm.pdf(t, s_, scale=scale), 0.001, 4, ref=ref
+    )
+
+
+def fn_key(ax, cx, cy, text, color, w=124):
+    """A calculator function key (such as `cX` or `1 - X`), shown as a pill."""
+    rounded(ax, cx - w / 2, cy - 28, w, 56, 28, fc=color, ec="none", zorder=2)
+    label(ax, cx, cy - 1, text, "white", 22, 1.0, zorder=3)
+
+
+def _n(mu, sd):
+    """Return a Normal key-drawing function on the shared scale of the infographic."""
+    return normal(mu, sd, NREF, -4.5, 4.5)
+
+
+LABEL = {
+    "N": r"$\mathcal{N}$",
+    "L": r"$\mathrm{LogN}$",
+    "P": r"$\mathrm{Pois}$",
+    "B": r"$\mathrm{Bin}$",
+    "G": r"$\mathrm{Beta}$",
+    "Ga": r"$\mathrm{Gamma}$",
+    "E": r"$\mathrm{Exp}$",
+    "C": r"$\chi^2$",
+    "U": r"$\mathrm{Unif}$",
+}
+
+# Rows are ("op", left key, operator, operator color, right key, result key) for
+# two distributions, or ("fn", function key, key, result key) for one. Each key
+# is (color, drawing function, label). Shapes in a row share one scale.
+SUMS = [
+    (
+        "op",
+        (NORMAL, _n(-1.2, 0.8), LABEL["N"]),
+        r"$+$",
+        OP_ADD,
+        (NORMAL, _n(1.6, 0.9), LABEL["N"]),
+        (NORMAL, _n(0.4, 1.2), LABEL["N"]),
+    ),
+    (
+        "op",
+        (NORMAL, _n(1.2, 0.8), LABEL["N"]),
+        r"$-$",
+        OP_SUB,
+        (NORMAL, _n(0.4, 0.9), LABEL["N"]),
+        (NORMAL, _n(0.8, 1.2), LABEL["N"]),
+    ),
+    (
+        "op",
+        (POISSON, pois(2, PREF), LABEL["P"]),
+        r"$+$",
+        OP_ADD,
+        (POISSON, pois(3, PREF), LABEL["P"]),
+        (POISSON, pois(5, PREF), LABEL["P"]),
+    ),
+    (
+        "op",
+        (BINOMIAL, binom(5, 0.5, BREF), LABEL["B"]),
+        r"$+$",
+        OP_ADD,
+        (BINOMIAL, binom(7, 0.5, BREF), LABEL["B"]),
+        (BINOMIAL, binom(12, 0.5, BREF), LABEL["B"]),
+    ),
+    (
+        "op",
+        (GAMMA, gamma(2, 0.8, GREF), LABEL["Ga"]),
+        r"$+$",
+        OP_ADD,
+        (GAMMA, gamma(3, 0.8, GREF), LABEL["Ga"]),
+        (GAMMA, gamma(5, 0.8, GREF), LABEL["Ga"]),
+    ),
+    (
+        "op",
+        (EXPON, expon(1.0, EREF), LABEL["E"]),
+        r"$+$",
+        OP_ADD,
+        (EXPON, expon(1.0, EREF), LABEL["E"]),
+        (GAMMA, gamma(2, 1.0, EREF), LABEL["Ga"]),
+    ),
+    (
+        "op",
+        (CHI2, chi2(3, CREF), LABEL["C"]),
+        r"$+$",
+        OP_ADD,
+        (CHI2, chi2(4, CREF), LABEL["C"]),
+        (CHI2, chi2(7, CREF), LABEL["C"]),
+    ),
+]
+PRODUCTS = [
+    (
+        "op",
+        (LOGNORMAL, lognorm(0.5, LREF), LABEL["L"]),
+        r"$\times$",
+        OP_MUL,
+        (LOGNORMAL, lognorm(0.4, LREF), LABEL["L"]),
+        (LOGNORMAL, lognorm(0.64, LREF), LABEL["L"]),
+    ),
+    (
+        "op",
+        (LOGNORMAL, lognorm(0.5, LREF), LABEL["L"]),
+        r"$\div$",
+        OP_DIV,
+        (LOGNORMAL, lognorm(0.4, LREF), LABEL["L"]),
+        (LOGNORMAL, lognorm(0.64, LREF), LABEL["L"]),
+    ),
+]
+SAME = [
+    ("fn", r"$X\!+\!X$", (NORMAL, _n(0, 0.8), r"$X$"), (NORMAL, _n(0, 1.6), r"$2X$")),
+    ("fn", r"$X\!-\!X$", (NORMAL, _n(0, 0.8), r"$X$"), (INK, point, r"$0$")),
+]
+CONSTANT = [
+    ("fn", r"$aX\!+\!b$", (NORMAL, _n(-1, 0.8), LABEL["N"]), (NORMAL, _n(1.2, 1.3), LABEL["N"])),
+    ("fn", r"$c^{X}$", (NORMAL, normal(), LABEL["N"]), (LOGNORMAL, lognorm(0.6), LABEL["L"])),
+    (
+        "fn",
+        r"$cX$",
+        (LOGNORMAL, scaled_lognorm(0.5, 0.8), LABEL["L"]),
+        (LOGNORMAL, scaled_lognorm(0.5, 1.6), LABEL["L"]),
+    ),
+    (
+        "fn",
+        r"$c\,/X$",
+        (LOGNORMAL, scaled_lognorm(0.5, 1.4), LABEL["L"]),
+        (LOGNORMAL, scaled_lognorm(0.5, 0.7), LABEL["L"]),
+    ),
+    (
+        "fn",
+        r"$X^{c}$",
+        (LOGNORMAL, lognorm(0.4), LABEL["L"]),
+        (LOGNORMAL, lognorm(0.8), LABEL["L"]),
+    ),
+    (
+        "fn",
+        r"$cX$",
+        (GAMMA, gamma(2, 0.8), LABEL["Ga"]),
+        (GAMMA, gamma(2, 1.6, GREF), LABEL["Ga"]),
+    ),
+    (
+        "fn",
+        r"$cX$",
+        (EXPON, expon(1.0), LABEL["E"]),
+        (EXPON, expon(2.0, EREF), LABEL["E"]),
+    ),
+    (
+        "fn",
+        r"$cX$",
+        (CHI2, chi2(3), LABEL["C"]),
+        (
+            GAMMA,
+            # 1.5 times a Chi-squared(3), on the same axis as the Chi-squared.
+            lambda ax, a, b, y, h, c: curve(
+                ax, a, b, y, h, c, lambda t: stats.gamma.pdf(t, 1.5, scale=3.0), 0.0, 12, ref=CREF
+            ),
+            LABEL["Ga"],
+        ),
+    ),
+    (
+        "fn",
+        r"$X^{2}$",
+        (NORMAL, normal(), r"$\mathcal{N}(0,1)$"),
+        (CHI2, chi2(1, hi=5, cap=stats.chi2.pdf(0.12, 1)), LABEL["C"]),
+    ),
+    (
+        "fn",
+        r"$aX\!+\!b$",
+        (UNIFORM, uniform(0, 2, UREF), LABEL["U"]),
+        (UNIFORM, uniform(1, 4, UREF), LABEL["U"]),
+    ),
+    ("fn", r"$1\!-\!X$", (BETA, beta(2, 5), LABEL["G"]), (BETA, beta(5, 2), LABEL["G"])),
+    ("fn", r"$0\cdot X$", (NORMAL, normal(), r"$X$"), (INK, point, r"$0$")),
+]
+FALLBACK = [
+    (
+        "op",
+        (BETA, beta(2, 5), LABEL["G"]),
+        r"$\times$",
+        OP_MUL,
+        (POISSON, pois(4), LABEL["P"]),
+        (SAMPLES, samples, r"$\mathrm{samples}$"),
+    ),
+]
+COLUMNS = [
+    [
+        ("Sums and differences", SUMS),
+        ("Products and quotients", PRODUCTS),
+        ("The same variable twice", SAME),
+    ],
+    [("With a constant", CONSTANT), ("Everything else", FALLBACK)],
+]
+
+
+def infographic(path: Path) -> None:
+    """Draw the README infographic of exact rules and save it to `path`.
+
+    Each row reads `key op key = key` (or `function key = key`), laid out in the
+    two columns of `COLUMNS`.
+    """
+    pitch, head = 190, 78
+    colw = 2 * 60 + 3 * KEY_W + 160
+    W = 2 * colw + 40
+    H = max(sum(head + len(rows) * pitch for _, rows in col) for col in COLUMNS) + 90
+    fig, ax = canvas(W / 100, H / 100)
+    for ci, col in enumerate(COLUMNS):
+        x0 = 20 + ci * colw
+        x = x0 + 60
+        y = H - 50
+        for title, rows in col:
+            label(ax, x, y - 34, title, INK, 22, 0.7, ha="left", va="baseline")
+            ax.plot([x, x0 + colw - 60], [y - 50, y - 50], color=HAIRLINE, lw=1.2)
+            y -= head
+            for row in rows:
+                ky = y - KEY_H - 10
+                cy = ky + KEY_H / 2
+                if row[0] == "op":
+                    _, lhs, symbol, symbol_color, rhs, res = row
+                    key(ax, x, ky, *lhs)
+                    op(ax, x + KEY_W + 40, cy, symbol, symbol_color)
+                else:
+                    _, text, rhs, res = row
+                    has_constant = "a" in text or "c" in text or "^" in text
+                    fn_key(ax, x + KEY_W - 10, cy, text, FN_CONSTANT if has_constant else FN_SAME)
+                key(ax, x + KEY_W + 80, ky, *rhs)
+                glyph(ax, x + 2 * KEY_W + 120, cy, "=", 16, INK, 3.6)
+                key(ax, x + 2 * KEY_W + 160, ky, *res)
+                y -= pitch
+    ax.plot([20 + colw, 20 + colw], [60, H - 60], color=HAIRLINE, lw=1.2)
+    save(fig, path, dpi=100 if path.suffix == ".svg" else 110, facecolor=PAPER)
+
+
+# The AI:W mark from https://0rwx.com/ (CC0), copied from its SVG. Its letters
+# use only M, L and Z commands, in a 1000 x 1000 box with y pointing down.
+AI_W_LETTERS = (
+    "M239.1 415.6L214.53 523.6L263.85 523.6L239.1 415.6Z"
+    "M207.29 367.88L271.1 367.88L342.33 631.78L290.19 631.78L273.92 566.56"
+    "L204.11 566.56L188.2 631.78L136.05 631.78L207.29 367.88Z"
+    "M377.01 413.84L377.01 367.88L534.14 367.88L534.14 413.84L481.65 413.84"
+    "L481.65 585.83L534.14 585.83L534.14 631.78L377.01 631.78L377.01 585.83"
+    "L429.5 585.83L429.5 413.84L377.01 413.84Z"
+    "M568.88 406.05L627.74 406.05L627.74 470.57L568.88 470.57L568.88 406.05"
+    "Z"
+    "M568.88 529.08L627.74 529.08L627.74 593.95L568.88 593.95L568.88 529.08"
+    "Z"
+    "M640.74 367.88L686.34 367.88L705.25 561.61L728.05 436.29L771.36 436.29"
+    "L797.87 561.61L812.72 367.88L858.68 367.88L828.28 631.78L779.67 631.78"
+    "L749.62 493.2L721.51 631.78L673.26 631.78L640.74 367.88Z"
+)
+
+
+def ai_w(path: Path) -> None:
+    """The AI:W mark on a paper disc, so one image reads on light and dark pages."""
+    fig, ax = canvas(10, 10)
+    fig.patch.set_alpha(0)
+    ax.add_patch(plt.Circle((500, 500), 500, fc=PAPER, ec="none"))
+    ax.add_patch(plt.Circle((500, 500), 452.3, fc="none", ec=INK, lw=48.7 * 0.72))
+    verts, codes = [], []
+    for cmd, nums in re.findall(r"([MLZ])([^MLZ]*)", AI_W_LETTERS):
+        if cmd == "Z":
+            verts.append(verts[-1])
+            codes.append(MplPath.CLOSEPOLY)
+            continue
+        xy = [float(v) for v in nums.split()]
+        verts.append((xy[0], 1000 - xy[1]))
+        codes.append(MplPath.MOVETO if cmd == "M" else MplPath.LINETO)
+    ax.add_patch(PathPatch(MplPath(verts, codes), fc=INK, ec="none"))
+    save(fig, path, dpi=100 if path.suffix == ".svg" else 32, transparent=True)
+
+
+if __name__ == "__main__":
+    out = Path(__file__).resolve().parent.parent / "docs" / "assets"
+    out.mkdir(parents=True, exist_ok=True)
+    for ext in ("svg", "png"):
+        logo(out / f"logo.{ext}")
+        banner(out / f"banner.{ext}")
+        infographic(out / f"algebra.{ext}")
+        ai_w(out / f"ai-w.{ext}")

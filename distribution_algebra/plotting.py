@@ -1,4 +1,34 @@
 #!/usr/bin/env python3
+"""Plot distributions with [matplotlib](https://matplotlib.org/).
+
+matplotlib is an optional dependency. Install it with the `plot` extra:
+
+```sh
+pip install "distribution-algebra[plot]"
+```
+
+`plot` draws on a matplotlib axis (`ax=`, or the current one) and returns the
+artists it drew, so you can style or label them afterwards.
+
+```python
+import matplotlib.pyplot as plt
+
+from distribution_algebra import Normal, Poisson
+from distribution_algebra.plotting import plot
+
+plot(Normal(mean=0, var=1))
+plot(Poisson(lam=4))
+plt.show()
+```
+
+Continuous distributions are drawn as a density histogram of their sample,
+with the probability density function on top for named distributions.
+Discrete distributions are drawn as bars of relative frequency, with the
+probability mass function as points on top for named distributions.
+
+For an alternative backend that returns Vega-Altair charts, see
+`distribution_algebra.altair_plotting`.
+"""
 
 from collections import Counter as counter
 from functools import singledispatch
@@ -30,6 +60,19 @@ from distribution_algebra.poisson import Poisson
 
 @singledispatch
 def plot(*_: Any, ax: None | plt.Axes = None, **kwargs: Any) -> Any:  #type: ignore[name-defined]
+    """Plot a distribution on a matplotlib axis.
+
+    Dispatches on the type of the distribution: see
+    `plot_univariate_distribution` and `plot_vectorized_distribution`.
+
+    Args:
+        ax: The axis to draw on. Defaults to the current axis.
+        **kwargs: Passed on to matplotlib's `hist` or `bar`, for example
+            `label` or `color`.
+
+    Raises:
+        NotImplementedError: If the argument is not a distribution.
+    """
     raise NotImplementedError
 
 
@@ -39,6 +82,16 @@ def plot_univariate_distribution(
     ax: None | plt.Axes = None,
     **kwargs: Any,
 ) -> list[Line2D]:
+    """Plot a named distribution: a sample histogram plus its exact pdf or pmf.
+
+    Args:
+        udist: The distribution to plot.
+        ax: The axis to draw on. Defaults to the current axis.
+        **kwargs: Passed on to the histogram or bars of the sample.
+
+    Returns:
+        The line (continuous) or points (discrete) of the pdf or pmf.
+    """
     ax = ax or plt.gca()
     plot_vectorized_distribution(udist.to_vectorized(), ax=ax, **kwargs)
     if not udist.is_continuous:
@@ -62,6 +115,19 @@ def plot_vectorized_distribution(
     ax: None | plt.Axes = None,
     **kwargs: Any,
 ) -> tuple[NDArray[np.float64], NDArray[np.float64], list[Polygon]]:
+    """Plot a sample-based distribution as a histogram or bar chart.
+
+    Continuous samples become a 100-bin density histogram. Discrete samples
+    become bars of relative frequency.
+
+    Args:
+        vdist: The distribution to plot.
+        ax: The axis to draw on. Defaults to the current axis.
+        **kwargs: Passed on to matplotlib's `hist` or `bar`.
+
+    Returns:
+        What matplotlib's `hist` or `bar` returned.
+    """
     ax = ax or plt.gca()
     assert ax is not None
 
@@ -87,6 +153,10 @@ def plot_vectorized_distribution(
 
 
 def plot_all_distributions() -> None:
+    """Show a gallery of every named distribution, one per subplot.
+
+    Run `python -m distribution_algebra.plotting` to see it.
+    """
     plt.xkcd()
     axes: tuple[tuple[plt.Axes, ...], ...]
     _, axes = plt.subplots(2, 3, figsize=(16, 9))  # type: ignore[assignment]

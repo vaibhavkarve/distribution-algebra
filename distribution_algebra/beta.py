@@ -1,4 +1,22 @@
 #!/usr/bin/env python3
+r"""The Beta distribution, a continuous distribution on $[0, 1]$.
+
+A Beta variable with shape parameters $\alpha, \beta > 0$ has density
+
+$$
+f(x) = \frac{x^{\alpha - 1} (1 - x)^{\beta - 1}}{B(\alpha, \beta)}, \qquad 0 \le x \le 1,
+$$
+
+It is the usual model for an unknown probability or proportion. After
+$s$ successes and $f$ failures, starting from a flat prior, the belief
+about the success rate is $\mathrm{Beta}(1 + s, 1 + f)$.
+
+Exact rules:
+
+* $1 - \mathrm{Beta}(\alpha, \beta) = \mathrm{Beta}(\beta, \alpha)$.
+
+Every other operation falls back to Monte Carlo sampling.
+"""
 
 from math import nan
 from typing import Any, cast
@@ -14,13 +32,35 @@ from distribution_algebra.distribution import UnivariateDistribution
 
 @frozen(kw_only=True)
 class Beta(UnivariateDistribution[np.float64]):
+    r"""Beta distribution with shape parameters $\alpha$ and $\beta$.
+
+    Params:
+       alpha: the first shape parameter $\alpha > 0$. Larger values push mass
+          towards 1.
+       beta: the second shape parameter $\beta > 0$. Larger values push mass
+          towards 0.
+
+    Example:
+       ```python
+       from distribution_algebra import Beta
+
+       # 8 of 10 visitors clicked. With a flat prior, the click rate is Beta(9, 3).
+       rate = Beta(alpha=9, beta=3)
+
+       # The rate of not clicking swaps the parameters: Beta(3, 9).
+       no_click = 1 - rate
+       ```
+    """
+
     alpha: float = field(validator=validators.gt(0.0))
     beta: float = field(validator=validators.gt(0.0))
 
     def draw(self, size: int, rng: RngLike = None) -> NDArray[np.float64]:
+        """Draw `size` independent values from this Beta distribution."""
         return resolve_rng(rng).beta(a=self.alpha, b=self.beta, size=size)
 
     def pdf(self, linspace: NDArray[np.float64]) -> NDArray[np.float64]:
+        """Return the density $f(x)$ at each point of `linspace`."""
         return cast(
             NDArray[np.float64],
             scipy.stats.beta.pdf(
@@ -30,29 +70,31 @@ class Beta(UnivariateDistribution[np.float64]):
 
     @property
     def mean(self) -> float:
+        r"""Mean $\alpha / (\alpha + \beta)$."""
         return self.alpha / (self.alpha + self.beta)
 
     @property
     def var(self) -> float:
+        r"""Variance $\alpha\beta / \bigl((\alpha + \beta)^2 (\alpha + \beta + 1)\bigr)$."""
         α: float = self.alpha
         β: float = self.beta
         return α * β / (α + β) ** 2 / (α + β + 1)
 
     @property
     def median(self) -> float:
-        """Exact median, computed from the inverse CDF.
+        r"""Exact median, computed from the inverse CDF.
 
-        The closed-form `(α - 1/3) / (α + β - 2/3)` is only an approximation, so we
+        The closed form $(\alpha - 1/3) / (\alpha + \beta - 2/3)$ is only an approximation, so we
         use scipy's exact value instead.
         """
         return float(scipy.stats.beta.median(a=self.alpha, b=self.beta))
 
     @property
     def mode(self) -> float:
-        """Mode of the distribution, or `nan` when it is not unique.
+        r"""Mode of the distribution, or `nan` when it is not unique.
 
-        When α, β ≤ 1 the density is either flat (α = β = 1) or has two peaks at
-        0 and 1, so there is no single mode and we return `nan`.
+        When $\alpha, \beta \le 1$ the density is either flat ($\alpha = \beta = 1$) or
+        has two peaks at $0$ and $1$, so there is no single mode and we return `nan`.
         """
         if self.alpha > 1 and self.beta > 1:
             return (self.alpha - 1) / (self.alpha + self.beta - 2)
@@ -64,9 +106,39 @@ class Beta(UnivariateDistribution[np.float64]):
 
     @property
     def support(self) -> tuple[np.float64, np.float64]:
+        """The closed interval $[0, 1]$."""
         return np.float64(0.0), np.float64(1.0)
 
+    def cdf(self, x: Any) -> NDArray[np.float64]:
+        r"""Return scipy's exact cumulative distribution function $P(X \le x)$ at each point of `x`."""
+        return np.asarray(
+            scipy.stats.beta.cdf(x, a=self.alpha, b=self.beta),
+            dtype=np.float64,
+        )
+
+    def _sf(self, x: Any) -> NDArray[np.float64]:
+        """Return scipy's exact survival function $P(X > x)$, accurate far into the upper tail."""
+        return np.asarray(
+            scipy.stats.beta.sf(x, a=self.alpha, b=self.beta),
+            dtype=np.float64,
+        )
+
+    def _isf(self, q: float) -> float:
+        """Return scipy's exact inverse survival function at `q`."""
+        return float(
+            scipy.stats.beta.isf(q, a=self.alpha, b=self.beta)
+        )
+
+    def _ppf(self, q: float) -> float:
+        """Return scipy's exact inverse CDF at `q`."""
+        return float(scipy.stats.beta.ppf(q, a=self.alpha, b=self.beta))
+
     def __rsub__(self, other: Any) -> Any:
+        r"""Return `other - self`.
+
+        $1 - \mathrm{Beta}(\alpha, \beta)$ is exactly $\mathrm{Beta}(\beta, \alpha)$.
+        Any other `other` falls back to computing `(-self) + other` by sampling.
+        """
         match other:
             case 1:
                 return Beta(alpha=self.beta, beta=self.alpha)

@@ -1,12 +1,29 @@
 # yaml-language-server: $schema=https://squidfunk.github.io/mkdocs-material/schema.json
 
 site_name: distribution-algebra
+site_description: A calculator for random variables. Add, multiply and combine probability distributions like numbers.
+site_url: https://vaibhavkarve.github.io/distribution-algebra/
 
 repo_url: https://github.com/vaibhavkarve/distribution-algebra
 repo_name: vaibhavkarve/distribution-algebra
 
 theme:
   name: material
+  logo: assets/logo.svg
+  favicon: assets/logo.svg
+  palette:
+    - scheme: default
+      primary: blue grey
+      accent: teal
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - scheme: slate
+      primary: blue grey
+      accent: teal
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
   features:
     - navigation.expand
     - navigation.top
@@ -32,6 +49,8 @@ watch:
 
 markdown_extensions:
   - attr_list
+  - pymdownx.arithmatex:
+      generic: true
   - pymdownx.emoji:
       emoji_index: !!python/name:materialx.emoji.twemoji
       emoji_generator: !!python/name:materialx.emoji.to_svg
@@ -43,20 +62,31 @@ markdown_extensions:
 
 nav:
     - Home: index.md
+    - Use cases: use-cases.md
+    - Which distribution?: which-distribution.md
+    - Puzzles and paradoxes: puzzles-and-paradoxes.md
     - API Reference:
         - algebra: algebra.md
         - altair_plotting: altair_plotting.md
         - beta4: beta4.md
         - beta: beta.md
         - binomial: binomial.md
+        - chisquared: chisquared.md
         - config: config.md
         - distribution: distribution.md
+        - exponential: exponential.md
+        - gamma: gamma.md
         - lognormal: lognormal.md
-        - main: __main__.md
         - normal: normal.md
         - plotting: plotting.md
         - poisson: poisson.md
+        - truncation: truncation.md
+        - uniform: uniform.md
 
+
+extra_javascript:
+  - javascripts/mathjax.js
+  - https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js
 
 extra:
   social:

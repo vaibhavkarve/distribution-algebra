@@ -18,12 +18,13 @@ update:
 typecheck:
     uv run ty check .
 
-# Run tests.
-test flags="-v --cov=distribution_algebra":
-    uv run pytest tests {{ flags }}
-    uv run tox run
+# Run tests on the oldest and newest supported Python versions, as CI does. Each
+# version gets its own throwaway environment, so the project's .venv is untouched.
+test flags="-v":
+    uv run --isolated --python 3.11 pytest tests {{ flags }}
+    uv run --isolated --python 3.14 pytest tests {{ flags }}
 
-# Lint the files with ruff. Pass `--fix` to apply safe fixes.
+# Lint the files with ruff (including docstring rules). Pass `--fix` to apply safe fixes.
 lint flags="":
     uv run ruff check {{ flags }} .
 
@@ -45,7 +46,7 @@ _write_md:
     #!/usr/bin/env bash
     for file in `ls distribution_algebra/*.py`; do
       base=$(basename -- $file .py)
-      if [ "$base" = "__init__" ]; then
+      if [ "$base" = "__init__" ] || [ "$base" = "__main__" ]; then
         continue
       fi
       #echo "## $base.py" > docs/$base".md"
@@ -70,3 +71,11 @@ bump type="minor":
 
 _badges:
     uv run python -m make_badges
+
+# Redraw the logo, banner and README infographic in docs/assets/.
+brand:
+    uv run python scripts/make_brand_assets.py
+
+# Redraw the plots on the "Which distribution?" docs page.
+distribution-plots:
+    uv run python scripts/make_distribution_plots.py

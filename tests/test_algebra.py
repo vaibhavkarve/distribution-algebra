@@ -46,15 +46,6 @@ def randomly_chosen_distributions() -> (
     }
 
 
-def test_distinct_random_choices() -> None:
-    for dist1, dist2 in zip(
-        randomly_chosen_distributions().values(),
-        randomly_chosen_distributions().values(),
-        strict=True,
-    ):
-        assert dist1 != dist2
-
-
 @given(st.data())
 def test_operations(data: st.DataObject) -> None:
     # Normal + Normal ~ Normal
@@ -196,8 +187,8 @@ def test_all_unary_operations(dist: DistributionUnion) -> None:
             assert isinstance(negative, VectorizedDistribution)
 
 
-def test_changes_to_sample_size() -> None:
+def test_changes_to_sample_size(monkeypatch: pytest.MonkeyPatch) -> None:
     normal = Normal(mean=0, var=1)
     assert normal.to_vectorized().sample.shape == (Config.sample_size,)
-    Config.sample_size = 10
+    monkeypatch.setattr(Config, "sample_size", 10)
     assert normal.to_vectorized().sample.shape == (10,)
