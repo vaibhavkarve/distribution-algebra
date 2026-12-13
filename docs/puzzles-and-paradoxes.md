@@ -239,6 +239,8 @@ p_triangle = P(longest < 0.5)  # About 0.25, sampled: exactly 1/4.
 
 # The longest piece is much more than a third of the stick.
 mean_longest = longest.mean  # About 0.611, sampled: exactly 11/18.
+```
+
 ### Distance between two random points
 
 Reference: [Line Line Picking, Wolfram MathWorld](https://mathworld.wolfram.com/LineLinePicking.html)
