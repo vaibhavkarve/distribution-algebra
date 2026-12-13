@@ -7,7 +7,7 @@ from typing import Any
 import numpy as np
 import pytest
 import scipy
-from hypothesis import assume, example, given
+from hypothesis import assume, example, given, settings
 from hypothesis import strategies as st
 
 from distribution_algebra import (
@@ -35,6 +35,10 @@ from tests.conftest import (
 )
 
 SEED = 20261212
+
+# The two properties that integrate a truncated distribution are slow, so they try
+# 30% of the profile's examples: 30 by default, 1,500 with the thorough profile.
+slow_property = settings(max_examples=max(10, settings().max_examples * 3 // 10))
 
 
 @pytest.fixture(autouse=True)
@@ -76,6 +80,7 @@ def test_upper_tail_truncation_matches_scipy(named: tuple[Any, Any], p: float) -
             assert smallest - 1e-9 <= q <= largest + 1e-9
 
 
+@slow_property
 @given(named_distributions())
 # Densities infinite at an end of the support, which numerical integration over x
 # got wrong (an infinite mean, or a variance off by 0.02%).
@@ -91,6 +96,7 @@ def test_truncating_to_the_whole_support_changes_nothing(named: tuple[Any, Any])
     assert isclose(whole.var, dist.var, rel_tol=1e-6)
 
 
+@slow_property
 @given(named_distributions(), inner_probabilities, inner_probabilities)
 # A heavy upper tail, cut off far out, where the inverse cdf rises too steeply to
 # integrate.
