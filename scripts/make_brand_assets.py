@@ -63,6 +63,7 @@ OP_DIV = "#005a8c"
 FN_CONSTANT = OP_SUB
 FN_SAME = OP_MUL
 FN_QUERY = INK
+FN_FUNCTION = OP_DIV
 
 
 def rounded(ax, x, y, w, h, r, **kw):
@@ -600,6 +601,23 @@ CONSTANT = [
     ("fn", r"$1\!-\!X$", (BETA, beta(2, 5), LABEL["G"]), (BETA, beta(5, 2), LABEL["G"])),
     ("fn", r"$0\cdot X$", (NORMAL, normal(), r"$X$"), (INK, point, r"$0$")),
 ]
+# Functions of one variable: exp and log undo each other.
+FUNCTIONS = [
+    (
+        "fn",
+        r"$\exp X$",
+        (NORMAL, normal(), LABEL["N"]),
+        (LOGNORMAL, lognorm(0.6), LABEL["L"]),
+        FN_FUNCTION,
+    ),
+    (
+        "fn",
+        r"$\log X$",
+        (LOGNORMAL, lognorm(0.6), LABEL["L"]),
+        (NORMAL, normal(), LABEL["N"]),
+        FN_FUNCTION,
+    ),
+]
 # Truncating a standard Normal to [-1, 1.5]: drawn on the scale of the truncated
 # peak, so the untruncated curve is visibly lower.
 TLO, THI = -1.0, 1.5
@@ -675,6 +693,7 @@ COLUMNS = [
         ("Products and quotients", PRODUCTS),
         ("Special cases", SPECIAL),
         ("The same variable, reused", SAME),
+        ("Functions", FUNCTIONS),
     ],
     [
         ("With a constant", CONSTANT),

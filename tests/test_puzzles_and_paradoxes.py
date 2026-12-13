@@ -11,7 +11,7 @@ To add a problem to the page, add its expected answers to `EXPECTED` too:
 """
 
 import re
-from math import comb, exp, pi, prod, sqrt, tan
+from math import comb, exp, log, pi, prod, sqrt, tan
 from pathlib import Path
 from typing import Any
 
@@ -74,6 +74,10 @@ EXPECTED: dict[str, dict[str, tuple[float, float]]] = {
     "Two-child paradox": {
         "p_two_given_at_least_one": (1 / 3, EXACT),
         "p_two_given_older_is_boy": (1 / 2, EXACT),
+    },
+    "Buffon's needle": {
+        "p_cross": (2 / pi, SAMPLED),
+        "pi_estimate": (pi, 0.03),
     },
     # Sums and limits.
     "Central limit theorem": {
@@ -157,6 +161,11 @@ EXPECTED: dict[str, dict[str, tuple[float, float]]] = {
         "bias_of_output": (0, SAMPLED),
         "p_keep": (2 * 0.3 * 0.7, EXACT),
         "flips_per_bit": (1 / (0.3 * 0.7), EXACT),
+    },
+    "Kelly criterion": {
+        "best": (0.2, EXACT),
+        "kelly_growth": (0.6 * log(1.2) + 0.4 * log(0.8), 0.003),
+        "half_growth": (0.6 * log(1.5) + 0.4 * log(0.5), 0.005),
     },
 }
 

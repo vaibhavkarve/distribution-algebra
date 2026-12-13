@@ -175,6 +175,39 @@ younger_is_boy = Binomial(n=1, p=0.5)
 p_two_given_older_is_boy = younger_is_boy.mean  # 1/2.
 ```
 
+### Buffon's needle
+
+Reference: [Buffon's Needle Problem, Wolfram MathWorld](https://mathworld.wolfram.com/BuffonsNeedleProblem.html)
+
+Drop a needle of length 1 on a floor ruled with lines 1 apart. Where it lands is
+two independent `Uniform` variables: the distance from the needle's center to
+the nearest line, and the angle between the needle and the lines. The needle
+crosses a line when that distance is at most half the needle's reach across the
+lines, $\tfrac{1}{2}\sin\theta$, so `P` and `sin` give the probability of a
+crossing, $2/\pi$. Turned around, counting crossings estimates $\pi$. The
+answer is a sampled estimate, so it moves slightly with the seed.
+
+```python
+from math import pi
+
+from distribution_algebra import P, Uniform, seed, sin
+
+seed(0)
+
+# The setup: a needle of length 1 falls on a floor with parallel lines 1 apart.
+# The distance from its center to the nearest line is anywhere from 0 to 1/2,
+# and the angle between the needle and the lines anywhere from 0 to pi/2.
+distance = Uniform(low=0, high=0.5)
+angle = Uniform(low=0, high=pi / 2)
+
+# Each half of the needle reaches sin(angle) / 2 across the lines, so the
+# needle crosses a line when its center is at most that far from one.
+p_cross = P(distance <= sin(angle) / 2)  # About 0.637, sampled: exactly 2 / pi.
+
+# Count crossings to estimate pi: Buffon's way of measuring pi with needles.
+pi_estimate = 2 / p_cross  # About 3.14.
+```
+
 ## Sums and limits
 
 ### Central limit theorem
@@ -684,4 +717,47 @@ bias_of_output = diff.mean  # About 0, sampled: the output coin is fair.
 # exactly one head in two flips. Each try costs 2 flips.
 p_keep = Binomial(n=2, p=p).pdf(np.array([1]))[0]  # 0.42, exact.
 flips_per_bit = 2 / p_keep                         # 4.76 flips per fair bit.
+```
+
+### Kelly criterion
+
+Reference: [Kelly criterion, Wikipedia](https://en.wikipedia.org/wiki/Kelly_criterion)
+
+You bet a fraction $f$ of your wealth on each flip of a coin that lands heads
+with probability $p = 0.6$, at even odds. Over many rounds wealth grows at the
+mean of $\log(1 + f \cdot (2H - 1))$ per round, with $H$ a `Binomial(n=1, p)`
+flip, so `log` turns each bet size into a growth rate. The best bet is the
+Kelly fraction $f^* = 2p - 1 = 0.2$, with growth
+$p\log(1 + f) + (1 - p)\log(1 - f) \approx 0.020$ per round. Betting more is
+worse, and betting half your wealth shrinks it in the long run even though
+every bet has a positive expected return. Growth rates are sampled, so they
+are close to the exact values; the bets compared are far enough apart that
+sampling does not change the winner.
+
+```python
+from distribution_algebra import Binomial, log, seed
+
+seed(0)
+
+# The game: a coin lands heads with probability 0.6. Each round you bet a
+# fraction of your wealth at even odds: heads wins the stake, tails loses it.
+p = 0.6
+
+
+def growth(fraction):
+    """Mean log growth of wealth per round, betting `fraction` of it each time."""
+    flip = Binomial(n=1, p=p)  # 1 for heads, 0 for tails.
+    # Wealth is multiplied by 1 + fraction on heads and 1 - fraction on tails.
+    return log(1 + fraction * (2 * flip - 1)).mean
+
+
+# Try betting 10%, 20%, ..., 90% of your wealth each round.
+fractions = [k / 10 for k in range(1, 10)]
+best = max(fractions, key=growth)  # 0.2, the Kelly fraction 2p - 1.
+
+kelly_growth = growth(best)  # About 0.020 per round, sampled.
+
+# Every bet has a positive expected return (+20% of the stake), but betting half
+# your wealth each round makes it shrink: the losses compound faster.
+half_growth = growth(0.5)  # About -0.034 per round, sampled.
 ```

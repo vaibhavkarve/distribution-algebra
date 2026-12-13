@@ -76,6 +76,7 @@ nav:
         - distribution: distribution.md
         - event: event.md
         - exponential: exponential.md
+        - functions: functions.md
         - gamma: gamma.md
         - lognormal: lognormal.md
         - normal: normal.md
