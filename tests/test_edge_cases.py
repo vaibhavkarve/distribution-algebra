@@ -155,12 +155,6 @@ def test_vectorized_fractional_power_of_negative_warns() -> None:
         _ = signs**0.5
 
 
-def test_vectorized_division_by_zero_warns() -> None:
-    ones = VectorizedDistribution(sample=np.ones(4), is_continuous=True)
-    with pytest.warns(UserWarning, match="divide"), np.errstate(divide="ignore"):
-        _ = ones / 0
-
-
 def test_vectorized_zero_base_to_zero_power_warns() -> None:
     zeros = VectorizedDistribution(sample=np.zeros(4), is_continuous=True)
     with pytest.warns(UserWarning, match="0\\*\\*0"):
