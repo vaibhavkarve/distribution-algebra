@@ -7,6 +7,7 @@ everywhere.
 """
 
 import re
+import tomllib
 from pathlib import Path
 
 import matplotlib
@@ -650,10 +651,30 @@ COLUMNS = [
         ("Products and quotients", PRODUCTS),
         ("Special cases", SPECIAL),
         ("The same variable, reused", SAME),
+    ],
+    [
+        ("With a constant", CONSTANT),
+        ("Truncation and probabilities", QUERIES),
         ("Everything else", FALLBACK),
     ],
-    [("With a constant", CONSTANT), ("Truncation and probabilities", QUERIES)],
 ]
+
+
+FOOTER_H = 50
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def footer() -> str:
+    """Return the infographic's footer: the package version and the copyright line."""
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]
+    years = re.search(r"Copyright \(c\) ([0-9-]+)", (ROOT / "LICENSE").read_text())[1]
+    start, _, end = years.partition("-")
+    span = rf"{start}\text{{-}}{end}" if end else start
+    name = r"distribution\text{-}algebra"
+    return (
+        rf"$\mathrm{{{name}\ v{project['version']}}}"
+        rf"\quad\cdot\quad\copyright\ \mathrm{{{span}\ Vaibhav\ Karve}}$"
+    )
 
 
 def infographic(path: Path) -> None:
@@ -665,7 +686,7 @@ def infographic(path: Path) -> None:
     pitch, head = 190, 78
     colw = 2 * 60 + 3 * KEY_W + 160
     W = 2 * colw + 40
-    H = max(sum(head + len(rows) * pitch for _, rows in col) for col in COLUMNS) + 90
+    H = max(sum(head + len(rows) * pitch for _, rows in col) for col in COLUMNS) + 90 + FOOTER_H
     fig, ax = canvas(W / 100, H / 100)
     for ci, col in enumerate(COLUMNS):
         x0 = 20 + ci * colw
@@ -692,7 +713,8 @@ def infographic(path: Path) -> None:
                 glyph(ax, x + 2 * KEY_W + 120, cy, "=", 16, INK, 3.6)
                 key(ax, x + 2 * KEY_W + 160, ky, *res)
                 y -= pitch
-    ax.plot([20 + colw, 20 + colw], [60, H - 60], color=HAIRLINE, lw=1.2)
+    ax.plot([20 + colw, 20 + colw], [60 + FOOTER_H, H - 60], color=HAIRLINE, lw=1.2)
+    label(ax, W / 2, 50, footer(), MUTED, 16, 0.4)
     save(fig, path, dpi=100 if path.suffix == ".svg" else 110, facecolor=PAPER)
 
 
