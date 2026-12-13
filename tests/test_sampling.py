@@ -10,6 +10,7 @@ import pytest
 from distribution_algebra import (
     Beta,
     Binomial,
+    Cauchy,
     ChiSquared,
     Exponential,
     Gamma,
@@ -33,6 +34,7 @@ DISTS: list[UnivariateDistribution[Any]] = [
     Exponential(rate=0.5),
     ChiSquared(df=3.0),
     Uniform(low=-1.0, high=3.0),
+    Cauchy(loc=1.0, scale=2.0),
     Poisson(lam=3.0),
     Binomial(n=10, p=0.3),
 ]

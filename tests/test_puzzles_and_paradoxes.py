@@ -75,6 +75,11 @@ EXPECTED: dict[str, dict[str, tuple[float, float]]] = {
         "p_two_given_at_least_one": (1 / 3, EXACT),
         "p_two_given_older_is_boy": (1 / 2, EXACT),
     },
+    "Lighthouse problem": {
+        "p_near": (0.5, SAMPLED),
+        "p_near_exact": (0.5, EXACT),
+        "p_average_near": (0.5, EXACT),
+    },
     "Buffon's needle": {
         "p_cross": (2 / pi, SAMPLED),
         "pi_estimate": (pi, 0.03),
@@ -140,8 +145,9 @@ EXPECTED: dict[str, dict[str, tuple[float, float]]] = {
         "regular_wait": (6.25, EXACT),
     },
     "Ratio of Normals is heavy-tailed": {
-        "upper_quartile": (tan(pi * 0.25), 0.05),  # Cauchy quantiles.
-        "upper_tail": (tan(pi * 0.45), 0.3),
+        "upper_quartile": (tan(pi * 0.25), EXACT),  # Cauchy quantiles.
+        "upper_tail": (tan(pi * 0.45), EXACT),
+        "average_upper_tail": (tan(pi * 0.45), EXACT),
     },
     "Back at the start after $n$ steps": {
         "p_back": (comb(100, 50) / 2**100, EXACT),

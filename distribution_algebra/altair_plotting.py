@@ -109,6 +109,13 @@ def plot_vectorized_distribution(
         )
 
     density, edges = np.histogram(vdist.sample, bins=BINS, density=True)
+    return _histogram_chart(density, edges, properties)
+
+
+def _histogram_chart(
+    density: NDArray[np.float64], edges: NDArray[np.float64], properties: dict[str, Any]
+) -> alt.Chart:
+    """Return a bar chart of a density histogram, given its bar heights and bin edges."""
     data = alt.Data(values=_rows(bin_start=edges[:-1], bin_end=edges[1:], density=density))
     return (
         alt.Chart(data, mark=alt.MarkDef("bar", opacity=0.5, color=SAMPLE_COLOR, binSpacing=0))
@@ -130,7 +137,11 @@ def plot_univariate_distribution(
     udist: UnivariateDistribution[Any], title: str | None = None, **kwargs: Any
 ) -> alt.LayerChart:
     """Sample histogram or bars, layered with the pdf line or pmf points."""
-    sample_chart = plot_vectorized_distribution(udist.to_vectorized())
+    sample_chart = (
+        _histogram_chart(*udist._central_histogram(BINS), {})
+        if udist.is_continuous
+        else plot_vectorized_distribution(udist.to_vectorized())
+    )
     lower = float(max(udist.support[0], Config.support_min))
     upper = float(min(udist.support[1], Config.support_max))
 

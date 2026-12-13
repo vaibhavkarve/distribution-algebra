@@ -13,8 +13,9 @@ from distribution_algebra import plotting
 from distribution_algebra.beta import Beta
 from distribution_algebra.beta4 import Beta4
 from distribution_algebra.binomial import Binomial
+from distribution_algebra.cauchy import Cauchy
 from distribution_algebra.chisquared import ChiSquared
-from distribution_algebra.config import Config
+from distribution_algebra.config import Config, config_context
 from distribution_algebra.distribution import VectorizedDistribution
 from distribution_algebra.exponential import Exponential
 from distribution_algebra.gamma import Gamma
@@ -45,6 +46,7 @@ def close_figures() -> Iterator[None]:
         Exponential(rate=0.5),
         ChiSquared(df=3.0),
         Uniform(low=-1.0, high=3.0),
+        Cauchy(loc=1.0, scale=2.0),
         Poisson(lam=4.0),
         Binomial(n=10, p=0.4),
         truncate(Normal(mean=0.0, var=1.0), low=-1.0, high=2.0),
@@ -64,6 +66,25 @@ def test_plot_univariate_draws_pdf_and_histogram(dist: Any) -> None:
     assert np.all(np.asarray(ys) >= 0)
     # The sample histogram (continuous) or bar chart (discrete) is drawn too.
     assert len(ax.patches) > 0
+
+
+@pytest.mark.parametrize(
+    "dist",
+    [Normal(mean=0.0, var=1.0), Cauchy(loc=1.0, scale=2.0), Normal(mean=100.0, var=1.0)],
+    ids=["Normal", "Cauchy", "Normal outside the plotting window"],
+)
+@config_context(sample_size=100_000, rng=0)
+def test_histogram_of_a_named_distribution_matches_its_density(dist: Any) -> None:
+    # A Cauchy sample reaches far enough out to squeeze 100 bins into one spike, so
+    # only the middle of the distribution is binned, on the scale of the density.
+    _, ax = plt.subplots()
+    plotting.plot(dist, ax=ax)
+    bars = [patch for patch in ax.patches if isinstance(patch, Rectangle)]
+    assert len(bars) == 100
+    low, high = bars[0].get_x(), bars[-1].get_x() + bars[-1].get_width()
+    assert float(dist.quantile(0.001)) <= low < high <= float(dist.quantile(0.999))
+    area = sum(bar.get_height() * bar.get_width() for bar in bars)
+    assert area == pytest.approx(float(dist.cdf(high) - dist.cdf(low)), abs=0.01)
 
 
 def test_plot_uses_current_axes_by_default() -> None:

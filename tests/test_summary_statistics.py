@@ -123,6 +123,10 @@ def test_lognormal_times_negative_still_raises() -> None:
 @with_every_named_distribution()
 def test_mean_and_variance_match_scipy(named: tuple[Any, Any]) -> None:
     dist, reference = named
+    if isnan(reference.mean()):  # A Cauchy has neither a mean nor a variance.
+        assert isnan(dist.mean)
+        assert isnan(dist.var)
+        return
     std = sqrt(reference.var())
     assert abs(dist.mean - reference.mean()) <= 1e-9 * (abs(reference.mean()) + std)
     assert isclose(dist.var, reference.var(), rel_tol=1e-6, abs_tol=1e-12 * max(1, dist.mean**2))

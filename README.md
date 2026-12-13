@@ -56,7 +56,7 @@ z.mean, z.quantile(0.95)
 
 <p align="center">
   <img src="https://github.com/vaibhavkarve/distribution-algebra/raw/main/docs/assets/algebra.png"
-       alt="Every exact rule: Normal plus or minus Normal is Normal; Poisson plus Poisson is Poisson; Binomial plus Binomial with the same p is Binomial; Gamma plus Gamma with the same scale is Gamma; Lognormal times or divided by Lognormal is Lognormal; an Exponential is a Gamma with shape 1, and a Chi-squared with k degrees of freedom is a Gamma with shape k/2 and scale 2, so every Gamma rule applies to both; aX+b of a Normal is Normal; c to the power of a Normal is Lognormal; cX, c/X and X to the c of a Lognormal are Lognormal; cX of a Gamma is Gamma; the square of a standard Normal is Chi-squared; aX+b of a Uniform is Uniform; 1 minus a Beta is a Beta; 0 times anything is 0; adding the same variable n times gives nX, and X-X is 0; exp of a Normal is Lognormal, and log of a Lognormal is Normal; the minimum of Exponentials is Exponential, the minimum or maximum of Bernoullis is a Bernoulli, and the minimum or maximum of Uniforms is a Beta; anything else becomes Monte Carlo samples; truncating any distribution to an interval is exact; and the probability P(X > c) is an exact number"
+       alt="Every exact rule: Normal plus or minus Normal is Normal; Poisson plus Poisson is Poisson; Binomial plus Binomial with the same p is Binomial; Gamma plus Gamma with the same scale is Gamma; Cauchy plus Cauchy is Cauchy; Lognormal times or divided by Lognormal is Lognormal; a centred Normal divided by a centred Normal is Cauchy; an Exponential is a Gamma with shape 1, and a Chi-squared with k degrees of freedom is a Gamma with shape k/2 and scale 2, so every Gamma rule applies to both; aX+b of a Normal is Normal; c to the power of a Normal is Lognormal; cX, c/X and X to the c of a Lognormal are Lognormal; cX of a Gamma is Gamma; the square of a standard Normal is Chi-squared; aX+b of a Uniform is Uniform; aX+b and c/X of a Cauchy are Cauchy; 1 minus a Beta is a Beta; 0 times anything is 0; adding the same variable n times gives nX, and X-X is 0; exp of a Normal is Lognormal, and log of a Lognormal is Normal; the minimum of Exponentials is Exponential, the minimum or maximum of Bernoullis is a Bernoulli, and the minimum or maximum of Uniforms is a Beta; anything else becomes Monte Carlo samples; truncating any distribution to an interval is exact; and the probability P(X > c) is an exact number"
        width="760">
 </p>
 
@@ -102,7 +102,7 @@ For classic probability puzzles solved with the library, see
 
 ## Features
 
-- **Distributions:** `Normal`, `Lognormal`, `Gamma`, `Exponential`, `ChiSquared`, `Uniform`, `Beta`, `Beta4` (a Beta stretched onto any
+- **Distributions:** `Normal`, `Lognormal`, `Gamma`, `Exponential`, `ChiSquared`, `Uniform`, `Cauchy`, `Beta`, `Beta4` (a Beta stretched onto any
   interval), `Poisson` and `Binomial`, as well as user-defined univariate distributions and sample-based `Vectorized`
   distributions.
 - **Exact algebra where it exists:**
@@ -118,6 +118,9 @@ For classic probability puzzles solved with the library, see
   - `a * Uniform + b` is Uniform for any number `a ≠ 0` (the ends swap when `a < 0`).
   - Lognormal × Lognormal and Lognormal ÷ Lognormal are Lognormal, as are
     `Lognormal ** c` and `c ** Normal`.
+  - Cauchy ± Cauchy is Cauchy, and so are `a * Cauchy + b` and `c / Cauchy` for
+    numbers `a, c ≠ 0`. The ratio of two centred Normals is Cauchy. A Cauchy has no
+    mean or variance (both are `nan`), so describe it with quantiles.
 - **Functions of a variable:** `exp`, `log`, `sin` and `cos`. `exp(Normal)` is
   Lognormal and `log(Lognormal)` is Normal, exactly; the rest are sampled. `log`
   refuses a variable that can be zero or negative.

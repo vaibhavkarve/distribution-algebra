@@ -23,7 +23,7 @@ from __future__ import annotations
 
 import warnings
 from collections.abc import Callable
-from math import ceil, floor, inf, isfinite, sqrt
+from math import ceil, floor, inf, isfinite, nan, sqrt
 from typing import Any, cast
 
 import attr
@@ -31,6 +31,7 @@ import numpy as np
 import scipy
 from numpy.typing import NDArray
 
+from distribution_algebra.cauchy import Cauchy
 from distribution_algebra.config import Config, RngLike, resolve_rng
 from distribution_algebra.distribution import (
     T_in,
@@ -364,7 +365,8 @@ class Truncated(UnivariateDistribution[T_in]):
     def _moments(self) -> tuple[float, float]:
         """Return the exact `(mean, variance)` of the truncated distribution.
 
-        Truncated Normals use scipy's closed form. Discrete bases sum over their
+        Truncated Normals use scipy's closed form. A Cauchy truncated to an unbounded
+        interval has an infinite or undefined mean. Discrete bases sum over their
         probability mass table. Other continuous bases integrate the density
         numerically between quantiles.
         """
@@ -372,6 +374,16 @@ class Truncated(UnivariateDistribution[T_in]):
         if truncnorm is not None:
             mean, var = truncnorm.stats(moments="mv")
             return float(mean), float(var)
+        low, high = (_as_infinite(float(end)) for end in self.support)
+        if isinstance(self.base, Cauchy) and not (isfinite(low) and isfinite(high)):
+            # A Cauchy keeps its heavy tail on every unbounded side. With one such side
+            # the mean runs off to that side and the variance is infinite. With both,
+            # the truncation is the Cauchy itself, which has neither.
+            if isfinite(low):
+                return inf, inf
+            if isfinite(high):
+                return -inf, inf
+            return nan, nan
         if not self.is_continuous:
             table = self._discrete_table()
             if table is not None:
