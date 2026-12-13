@@ -674,6 +674,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#distribution_algebra.config.config_context" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        config_context
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#distribution_algebra.config.resolve_rng" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1105,6 +1116,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#distribution_algebra.config.config_context" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        config_context
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#distribution_algebra.config.resolve_rng" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1165,6 +1187,12 @@ explicit generator is passed in. Call <code>seed</code> to make results reproduc
 <a id="distribution_algebra.config--__codelineno-0-5" name="distribution_algebra.config--__codelineno-0-5" href="#distribution_algebra.config--__codelineno-0-5"></a><span class="n">seed</span><span class="p">(</span><span class="mi">42</span><span class="p">)</span>
 <a id="distribution_algebra.config--__codelineno-0-6" name="distribution_algebra.config--__codelineno-0-6" href="#distribution_algebra.config--__codelineno-0-6"></a><span class="n">b</span> <span class="o">=</span> <span class="p">(</span><span class="n">Normal</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">var</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="o">+</span> <span class="n">Normal</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">var</span><span class="o">=</span><span class="mi">2</span><span class="p">))</span><span class="o">.</span><span class="n">mean</span>
 <a id="distribution_algebra.config--__codelineno-0-7" name="distribution_algebra.config--__codelineno-0-7" href="#distribution_algebra.config--__codelineno-0-7"></a><span class="k">assert</span> <span class="n">a</span> <span class="o">==</span> <span class="n">b</span>
+</code></pre></div>
+<p>Use <code>config_context</code> to change settings for a block of code only:</p>
+<div class="highlight"><pre><span></span><code><a id="distribution_algebra.config--__codelineno-1-1" name="distribution_algebra.config--__codelineno-1-1" href="#distribution_algebra.config--__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Normal</span><span class="p">,</span> <span class="n">config_context</span>
+<a id="distribution_algebra.config--__codelineno-1-2" name="distribution_algebra.config--__codelineno-1-2" href="#distribution_algebra.config--__codelineno-1-2"></a>
+<a id="distribution_algebra.config--__codelineno-1-3" name="distribution_algebra.config--__codelineno-1-3" href="#distribution_algebra.config--__codelineno-1-3"></a><span class="k">with</span> <span class="n">config_context</span><span class="p">(</span><span class="n">sample_size</span><span class="o">=</span><span class="mi">1_000</span><span class="p">,</span> <span class="n">rng</span><span class="o">=</span><span class="mi">0</span><span class="p">):</span>
+<a id="distribution_algebra.config--__codelineno-1-4" name="distribution_algebra.config--__codelineno-1-4" href="#distribution_algebra.config--__codelineno-1-4"></a>    <span class="n">quick</span> <span class="o">=</span> <span class="n">Normal</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">var</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">to_vectorized</span><span class="p">()</span>
 </code></pre></div>
 
 
@@ -1316,18 +1344,7 @@ for equality.</p>
 
               <details class="mkdocstrings-source">
                 <summary>Source code in <code>distribution_algebra/config.py</code></summary>
-                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#distribution_algebra.config.Config--source--__codelineno-0-32">32</a></span>
-<span class="normal"><a href="#distribution_algebra.config.Config--source--__codelineno-0-33">33</a></span>
-<span class="normal"><a href="#distribution_algebra.config.Config--source--__codelineno-0-34">34</a></span>
-<span class="normal"><a href="#distribution_algebra.config.Config--source--__codelineno-0-35">35</a></span>
-<span class="normal"><a href="#distribution_algebra.config.Config--source--__codelineno-0-36">36</a></span>
-<span class="normal"><a href="#distribution_algebra.config.Config--source--__codelineno-0-37">37</a></span>
-<span class="normal"><a href="#distribution_algebra.config.Config--source--__codelineno-0-38">38</a></span>
-<span class="normal"><a href="#distribution_algebra.config.Config--source--__codelineno-0-39">39</a></span>
-<span class="normal"><a href="#distribution_algebra.config.Config--source--__codelineno-0-40">40</a></span>
-<span class="normal"><a href="#distribution_algebra.config.Config--source--__codelineno-0-41">41</a></span>
-<span class="normal"><a href="#distribution_algebra.config.Config--source--__codelineno-0-42">42</a></span>
-<span class="normal"><a href="#distribution_algebra.config.Config--source--__codelineno-0-43">43</a></span>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#distribution_algebra.config.Config--source--__codelineno-0-43">43</a></span>
 <span class="normal"><a href="#distribution_algebra.config.Config--source--__codelineno-0-44">44</a></span>
 <span class="normal"><a href="#distribution_algebra.config.Config--source--__codelineno-0-45">45</a></span>
 <span class="normal"><a href="#distribution_algebra.config.Config--source--__codelineno-0-46">46</a></span>
@@ -1338,29 +1355,40 @@ for equality.</p>
 <span class="normal"><a href="#distribution_algebra.config.Config--source--__codelineno-0-51">51</a></span>
 <span class="normal"><a href="#distribution_algebra.config.Config--source--__codelineno-0-52">52</a></span>
 <span class="normal"><a href="#distribution_algebra.config.Config--source--__codelineno-0-53">53</a></span>
-<span class="normal"><a href="#distribution_algebra.config.Config--source--__codelineno-0-54">54</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="distribution_algebra.config.Config--source--__codelineno-0-32" name="distribution_algebra.config.Config--source--__codelineno-0-32"></a><span class="nd">@define</span>
-<a id="distribution_algebra.config.Config--source--__codelineno-0-33" name="distribution_algebra.config.Config--source--__codelineno-0-33"></a><span class="k">class</span><span class="w"> </span><span class="nc">Config</span><span class="p">:</span>
-<a id="distribution_algebra.config.Config--source--__codelineno-0-34" name="distribution_algebra.config.Config--source--__codelineno-0-34"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;Library-wide settings, stored as class attributes and shared by every distribution.</span>
-<a id="distribution_algebra.config.Config--source--__codelineno-0-35" name="distribution_algebra.config.Config--source--__codelineno-0-35"></a>
-<a id="distribution_algebra.config.Config--source--__codelineno-0-36" name="distribution_algebra.config.Config--source--__codelineno-0-36"></a><span class="sd">    Attributes:</span>
-<a id="distribution_algebra.config.Config--source--__codelineno-0-37" name="distribution_algebra.config.Config--source--__codelineno-0-37"></a><span class="sd">       rng: the shared random-number generator. Reseed it with `seed`.</span>
-<a id="distribution_algebra.config.Config--source--__codelineno-0-38" name="distribution_algebra.config.Config--source--__codelineno-0-38"></a><span class="sd">       sample_size: number of samples drawn whenever a distribution has to be</span>
-<a id="distribution_algebra.config.Config--source--__codelineno-0-39" name="distribution_algebra.config.Config--source--__codelineno-0-39"></a><span class="sd">          turned into a `VectorizedDistribution`, for example to compute a</span>
-<a id="distribution_algebra.config.Config--source--__codelineno-0-40" name="distribution_algebra.config.Config--source--__codelineno-0-40"></a><span class="sd">          combination with no closed form. Larger values are more accurate and</span>
-<a id="distribution_algebra.config.Config--source--__codelineno-0-41" name="distribution_algebra.config.Config--source--__codelineno-0-41"></a><span class="sd">          slower.</span>
-<a id="distribution_algebra.config.Config--source--__codelineno-0-42" name="distribution_algebra.config.Config--source--__codelineno-0-42"></a><span class="sd">       support_min: left edge of the plotting window for distributions whose</span>
-<a id="distribution_algebra.config.Config--source--__codelineno-0-43" name="distribution_algebra.config.Config--source--__codelineno-0-43"></a><span class="sd">          support reaches further left, such as `Normal`.</span>
-<a id="distribution_algebra.config.Config--source--__codelineno-0-44" name="distribution_algebra.config.Config--source--__codelineno-0-44"></a><span class="sd">       support_max: right edge of the plotting window for distributions whose</span>
-<a id="distribution_algebra.config.Config--source--__codelineno-0-45" name="distribution_algebra.config.Config--source--__codelineno-0-45"></a><span class="sd">          support reaches further right.</span>
-<a id="distribution_algebra.config.Config--source--__codelineno-0-46" name="distribution_algebra.config.Config--source--__codelineno-0-46"></a><span class="sd">       abs_tol: absolute tolerance used when comparing distribution parameters</span>
-<a id="distribution_algebra.config.Config--source--__codelineno-0-47" name="distribution_algebra.config.Config--source--__codelineno-0-47"></a><span class="sd">          for equality.</span>
-<a id="distribution_algebra.config.Config--source--__codelineno-0-48" name="distribution_algebra.config.Config--source--__codelineno-0-48"></a><span class="sd">    &quot;&quot;&quot;</span>
-<a id="distribution_algebra.config.Config--source--__codelineno-0-49" name="distribution_algebra.config.Config--source--__codelineno-0-49"></a>
-<a id="distribution_algebra.config.Config--source--__codelineno-0-50" name="distribution_algebra.config.Config--source--__codelineno-0-50"></a>    <span class="n">rng</span><span class="p">:</span> <span class="n">ClassVar</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">Generator</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="kc">None</span><span class="p">)</span>
-<a id="distribution_algebra.config.Config--source--__codelineno-0-51" name="distribution_algebra.config.Config--source--__codelineno-0-51"></a>    <span class="n">sample_size</span><span class="p">:</span> <span class="n">ClassVar</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="mi">100_000</span>
-<a id="distribution_algebra.config.Config--source--__codelineno-0-52" name="distribution_algebra.config.Config--source--__codelineno-0-52"></a>    <span class="n">support_min</span><span class="p">:</span> <span class="n">ClassVar</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="mf">20.0</span>
-<a id="distribution_algebra.config.Config--source--__codelineno-0-53" name="distribution_algebra.config.Config--source--__codelineno-0-53"></a>    <span class="n">support_max</span><span class="p">:</span> <span class="n">ClassVar</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="o">+</span><span class="mf">20.0</span>
-<a id="distribution_algebra.config.Config--source--__codelineno-0-54" name="distribution_algebra.config.Config--source--__codelineno-0-54"></a>    <span class="n">abs_tol</span><span class="p">:</span> <span class="n">ClassVar</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="mf">1e-7</span>
+<span class="normal"><a href="#distribution_algebra.config.Config--source--__codelineno-0-54">54</a></span>
+<span class="normal"><a href="#distribution_algebra.config.Config--source--__codelineno-0-55">55</a></span>
+<span class="normal"><a href="#distribution_algebra.config.Config--source--__codelineno-0-56">56</a></span>
+<span class="normal"><a href="#distribution_algebra.config.Config--source--__codelineno-0-57">57</a></span>
+<span class="normal"><a href="#distribution_algebra.config.Config--source--__codelineno-0-58">58</a></span>
+<span class="normal"><a href="#distribution_algebra.config.Config--source--__codelineno-0-59">59</a></span>
+<span class="normal"><a href="#distribution_algebra.config.Config--source--__codelineno-0-60">60</a></span>
+<span class="normal"><a href="#distribution_algebra.config.Config--source--__codelineno-0-61">61</a></span>
+<span class="normal"><a href="#distribution_algebra.config.Config--source--__codelineno-0-62">62</a></span>
+<span class="normal"><a href="#distribution_algebra.config.Config--source--__codelineno-0-63">63</a></span>
+<span class="normal"><a href="#distribution_algebra.config.Config--source--__codelineno-0-64">64</a></span>
+<span class="normal"><a href="#distribution_algebra.config.Config--source--__codelineno-0-65">65</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="distribution_algebra.config.Config--source--__codelineno-0-43" name="distribution_algebra.config.Config--source--__codelineno-0-43"></a><span class="nd">@define</span>
+<a id="distribution_algebra.config.Config--source--__codelineno-0-44" name="distribution_algebra.config.Config--source--__codelineno-0-44"></a><span class="k">class</span><span class="w"> </span><span class="nc">Config</span><span class="p">:</span>
+<a id="distribution_algebra.config.Config--source--__codelineno-0-45" name="distribution_algebra.config.Config--source--__codelineno-0-45"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;Library-wide settings, stored as class attributes and shared by every distribution.</span>
+<a id="distribution_algebra.config.Config--source--__codelineno-0-46" name="distribution_algebra.config.Config--source--__codelineno-0-46"></a>
+<a id="distribution_algebra.config.Config--source--__codelineno-0-47" name="distribution_algebra.config.Config--source--__codelineno-0-47"></a><span class="sd">    Attributes:</span>
+<a id="distribution_algebra.config.Config--source--__codelineno-0-48" name="distribution_algebra.config.Config--source--__codelineno-0-48"></a><span class="sd">       rng: the shared random-number generator. Reseed it with `seed`.</span>
+<a id="distribution_algebra.config.Config--source--__codelineno-0-49" name="distribution_algebra.config.Config--source--__codelineno-0-49"></a><span class="sd">       sample_size: number of samples drawn whenever a distribution has to be</span>
+<a id="distribution_algebra.config.Config--source--__codelineno-0-50" name="distribution_algebra.config.Config--source--__codelineno-0-50"></a><span class="sd">          turned into a `VectorizedDistribution`, for example to compute a</span>
+<a id="distribution_algebra.config.Config--source--__codelineno-0-51" name="distribution_algebra.config.Config--source--__codelineno-0-51"></a><span class="sd">          combination with no closed form. Larger values are more accurate and</span>
+<a id="distribution_algebra.config.Config--source--__codelineno-0-52" name="distribution_algebra.config.Config--source--__codelineno-0-52"></a><span class="sd">          slower.</span>
+<a id="distribution_algebra.config.Config--source--__codelineno-0-53" name="distribution_algebra.config.Config--source--__codelineno-0-53"></a><span class="sd">       support_min: left edge of the plotting window for distributions whose</span>
+<a id="distribution_algebra.config.Config--source--__codelineno-0-54" name="distribution_algebra.config.Config--source--__codelineno-0-54"></a><span class="sd">          support reaches further left, such as `Normal`.</span>
+<a id="distribution_algebra.config.Config--source--__codelineno-0-55" name="distribution_algebra.config.Config--source--__codelineno-0-55"></a><span class="sd">       support_max: right edge of the plotting window for distributions whose</span>
+<a id="distribution_algebra.config.Config--source--__codelineno-0-56" name="distribution_algebra.config.Config--source--__codelineno-0-56"></a><span class="sd">          support reaches further right.</span>
+<a id="distribution_algebra.config.Config--source--__codelineno-0-57" name="distribution_algebra.config.Config--source--__codelineno-0-57"></a><span class="sd">       abs_tol: absolute tolerance used when comparing distribution parameters</span>
+<a id="distribution_algebra.config.Config--source--__codelineno-0-58" name="distribution_algebra.config.Config--source--__codelineno-0-58"></a><span class="sd">          for equality.</span>
+<a id="distribution_algebra.config.Config--source--__codelineno-0-59" name="distribution_algebra.config.Config--source--__codelineno-0-59"></a><span class="sd">    &quot;&quot;&quot;</span>
+<a id="distribution_algebra.config.Config--source--__codelineno-0-60" name="distribution_algebra.config.Config--source--__codelineno-0-60"></a>
+<a id="distribution_algebra.config.Config--source--__codelineno-0-61" name="distribution_algebra.config.Config--source--__codelineno-0-61"></a>    <span class="n">rng</span><span class="p">:</span> <span class="n">ClassVar</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">Generator</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="kc">None</span><span class="p">)</span>
+<a id="distribution_algebra.config.Config--source--__codelineno-0-62" name="distribution_algebra.config.Config--source--__codelineno-0-62"></a>    <span class="n">sample_size</span><span class="p">:</span> <span class="n">ClassVar</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="mi">100_000</span>
+<a id="distribution_algebra.config.Config--source--__codelineno-0-63" name="distribution_algebra.config.Config--source--__codelineno-0-63"></a>    <span class="n">support_min</span><span class="p">:</span> <span class="n">ClassVar</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="mf">20.0</span>
+<a id="distribution_algebra.config.Config--source--__codelineno-0-64" name="distribution_algebra.config.Config--source--__codelineno-0-64"></a>    <span class="n">support_max</span><span class="p">:</span> <span class="n">ClassVar</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="o">+</span><span class="mf">20.0</span>
+<a id="distribution_algebra.config.Config--source--__codelineno-0-65" name="distribution_algebra.config.Config--source--__codelineno-0-65"></a>    <span class="n">abs_tol</span><span class="p">:</span> <span class="n">ClassVar</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="mf">1e-7</span>
 </code></pre></div></td></tr></table></div>
               </details>
 
@@ -1385,6 +1413,229 @@ for equality.</p>
 
 </div>
 
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="distribution_algebra.config.config_context" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">config_context</span>
+
+
+</h2>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">config_context</span><span class="p">(</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="o">*</span><span class="p">,</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="n">rng</span><span class="p">:</span> <span class="n">RngLike</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="n">sample_size</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="n">support_min</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="n">support_max</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="n">abs_tol</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Generator</span><span class="p">[</span><span class="kc">None</span><span class="p">]</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Change library-wide settings inside a <code>with</code> block, and restore them on exit.</p>
+<p>Every <code>Config</code> setting is restored when the block ends, even if it raises,
+including any change made inside the block, such as a call to <code>seed</code>.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>rng</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="RngLike
+
+
+  
+      module-attribute
+   (distribution_algebra.config.RngLike)" href="#distribution_algebra.config.RngLike">RngLike</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>the generator to use inside the block. An int seeds a fresh
+generator, and <code>None</code> keeps the current one.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>sample_size</code>
+            </td>
+            <td>
+                  <code><span title="int">int</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>the <code>Config.sample_size</code> to use inside the block, or <code>None</code>
+to keep the current one.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>support_min</code>
+            </td>
+            <td>
+                  <code><span title="float">float</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>the <code>Config.support_min</code> to use inside the block, or <code>None</code>
+to keep the current one.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>support_max</code>
+            </td>
+            <td>
+                  <code><span title="float">float</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>the <code>Config.support_max</code> to use inside the block, or <code>None</code>
+to keep the current one.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>abs_tol</code>
+            </td>
+            <td>
+                  <code><span title="float">float</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>the <code>Config.abs_tol</code> to use inside the block, or <code>None</code> to keep
+the current one.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>distribution_algebra/config.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#distribution_algebra.config.config_context--source--__codelineno-0-78"> 78</a></span>
+<span class="normal"><a href="#distribution_algebra.config.config_context--source--__codelineno-0-79"> 79</a></span>
+<span class="normal"><a href="#distribution_algebra.config.config_context--source--__codelineno-0-80"> 80</a></span>
+<span class="normal"><a href="#distribution_algebra.config.config_context--source--__codelineno-0-81"> 81</a></span>
+<span class="normal"><a href="#distribution_algebra.config.config_context--source--__codelineno-0-82"> 82</a></span>
+<span class="normal"><a href="#distribution_algebra.config.config_context--source--__codelineno-0-83"> 83</a></span>
+<span class="normal"><a href="#distribution_algebra.config.config_context--source--__codelineno-0-84"> 84</a></span>
+<span class="normal"><a href="#distribution_algebra.config.config_context--source--__codelineno-0-85"> 85</a></span>
+<span class="normal"><a href="#distribution_algebra.config.config_context--source--__codelineno-0-86"> 86</a></span>
+<span class="normal"><a href="#distribution_algebra.config.config_context--source--__codelineno-0-87"> 87</a></span>
+<span class="normal"><a href="#distribution_algebra.config.config_context--source--__codelineno-0-88"> 88</a></span>
+<span class="normal"><a href="#distribution_algebra.config.config_context--source--__codelineno-0-89"> 89</a></span>
+<span class="normal"><a href="#distribution_algebra.config.config_context--source--__codelineno-0-90"> 90</a></span>
+<span class="normal"><a href="#distribution_algebra.config.config_context--source--__codelineno-0-91"> 91</a></span>
+<span class="normal"><a href="#distribution_algebra.config.config_context--source--__codelineno-0-92"> 92</a></span>
+<span class="normal"><a href="#distribution_algebra.config.config_context--source--__codelineno-0-93"> 93</a></span>
+<span class="normal"><a href="#distribution_algebra.config.config_context--source--__codelineno-0-94"> 94</a></span>
+<span class="normal"><a href="#distribution_algebra.config.config_context--source--__codelineno-0-95"> 95</a></span>
+<span class="normal"><a href="#distribution_algebra.config.config_context--source--__codelineno-0-96"> 96</a></span>
+<span class="normal"><a href="#distribution_algebra.config.config_context--source--__codelineno-0-97"> 97</a></span>
+<span class="normal"><a href="#distribution_algebra.config.config_context--source--__codelineno-0-98"> 98</a></span>
+<span class="normal"><a href="#distribution_algebra.config.config_context--source--__codelineno-0-99"> 99</a></span>
+<span class="normal"><a href="#distribution_algebra.config.config_context--source--__codelineno-0-100">100</a></span>
+<span class="normal"><a href="#distribution_algebra.config.config_context--source--__codelineno-0-101">101</a></span>
+<span class="normal"><a href="#distribution_algebra.config.config_context--source--__codelineno-0-102">102</a></span>
+<span class="normal"><a href="#distribution_algebra.config.config_context--source--__codelineno-0-103">103</a></span>
+<span class="normal"><a href="#distribution_algebra.config.config_context--source--__codelineno-0-104">104</a></span>
+<span class="normal"><a href="#distribution_algebra.config.config_context--source--__codelineno-0-105">105</a></span>
+<span class="normal"><a href="#distribution_algebra.config.config_context--source--__codelineno-0-106">106</a></span>
+<span class="normal"><a href="#distribution_algebra.config.config_context--source--__codelineno-0-107">107</a></span>
+<span class="normal"><a href="#distribution_algebra.config.config_context--source--__codelineno-0-108">108</a></span>
+<span class="normal"><a href="#distribution_algebra.config.config_context--source--__codelineno-0-109">109</a></span>
+<span class="normal"><a href="#distribution_algebra.config.config_context--source--__codelineno-0-110">110</a></span>
+<span class="normal"><a href="#distribution_algebra.config.config_context--source--__codelineno-0-111">111</a></span>
+<span class="normal"><a href="#distribution_algebra.config.config_context--source--__codelineno-0-112">112</a></span>
+<span class="normal"><a href="#distribution_algebra.config.config_context--source--__codelineno-0-113">113</a></span>
+<span class="normal"><a href="#distribution_algebra.config.config_context--source--__codelineno-0-114">114</a></span>
+<span class="normal"><a href="#distribution_algebra.config.config_context--source--__codelineno-0-115">115</a></span>
+<span class="normal"><a href="#distribution_algebra.config.config_context--source--__codelineno-0-116">116</a></span>
+<span class="normal"><a href="#distribution_algebra.config.config_context--source--__codelineno-0-117">117</a></span>
+<span class="normal"><a href="#distribution_algebra.config.config_context--source--__codelineno-0-118">118</a></span>
+<span class="normal"><a href="#distribution_algebra.config.config_context--source--__codelineno-0-119">119</a></span>
+<span class="normal"><a href="#distribution_algebra.config.config_context--source--__codelineno-0-120">120</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="distribution_algebra.config.config_context--source--__codelineno-0-78" name="distribution_algebra.config.config_context--source--__codelineno-0-78"></a><span class="nd">@contextmanager</span>
+<a id="distribution_algebra.config.config_context--source--__codelineno-0-79" name="distribution_algebra.config.config_context--source--__codelineno-0-79"></a><span class="k">def</span><span class="w"> </span><span class="nf">config_context</span><span class="p">(</span>
+<a id="distribution_algebra.config.config_context--source--__codelineno-0-80" name="distribution_algebra.config.config_context--source--__codelineno-0-80"></a>    <span class="o">*</span><span class="p">,</span>
+<a id="distribution_algebra.config.config_context--source--__codelineno-0-81" name="distribution_algebra.config.config_context--source--__codelineno-0-81"></a>    <span class="n">rng</span><span class="p">:</span> <span class="n">RngLike</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<a id="distribution_algebra.config.config_context--source--__codelineno-0-82" name="distribution_algebra.config.config_context--source--__codelineno-0-82"></a>    <span class="n">sample_size</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<a id="distribution_algebra.config.config_context--source--__codelineno-0-83" name="distribution_algebra.config.config_context--source--__codelineno-0-83"></a>    <span class="n">support_min</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<a id="distribution_algebra.config.config_context--source--__codelineno-0-84" name="distribution_algebra.config.config_context--source--__codelineno-0-84"></a>    <span class="n">support_max</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<a id="distribution_algebra.config.config_context--source--__codelineno-0-85" name="distribution_algebra.config.config_context--source--__codelineno-0-85"></a>    <span class="n">abs_tol</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<a id="distribution_algebra.config.config_context--source--__codelineno-0-86" name="distribution_algebra.config.config_context--source--__codelineno-0-86"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Generator</span><span class="p">[</span><span class="kc">None</span><span class="p">]:</span>
+<a id="distribution_algebra.config.config_context--source--__codelineno-0-87" name="distribution_algebra.config.config_context--source--__codelineno-0-87"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;Change library-wide settings inside a `with` block, and restore them on exit.</span>
+<a id="distribution_algebra.config.config_context--source--__codelineno-0-88" name="distribution_algebra.config.config_context--source--__codelineno-0-88"></a>
+<a id="distribution_algebra.config.config_context--source--__codelineno-0-89" name="distribution_algebra.config.config_context--source--__codelineno-0-89"></a><span class="sd">    Every `Config` setting is restored when the block ends, even if it raises,</span>
+<a id="distribution_algebra.config.config_context--source--__codelineno-0-90" name="distribution_algebra.config.config_context--source--__codelineno-0-90"></a><span class="sd">    including any change made inside the block, such as a call to `seed`.</span>
+<a id="distribution_algebra.config.config_context--source--__codelineno-0-91" name="distribution_algebra.config.config_context--source--__codelineno-0-91"></a>
+<a id="distribution_algebra.config.config_context--source--__codelineno-0-92" name="distribution_algebra.config.config_context--source--__codelineno-0-92"></a><span class="sd">    Params:</span>
+<a id="distribution_algebra.config.config_context--source--__codelineno-0-93" name="distribution_algebra.config.config_context--source--__codelineno-0-93"></a><span class="sd">       rng: the generator to use inside the block. An int seeds a fresh</span>
+<a id="distribution_algebra.config.config_context--source--__codelineno-0-94" name="distribution_algebra.config.config_context--source--__codelineno-0-94"></a><span class="sd">          generator, and `None` keeps the current one.</span>
+<a id="distribution_algebra.config.config_context--source--__codelineno-0-95" name="distribution_algebra.config.config_context--source--__codelineno-0-95"></a><span class="sd">       sample_size: the `Config.sample_size` to use inside the block, or `None`</span>
+<a id="distribution_algebra.config.config_context--source--__codelineno-0-96" name="distribution_algebra.config.config_context--source--__codelineno-0-96"></a><span class="sd">          to keep the current one.</span>
+<a id="distribution_algebra.config.config_context--source--__codelineno-0-97" name="distribution_algebra.config.config_context--source--__codelineno-0-97"></a><span class="sd">       support_min: the `Config.support_min` to use inside the block, or `None`</span>
+<a id="distribution_algebra.config.config_context--source--__codelineno-0-98" name="distribution_algebra.config.config_context--source--__codelineno-0-98"></a><span class="sd">          to keep the current one.</span>
+<a id="distribution_algebra.config.config_context--source--__codelineno-0-99" name="distribution_algebra.config.config_context--source--__codelineno-0-99"></a><span class="sd">       support_max: the `Config.support_max` to use inside the block, or `None`</span>
+<a id="distribution_algebra.config.config_context--source--__codelineno-0-100" name="distribution_algebra.config.config_context--source--__codelineno-0-100"></a><span class="sd">          to keep the current one.</span>
+<a id="distribution_algebra.config.config_context--source--__codelineno-0-101" name="distribution_algebra.config.config_context--source--__codelineno-0-101"></a><span class="sd">       abs_tol: the `Config.abs_tol` to use inside the block, or `None` to keep</span>
+<a id="distribution_algebra.config.config_context--source--__codelineno-0-102" name="distribution_algebra.config.config_context--source--__codelineno-0-102"></a><span class="sd">          the current one.</span>
+<a id="distribution_algebra.config.config_context--source--__codelineno-0-103" name="distribution_algebra.config.config_context--source--__codelineno-0-103"></a><span class="sd">    &quot;&quot;&quot;</span>
+<a id="distribution_algebra.config.config_context--source--__codelineno-0-104" name="distribution_algebra.config.config_context--source--__codelineno-0-104"></a>    <span class="n">saved</span> <span class="o">=</span> <span class="p">(</span><span class="n">Config</span><span class="o">.</span><span class="n">rng</span><span class="p">,</span> <span class="n">Config</span><span class="o">.</span><span class="n">sample_size</span><span class="p">,</span> <span class="n">Config</span><span class="o">.</span><span class="n">support_min</span><span class="p">,</span> <span class="n">Config</span><span class="o">.</span><span class="n">support_max</span><span class="p">,</span> <span class="n">Config</span><span class="o">.</span><span class="n">abs_tol</span><span class="p">)</span>
+<a id="distribution_algebra.config.config_context--source--__codelineno-0-105" name="distribution_algebra.config.config_context--source--__codelineno-0-105"></a>    <span class="k">if</span> <span class="n">rng</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+<a id="distribution_algebra.config.config_context--source--__codelineno-0-106" name="distribution_algebra.config.config_context--source--__codelineno-0-106"></a>        <span class="n">Config</span><span class="o">.</span><span class="n">rng</span> <span class="o">=</span> <span class="n">resolve_rng</span><span class="p">(</span><span class="n">rng</span><span class="p">)</span>
+<a id="distribution_algebra.config.config_context--source--__codelineno-0-107" name="distribution_algebra.config.config_context--source--__codelineno-0-107"></a>    <span class="k">if</span> <span class="n">sample_size</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+<a id="distribution_algebra.config.config_context--source--__codelineno-0-108" name="distribution_algebra.config.config_context--source--__codelineno-0-108"></a>        <span class="n">Config</span><span class="o">.</span><span class="n">sample_size</span> <span class="o">=</span> <span class="n">sample_size</span>
+<a id="distribution_algebra.config.config_context--source--__codelineno-0-109" name="distribution_algebra.config.config_context--source--__codelineno-0-109"></a>    <span class="k">if</span> <span class="n">support_min</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+<a id="distribution_algebra.config.config_context--source--__codelineno-0-110" name="distribution_algebra.config.config_context--source--__codelineno-0-110"></a>        <span class="n">Config</span><span class="o">.</span><span class="n">support_min</span> <span class="o">=</span> <span class="n">support_min</span>
+<a id="distribution_algebra.config.config_context--source--__codelineno-0-111" name="distribution_algebra.config.config_context--source--__codelineno-0-111"></a>    <span class="k">if</span> <span class="n">support_max</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+<a id="distribution_algebra.config.config_context--source--__codelineno-0-112" name="distribution_algebra.config.config_context--source--__codelineno-0-112"></a>        <span class="n">Config</span><span class="o">.</span><span class="n">support_max</span> <span class="o">=</span> <span class="n">support_max</span>
+<a id="distribution_algebra.config.config_context--source--__codelineno-0-113" name="distribution_algebra.config.config_context--source--__codelineno-0-113"></a>    <span class="k">if</span> <span class="n">abs_tol</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+<a id="distribution_algebra.config.config_context--source--__codelineno-0-114" name="distribution_algebra.config.config_context--source--__codelineno-0-114"></a>        <span class="n">Config</span><span class="o">.</span><span class="n">abs_tol</span> <span class="o">=</span> <span class="n">abs_tol</span>
+<a id="distribution_algebra.config.config_context--source--__codelineno-0-115" name="distribution_algebra.config.config_context--source--__codelineno-0-115"></a>    <span class="k">try</span><span class="p">:</span>
+<a id="distribution_algebra.config.config_context--source--__codelineno-0-116" name="distribution_algebra.config.config_context--source--__codelineno-0-116"></a>        <span class="k">yield</span>
+<a id="distribution_algebra.config.config_context--source--__codelineno-0-117" name="distribution_algebra.config.config_context--source--__codelineno-0-117"></a>    <span class="k">finally</span><span class="p">:</span>
+<a id="distribution_algebra.config.config_context--source--__codelineno-0-118" name="distribution_algebra.config.config_context--source--__codelineno-0-118"></a>        <span class="n">Config</span><span class="o">.</span><span class="n">rng</span><span class="p">,</span> <span class="n">Config</span><span class="o">.</span><span class="n">sample_size</span><span class="p">,</span> <span class="n">Config</span><span class="o">.</span><span class="n">support_min</span><span class="p">,</span> <span class="n">Config</span><span class="o">.</span><span class="n">support_max</span><span class="p">,</span> <span class="n">Config</span><span class="o">.</span><span class="n">abs_tol</span> <span class="o">=</span> <span class="p">(</span>
+<a id="distribution_algebra.config.config_context--source--__codelineno-0-119" name="distribution_algebra.config.config_context--source--__codelineno-0-119"></a>            <span class="n">saved</span>
+<a id="distribution_algebra.config.config_context--source--__codelineno-0-120" name="distribution_algebra.config.config_context--source--__codelineno-0-120"></a>        <span class="p">)</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
 
 <div class="doc doc-object doc-function">
 
@@ -1437,33 +1688,33 @@ for equality.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>distribution_algebra/config.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#distribution_algebra.config.resolve_rng--source--__codelineno-0-67">67</a></span>
-<span class="normal"><a href="#distribution_algebra.config.resolve_rng--source--__codelineno-0-68">68</a></span>
-<span class="normal"><a href="#distribution_algebra.config.resolve_rng--source--__codelineno-0-69">69</a></span>
-<span class="normal"><a href="#distribution_algebra.config.resolve_rng--source--__codelineno-0-70">70</a></span>
-<span class="normal"><a href="#distribution_algebra.config.resolve_rng--source--__codelineno-0-71">71</a></span>
-<span class="normal"><a href="#distribution_algebra.config.resolve_rng--source--__codelineno-0-72">72</a></span>
-<span class="normal"><a href="#distribution_algebra.config.resolve_rng--source--__codelineno-0-73">73</a></span>
-<span class="normal"><a href="#distribution_algebra.config.resolve_rng--source--__codelineno-0-74">74</a></span>
-<span class="normal"><a href="#distribution_algebra.config.resolve_rng--source--__codelineno-0-75">75</a></span>
-<span class="normal"><a href="#distribution_algebra.config.resolve_rng--source--__codelineno-0-76">76</a></span>
-<span class="normal"><a href="#distribution_algebra.config.resolve_rng--source--__codelineno-0-77">77</a></span>
-<span class="normal"><a href="#distribution_algebra.config.resolve_rng--source--__codelineno-0-78">78</a></span>
-<span class="normal"><a href="#distribution_algebra.config.resolve_rng--source--__codelineno-0-79">79</a></span>
-<span class="normal"><a href="#distribution_algebra.config.resolve_rng--source--__codelineno-0-80">80</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="distribution_algebra.config.resolve_rng--source--__codelineno-0-67" name="distribution_algebra.config.resolve_rng--source--__codelineno-0-67"></a><span class="k">def</span><span class="w"> </span><span class="nf">resolve_rng</span><span class="p">(</span><span class="n">rng</span><span class="p">:</span> <span class="n">RngLike</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">Generator</span><span class="p">:</span>
-<a id="distribution_algebra.config.resolve_rng--source--__codelineno-0-68" name="distribution_algebra.config.resolve_rng--source--__codelineno-0-68"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;Turn an `RngLike` value into a `numpy.random.Generator`.</span>
-<a id="distribution_algebra.config.resolve_rng--source--__codelineno-0-69" name="distribution_algebra.config.resolve_rng--source--__codelineno-0-69"></a>
-<a id="distribution_algebra.config.resolve_rng--source--__codelineno-0-70" name="distribution_algebra.config.resolve_rng--source--__codelineno-0-70"></a><span class="sd">    Returns:</span>
-<a id="distribution_algebra.config.resolve_rng--source--__codelineno-0-71" name="distribution_algebra.config.resolve_rng--source--__codelineno-0-71"></a><span class="sd">       `Config.rng` when `rng` is None, a new generator seeded with `rng` when it</span>
-<a id="distribution_algebra.config.resolve_rng--source--__codelineno-0-72" name="distribution_algebra.config.resolve_rng--source--__codelineno-0-72"></a><span class="sd">       is an int, and `rng` itself when it is already a generator.</span>
-<a id="distribution_algebra.config.resolve_rng--source--__codelineno-0-73" name="distribution_algebra.config.resolve_rng--source--__codelineno-0-73"></a><span class="sd">    &quot;&quot;&quot;</span>
-<a id="distribution_algebra.config.resolve_rng--source--__codelineno-0-74" name="distribution_algebra.config.resolve_rng--source--__codelineno-0-74"></a>    <span class="k">match</span> <span class="n">rng</span><span class="p">:</span>
-<a id="distribution_algebra.config.resolve_rng--source--__codelineno-0-75" name="distribution_algebra.config.resolve_rng--source--__codelineno-0-75"></a>        <span class="k">case</span> <span class="kc">None</span><span class="p">:</span>
-<a id="distribution_algebra.config.resolve_rng--source--__codelineno-0-76" name="distribution_algebra.config.resolve_rng--source--__codelineno-0-76"></a>            <span class="k">return</span> <span class="n">Config</span><span class="o">.</span><span class="n">rng</span>
-<a id="distribution_algebra.config.resolve_rng--source--__codelineno-0-77" name="distribution_algebra.config.resolve_rng--source--__codelineno-0-77"></a>        <span class="k">case</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">Generator</span><span class="p">():</span>
-<a id="distribution_algebra.config.resolve_rng--source--__codelineno-0-78" name="distribution_algebra.config.resolve_rng--source--__codelineno-0-78"></a>            <span class="k">return</span> <span class="n">rng</span>
-<a id="distribution_algebra.config.resolve_rng--source--__codelineno-0-79" name="distribution_algebra.config.resolve_rng--source--__codelineno-0-79"></a>        <span class="k">case</span><span class="w"> </span><span class="k">_</span><span class="p">:</span>
-<a id="distribution_algebra.config.resolve_rng--source--__codelineno-0-80" name="distribution_algebra.config.resolve_rng--source--__codelineno-0-80"></a>            <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="n">rng</span><span class="p">)</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#distribution_algebra.config.resolve_rng--source--__codelineno-0-123">123</a></span>
+<span class="normal"><a href="#distribution_algebra.config.resolve_rng--source--__codelineno-0-124">124</a></span>
+<span class="normal"><a href="#distribution_algebra.config.resolve_rng--source--__codelineno-0-125">125</a></span>
+<span class="normal"><a href="#distribution_algebra.config.resolve_rng--source--__codelineno-0-126">126</a></span>
+<span class="normal"><a href="#distribution_algebra.config.resolve_rng--source--__codelineno-0-127">127</a></span>
+<span class="normal"><a href="#distribution_algebra.config.resolve_rng--source--__codelineno-0-128">128</a></span>
+<span class="normal"><a href="#distribution_algebra.config.resolve_rng--source--__codelineno-0-129">129</a></span>
+<span class="normal"><a href="#distribution_algebra.config.resolve_rng--source--__codelineno-0-130">130</a></span>
+<span class="normal"><a href="#distribution_algebra.config.resolve_rng--source--__codelineno-0-131">131</a></span>
+<span class="normal"><a href="#distribution_algebra.config.resolve_rng--source--__codelineno-0-132">132</a></span>
+<span class="normal"><a href="#distribution_algebra.config.resolve_rng--source--__codelineno-0-133">133</a></span>
+<span class="normal"><a href="#distribution_algebra.config.resolve_rng--source--__codelineno-0-134">134</a></span>
+<span class="normal"><a href="#distribution_algebra.config.resolve_rng--source--__codelineno-0-135">135</a></span>
+<span class="normal"><a href="#distribution_algebra.config.resolve_rng--source--__codelineno-0-136">136</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="distribution_algebra.config.resolve_rng--source--__codelineno-0-123" name="distribution_algebra.config.resolve_rng--source--__codelineno-0-123"></a><span class="k">def</span><span class="w"> </span><span class="nf">resolve_rng</span><span class="p">(</span><span class="n">rng</span><span class="p">:</span> <span class="n">RngLike</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">Generator</span><span class="p">:</span>
+<a id="distribution_algebra.config.resolve_rng--source--__codelineno-0-124" name="distribution_algebra.config.resolve_rng--source--__codelineno-0-124"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;Turn an `RngLike` value into a `numpy.random.Generator`.</span>
+<a id="distribution_algebra.config.resolve_rng--source--__codelineno-0-125" name="distribution_algebra.config.resolve_rng--source--__codelineno-0-125"></a>
+<a id="distribution_algebra.config.resolve_rng--source--__codelineno-0-126" name="distribution_algebra.config.resolve_rng--source--__codelineno-0-126"></a><span class="sd">    Returns:</span>
+<a id="distribution_algebra.config.resolve_rng--source--__codelineno-0-127" name="distribution_algebra.config.resolve_rng--source--__codelineno-0-127"></a><span class="sd">       `Config.rng` when `rng` is None, a new generator seeded with `rng` when it</span>
+<a id="distribution_algebra.config.resolve_rng--source--__codelineno-0-128" name="distribution_algebra.config.resolve_rng--source--__codelineno-0-128"></a><span class="sd">       is an int, and `rng` itself when it is already a generator.</span>
+<a id="distribution_algebra.config.resolve_rng--source--__codelineno-0-129" name="distribution_algebra.config.resolve_rng--source--__codelineno-0-129"></a><span class="sd">    &quot;&quot;&quot;</span>
+<a id="distribution_algebra.config.resolve_rng--source--__codelineno-0-130" name="distribution_algebra.config.resolve_rng--source--__codelineno-0-130"></a>    <span class="k">match</span> <span class="n">rng</span><span class="p">:</span>
+<a id="distribution_algebra.config.resolve_rng--source--__codelineno-0-131" name="distribution_algebra.config.resolve_rng--source--__codelineno-0-131"></a>        <span class="k">case</span> <span class="kc">None</span><span class="p">:</span>
+<a id="distribution_algebra.config.resolve_rng--source--__codelineno-0-132" name="distribution_algebra.config.resolve_rng--source--__codelineno-0-132"></a>            <span class="k">return</span> <span class="n">Config</span><span class="o">.</span><span class="n">rng</span>
+<a id="distribution_algebra.config.resolve_rng--source--__codelineno-0-133" name="distribution_algebra.config.resolve_rng--source--__codelineno-0-133"></a>        <span class="k">case</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">Generator</span><span class="p">():</span>
+<a id="distribution_algebra.config.resolve_rng--source--__codelineno-0-134" name="distribution_algebra.config.resolve_rng--source--__codelineno-0-134"></a>            <span class="k">return</span> <span class="n">rng</span>
+<a id="distribution_algebra.config.resolve_rng--source--__codelineno-0-135" name="distribution_algebra.config.resolve_rng--source--__codelineno-0-135"></a>        <span class="k">case</span><span class="w"> </span><span class="k">_</span><span class="p">:</span>
+<a id="distribution_algebra.config.resolve_rng--source--__codelineno-0-136" name="distribution_algebra.config.resolve_rng--source--__codelineno-0-136"></a>            <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="n">rng</span><span class="p">)</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -1520,21 +1771,21 @@ later results non-reproducible again.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>distribution_algebra/config.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#distribution_algebra.config.seed--source--__codelineno-0-57">57</a></span>
-<span class="normal"><a href="#distribution_algebra.config.seed--source--__codelineno-0-58">58</a></span>
-<span class="normal"><a href="#distribution_algebra.config.seed--source--__codelineno-0-59">59</a></span>
-<span class="normal"><a href="#distribution_algebra.config.seed--source--__codelineno-0-60">60</a></span>
-<span class="normal"><a href="#distribution_algebra.config.seed--source--__codelineno-0-61">61</a></span>
-<span class="normal"><a href="#distribution_algebra.config.seed--source--__codelineno-0-62">62</a></span>
-<span class="normal"><a href="#distribution_algebra.config.seed--source--__codelineno-0-63">63</a></span>
-<span class="normal"><a href="#distribution_algebra.config.seed--source--__codelineno-0-64">64</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="distribution_algebra.config.seed--source--__codelineno-0-57" name="distribution_algebra.config.seed--source--__codelineno-0-57"></a><span class="k">def</span><span class="w"> </span><span class="nf">seed</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<a id="distribution_algebra.config.seed--source--__codelineno-0-58" name="distribution_algebra.config.seed--source--__codelineno-0-58"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;Reseed the library-wide random-number generator `Config.rng`.</span>
-<a id="distribution_algebra.config.seed--source--__codelineno-0-59" name="distribution_algebra.config.seed--source--__codelineno-0-59"></a>
-<a id="distribution_algebra.config.seed--source--__codelineno-0-60" name="distribution_algebra.config.seed--source--__codelineno-0-60"></a><span class="sd">    Params:</span>
-<a id="distribution_algebra.config.seed--source--__codelineno-0-61" name="distribution_algebra.config.seed--source--__codelineno-0-61"></a><span class="sd">       value: the seed. `None` reseeds from fresh OS entropy, which makes</span>
-<a id="distribution_algebra.config.seed--source--__codelineno-0-62" name="distribution_algebra.config.seed--source--__codelineno-0-62"></a><span class="sd">          later results non-reproducible again.</span>
-<a id="distribution_algebra.config.seed--source--__codelineno-0-63" name="distribution_algebra.config.seed--source--__codelineno-0-63"></a><span class="sd">    &quot;&quot;&quot;</span>
-<a id="distribution_algebra.config.seed--source--__codelineno-0-64" name="distribution_algebra.config.seed--source--__codelineno-0-64"></a>    <span class="n">Config</span><span class="o">.</span><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#distribution_algebra.config.seed--source--__codelineno-0-68">68</a></span>
+<span class="normal"><a href="#distribution_algebra.config.seed--source--__codelineno-0-69">69</a></span>
+<span class="normal"><a href="#distribution_algebra.config.seed--source--__codelineno-0-70">70</a></span>
+<span class="normal"><a href="#distribution_algebra.config.seed--source--__codelineno-0-71">71</a></span>
+<span class="normal"><a href="#distribution_algebra.config.seed--source--__codelineno-0-72">72</a></span>
+<span class="normal"><a href="#distribution_algebra.config.seed--source--__codelineno-0-73">73</a></span>
+<span class="normal"><a href="#distribution_algebra.config.seed--source--__codelineno-0-74">74</a></span>
+<span class="normal"><a href="#distribution_algebra.config.seed--source--__codelineno-0-75">75</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="distribution_algebra.config.seed--source--__codelineno-0-68" name="distribution_algebra.config.seed--source--__codelineno-0-68"></a><span class="k">def</span><span class="w"> </span><span class="nf">seed</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<a id="distribution_algebra.config.seed--source--__codelineno-0-69" name="distribution_algebra.config.seed--source--__codelineno-0-69"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;Reseed the library-wide random-number generator `Config.rng`.</span>
+<a id="distribution_algebra.config.seed--source--__codelineno-0-70" name="distribution_algebra.config.seed--source--__codelineno-0-70"></a>
+<a id="distribution_algebra.config.seed--source--__codelineno-0-71" name="distribution_algebra.config.seed--source--__codelineno-0-71"></a><span class="sd">    Params:</span>
+<a id="distribution_algebra.config.seed--source--__codelineno-0-72" name="distribution_algebra.config.seed--source--__codelineno-0-72"></a><span class="sd">       value: the seed. `None` reseeds from fresh OS entropy, which makes</span>
+<a id="distribution_algebra.config.seed--source--__codelineno-0-73" name="distribution_algebra.config.seed--source--__codelineno-0-73"></a><span class="sd">          later results non-reproducible again.</span>
+<a id="distribution_algebra.config.seed--source--__codelineno-0-74" name="distribution_algebra.config.seed--source--__codelineno-0-74"></a><span class="sd">    &quot;&quot;&quot;</span>
+<a id="distribution_algebra.config.seed--source--__codelineno-0-75" name="distribution_algebra.config.seed--source--__codelineno-0-75"></a>    <span class="n">Config</span><span class="o">.</span><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
