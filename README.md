@@ -121,6 +121,9 @@ For classic probability puzzles solved with the library, see
 - **Truncation:** `truncate(X, low, high)` is X given that it lies in `[low, high]`,
   with an exact pdf, cdf, quantiles, mean and variance (closed form for a truncated
   Normal).
+- **Probabilities of events:** `P(X > 3)`, `P(X <= Y)` and so on, exact from the cdf
+  for named distributions and for differences with a closed form (see
+  [Probabilities](#probabilities)).
 - **Monte Carlo everywhere else:** any other combination becomes a `Vectorized`
   distribution backed by random samples. Exact and sampled results are
   summarized the same way, with `mean`, `median`, `quantile` and `ci`.
@@ -212,6 +215,29 @@ exactly instead of from a sample:
 print(Normal(mean=0.0, var=1.0).ci(0.95))  # (-1.959..., 1.959...)
 print(Poisson(lam=2.0).quantile(0.9))      # 4.0
 ```
+
+## Probabilities
+
+Comparing a distribution with `<`, `<=`, `>` or `>=` gives an event, and `P`
+gives its probability:
+
+```python
+from distribution_algebra import Normal, P, Poisson
+
+x = Normal(mean=0.0, var=1.0)
+y = Normal(mean=1.0, var=3.0)
+
+P(x > 1.96)              # 0.0249..., exact.
+P(x > y)                 # 0.3085..., exact, since x - y is Normal.
+P(Poisson(lam=2.0) >= 3) # 0.3233...; for discrete variables >= and > differ.
+P(x + 1 > x)             # 1.0, since both sides share x.
+```
+
+A comparison against a number is exact for every named distribution. A
+comparison between two distributions is `P(x - y > 0)`, so it is exact when
+`x - y` has a closed form and estimated from a sample otherwise. An event is
+not a `bool`, so `if x > 0:` raises an error instead of quietly picking a
+branch. `==` still compares parameters.
 
 ## Development
 

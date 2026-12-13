@@ -74,12 +74,14 @@ nav:
         - chisquared: chisquared.md
         - config: config.md
         - distribution: distribution.md
+        - event: event.md
         - exponential: exponential.md
         - gamma: gamma.md
         - lognormal: lognormal.md
         - normal: normal.md
         - plotting: plotting.md
         - poisson: poisson.md
+        - probability: probability.md
         - truncation: truncation.md
         - uniform: uniform.md
 

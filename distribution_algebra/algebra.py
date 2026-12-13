@@ -7,9 +7,15 @@ their right-operators simply swap the arguments. Subtraction is reduced to
 negation and addition. Division and exponentiation are not commutative, so
 `__rtruediv__` and `__rpow__` must be implemented by each concrete subclass.
 
+Comparisons (`<`, `<=`, `>`, `>=`) do not return a `bool`. They build an
+`Event`, whose probability `distribution_algebra.P` computes. `==` keeps its
+usual meaning of equal parameters.
+
 """
 from abc import abstractmethod
 from typing import Any
+
+from distribution_algebra.event import Event
 
 
 class Algebra:
@@ -74,3 +80,19 @@ class Algebra:
     def __rsub__(self, other: Any) -> Any:
         """Compute `other - self` as `(-self) + other`."""
         return -self + other
+
+    def __lt__(self, other: Any) -> Event:
+        """Return the event `self < other`. Pass it to `P` for its probability."""
+        return Event(left=self, op="<", right=other)
+
+    def __le__(self, other: Any) -> Event:
+        """Return the event `self <= other`. Pass it to `P` for its probability."""
+        return Event(left=self, op="<=", right=other)
+
+    def __gt__(self, other: Any) -> Event:
+        """Return the event `self > other`. Pass it to `P` for its probability."""
+        return Event(left=self, op=">", right=other)
+
+    def __ge__(self, other: Any) -> Event:
+        """Return the event `self >= other`. Pass it to `P` for its probability."""
+        return Event(left=self, op=">=", right=other)
