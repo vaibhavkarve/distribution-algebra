@@ -1384,6 +1384,9 @@ exactly instead of from a sample:</p>
 <p>CI runs the same checks on every pull request. To run a few tests without the
 coverage check, pass <code>--no-cov</code>, for example
 <code>uv run pytest tests/test_normal.py --no-cov</code>.</p>
+<p>Many tests are <a href="https://hypothesis.readthedocs.io/">Hypothesis</a> properties, checked
+on 100 random examples each. To search harder for a counterexample, try 5,000:
+<code>uv run pytest tests --no-cov --hypothesis-profile=thorough</code>.</p>
 <h2 id="documentation">Documentation</h2>
 <p>The full API reference lives at
 <a href="https://vaibhavkarve.github.io/distribution-algebra/">vaibhavkarve.github.io/distribution-algebra</a>.</p>
