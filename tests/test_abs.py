@@ -51,10 +51,12 @@ def test_abs_has_the_law_of_the_absolute_value(named: tuple[Any, Any]) -> None:
         assert result is dist
         return
     assert P(result < 0) == 0
-    # P(|X| <= t) = P(-t <= X <= t) for a continuous X, within 6 standard errors of
+    # P(|X| <= t) = P(-t <= X <= t) for a continuous X (a discrete one adds the mass at -t), within 6 standard errors of
     # a sampled share. At t = |median of X| the share is far from 0 and 1.
     t = abs(ref.median())
     expected = ref.cdf(t) - ref.cdf(-t)
+    if not dist.is_continuous:
+        expected += ref.pmf(-t)  # A whole number can sit exactly at -t.
     assert isclose(P(result <= t), expected, abs_tol=6 * 0.5 / sqrt(SAMPLE_SIZE))
 
 

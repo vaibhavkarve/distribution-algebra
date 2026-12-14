@@ -339,7 +339,7 @@ class Truncated(UnivariateDistribution[T_in]):
     def _grid_inverse_cdf_sample(self, size: int, rng: np.random.Generator) -> NDArray[T_in]:
         """Draw `size` values by inverting the cdf, interpolated between 4096 quantiles.
 
-        Used when the interval holds too little of the base's probability for rejection
+        A discrete variable picks one of the quantiles instead. Used when the interval holds too little of the base's probability for rejection
         sampling to be practical.
         """
         # Midpoints of 4096 equal-probability bins, to stay off the infinite ends.
@@ -347,10 +347,13 @@ class Truncated(UnivariateDistribution[T_in]):
         low, high = self.support
         inverse = self._inverse_cdf_from_base()
         quantiles = np.clip([inverse(q) for q in grid], low, high)
-        sample = np.interp(rng.uniform(size=size), grid, quantiles)
-        if not self.is_continuous:
-            sample = np.round(sample).astype(np.int_)
-        return cast(NDArray[T_in], sample)
+        uniform = rng.uniform(size=size)
+        if self.is_continuous:
+            return cast(NDArray[T_in], np.interp(uniform, grid, quantiles))
+        # A discrete variable takes only its own values, so pick a quantile instead of
+        # interpolating between two of them, which would land between outcomes.
+        picked = np.asarray(quantiles)[np.minimum((uniform * 4096).astype(np.int_), 4095)]
+        return cast(NDArray[T_in], picked.astype(np.int_))
 
     @property
     def mean(self) -> float:

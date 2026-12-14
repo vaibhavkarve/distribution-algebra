@@ -13,6 +13,7 @@ from distribution_algebra import (
     Beta,
     Beta4,
     Binomial,
+    Categorical,
     Cauchy,
     ChiSquared,
     Exponential,
@@ -140,6 +141,17 @@ success_probabilities = st.one_of(
 )
 
 
+# Whole-number outcomes with random weights. A weight can be tiny next to the others, but
+# not below 1e-5: scipy's reference computes a truncated cdf as a difference of
+# cdfs, which loses about 1e-16 / weight of relative accuracy.
+categoricals = st.dictionaries(
+    st.integers(min_value=-50, max_value=50),
+    st.one_of(st.floats(min_value=1e-3, max_value=1.0), st.floats(-5.0, 0.0).map(lambda e: 10.0**e)),
+    min_size=1,
+    max_size=12,
+).map(lambda weights: Categorical({k: w / sum(weights.values()) for k, w in weights.items()}))
+
+
 @st.composite
 def named_distributions(draw: st.DrawFn) -> tuple[UnivariateDistribution[Any], Any]:
     """Draw a named distribution and the matching frozen scipy distribution."""
@@ -159,6 +171,7 @@ def named_distributions(draw: st.DrawFn) -> tuple[UnivariateDistribution[Any], A
                 "NegativeBinomial",
                 "Geometric",
                 "Poisson",
+                "Categorical",
             ]
         )
     )
@@ -213,6 +226,11 @@ def named_distributions(draw: st.DrawFn) -> tuple[UnivariateDistribution[Any], A
         case "Geometric":
             p = draw(success_probabilities)
             return Geometric(p=p), scipy.stats.nbinom(1, p)
+        case "Categorical":
+            categorical = draw(categoricals)
+            return categorical, scipy.stats.rv_discrete(
+                values=(categorical.values, categorical.probabilities)
+            ).freeze()
         case _:
             lam = draw(st.floats(min_value=0.01, max_value=1e3))
             return Poisson(lam=lam), scipy.stats.poisson(lam)
@@ -253,6 +271,10 @@ EVERY_NAMED: list[tuple[UnivariateDistribution[Any], Any]] = [
     (NegativeBinomial(r=3.5, p=0.4), scipy.stats.nbinom(3.5, 0.4)),
     (Geometric(p=0.25), scipy.stats.nbinom(1, 0.25)),
     (Poisson(lam=4.5), scipy.stats.poisson(4.5)),
+    (
+        Categorical({-2: 0.1, 0: 0.4, 3: 0.2, 7: 0.3}),
+        scipy.stats.rv_discrete(values=([-2, 0, 3, 7], [0.1, 0.4, 0.2, 0.3])).freeze(),
+    ),
 ]
 
 
