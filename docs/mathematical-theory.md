@@ -49,7 +49,7 @@ $A \in \mathcal{F}$ is called an **event**, and $P(A)$ is the **probability** of
 that event.
 
 Everything else on this page lives on one probability space chosen at the
-start. A fair die, for example, has $\Omega = \{1, \dots, 6\}$, $\mathcal{F}$
+start. A fair die, for example, has $\Omega = \lbrace 1, \dots, 6 \rbrace$, $\mathcal{F}$
 all subsets of $\Omega$, and $P(A) = |A|/6$.
 
 See [Probability space](https://en.wikipedia.org/wiki/Probability_space) and
@@ -125,13 +125,13 @@ See [Borel set](https://en.wikipedia.org/wiki/Borel_set).
 
 A **random variable** on $(\Omega, \mathcal{F}, P)$ is a function
 $X : \Omega \to \mathbb{R}$ such that for every Borel set $B$, the set
-$\{X \in B\} = \{\omega \in \Omega : X(\omega) \in B\}$ belongs to $\mathcal{F}$.
+$\lbrace X \in B \rbrace = \lbrace \omega \in \Omega : X(\omega) \in B \rbrace$ belongs to $\mathcal{F}$.
 A function with this property is called **measurable**.
 
 A random variable is a number that depends on the outcome: the sum shown by two
 dice, the height of a randomly chosen person. The measurability condition is
 what makes "the chance that $X$ lies in $B$" a meaningful question, because it
-guarantees that $\{X \in B\}$ is an event.
+guarantees that $\lbrace X \in B \rbrace$ is an event.
 
 See [Random variable](https://en.wikipedia.org/wiki/Random_variable) and
 [Measurable function](https://en.wikipedia.org/wiki/Measurable_function).
@@ -217,7 +217,7 @@ and [Probability Density Function, MathWorld](https://mathworld.wolfram.com/Prob
 
 The **quantile function** (or **percent point function**, ppf) of $X$ is the
 generalised inverse of its cdf,
-$$F_X^{-1}(q) = \inf\{x \in \mathbb{R} : F_X(x) \ge q\}, \qquad 0 < q < 1.$$
+$$F_X^{-1}(q) = \inf\lbrace x \in \mathbb{R} : F_X(x) \ge q \rbrace, \qquad 0 < q < 1.$$
 The number $F_X^{-1}(q)$ is the **$q$-quantile** of $X$: the smallest $x$ such
 that $X \le x$ with probability at least $q$. When $F_X$ is continuous and
 strictly increasing this is the ordinary inverse of $F_X$.
@@ -513,7 +513,7 @@ For a random variable $X$ with mean $\mu$ and variance $\sigma^2$ and any
 $k > 0$, **Chebyshev's inequality** states
 $$P(|X - \mu| \ge k) \le \frac{\sigma^2}{k^2}.$$
 
-Markov's follows from $a \mathbf{1}_{\{Y \ge a\}} \le Y$ by taking expectations.
+Markov's follows from $a \mathbf{1}_{\lbrace Y \ge a \rbrace} \le Y$ by taking expectations.
 Chebyshev's is Markov's applied to $Y = (X - \mu)^2$ with $a = k^2$. They say
 that a variable cannot be far from its mean unless its variance is large, which
 is the idea behind the law of large numbers.
