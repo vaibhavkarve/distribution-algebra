@@ -765,6 +765,67 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#dice" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Dice
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Dice">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#highest-of-several-dice" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Highest of several dice
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#efrons-dice" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Efron's dice
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#sicherman-dice" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sicherman dice
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#bertrands-box-paradox" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Bertrand's box paradox
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -949,6 +1010,34 @@
     
   
     binomial
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../categorical/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    categorical
   
 
     
@@ -1836,6 +1925,67 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#dice" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Dice
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Dice">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#highest-of-several-dice" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Highest of several dice
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#efrons-dice" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Efron's dice
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#sicherman-dice" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sicherman dice
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#bertrands-box-paradox" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Bertrand's box paradox
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2660,6 +2810,108 @@ sampling does not change the winner.</p>
 <a id="__codelineno-26-24" name="__codelineno-26-24" href="#__codelineno-26-24"></a><span class="c1"># your wealth each round makes it shrink: the losses compound faster.</span>
 <a id="__codelineno-26-25" name="__codelineno-26-25" href="#__codelineno-26-25"></a><span class="n">half_growth</span> <span class="o">=</span> <span class="n">growth</span><span class="p">(</span><span class="mf">0.5</span><span class="p">)</span>  <span class="c1"># About -0.034 per round, sampled.</span>
 </code></pre></div>
+<h2 id="dice">Dice</h2>
+<h3 id="highest-of-several-dice">Highest of several dice</h3>
+<p>Reference: <a href="https://mathworld.wolfram.com/Dice.html">Dice, Wolfram MathWorld</a></p>
+<p>Many tabletop games let you roll a 20-sided die twice and keep the higher result
+("advantage") or the lower ("disadvantage"). A <code>Die(20)</code> lists its twenty faces, and
+<code>maximum</code> and <code>minimum</code> of two independent dice list all 400 pairs, so every
+probability and mean is exact. Two separate <code>Die(20)</code> calls are two independent rolls.
+Passing the same variable twice would be one roll, as <code>maximum(X, X)</code> is <code>X</code>.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Die</span><span class="p">,</span> <span class="n">P</span><span class="p">,</span> <span class="n">maximum</span><span class="p">,</span> <span class="n">minimum</span>
+<a id="__codelineno-27-2" name="__codelineno-27-2" href="#__codelineno-27-2"></a>
+<a id="__codelineno-27-3" name="__codelineno-27-3" href="#__codelineno-27-3"></a><span class="c1"># Two independent rolls of a 20-sided die.</span>
+<a id="__codelineno-27-4" name="__codelineno-27-4" href="#__codelineno-27-4"></a><span class="n">first</span><span class="p">,</span> <span class="n">second</span> <span class="o">=</span> <span class="n">Die</span><span class="p">(</span><span class="mi">20</span><span class="p">),</span> <span class="n">Die</span><span class="p">(</span><span class="mi">20</span><span class="p">)</span>
+<a id="__codelineno-27-5" name="__codelineno-27-5" href="#__codelineno-27-5"></a>
+<a id="__codelineno-27-6" name="__codelineno-27-6" href="#__codelineno-27-6"></a><span class="c1"># Advantage keeps the higher roll, disadvantage the lower one.</span>
+<a id="__codelineno-27-7" name="__codelineno-27-7" href="#__codelineno-27-7"></a><span class="n">advantage</span> <span class="o">=</span> <span class="n">maximum</span><span class="p">(</span><span class="n">first</span><span class="p">,</span> <span class="n">second</span><span class="p">)</span>
+<a id="__codelineno-27-8" name="__codelineno-27-8" href="#__codelineno-27-8"></a><span class="n">disadvantage</span> <span class="o">=</span> <span class="n">minimum</span><span class="p">(</span><span class="n">first</span><span class="p">,</span> <span class="n">second</span><span class="p">)</span>
+<a id="__codelineno-27-9" name="__codelineno-27-9" href="#__codelineno-27-9"></a>
+<a id="__codelineno-27-10" name="__codelineno-27-10" href="#__codelineno-27-10"></a><span class="c1"># Reaching 15 or more: 6/20 with one roll, but 1 - (14/20)^2 with advantage.</span>
+<a id="__codelineno-27-11" name="__codelineno-27-11" href="#__codelineno-27-11"></a><span class="n">p_single</span> <span class="o">=</span> <span class="n">P</span><span class="p">(</span><span class="n">first</span> <span class="o">&gt;=</span> <span class="mi">15</span><span class="p">)</span>       <span class="c1"># 0.30.</span>
+<a id="__codelineno-27-12" name="__codelineno-27-12" href="#__codelineno-27-12"></a><span class="n">p_advantage</span> <span class="o">=</span> <span class="n">P</span><span class="p">(</span><span class="n">advantage</span> <span class="o">&gt;=</span> <span class="mi">15</span><span class="p">)</span>  <span class="c1"># 0.51.</span>
+<a id="__codelineno-27-13" name="__codelineno-27-13" href="#__codelineno-27-13"></a>
+<a id="__codelineno-27-14" name="__codelineno-27-14" href="#__codelineno-27-14"></a><span class="c1"># On average, advantage is worth about +3.3 and disadvantage about -3.3 over a</span>
+<a id="__codelineno-27-15" name="__codelineno-27-15" href="#__codelineno-27-15"></a><span class="c1"># single roll, whose mean is 10.5.</span>
+<a id="__codelineno-27-16" name="__codelineno-27-16" href="#__codelineno-27-16"></a><span class="n">mean_advantage</span> <span class="o">=</span> <span class="n">advantage</span><span class="o">.</span><span class="n">mean</span>        <span class="c1"># 13.825.</span>
+<a id="__codelineno-27-17" name="__codelineno-27-17" href="#__codelineno-27-17"></a><span class="n">mean_disadvantage</span> <span class="o">=</span> <span class="n">disadvantage</span><span class="o">.</span><span class="n">mean</span>  <span class="c1"># 7.175.</span>
+</code></pre></div>
+<h3 id="efrons-dice">Efron's dice</h3>
+<p>Reference: <a href="https://mathworld.wolfram.com/EfronsDice.html">Efron's Dice, Wolfram MathWorld</a></p>
+<p>Four dice, each with its own faces, form a loop in which every die beats the next
+one two times out of three: A beats B, B beats C, C beats D and D beats A. "Beats"
+is not transitive, so there is no best die. A face that appears several times is
+one value with a larger probability, so <code>{0: 1/3, 4: 2/3}</code> is a die with faces
+0, 0, 4, 4, 4, 4. <code>P(X &gt; Y)</code> compares two independent dice by listing every pair of
+faces, so the four chances are exact. Winning more often is also not the same as
+having the higher average: A beats B although its mean is lower.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Categorical</span><span class="p">,</span> <span class="n">P</span>
+<a id="__codelineno-28-2" name="__codelineno-28-2" href="#__codelineno-28-2"></a>
+<a id="__codelineno-28-3" name="__codelineno-28-3" href="#__codelineno-28-3"></a><span class="c1"># Each die has six faces. A face on two or more sides has the matching share.</span>
+<a id="__codelineno-28-4" name="__codelineno-28-4" href="#__codelineno-28-4"></a><span class="n">a</span> <span class="o">=</span> <span class="n">Categorical</span><span class="p">({</span><span class="mi">0</span><span class="p">:</span> <span class="mi">1</span> <span class="o">/</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">:</span> <span class="mi">2</span> <span class="o">/</span> <span class="mi">3</span><span class="p">})</span>  <span class="c1"># 0, 0, 4, 4, 4, 4.</span>
+<a id="__codelineno-28-5" name="__codelineno-28-5" href="#__codelineno-28-5"></a><span class="n">b</span> <span class="o">=</span> <span class="n">Categorical</span><span class="p">({</span><span class="mi">3</span><span class="p">:</span> <span class="mf">1.0</span><span class="p">})</span>              <span class="c1"># 3, 3, 3, 3, 3, 3.</span>
+<a id="__codelineno-28-6" name="__codelineno-28-6" href="#__codelineno-28-6"></a><span class="n">c</span> <span class="o">=</span> <span class="n">Categorical</span><span class="p">({</span><span class="mi">2</span><span class="p">:</span> <span class="mi">2</span> <span class="o">/</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">6</span><span class="p">:</span> <span class="mi">1</span> <span class="o">/</span> <span class="mi">3</span><span class="p">})</span>  <span class="c1"># 2, 2, 2, 2, 6, 6.</span>
+<a id="__codelineno-28-7" name="__codelineno-28-7" href="#__codelineno-28-7"></a><span class="n">d</span> <span class="o">=</span> <span class="n">Categorical</span><span class="p">({</span><span class="mi">1</span><span class="p">:</span> <span class="mi">1</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">5</span><span class="p">:</span> <span class="mi">1</span> <span class="o">/</span> <span class="mi">2</span><span class="p">})</span>  <span class="c1"># 1, 1, 1, 5, 5, 5.</span>
+<a id="__codelineno-28-8" name="__codelineno-28-8" href="#__codelineno-28-8"></a>
+<a id="__codelineno-28-9" name="__codelineno-28-9" href="#__codelineno-28-9"></a><span class="c1"># Each die beats the next one with probability 2/3, and D closes the loop.</span>
+<a id="__codelineno-28-10" name="__codelineno-28-10" href="#__codelineno-28-10"></a><span class="n">a_beats_b</span> <span class="o">=</span> <span class="n">P</span><span class="p">(</span><span class="n">a</span> <span class="o">&gt;</span> <span class="n">b</span><span class="p">)</span>  <span class="c1"># 2/3.</span>
+<a id="__codelineno-28-11" name="__codelineno-28-11" href="#__codelineno-28-11"></a><span class="n">b_beats_c</span> <span class="o">=</span> <span class="n">P</span><span class="p">(</span><span class="n">b</span> <span class="o">&gt;</span> <span class="n">c</span><span class="p">)</span>  <span class="c1"># 2/3.</span>
+<a id="__codelineno-28-12" name="__codelineno-28-12" href="#__codelineno-28-12"></a><span class="n">c_beats_d</span> <span class="o">=</span> <span class="n">P</span><span class="p">(</span><span class="n">c</span> <span class="o">&gt;</span> <span class="n">d</span><span class="p">)</span>  <span class="c1"># 2/3.</span>
+<a id="__codelineno-28-13" name="__codelineno-28-13" href="#__codelineno-28-13"></a><span class="n">d_beats_a</span> <span class="o">=</span> <span class="n">P</span><span class="p">(</span><span class="n">d</span> <span class="o">&gt;</span> <span class="n">a</span><span class="p">)</span>  <span class="c1"># 2/3.</span>
+<a id="__codelineno-28-14" name="__codelineno-28-14" href="#__codelineno-28-14"></a>
+<a id="__codelineno-28-15" name="__codelineno-28-15" href="#__codelineno-28-15"></a><span class="c1"># Yet A beats B with the lower average: 8/3 against 3.</span>
+<a id="__codelineno-28-16" name="__codelineno-28-16" href="#__codelineno-28-16"></a><span class="n">mean_gap</span> <span class="o">=</span> <span class="n">b</span><span class="o">.</span><span class="n">mean</span> <span class="o">-</span> <span class="n">a</span><span class="o">.</span><span class="n">mean</span>  <span class="c1"># 1/3.</span>
+</code></pre></div>
+<h3 id="sicherman-dice">Sicherman dice</h3>
+<p>Reference: <a href="https://mathworld.wolfram.com/SichermanDice.html">Sicherman Dice, Wolfram MathWorld</a></p>
+<p>Two ordinary dice give each total from 2 to 12 with the familiar triangular
+probabilities. There is exactly one other pair of six-sided dice, with positive
+whole-number faces, that gives the same totals: one with faces 1, 2, 2, 3, 3, 4
+and one with faces 1, 3, 4, 5, 6, 8. Adding two <code>Categorical</code> dice lists every pair
+of faces, so comparing the totals' probabilities, one by one, settles it exactly.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<a id="__codelineno-29-2" name="__codelineno-29-2" href="#__codelineno-29-2"></a>
+<a id="__codelineno-29-3" name="__codelineno-29-3" href="#__codelineno-29-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Categorical</span><span class="p">,</span> <span class="n">Die</span>
+<a id="__codelineno-29-4" name="__codelineno-29-4" href="#__codelineno-29-4"></a>
+<a id="__codelineno-29-5" name="__codelineno-29-5" href="#__codelineno-29-5"></a><span class="c1"># The ordinary pair: two fair dice.</span>
+<a id="__codelineno-29-6" name="__codelineno-29-6" href="#__codelineno-29-6"></a><span class="n">ordinary</span> <span class="o">=</span> <span class="n">Die</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span> <span class="o">+</span> <span class="n">Die</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span>
+<a id="__codelineno-29-7" name="__codelineno-29-7" href="#__codelineno-29-7"></a>
+<a id="__codelineno-29-8" name="__codelineno-29-8" href="#__codelineno-29-8"></a><span class="c1"># The Sicherman pair. Repeated faces become shares: two of six sides is 1/3.</span>
+<a id="__codelineno-29-9" name="__codelineno-29-9" href="#__codelineno-29-9"></a><span class="n">first</span> <span class="o">=</span> <span class="n">Categorical</span><span class="p">({</span><span class="mi">1</span><span class="p">:</span> <span class="mi">1</span> <span class="o">/</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">2</span><span class="p">:</span> <span class="mi">2</span> <span class="o">/</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">3</span><span class="p">:</span> <span class="mi">2</span> <span class="o">/</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">4</span><span class="p">:</span> <span class="mi">1</span> <span class="o">/</span> <span class="mi">6</span><span class="p">})</span>  <span class="c1"># 1, 2, 2, 3, 3, 4.</span>
+<a id="__codelineno-29-10" name="__codelineno-29-10" href="#__codelineno-29-10"></a><span class="n">second</span> <span class="o">=</span> <span class="n">Categorical</span><span class="p">({</span><span class="mi">1</span><span class="p">:</span> <span class="mi">1</span> <span class="o">/</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">3</span><span class="p">:</span> <span class="mi">1</span> <span class="o">/</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">4</span><span class="p">:</span> <span class="mi">1</span> <span class="o">/</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">5</span><span class="p">:</span> <span class="mi">1</span> <span class="o">/</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">:</span> <span class="mi">1</span> <span class="o">/</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">8</span><span class="p">:</span> <span class="mi">1</span> <span class="o">/</span> <span class="mi">6</span><span class="p">})</span>
+<a id="__codelineno-29-11" name="__codelineno-29-11" href="#__codelineno-29-11"></a><span class="n">sicherman</span> <span class="o">=</span> <span class="n">first</span> <span class="o">+</span> <span class="n">second</span>
+<a id="__codelineno-29-12" name="__codelineno-29-12" href="#__codelineno-29-12"></a>
+<a id="__codelineno-29-13" name="__codelineno-29-13" href="#__codelineno-29-13"></a><span class="c1"># Every total from 2 to 12 has the same probability for both pairs.</span>
+<a id="__codelineno-29-14" name="__codelineno-29-14" href="#__codelineno-29-14"></a><span class="n">totals</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">13</span><span class="p">)</span>
+<a id="__codelineno-29-15" name="__codelineno-29-15" href="#__codelineno-29-15"></a><span class="n">same_totals</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">sicherman</span><span class="o">.</span><span class="n">pdf</span><span class="p">(</span><span class="n">totals</span><span class="p">),</span> <span class="n">ordinary</span><span class="o">.</span><span class="n">pdf</span><span class="p">(</span><span class="n">totals</span><span class="p">))</span>  <span class="c1"># True.</span>
+<a id="__codelineno-29-16" name="__codelineno-29-16" href="#__codelineno-29-16"></a>
+<a id="__codelineno-29-17" name="__codelineno-29-17" href="#__codelineno-29-17"></a><span class="c1"># The totals have the same mean, 7, too.</span>
+<a id="__codelineno-29-18" name="__codelineno-29-18" href="#__codelineno-29-18"></a><span class="n">mean_sicherman</span> <span class="o">=</span> <span class="n">sicherman</span><span class="o">.</span><span class="n">mean</span>  <span class="c1"># 7.0.</span>
+</code></pre></div>
+<h3 id="bertrands-box-paradox">Bertrand's box paradox</h3>
+<p>Reference: <a href="https://mathworld.wolfram.com/BertrandsBoxParadox.html">Bertrand's Box Paradox, Wolfram MathWorld</a></p>
+<p>Three boxes each hold two coins: gold and gold, gold and silver, silver and silver.
+You pick a box at random, draw a coin without looking and it is gold. What is the
+chance that the other coin in the box is gold too? It feels like <span class="arithmatex">\(1/2\)</span>, but it is <span class="arithmatex">\(2/3\)</span>.
+The library conditions a variable on a range of its own values, so the bookkeeping is
+done by hand: number the six coins so that the gold ones come first, with the two coins
+of the gold-and-gold box as 0 and 1 and the gold coin of the mixed box as 2. Drawing a
+coin at random is a <code>Categorical</code>, "the coin is gold" is <code>coin &lt;= 2</code>, and
+<code>truncate</code> keeps only those coins. The other side is then gold exactly when the coin
+is 0 or 1.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-30-1" name="__codelineno-30-1" href="#__codelineno-30-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Categorical</span><span class="p">,</span> <span class="n">P</span><span class="p">,</span> <span class="n">truncate</span>
+<a id="__codelineno-30-2" name="__codelineno-30-2" href="#__codelineno-30-2"></a>
+<a id="__codelineno-30-3" name="__codelineno-30-3" href="#__codelineno-30-3"></a><span class="c1"># Six coins, each equally likely to be the one you draw. Coins 0, 1 are the two</span>
+<a id="__codelineno-30-4" name="__codelineno-30-4" href="#__codelineno-30-4"></a><span class="c1"># golds of the gold-and-gold box, 2 is the gold of the mixed box, 3 is its silver</span>
+<a id="__codelineno-30-5" name="__codelineno-30-5" href="#__codelineno-30-5"></a><span class="c1"># coin, and 4, 5 are the silvers of the silver-and-silver box.</span>
+<a id="__codelineno-30-6" name="__codelineno-30-6" href="#__codelineno-30-6"></a><span class="n">coin</span> <span class="o">=</span> <span class="n">Categorical</span><span class="p">({</span><span class="n">k</span><span class="p">:</span> <span class="mi">1</span> <span class="o">/</span> <span class="mi">6</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">6</span><span class="p">)})</span>
+<a id="__codelineno-30-7" name="__codelineno-30-7" href="#__codelineno-30-7"></a>
+<a id="__codelineno-30-8" name="__codelineno-30-8" href="#__codelineno-30-8"></a><span class="c1"># Given that the coin is gold: the coin is one of 0, 1, 2, equally likely.</span>
+<a id="__codelineno-30-9" name="__codelineno-30-9" href="#__codelineno-30-9"></a><span class="n">gold</span> <span class="o">=</span> <span class="n">truncate</span><span class="p">(</span><span class="n">coin</span><span class="p">,</span> <span class="n">high</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<a id="__codelineno-30-10" name="__codelineno-30-10" href="#__codelineno-30-10"></a>
+<a id="__codelineno-30-11" name="__codelineno-30-11" href="#__codelineno-30-11"></a><span class="c1"># The other coin in the box is gold exactly when you hold coin 0 or 1.</span>
+<a id="__codelineno-30-12" name="__codelineno-30-12" href="#__codelineno-30-12"></a><span class="n">p_other_gold</span> <span class="o">=</span> <span class="n">P</span><span class="p">(</span><span class="n">gold</span> <span class="o">&lt;=</span> <span class="mi">1</span><span class="p">)</span>  <span class="c1"># 2/3, not 1/2.</span>
+</code></pre></div>
 
 
 
@@ -2680,7 +2932,7 @@ sampling does not change the winner.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 13, 2026 23:49:21 UTC">December 13, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 14, 2026 01:50:31 UTC">December 14, 2026</span>
   </span>
 
     
