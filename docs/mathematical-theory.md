@@ -19,7 +19,7 @@ The members of $\mathcal F$ are the sets we are allowed to ask about. Closure
 under complements and countable unions means that if we can ask "does $A$
 happen?" and "does $B$ happen?", we can also ask "does $A$ fail?" and "does
 $A$ or $B$ (or a countable list of such) happen?". Taking $\mathcal F$ to be
-every subset works for a finite $\Omega$, but not for the real line, which is
+every subset works for a finite $\Omega$, but not for the real line $\mathbb R$, which is
 why the definition leaves room for something smaller.
 
 See [Sigma-algebra](https://en.wikipedia.org/wiki/Sigma-algebra) and
@@ -114,7 +114,7 @@ smallest sigma-algebra that contains every open interval. Its members are the
 **Borel sets**. Every interval, every countable set, and every set you can build
 from these by complements and countable unions is Borel.
 
-This is the sigma-algebra we use whenever we ask questions about real numbers,
+This is the sigma-algebra we use whenever we ask questions about real numbers in $\mathbb R$,
 such as "is the value between $2$ and $3$?". It is large enough for every
 question that comes up in practice, and small enough that probability can be
 defined on it consistently.
@@ -418,9 +418,9 @@ distributions. The variable $X + X$ is $2X$, whereas $X + X'$ for an
 independent copy $X'$ is a different random variable, even though $X$ and $X'$
 have the same distribution.
 
-### Algebra over the reals
+### Algebra over $\mathbb R$
 
-An **algebra over $\mathbb R$** is a real vector space that also has a
+An **algebra over $\mathbb R$** is a vector space over $\mathbb R$ that also has a
 multiplication, compatible with the vector-space operations. The set of random
 variables on a fixed probability space, with the operations above, is a
 **commutative algebra over $\mathbb R$** with identity: the constant variable
