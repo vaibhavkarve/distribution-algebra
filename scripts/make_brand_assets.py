@@ -890,7 +890,7 @@ QUERIES = [
     ),
     (
         "fn",
-        r"$X\,|\,X\!+\!Y\!\geq\!8$",
+        r"$X\,|\,Y\!>\!c$",
         (CATEGORICAL, dice(_die, 11 / 36), LABEL["Cat"]),
         (CATEGORICAL, dice(_die_given_sum_at_least_eight, 11 / 36), LABEL["Cat"]),
         FN_QUERY,
