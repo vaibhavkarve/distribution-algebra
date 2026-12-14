@@ -33,7 +33,8 @@ $\sigma^2$.
 **Typical quantities.** Measurement errors, heights and weights in a population,
 test scores, the daily change in a temperature or a price, manufacturing
 tolerances, and any total or average of many small independent effects (the
-central limit theorem is why it shows up so often).
+[central limit theorem](mathematical-theory.md#central-limit-theorem) is why it
+shows up so often).
 
 **Keep in mind.**
 

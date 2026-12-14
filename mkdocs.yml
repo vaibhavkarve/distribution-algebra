@@ -65,6 +65,7 @@ nav:
     - Use cases: use-cases.md
     - Which distribution?: which-distribution.md
     - Puzzles and paradoxes: puzzles-and-paradoxes.md
+    - Mathematical theory: mathematical-theory.md
     - API Reference:
         - algebra: algebra.md
         - altair_plotting: altair_plotting.md
