@@ -144,9 +144,10 @@ class Categorical(UnivariateDistribution[np.int_]):
     def _ppf(self, q: float) -> float:
         """Return the smallest outcome whose cdf is at least `q`."""
         if q >= 1:
-            return float(self.values[-1])  # Rounding can leave cdf below 1 at the top.
+            return float(self.values[-1])
         cumulative = np.cumsum(self.probabilities)
-        index = np.searchsorted(cumulative, q, side="left")
+        # Rounding can leave the last cumulative sum a hair below a q that is below 1.
+        index = min(int(np.searchsorted(cumulative, q, side="left")), len(cumulative) - 1)
         return float(self.values[index])
 
     def _isf(self, q: float) -> float:

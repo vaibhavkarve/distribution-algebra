@@ -142,10 +142,11 @@ success_probabilities = st.one_of(
 
 
 # Whole-number outcomes with random weights. A weight can be tiny next to the others, but
-# not below 1e-9, since truncation ignores discrete tails under 1e-15.
+# not below 1e-5: scipy's reference computes a truncated cdf as a difference of
+# cdfs, which loses about 1e-16 / weight of relative accuracy.
 categoricals = st.dictionaries(
     st.integers(min_value=-50, max_value=50),
-    st.one_of(st.floats(min_value=1e-3, max_value=1.0), st.floats(-9.0, 0.0).map(lambda e: 10.0**e)),
+    st.one_of(st.floats(min_value=1e-3, max_value=1.0), st.floats(-5.0, 0.0).map(lambda e: 10.0**e)),
     min_size=1,
     max_size=12,
 ).map(lambda weights: Categorical({k: w / sum(weights.values()) for k, w in weights.items()}))
