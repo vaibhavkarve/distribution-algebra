@@ -74,7 +74,7 @@ See [Probability axioms](https://en.wikipedia.org/wiki/Probability_axioms).
 
 If $P(B) > 0$, the **conditional probability** of $A$ given $B$ is
 $$P(A \mid B) = \frac{P(A \cap B)}{P(B)}.$$
-Events $A$ and $B$ are **independent** if $P(A \cap B) = P(A)\,P(B)$. When
+Events $A$ and $B$ are **independent** if $P(A \cap B) = P(A) \cdot P(B)$. When
 $P(B) > 0$, this says exactly that $P(A \mid B) = P(A)$: learning that $B$
 happened does not change the chance of $A$.
 
@@ -90,15 +90,15 @@ and [Independence](https://en.wikipedia.org/wiki/Independence_(probability_theor
 Suppose $B_1, B_2, \dots$ is a countable list of pairwise disjoint events with
 $P(B_i) > 0$ whose union is $\Omega$. Then for every event $A$, the **law of
 total probability** says
-$$P(A) = \sum_i P(A \mid B_i)\,P(B_i).$$
+$$P(A) = \sum_i P(A \mid B_i) \cdot P(B_i).$$
 **Bayes' theorem** reverses a conditional probability: if $P(A) > 0$ and
 $P(B) > 0$,
-$$P(B \mid A) = \frac{P(A \mid B)\,P(B)}{P(A)}.$$
+$$P(B \mid A) = \frac{P(A \mid B) \cdot P(B)}{P(A)}.$$
 
 The first formula follows by writing $A$ as the disjoint union of the pieces
 $A \cap B_i$ and applying the definition of conditional probability to each.
-The second is the definition applied twice, since both $P(A \mid B)\,P(B)$ and
-$P(B \mid A)\,P(A)$ equal $P(A \cap B)$. Together they let you start from
+The second is the definition applied twice, since both $P(A \mid B) \cdot P(B)$ and
+$P(B \mid A) \cdot P(A)$ equal $P(A \cap B)$. Together they let you start from
 "how likely is the evidence if $B_i$ is true?" and arrive at "how likely is
 $B_i$ given the evidence?".
 
@@ -197,11 +197,11 @@ See [Probability mass function](https://en.wikipedia.org/wiki/Probability_mass_f
 ### Probability density function
 
 A random variable is **continuous** (more precisely, absolutely continuous) if
-there is a function $f_X \ge 0$ with $\int_{-\infty}^{\infty} f_X(x)\,dx = 1$
+there is a function $f_X \ge 0$ with $\int_{-\infty}^{\infty} f_X(x) \mathrm{d}x = 1$
 and
-$$P(X \in B) = \int_B f_X(x)\,dx$$
+$$P(X \in B) = \int_B f_X(x) \mathrm{d}x$$
 for every Borel set $B$. The function $f_X$ is the **probability density
-function** (pdf) of $X$. The cdf is then $F_X(x) = \int_{-\infty}^x f_X(t)\,dt$,
+function** (pdf) of $X$. The cdf is then $F_X(x) = \int_{-\infty}^x f_X(t) \mathrm{d}t$,
 and $f_X = F_X'$ wherever $F_X$ is differentiable.
 
 A density is not a probability: $P(X = x) = 0$ for every single $x$, and
@@ -236,7 +236,7 @@ See [Quantile function](https://en.wikipedia.org/wiki/Quantile_function).
 ### Mean
 
 The **expectation** or **mean** of a random variable $X$ is
-$$E[X] = \sum_x x\,p_X(x) \quad\text{or}\quad E[X] = \int_{-\infty}^{\infty} x\,f_X(x)\,dx,$$
+$$E[X] = \sum_x x p_X(x) \quad\text{or}\quad E[X] = \int_{-\infty}^{\infty} x f_X(x) \mathrm{d}x,$$
 for a discrete or a continuous variable respectively, provided the sum or
 integral converges absolutely. If it does not, $X$ has no mean.
 
@@ -251,11 +251,11 @@ See [Expected value](https://en.wikipedia.org/wiki/Expected_value) and
 
 For a function $g$ of $X$ (Borel measurable, as in the definition of a random
 variable),
-$$E[g(X)] = \sum_x g(x)\,p_X(x) \quad\text{or}\quad E[g(X)] = \int g(x)\,f_X(x)\,dx,$$
+$$E[g(X)] = \sum_x g(x) p_X(x) \quad\text{or}\quad E[g(X)] = \int g(x) f_X(x) \mathrm{d}x,$$
 whenever it converges absolutely. You do not need the distribution of $g(X)$
 itself. Expectation is **linear**: for constants $a, b$ and random variables
 $X, Y$ with means,
-$$E[aX + bY] = a\,E[X] + b\,E[Y],$$
+$$E[aX + bY] = a E[X] + b E[Y],$$
 with no assumption about how $X$ and $Y$ depend on each other.
 
 This rule is called the
@@ -319,7 +319,7 @@ the [product](https://en.wikipedia.org/wiki/Product_measure) of the two
 copies of $\mathcal B$). The distributions of $X$ and $Y$ on their own are its
 **marginals**. When it exists, the **joint density** $f_{X,Y}$ satisfies
 $P((X, Y) \in B) = \iint_B f_{X,Y}$, and the marginal density of $X$ is
-$f_X(x) = \int f_{X,Y}(x, y)\,dy$. In the discrete case the **joint pmf** is
+$f_X(x) = \int f_{X,Y}(x, y) \mathrm{d}y$. In the discrete case the **joint pmf** is
 $p_{X,Y}(x, y) = P(X = x, Y = y)$ and $p_X(x) = \sum_y p_{X,Y}(x, y)$.
 
 The joint distribution holds strictly more information than the two marginals:
@@ -331,11 +331,11 @@ See [Joint probability distribution](https://en.wikipedia.org/wiki/Joint_probabi
 ### Independent random variables
 
 Random variables $X$ and $Y$ are **independent** if
-$$P(X \in A,\ Y \in B) = P(X \in A)\,P(Y \in B)$$
-for all Borel sets $A, B$. Equivalently, $F_{X,Y}(x, y) = F_X(x)\,F_Y(y)$ for all
+$$P(X \in A,\ Y \in B) = P(X \in A) \cdot P(Y \in B)$$
+for all Borel sets $A, B$. Equivalently, $F_{X,Y}(x, y) = F_X(x) \cdot F_Y(y)$ for all
 $x, y$, which in turn means the joint pmf or pdf is the product of the
 marginals. If $X$ and $Y$ are independent and have means, then
-$E[XY] = E[X]\,E[Y]$.
+$E[XY] = E[X] \cdot E[Y]$.
 
 This is the definition of independent events applied to every event that
 $X$ can describe together with every event that $Y$ can describe. A list
@@ -357,7 +357,7 @@ When $X$ and $Y$ have a joint density and $f_Y(y) > 0$, the conditional density
 is
 $$f_{X \mid Y}(x \mid y) = \frac{f_{X,Y}(x, y)}{f_Y(y)}.$$
 Bayes' theorem takes the form
-$f_{Y \mid X}(y \mid x) = f_{X \mid Y}(x \mid y)\,f_Y(y)/f_X(x)$, and likewise for
+$f_{Y \mid X}(y \mid x) = f_{X \mid Y}(x \mid y) \cdot f_Y(y)/f_X(x)$, and likewise for
 pmfs.
 
 Conditioning on an event restricts the distribution to that event and rescales.
@@ -371,7 +371,7 @@ See [Conditional probability distribution](https://en.wikipedia.org/wiki/Conditi
 ### Covariance
 
 The **covariance** of $X$ and $Y$ is
-$$\operatorname{Cov}(X, Y) = E\big[(X - E[X])(Y - E[Y])\big] = E[XY] - E[X]\,E[Y],$$
+$$\operatorname{Cov}(X, Y) = E\big[(X - E[X])(Y - E[Y])\big] = E[XY] - E[X] \cdot E[Y],$$
 defined when both have finite variance. Then $\operatorname{Cov}(X, X) =
 \operatorname{Var}(X)$, and for all constants $a, b$,
 $$\operatorname{Var}(aX + bY) = a^2 \operatorname{Var}(X) + b^2 \operatorname{Var}(Y) + 2ab \operatorname{Cov}(X, Y).$$
@@ -379,7 +379,7 @@ $$\operatorname{Var}(aX + bY) = a^2 \operatorname{Var}(X) + b^2 \operatorname{Va
 Covariance is positive when the variables tend to be above their means
 together, negative when one tends to be high while the other is low, and
 zero when neither tendency shows up. If $X$ and $Y$ are independent then
-$\operatorname{Cov}(X, Y) = 0$, because $E[XY] = E[X]\,E[Y]$.
+$\operatorname{Cov}(X, Y) = 0$, because $E[XY] = E[X] \cdot E[Y]$.
 
 See [Covariance](https://en.wikipedia.org/wiki/Covariance) and
 [Covariance, MathWorld](https://mathworld.wolfram.com/Covariance.html).
@@ -387,7 +387,7 @@ See [Covariance](https://en.wikipedia.org/wiki/Covariance) and
 ### Correlation
 
 When $\sigma_X, \sigma_Y > 0$, the **correlation** (Pearson) of $X$ and $Y$ is
-$$\rho_{X,Y} = \frac{\operatorname{Cov}(X, Y)}{\sigma_X\,\sigma_Y}.$$
+$$\rho_{X,Y} = \frac{\operatorname{Cov}(X, Y)}{\sigma_X \cdot \sigma_Y}.$$
 It always satisfies $-1 \le \rho_{X,Y} \le 1$, and $|\rho_{X,Y}| = 1$ exactly
 when $Y = aX + b$ with probability $1$ for some constants $a \neq 0$ and $b$.
 
@@ -407,8 +407,8 @@ and [Correlation Coefficient, MathWorld](https://mathworld.wolfram.com/Correlati
 
 Random variables are functions on the same sample space, so they can be added,
 multiplied and scaled point by point:
-$$(X + Y)(\omega) = X(\omega) + Y(\omega), \qquad (XY)(\omega) = X(\omega)\,Y(\omega),$$
-and $(cX)(\omega) = c\,X(\omega)$ for a constant $c$. If $g : \mathbb R \to \mathbb R$ is
+$$(X + Y)(\omega) = X(\omega) + Y(\omega), \qquad (XY)(\omega) = X(\omega) \cdot Y(\omega),$$
+and $(cX)(\omega) = c X(\omega)$ for a constant $c$. If $g : \mathbb R \to \mathbb R$ is
 Borel measurable then $g(X)$ is a random variable too, and so is $X/Y$ when $Y$
 is never zero. In every case the result is measurable, so it is again a random
 variable on the same probability space.
@@ -431,7 +431,7 @@ sigma-algebra of section 1: a sigma-algebra is a collection of events closed
 under complements and countable unions, while this algebra is a collection of
 random variables closed under sums, products and scalings. The two meet in
 indicator variables, $\mathbf 1_A(\omega) = 1$ if $\omega \in A$ and $0$
-otherwise: $\mathbf 1_A\,\mathbf 1_B = \mathbf 1_{A \cap B}$, and
+otherwise: $\mathbf 1_A \cdot \mathbf 1_B = \mathbf 1_{A \cap B}$, and
 $E[\mathbf 1_A] = P(A)$.
 
 See [Algebra over a field](https://en.wikipedia.org/wiki/Algebra_over_a_field)
@@ -443,9 +443,9 @@ The distribution of $g(X)$ is determined by the distribution of $X$ alone:
 $P(g(X) \in B) = P_X(g^{-1}(B))$. For a sum, however, you need both variables.
 If $X$ and $Y$ are independent, the distribution of $X + Y$ is the
 **convolution** of the two distributions. In the discrete case,
-$$p_{X+Y}(z) = \sum_x p_X(x)\,p_Y(z - x),$$
+$$p_{X+Y}(z) = \sum_x p_X(x) \cdot p_Y(z - x),$$
 and in the continuous case
-$$f_{X+Y}(z) = \int_{-\infty}^{\infty} f_X(x)\,f_Y(z - x)\,dx.$$
+$$f_{X+Y}(z) = \int_{-\infty}^{\infty} f_X(x) \cdot f_Y(z - x) \mathrm{d}x.$$
 
 Convolution is commutative and associative, so sums of independent variables can be
 grouped in any order. Many named distributions are closed under it: the sum of
@@ -475,7 +475,7 @@ $0$, $\tfrac14$ and $-\tfrac14$, giving variances $\tfrac12$, $1$ and $0$.
 
 The **Normal distribution** with mean $\mu$ and variance $\sigma^2 > 0$,
 written $N(\mu, \sigma^2)$, is the continuous distribution with density
-$$f(x) = \frac{1}{\sigma\sqrt{2\pi}}\,\exp\!\Big(-\frac{(x - \mu)^2}{2\sigma^2}\Big).$$
+$$f(x) = \frac{1}{\sigma\sqrt{2\pi}} \exp\Big(-\frac{(x - \mu)^2}{2\sigma^2}\Big).$$
 The case $N(0, 1)$ is the **standard Normal**, with cdf written $\Phi$.
 
 Its mean is $\mu$ and its variance is $\sigma^2$. If $X \sim N(\mu, \sigma^2)$,
@@ -513,7 +513,7 @@ For a random variable $X$ with mean $\mu$ and variance $\sigma^2$ and any
 $k > 0$, **Chebyshev's inequality** states
 $$P(|X - \mu| \ge k) \le \frac{\sigma^2}{k^2}.$$
 
-Markov's follows from $a\,\mathbf 1_{\{Y \ge a\}} \le Y$ by taking expectations.
+Markov's follows from $a \mathbf 1_{\{Y \ge a\}} \le Y$ by taking expectations.
 Chebyshev's is Markov's applied to $Y = (X - \mu)^2$ with $a = k^2$. They say
 that a variable cannot be far from its mean unless its variance is large, which
 is the idea behind the law of large numbers.
