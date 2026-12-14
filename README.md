@@ -145,7 +145,7 @@ For classic probability puzzles solved with the library, see
   with an exact pdf, cdf, quantiles, mean and variance (closed form for a truncated
   Normal).
 - **Conditioning:** `given(X, X + Y > c)` is X given an event about other variables
-  that it depends on, and `given_value(skill, score, 90)` is X given an observed
+  that it depends on, and `given(skill, score == 90)` is X given an observed
   value. Both are exact for variables with finitely many values (dice, coins) and
   for observed Normals, and sampled otherwise. `P(A, given=B)` is a conditional
   probability, and `correlation` and `covariance` measure dependence (see
@@ -276,7 +276,9 @@ A comparison against a number is exact for every named distribution. A
 comparison between two distributions is `P(x - y > 0)`, so it is exact when
 `x - y` has a closed form and estimated from a sample otherwise. An event is
 not a `bool`, so `if x > 0:` raises an error instead of quietly picking a
-branch. `==` still compares parameters.
+branch. Comparing with `==` against a number is an event too (`P(Poisson(lam=2.0) == 3)`
+is the probability of exactly 3, and `given(X, Y == 3)` observes `Y = 3`), while `==`
+between two distributions still compares their parameters.
 
 ## Conditioning
 
@@ -284,11 +286,11 @@ Variables that were built from each other, or from a common variable, depend on
 each other, and `given` conditions on that dependence:
 
 ```python
-from distribution_algebra import Die, Normal, P, correlation, given, given_value
+from distribution_algebra import Die, Normal, P, correlation, given
 
 skill = Normal(mean=100, var=225)
 score = skill + Normal(mean=0, var=100)   # score shares skill's draw.
-given_value(skill, score, 130)            # Normal(mean=120.8, var=69.2), exact.
+given(skill, score == 130)               # Normal(mean=120.8, var=69.2), exact.
 correlation(skill, score)                 # 0.83..., exact.
 
 first, second = Die(6), Die(6)

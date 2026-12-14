@@ -15,6 +15,8 @@ P(Poisson(lam=2) >= 3)  # 0.3233..., strict and non-strict differ for discrete v
 How the probability is computed:
 
 * `X op c` for a named distribution `X` and a number `c` is exact, from `cdf`.
+  `X == c` is the probability mass at `c` for a discrete variable and 0 for a
+  continuous one.
 * `X op Y` for two distributions is `X - Y op 0`. It is exact whenever `X - Y`
   has a closed form (for example two Normals), and estimated from a sample
   otherwise. Shared variables are respected, so `P(X > X)` is 0 and
@@ -76,6 +78,10 @@ def _exact(variable: UnivariateDistribution[Any], op: Comparison, threshold: flo
     """
     below = threshold if variable.is_continuous else np.ceil(threshold) - 1
     match op:
+        case "==":
+            if variable.is_continuous or not float(threshold).is_integer():
+                return 0.0
+            return float(variable.pdf(np.array([int(threshold)]))[0])
         case "<=":
             return float(variable.cdf(threshold))
         case ">":

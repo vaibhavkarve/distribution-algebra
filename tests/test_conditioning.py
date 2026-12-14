@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check `given`, `given_value`, conditional `P`, `covariance` and `correlation`."""
+"""Check `given`, observations with `==`, conditional `P`, `covariance` and `correlation`."""
 
 import operator
 from collections.abc import Callable, Iterator
@@ -26,7 +26,6 @@ from distribution_algebra import (
     VectorizedDistribution,
     correlation,
     covariance,
-    given_value,
     maximum,
     minimum,
 )
@@ -285,7 +284,7 @@ def test_berkson_paradox() -> None:
     )
 
 
-# --- Observing a value. ---
+# --- Observing a value with `==`. ---
 
 
 @given(finite, variances, finite, variances, nonzero, finite)
@@ -296,7 +295,7 @@ def test_observed_normals_update_exactly(
     skill, luck = _normal(m1, v1), _normal(m2, v2)
     score = slope * skill + luck
     var_score = slope**2 * v1 + v2
-    result = given_value(skill, score, observed)
+    result = given_(skill, score == observed)
     assert isinstance(result, Normal)
     mean = m1 + slope * v1 / var_score * (observed - (slope * m1 + m2))
     assert result.mean == pytest.approx(mean, abs=1e-9)
@@ -308,34 +307,34 @@ def test_observing_a_variable_that_does_not_involve_it_changes_nothing(
     m1: float, v1: float, m2: float, v2: float, slope: float, observed: float
 ) -> None:
     first, second = _normal(m1, v1), _normal(m2, v2)
-    assert given_value(first, slope * second, observed) is first
+    assert given_(first, slope * second == observed) is first
 
 
 def test_observing_a_constant_or_the_variable_itself_raises() -> None:
     first, second = _normal(0, 1), _normal(0, 1)
     constant = (first + second) - first - second
     with pytest.raises(ValueError, match="never varies"):
-        given_value(first, constant, 0)
+        given_(first, constant == 0)
     with pytest.raises(ValueError, match="no spread"):
-        given_value(first + second, first + second, 1)
+        given_(first + second, first + second == 1)
 
 
 def test_a_whole_number_observation_is_listed() -> None:
     first, second = Die(6), Die(6)
-    result = given_value(first, first + second, 8)
+    result = given_(first, first + second == 8)
     assert dict(result.pmf) == pytest.approx({face: 1 / 5 for face in range(2, 7)})
 
 
 def test_a_whole_number_observation_is_sampled_when_values_are_unbounded() -> None:
     first, second = Poisson(lam=2.0), Poisson(lam=2.0)
-    result = given_value(first, first + second, 5)
+    result = given_(first, first + second == 5)
     assert result.mean == pytest.approx(2.5, abs=0.05)
 
 
 def test_observing_a_continuous_variable_that_is_not_jointly_normal_raises() -> None:
     first, second = Gamma(shape=2.0, scale=1.0), Gamma(shape=3.0, scale=1.0)
     with pytest.raises(ValueError, match="probability zero"):
-        given_value(first, first + second, 4.0)
+        given_(first, first + second == 4.0)
 
 
 # --- Normals that share a variable stay exact. ---
@@ -452,7 +451,7 @@ def test_a_conditioned_variable_refuses_the_variables_of_its_event(
 def test_an_observation_and_an_event_on_the_variable_itself_are_also_guarded() -> None:
     skill = _normal(100, 225)
     score = skill + _normal(0, 100)
-    after = given_value(skill, score, 130)
+    after = given_(skill, score == 130)
     with pytest.raises(ValueError, match="Condition them together"):
         after + score
     retest = after + _normal(0, 100)  # Fresh luck is independent of the observation.
@@ -466,6 +465,60 @@ def test_variables_conditioned_together_combine() -> None:
     first, second = Die(6), Die(6)
     low, high = given_((first, second), first + second >= 11)
     assert float((low + high).mean) >= 11
-    discrete = given_value(first, first + second, 8)
+    discrete = given_(first, first + second == 8)
     with pytest.raises(ValueError, match="Condition them together"):
         discrete + second
+
+
+# --- `==` against a number is an event; against a distribution it compares parameters. ---
+
+
+@given(named_distributions(), st.integers(-3, 20))
+@with_every_named_distribution(k=2)
+def test_equals_a_number_is_an_event_with_the_right_probability(
+    named: tuple[Any, Any], k: int
+) -> None:
+    dist, reference = named
+    event = dist == k
+    assert isinstance(event, Event)
+    if dist.is_continuous:
+        assert P(event) == 0
+    else:
+        assert P(event) == pytest.approx(float(reference.pmf(k)), abs=1e-12)
+        assert P(dist == k + 0.5) == 0
+
+
+@given(named_distributions())
+@with_every_named_distribution()
+def test_equals_another_distribution_still_compares_parameters(named: tuple[Any, Any]) -> None:
+    dist, _ = named
+    assert (dist == dist) is True
+    assert (dist == 3) is not True
+
+
+def test_equals_a_number_on_a_sample_is_an_event() -> None:
+    sample = Die(6).to_vectorized()
+    assert P(sample == 3) == pytest.approx(1 / 6, abs=0.01)
+
+
+def test_a_whole_number_variable_given_one_of_its_values() -> None:
+    die = Die(6)
+    result = given_(die, die == 4)
+    assert P(result == 4) == pytest.approx(1)
+    assert P(result == 3) == 0
+
+
+def test_an_observation_of_a_continuous_variable_stands_alone() -> None:
+    first, second = _normal(0, 1), _normal(0, 1)
+    total = first + second
+    with pytest.raises(ValueError, match="cannot be combined"):
+        given_(first, total == 1, total > 0)
+    with pytest.raises(ValueError, match="cannot be combined"):
+        given_((first, second), total == 1)
+
+
+def test_samples_compare_by_entries_and_not_with_other_kinds() -> None:
+    sample = Die(6).to_vectorized()
+    assert sample == VectorizedDistribution(sample=sample.sample.copy(), is_continuous=False)
+    assert not sample == Die(6).to_vectorized()
+    assert (sample == "3") is False

@@ -31,8 +31,10 @@ conditioned on. Combining it with a variable from its event, as in
 independent. Condition them together, `X2, Y2 = given((X, Y), X + Y > 0)`, and the
 results can be combined.
 
-`given_value(X, Y, y)` is $X$ given the observation $Y = y$. It is exact when
-`X` and `Y` are linear combinations of Normals. Sums, differences and multiples of
+`given(X, Y == y)` is $X$ given the observation $Y = y$. For a whole-number `Y` that
+is an ordinary event. A continuous `Y` equals any one value with probability zero, so
+the observation means the limit of conditioning on `Y` near `y`: it is exact when
+`X` and `Y` are linear combinations of Normals, and an error otherwise. Sums, differences and multiples of
 Normals that share a variable stay Normal, with the covariance that the sharing
 implies, so a bivariate Normal is `Y = ρ·X + noise`. `covariance` and `correlation`
 measure the dependence, exactly for such Normals.
@@ -84,7 +86,8 @@ def given(variable: Any, event: Event, *more: Event) -> Any:
           conditioned together: the results are samples whose entries line up,
           so adding them or calling `correlation` keeps how they move together.
        event: a comparison such as `X + Y > 3`, built from the variables
-          themselves, as in `given(X, X + Y > 3)`.
+          themselves, as in `given(X, X + Y > 3)`. `Y == y` is the observation that
+          `Y` equals the number `y`.
        more: further events. All of the events must hold.
 
     Returns:
@@ -99,7 +102,11 @@ def given(variable: Any, event: Event, *more: Event) -> Any:
 
     Raises:
        ValueError: if the events are impossible, or hold so rarely that they are
-          not met by enough draws to estimate the result.
+          not met by enough draws to estimate the result. Also for an observation
+          `Y == y` of a continuous `Y`, which has probability zero, unless `variable`
+          and `Y` are linear combinations of Normals (then the answer is an exact
+          `Normal`, the limit of conditioning on `Y` near `y`). Such an observation
+          cannot be combined with other events.
 
     Example:
        ```python
@@ -108,9 +115,17 @@ def given(variable: Any, event: Event, *more: Event) -> Any:
        older, younger = Binomial(n=1, p=0.5), Binomial(n=1, p=0.5)
        # Given at least one boy, the number of boys is 1 or 2, with odds 2 : 1.
        boys = given(older + younger, older + younger >= 1)
+
+       from distribution_algebra import Normal
+
+       skill = Normal(mean=100, var=225)
+       score = skill + Normal(mean=0, var=100)
+       given(skill, score == 130)  # Normal(mean=120.8, var=69.2), exact.
        ```
     """
     events = (event, *more)
+    if any(e.op == "==" and e.left.is_continuous for e in events):
+        return _observe(variable, events)
     if isinstance(variable, UnivariateDistribution) and all(
         e.left is variable and _is_number(e.right) for e in events
     ):
@@ -140,6 +155,8 @@ def _interval(
     for event in events:
         number = event.right
         match event.op:
+            case "==":
+                low, high = max(low, ceil(number)), min(high, floor(number))
             case ">":
                 low = max(low, number if variable.is_continuous else floor(number) + 1)
             case ">=":
@@ -151,48 +168,35 @@ def _interval(
     return low, high
 
 
-def given_value(variable: Any, on: Any, value: float) -> Any:
-    r"""Return `variable` given the observation that `on` equals `value`.
+def _observe(variable: Any, events: tuple[Event, ...]) -> Any:
+    r"""Return `variable` given the observation `on == value` of a continuous variable.
 
-    Params:
-       variable: the distribution to update.
-       on: the distribution that was observed.
-       value: the observed value of `on`.
-
-    Returns:
-       `variable` itself when it shares nothing with `on`. An exact `Normal` when both are
-       linear combinations of Normals (the bivariate Normal rule: the mean moves by
-       $\operatorname{Cov}(X, Y)/\operatorname{Var}(Y)$ times the surprise
-       $y - \mathbb{E}Y$, and the variance shrinks by $\operatorname{Cov}(X, Y)^2/\operatorname{Var}(Y)$).
-       For a whole-number `on`, the same as conditioning on the event
-       $Y = \text{value}$, so exact for finitely many values and sampled otherwise.
+    The probability of one exact value is zero, so this is the limit of conditioning on
+    `on` near `value`. It is an exact `Normal` when both are linear combinations of
+    Normals (the bivariate Normal rule: the mean moves by
+    $\operatorname{Cov}(X, Y)/\operatorname{Var}(Y)$ times the surprise $y - \mathbb{E}Y$,
+    and the variance shrinks by $\operatorname{Cov}(X, Y)^2/\operatorname{Var}(Y)$).
 
     Raises:
-       ValueError: if `on` is continuous and the pair is not jointly Normal (an exact
-          value has probability zero, so condition on a range with `given` instead),
-          if `on` is constant, or if `value` cannot occur.
-
-    Example:
-       ```python
-       from distribution_algebra import Normal, given_value
-
-       skill = Normal(mean=100, var=225)
-       score = skill + Normal(mean=0, var=100)
-       given_value(skill, score, 130)  # Normal(mean=120.8, var=69.2)
-       ```
+       ValueError: if it is combined with other events or variables, if the pair is not
+          jointly Normal, or if `on` never varies or determines `variable`.
     """
+    if isinstance(variable, tuple) or len(events) > 1:
+        raise ValueError(
+            "An observed value of a continuous variable cannot be combined with other "
+            "events or conditioned on several variables at once."
+        )
+    on, value = events[0].left, events[0].right
     if _independent((variable,), (on,)):
         return variable
     first, second = _normal_form(_ref(variable)), _normal_form(_ref(on))
-    if first is not None and second is not None:
-        return _marked((_normal_given_value(first, second, value),), (variable,), (on,))[0]
-    if on.is_continuous:
+    if first is None or second is None:
         raise ValueError(
-            "An exact value of a continuous variable has probability zero. "
-            "Condition on a range instead, such as `given(X, Y > y - h, Y < y + h)`."
+            "An exact value of a continuous variable has probability zero, and only "
+            "linear combinations of Normals have a closed form for it. Condition on a "
+            "range instead, such as `given(X, Y > y - h, Y < y + h)`."
         )
-    result = _condition((variable,), [(on, np.equal, value)], as_categorical=True)
-    return _marked(result, (variable,), (on,))[0]
+    return _marked((_normal_given_value(first, second, value),), (variable,), (on,))[0]
 
 
 def _sides(conditions: list[_Condition]) -> tuple[Any, ...]:

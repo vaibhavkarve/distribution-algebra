@@ -33,7 +33,7 @@ from distribution_algebra.binomial import Binomial
 from distribution_algebra.categorical import Categorical, Die
 from distribution_algebra.cauchy import Cauchy
 from distribution_algebra.chisquared import ChiSquared
-from distribution_algebra.conditioning import correlation, covariance, given, given_value
+from distribution_algebra.conditioning import correlation, covariance, given
 from distribution_algebra.config import config_context, seed
 from distribution_algebra.distribution import UnivariateDistribution, VectorizedDistribution
 from distribution_algebra.event import Event
@@ -74,7 +74,6 @@ __all__ = [
     "config_context",
     "P",
     "given",
-    "given_value",
     "correlation",
     "covariance",
     "Event",

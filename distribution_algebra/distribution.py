@@ -46,6 +46,7 @@ from numpy.typing import NDArray
 
 from distribution_algebra.algebra import Algebra
 from distribution_algebra.config import Config, RngLike
+from distribution_algebra.event import Event
 
 T_in = TypeVar("T_in", np.float64, np.int_)
 
@@ -113,6 +114,19 @@ class VectorizedDistribution(Algebra, Generic[T_in]):
                 raise TypeError(
                     f"Encountered unknown type {self.sample.dtype} in VectorizedDistribution."
                 )
+
+    def __eq__(self, other: Any) -> Any:
+        """Return True if `other` is a sample with the same entries and continuity.
+
+        Comparing with a number gives an `Event` instead (see `distribution_algebra.P`).
+        """
+        match other:
+            case VectorizedDistribution():
+                return self.is_continuous == other.is_continuous and bool(
+                    np.array_equal(self.sample, other.sample)
+                )
+            case _:
+                return NotImplemented
 
     @property
     def mean(self) -> np.float64:
@@ -495,6 +509,25 @@ _IDENTITY_ELEMENTS: dict[str, int] = {
     "__truediv__": 1,
     "__pow__": 1,
 }
+
+
+def _equality_event(method: Callable[[Any, Any], Any]) -> Callable[[Any, Any], Any]:
+    """Wrap `__eq__` so that comparing a distribution with a number gives an `Event`.
+
+    Comparing with anything else, such as another distribution, is unchanged.
+    """
+
+    @functools.wraps(method)
+    def wrapper(self: Any, other: Any) -> Any:
+        """Return the event `self == other` for a number, else what `method` returns."""
+        if isinstance(other, (int, float, np.integer, np.floating)) and not isinstance(
+            other, bool
+        ):
+            return Event(left=self, op="==", right=other)
+        return method(self, other)
+
+    setattr(wrapper, _TRACKED_MARKER, True)
+    return wrapper
 
 
 def _is_identity(op_name: str, other: Any) -> bool:
@@ -991,6 +1024,9 @@ class UnivariateDistribution(Algebra, Generic[T_in]):
     def __init_subclass__(cls, **kwargs: Any) -> None:
         """Make every operator a subclass defines track the variables it is built from."""
         super().__init_subclass__(**kwargs)
+        equals = cls.__dict__.get("__eq__")
+        if callable(equals) and not getattr(equals, _TRACKED_MARKER, False):
+            cls.__eq__ = _equality_event(equals)  # ty: ignore[invalid-assignment]
         for op_name in _TRACKED_OPERATORS:
             method = cls.__dict__.get(op_name)
             if not callable(method) or getattr(method, _TRACKED_MARKER, False):
@@ -1392,7 +1428,7 @@ class UnivariateDistribution(Algebra, Generic[T_in]):
         """
         return f"{self.__class__.__name__}({vars(self)})"
 
-    def __eq__(self, other: Any) -> bool:
+    def __eq__(self, other: Any) -> Any:
         """Return True if `other` is the same kind of distribution with matching parameters.
 
         Parameters are compared with an absolute tolerance of `Config.abs_tol`, so
@@ -1418,5 +1454,6 @@ class UnivariateDistribution(Algebra, Generic[T_in]):
 # ones that subclasses inherit from `UnivariateDistribution` itself here, and
 # those of `VectorizedDistribution`.
 for _cls in (UnivariateDistribution, VectorizedDistribution):
+    _cls.__eq__ = _equality_event(_cls.__eq__)  # ty: ignore[invalid-assignment]
     for _op_name in _TRACKED_OPERATORS:
         setattr(_cls, _op_name, _tracked(_op_name, getattr(_cls, _op_name)))

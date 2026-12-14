@@ -736,7 +736,7 @@ both Normal and share the skill's draw, so seeing a score updates the skill exac
 a score of 130 means a skill of about 121, and the retest averages the same 121, not 130.
 
 ```python
-from distribution_algebra import Normal, given_value
+from distribution_algebra import Normal, given
 
 # Skill is Normal with mean 100 and standard deviation 15. A test measures
 # skill plus luck, which is Normal with standard deviation 10.
@@ -745,7 +745,7 @@ score = skill + Normal(mean=0, var=100)  # Shares the draw of `skill`.
 
 # Someone scores 130. Their skill is less than that: it is the observed score,
 # pulled back toward the average of 100 by the amount of luck in the test.
-skill_after_130 = given_value(skill, score, 130)  # Normal(mean=120.77, var=69.23).
+skill_after_130 = given(skill, score == 130)  # Normal(mean=120.77, var=69.23).
 
 # On a retest their luck is new, so the retest score has the same mean as their
 # skill: about 121, not 130.
