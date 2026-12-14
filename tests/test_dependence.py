@@ -222,7 +222,7 @@ def test_reused_exponential_chain_stays_exact() -> None:
         lambda x: (x + 1) - x,  # The variable cancels: a constant, left to sampling.
         lambda x: (x + 1) * x,  # Not a sum or difference.
         lambda x: x**2 + x,  # Not affine in x.
-        lambda x: (x + Normal(mean=0.0, var=1.0)) + x,  # Affine in two variables.
+        lambda x: (x + Normal(mean=0.0, var=1.0)) * x,  # Not a sum or difference.
     ],
 )
 def test_non_affine_chains_are_sampled(expression: Any) -> None:

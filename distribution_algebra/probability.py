@@ -19,48 +19,53 @@ How the probability is computed:
   has a closed form (for example two Normals), and estimated from a sample
   otherwise. Shared variables are respected, so `P(X > X)` is 0 and
   `P(X + 1 > X)` is 1.
+* `P(event, given=known)` is the probability of `event` when the `known` events
+  hold. It is exact for events about one named distribution, and for variables
+  that take finitely many values (dice, coins, `Binomial`, `Categorical`), and
+  estimated from a sample otherwise.
 * Anything involving a sampled (`VectorizedDistribution`) result is the share of
   the sample for which the comparison holds.
 """
 
-import operator
-from collections.abc import Callable
 from typing import Any
 
 import numpy as np
 
+from distribution_algebra import conditioning
 from distribution_algebra.distribution import UnivariateDistribution, VectorizedDistribution
-from distribution_algebra.event import Comparison, Event
-
-_COMPARE: dict[Comparison, Callable[[Any, Any], Any]] = {
-    "<": operator.lt,
-    "<=": operator.le,
-    ">": operator.gt,
-    ">=": operator.ge,
-}
+from distribution_algebra.event import COMPARISONS, Comparison, Event
 
 
-def P(event: Event) -> float:
-    r"""Return the probability that `event` holds.
+def P(event: Event, given: Event | tuple[Event, ...] = ()) -> float:
+    r"""Return the probability that `event` holds, optionally given other events.
 
     Params:
        event: a comparison such as `X > 3`, `2 <= X` or `X < Y`, where `X` and
           `Y` are distributions.
+       given: an event, or a tuple of events, that is known to hold. The result is
+          then the conditional probability $P(\text{event} \mid \text{given})$. See
+          `distribution_algebra.given`.
 
     Returns:
        a probability in [0, 1]. Exact when the event reduces to a named
        distribution compared with a number, estimated from a sample otherwise.
+
+    Raises:
+       ValueError: if the `given` events are impossible, or too rare to estimate.
     """
     match event.right:
         case UnivariateDistribution() | VectorizedDistribution():
             variable, threshold = event.left - event.right, 0.0
         case _:
             variable, threshold = event.left, event.right
+    known = (given,) if isinstance(given, Event) else given
+    if known:
+        variable = conditioning.given(variable, *known)
     match variable:
         case UnivariateDistribution():
             return _exact(variable, event.op, threshold)
         case _:
-            return float(np.mean(_COMPARE[event.op](variable.sample, threshold)))
+            return float(np.mean(COMPARISONS[event.op](variable.sample, threshold)))
 
 
 def _exact(variable: UnivariateDistribution[Any], op: Comparison, threshold: float) -> float:

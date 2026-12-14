@@ -15,12 +15,22 @@ An event cannot be used as a truth value, so `if X > 3:` raises a `TypeError`
 instead of silently picking a branch.
 """
 
+import operator
+from collections.abc import Callable
 from typing import Any, Literal, TypeAlias
 
 import attr
 
 Comparison: TypeAlias = Literal["<", "<=", ">", ">="]
 """The comparison operators that build an `Event`."""
+
+COMPARISONS: dict[Comparison, Callable[[Any, Any], Any]] = {
+    "<": operator.lt,
+    "<=": operator.le,
+    ">": operator.gt,
+    ">=": operator.ge,
+}
+"""The function behind each comparison operator."""
 
 
 @attr.frozen(eq=False)

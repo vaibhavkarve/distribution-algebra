@@ -38,7 +38,7 @@ from abc import abstractmethod
 from collections.abc import Callable
 from contextvars import ContextVar
 from math import isclose
-from typing import Any, Generic, Literal, TypeVar, get_args
+from typing import Any, Generic, Literal, TypeAlias, TypeVar, get_args
 
 import attr
 import numpy as np
@@ -652,25 +652,109 @@ def _fold_linear(op_name: str, left: Any, right: Any) -> Any:
     return base * _tidy(a) + _tidy(b)
 
 
-def _evaluate_jointly(op_name: str, operands: tuple[Any, ...]) -> Any:
-    """Compute `op_name` on `operands` from one shared draw of every base variable.
+# A linear form in independent Normal variables: the coefficient of each (by `id`),
+# the constant term, and the variables themselves.
+_NormalForm: TypeAlias = tuple[dict[int, float], float, dict[int, Any]]
 
-    Each base variable is drawn once, and every expression that uses it is computed
-    from that one draw, so a variable appearing on both sides is one random variable.
-    Base variables that are already vectorized use their own sample.
+
+def _scaled_form(form: _NormalForm | None, factor: float, shift: float = 0.0) -> _NormalForm | None:
+    """Return `factor * form + shift`, or None when `form` is None."""
+    if form is None:
+        return None
+    coeffs, const, leaves = form
+    return {key: factor * coeff for key, coeff in coeffs.items()}, factor * const + shift, leaves
+
+
+def _added_forms(
+    first: _NormalForm | None, second: _NormalForm | None, sign: float
+) -> _NormalForm | None:
+    """Return `first + sign * second`, or None when either is None."""
+    if first is None or second is None:
+        return None
+    coeffs = dict(first[0])
+    for key, coeff in second[0].items():
+        coeffs[key] = coeffs.get(key, 0.0) + sign * coeff
+    return coeffs, first[1] + sign * second[1], {**first[2], **second[2]}
+
+
+def _normal_form(ref: Any, depth: int = 0) -> _NormalForm | None:
+    """Return the stored operand `ref` as `c0 + sum(ck * Zk)` for independent Normals `Zk`.
+
+    Recognizes a named Normal itself, and negating, scaling by a number, shifting
+    by a number, adding and subtracting such expressions. Returns None for
+    anything else.
     """
-    values: dict[int, Any] = {}
+    from distribution_algebra.normal import Normal  # noqa: PLC0415 (circular import)
 
-    def sample_size() -> int:
-        """Return the size of a vectorized base variable's sample, else `Config.sample_size`."""
-        sizes = [
-            len(leaf.sample)
-            for leaf in _base_variables(operands)
-            if isinstance(leaf, VectorizedDistribution)
-        ]
-        return sizes[0] if sizes else Config.sample_size
+    if depth > _MAX_FOLD_DEPTH:
+        return None
+    match ref:
+        case Normal():
+            return {id(ref): 1.0}, 0.0, {id(ref): ref}
+        case _Node(op_name="__neg__", operands=(inner,)):
+            return _scaled_form(_normal_form(inner, depth + 1), -1.0)
+        case _Node(op_name=op_name, operands=(inner, number)) if _is_number(number):
+            form = _normal_form(inner, depth + 1)
+            match op_name:
+                case "__mul__" | "__rmul__":
+                    return _scaled_form(form, number)
+                case "__truediv__":
+                    return _scaled_form(form, 1 / number)
+                case "__add__" | "__radd__":
+                    return _scaled_form(form, 1.0, number)
+                case "__sub__":
+                    return _scaled_form(form, 1.0, -number)
+                case "__rsub__":
+                    return _scaled_form(form, -1.0, number)
+        case _Node(op_name="__add__" | "__sub__" as op_name, operands=(left, right)):
+            sign = 1.0 if op_name == "__add__" else -1.0
+            return _added_forms(
+                _normal_form(left, depth + 1), _normal_form(right, depth + 1), sign
+            )
+    return None
 
-    size = sample_size()
+
+def _form_cov(first: _NormalForm, second: _NormalForm) -> float:
+    """Return the covariance of two linear forms in independent Normal variables."""
+    return sum(
+        coeff * second[0].get(key, 0.0) * first[2][key].var for key, coeff in first[0].items()
+    )
+
+
+def _fold_normal(op_name: str, left: Any, right: Any) -> Any:
+    """Return `left op right` as one Normal when both sides are linear in Normal variables.
+
+    This is what keeps correlated Normals exact: `X` and `Y = X + Z` share the draw
+    of `X`, but `X + Y` is still a Normal, with variance
+    `Var(X) + Var(Y) + 2 Cov(X, Y)`. Returns None when either operand is not a
+    linear form in Normals, or when the result would have no variance.
+    """
+    from distribution_algebra.normal import Normal  # noqa: PLC0415 (circular import)
+
+    if op_name not in ("__add__", "__sub__"):
+        return None
+    first, second = _normal_form(_ref(left)), _normal_form(_ref(right))
+    form = _added_forms(first, second, 1.0 if op_name == "__add__" else -1.0)
+    if form is None:
+        return None
+    coeffs, const, leaves = form
+    var = sum(coeff**2 * leaves[key].var for key, coeff in coeffs.items())
+    if var == 0:
+        return None
+    return Normal(mean=const + sum(coeff * leaves[key].mean for key, coeff in coeffs.items()), var=var)
+
+
+def _evaluate_refs(
+    roots: tuple[Any, ...], size: int, leaf_values: dict[int, Any] | None = None
+) -> tuple[Any, ...]:
+    """Return the vectorized value of each stored operand in `roots`, from one shared draw.
+
+    Each base variable is drawn once (`size` values), or taken from `leaf_values`
+    (keyed by `id`) when it is given there, and every expression that uses it is
+    computed from that one value. Base variables that are already vectorized use
+    their own sample.
+    """
+    values: dict[int, Any] = {} if leaf_values is None else dict(leaf_values)
 
     def evaluate(root: Any) -> Any:
         """Return the vectorized value of a stored operand, reusing earlier results.
@@ -705,7 +789,33 @@ def _evaluate_jointly(op_name: str, operands: tuple[Any, ...]) -> Any:
 
     token = _EVALUATING.set(True)
     try:
-        args = tuple(evaluate(_ref(operand)) for operand in operands)
+        return tuple(evaluate(root) for root in roots)
+    finally:
+        _EVALUATING.reset(token)
+
+
+def _sample_size(operands: tuple[Any, ...]) -> int:
+    """Return the size of a vectorized base variable's sample, else `Config.sample_size`."""
+    sizes = [
+        len(leaf.sample)
+        for leaf in _base_variables(operands)
+        if isinstance(leaf, VectorizedDistribution)
+    ]
+    return sizes[0] if sizes else Config.sample_size
+
+
+def _evaluate_jointly(op_name: str, operands: tuple[Any, ...]) -> Any:
+    """Compute `op_name` on `operands` from one shared draw of every base variable.
+
+    Each base variable is drawn once, and every expression that uses it is computed
+    from that one draw, so a variable appearing on both sides is one random variable.
+    Base variables that are already vectorized use their own sample.
+    """
+    args = _evaluate_refs(
+        tuple(_ref(operand) for operand in operands), _sample_size(operands)
+    )
+    token = _EVALUATING.set(True)
+    try:
         return getattr(args[0], op_name)(*args[1:])
     finally:
         _EVALUATING.reset(token)
@@ -773,7 +883,9 @@ def _tracked(op_name: str, method: Callable[..., Any]) -> Callable[..., Any]:
             folded = _fold_linear(op_name, self, args[0])
             if folded is not None:
                 return folded
-            result = _evaluate_jointly(op_name, operands)
+            result = _fold_normal(op_name, self, args[0])
+            if result is None:
+                result = _evaluate_jointly(op_name, operands)
         else:
             result = method(self, *args)
         _record(result, op_name, operands)

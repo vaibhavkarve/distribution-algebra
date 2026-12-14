@@ -75,6 +75,16 @@ EXPECTED: dict[str, dict[str, tuple[float, float]]] = {
         "p_two_given_at_least_one": (1 / 3, EXACT),
         "p_two_given_older_is_boy": (1 / 2, EXACT),
     },
+    "Boy born on a Tuesday": {"p_both_boys": (13 / 27, EXACT)},
+    "Positive test for a rare condition": {
+        "p_sick_given_positive": (0.009 / (0.009 + 0.0495), EXACT)
+    },
+    "Regression to the mean": {
+        "skill_after_130.mean": (100 + 225 / 325 * 30, EXACT),
+        "skill_after_130.var": (225 * 100 / 325, EXACT),
+        "expected_retest": (100 + 225 / 325 * 30, EXACT),
+    },
+    "Berkson's paradox": {"before": (0, EXACT), "after": (-1 / (pi - 1), SAMPLED)},
     "Lighthouse problem": {
         "p_near": (0.5, SAMPLED),
         "p_near_exact": (0.5, EXACT),

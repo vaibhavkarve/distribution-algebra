@@ -147,32 +147,60 @@ p_match_exact = 1 - prod((365 - i) / 365 for i in range(people))  # 0.5073.
 
 Reference: [Boy or girl paradox, Wikipedia](https://en.wikipedia.org/wiki/Boy_or_girl_paradox)
 
-The answer depends on how you learned there is a boy. If you only know the
-family has at least one boy, `truncate` conditions `Binomial(n=2, p=0.5)`, the
-number of boys in a two-child family, on being at least 1, and both are boys
-with probability $1/3$. If you know the older child is a boy, the younger is a
-boy with probability $1/2$. Conditioning one child on the other is still done by
-hand ([#98](https://github.com/vaibhavkarve/distribution-algebra/issues/98)).
-Both answers are exact.
+The answer depends on how you learned there is a boy. Model the two children as
+two coin flips, 1 for a boy. `given` conditions on what you learned. If you only
+know the family has at least one boy, both are boys with probability $1/3$. If you
+know the older child is a boy, the younger is a boy with probability $1/2$. Both
+answers are exact: each variable takes finitely many values, so every combination
+is listed with its probability.
 
 ```python
-import numpy as np
+from distribution_algebra import Binomial, P
 
-from distribution_algebra import Binomial, truncate
-
-# A family has two children, each a boy or a girl with equal chance. The
-# number of boys is a Binomial.
-boys = Binomial(n=2, p=0.5)
+# A family has two children, each a boy (1) or a girl (0) with equal chance.
+older = Binomial(n=1, p=0.5)
+younger = Binomial(n=1, p=0.5)
+boys = older + younger  # The number of boys.
 
 # Reading 1: you learn the family has at least one boy. That rules out "no
-# boys": condition the number of boys on being at least 1.
-at_least_one = truncate(boys, low=1)
-p_two_given_at_least_one = at_least_one.pdf(np.array([2]))[0]  # 1/3, not 1/2.
+# boys", leaving three equally likely families: BB, BG and GB.
+p_two_given_at_least_one = P(boys >= 2, given=boys >= 1)  # 1/3, not 1/2.
 
 # Reading 2: you learn the older child is a boy. Now only the younger child is
 # unknown, and it is a fair coin.
-younger_is_boy = Binomial(n=1, p=0.5)
-p_two_given_older_is_boy = younger_is_boy.mean  # 1/2.
+p_two_given_older_is_boy = P(younger >= 1, given=older >= 1)  # 1/2.
+```
+
+### Boy born on a Tuesday
+
+Reference: [Boy or girl paradox, Wikipedia](https://en.wikipedia.org/wiki/Boy_or_girl_paradox)
+
+Adding a seemingly irrelevant detail changes the two-child answer: "at least one
+child is a boy born on a Tuesday" makes the chance of two boys $13/27$, close to
+$1/2$ rather than $1/3$. A Tuesday-born boy is rarer than a boy, so learning that one
+exists leaves less room for "one boy, one girl". Each child is one of 14 equally
+likely kinds: a boy or girl, born on one of seven days. Number the kinds so that
+`0` is "boy born on a Tuesday", `1` to `6` are boys born on other days, and `7`
+to `13` are girls. The smaller of the two numbers is `0` when at least one child is
+a Tuesday boy, and the larger is at most `6` when both are boys. The answer is
+exact.
+
+```python
+from distribution_algebra import Categorical, P, maximum, minimum
+
+# Each child is one of 14 equally likely kinds:
+#   0       a boy born on a Tuesday,
+#   1 to 6  a boy born on any other day,
+#   7 to 13 a girl, born on any day.
+first = Categorical({kind: 1 / 14 for kind in range(14)})
+second = Categorical({kind: 1 / 14 for kind in range(14)})
+
+# You learn that at least one child is a boy born on a Tuesday: the smaller
+# kind is 0. Both are boys when the larger kind is at most 6.
+at_least_one_tuesday_boy = minimum(first, second) <= 0
+both_boys = maximum(first, second) <= 6
+
+p_both_boys = P(both_boys, given=at_least_one_tuesday_boy)  # 13/27, not 1/3.
 ```
 
 ### Buffon's needle
@@ -669,6 +697,91 @@ p_real = true_positives / (true_positives + false_positives)  # Sampled.
 # the uncertainty about prevalence makes the answer itself uncertain.
 average = p_real.mean    # About 0.16.
 low, high = p_real.ci()  # About 0.02 to 0.36: a 95% range.
+```
+
+### Positive test for a rare condition
+
+Reference: [Base rate fallacy, Wikipedia](https://en.wikipedia.org/wiki/Base_rate_fallacy)
+
+One person in a hundred has a condition. The test catches 90% of cases and also
+flags 5% of healthy people. The test result depends on whether the person is
+sick, so the two variables are not independent, and `P(..., given=...)` asks
+how likely the condition is after a positive test. Each variable takes two values,
+so the answer is exact: far below the 90% that the test's accuracy suggests.
+
+```python
+from distribution_algebra import Binomial, P
+
+# One person in a hundred is sick (1) rather than healthy (0).
+sick = Binomial(n=1, p=0.01)
+
+# The test result is positive (1) with probability 0.9 for a sick person and
+# 0.05 for a healthy one. Each person's result is built from the matching coin.
+catches = Binomial(n=1, p=0.90)
+false_alarm = Binomial(n=1, p=0.05)
+positive = sick * catches + (1 - sick) * false_alarm
+
+# Out of everyone who tests positive, the sick are a small minority: 0.009 of all
+# people are true positives, against 0.0495 false positives.
+p_sick_given_positive = P(sick >= 1, given=positive >= 1)  # 0.154, not 0.9.
+```
+
+### Regression to the mean
+
+Reference: [Regression toward the mean, Wikipedia](https://en.wikipedia.org/wiki/Regression_toward_the_mean)
+
+A test score is skill plus luck. Someone who scores far above average was probably
+both skilled and lucky, so they will score lower on a retest. Skill and score are
+both Normal and share the skill's draw, so seeing a score updates the skill exactly:
+a score of 130 means a skill of about 121, and the retest averages the same 121, not 130.
+
+```python
+from distribution_algebra import Normal, given_value
+
+# Skill is Normal with mean 100 and standard deviation 15. A test measures
+# skill plus luck, which is Normal with standard deviation 10.
+skill = Normal(mean=100, var=225)
+score = skill + Normal(mean=0, var=100)  # Shares the draw of `skill`.
+
+# Someone scores 130. Their skill is less than that: it is the observed score,
+# pulled back toward the average of 100 by the amount of luck in the test.
+skill_after_130 = given_value(skill, score, 130)  # Normal(mean=120.77, var=69.23).
+
+# On a retest their luck is new, so the retest score has the same mean as their
+# skill: about 121, not 130.
+retest = skill_after_130 + Normal(mean=0, var=100)
+expected_retest = retest.mean  # 120.77.
+```
+
+### Berkson's paradox
+
+Reference: [Berkson's paradox, Wikipedia](https://en.wikipedia.org/wiki/Berkson%27s_paradox)
+
+Two traits that are independent in the whole population look negatively
+related among those selected for having a high total, such as people admitted
+for a good combined score. Given that the sum is large, a low value of one trait
+means the other must be high. With standard Normal traits and selection on a
+positive sum, the correlation is exactly $-1/(\pi - 1) \approx -0.47$. The conditioned
+variables are samples whose entries line up, so `correlation` reads
+their joint behaviour.
+
+```python
+from distribution_algebra import Normal, correlation, given, seed
+
+seed(0)
+
+# Two independent traits, each standard Normal, with correlation exactly zero.
+talent = Normal(mean=0, var=1)
+looks = Normal(mean=0, var=1)
+before = correlation(talent, looks)  # 0.
+
+# Keep only those whose combined score is above zero. Conditioning both traits
+# together keeps each person's two values side by side.
+admitted_talent, admitted_looks = given((talent, looks), talent + looks > 0)
+
+# Among the admitted, a high talent makes up for low looks and the other way
+# round, so the traits are now negatively correlated: about -0.47.
+after = correlation(admitted_talent, admitted_looks)
 ```
 
 ### Ratio of Normals is heavy-tailed
