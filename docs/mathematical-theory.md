@@ -10,16 +10,16 @@ and links to a standard reference for the terms it relies on.
 
 Pick a set $\Omega$, the **sample space**: the collection of every outcome the
 experiment could have. A **sigma-algebra** on $\Omega$ is a collection
-$\mathcal F$ of subsets of $\Omega$ that contains $\Omega$, contains the
+$\mathcal{F}$ of subsets of $\Omega$ that contains $\Omega$, contains the
 complement $\Omega \setminus A$ of each member $A$, and contains the union
 $A_1 \cup A_2 \cup \cdots$ of any countable list of members. The pair
-$(\Omega, \mathcal F)$ is called a **measurable space**.
+$(\Omega, \mathcal{F})$ is called a **measurable space**.
 
-The members of $\mathcal F$ are the sets we are allowed to ask about. Closure
+The members of $\mathcal{F}$ are the sets we are allowed to ask about. Closure
 under complements and countable unions means that if we can ask "does $A$
 happen?" and "does $B$ happen?", we can also ask "does $A$ fail?" and "does
-$A$ or $B$ (or a countable list of such) happen?". Taking $\mathcal F$ to be
-every subset works for a finite $\Omega$, but not for the real line $\mathbb R$, which is
+$A$ or $B$ (or a countable list of such) happen?". Taking $\mathcal{F}$ to be
+every subset works for a finite $\Omega$, but not for the real line $\mathbb{R}$, which is
 why the definition leaves room for something smaller.
 
 See [Sigma-algebra](https://en.wikipedia.org/wiki/Sigma-algebra) and
@@ -27,10 +27,10 @@ See [Sigma-algebra](https://en.wikipedia.org/wiki/Sigma-algebra) and
 
 ### Measure and probability measure
 
-A **measure** on a measurable space $(\Omega, \mathcal F)$ is a function
-$\mu : \mathcal F \to [0, \infty]$ with $\mu(\varnothing) = 0$ that is
+A **measure** on a measurable space $(\Omega, \mathcal{F})$ is a function
+$\mu : \mathcal{F} \to [0, \infty]$ with $\mu(\varnothing) = 0$ that is
 **countably additive**: for any countable list of pairwise disjoint sets
-$A_1, A_2, \dots$ in $\mathcal F$,
+$A_1, A_2, \dots$ in $\mathcal{F}$,
 $$\mu\Big(\bigcup_i A_i\Big) = \sum_i \mu(A_i).$$
 A **probability measure** is a measure $P$ with $P(\Omega) = 1$.
 
@@ -43,13 +43,13 @@ See [Measure](https://en.wikipedia.org/wiki/Measure_(mathematics)) and
 
 ### Probability space and events
 
-A **probability space** is a triple $(\Omega, \mathcal F, P)$ of a sample space,
+A **probability space** is a triple $(\Omega, \mathcal{F}, P)$ of a sample space,
 a sigma-algebra on it, and a probability measure on that sigma-algebra. A set
-$A \in \mathcal F$ is called an **event**, and $P(A)$ is the **probability** of
+$A \in \mathcal{F}$ is called an **event**, and $P(A)$ is the **probability** of
 that event.
 
 Everything else on this page lives on one probability space chosen at the
-start. A fair die, for example, has $\Omega = \{1, \dots, 6\}$, $\mathcal F$
+start. A fair die, for example, has $\Omega = \{1, \dots, 6\}$, $\mathcal{F}$
 all subsets of $\Omega$, and $P(A) = |A|/6$.
 
 See [Probability space](https://en.wikipedia.org/wiki/Probability_space) and
@@ -109,12 +109,12 @@ and [Bayes' theorem](https://en.wikipedia.org/wiki/Bayes'_theorem).
 
 ### Borel sets
 
-The **Borel sigma-algebra** $\mathcal B$ on the real line $\mathbb R$ is the
+The **Borel sigma-algebra** $\mathcal{B}$ on the real line $\mathbb{R}$ is the
 smallest sigma-algebra that contains every open interval. Its members are the
 **Borel sets**. Every interval, every countable set, and every set you can build
 from these by complements and countable unions is Borel.
 
-This is the sigma-algebra we use whenever we ask questions about real numbers in $\mathbb R$,
+This is the sigma-algebra we use whenever we ask questions about real numbers in $\mathbb{R}$,
 such as "is the value between $2$ and $3$?". It is large enough for every
 question that comes up in practice, and small enough that probability can be
 defined on it consistently.
@@ -123,9 +123,9 @@ See [Borel set](https://en.wikipedia.org/wiki/Borel_set).
 
 ### Random variable
 
-A **random variable** on $(\Omega, \mathcal F, P)$ is a function
-$X : \Omega \to \mathbb R$ such that for every Borel set $B$, the set
-$\{X \in B\} = \{\omega \in \Omega : X(\omega) \in B\}$ belongs to $\mathcal F$.
+A **random variable** on $(\Omega, \mathcal{F}, P)$ is a function
+$X : \Omega \to \mathbb{R}$ such that for every Borel set $B$, the set
+$\{X \in B\} = \{\omega \in \Omega : X(\omega) \in B\}$ belongs to $\mathcal{F}$.
 A function with this property is called **measurable**.
 
 A random variable is a number that depends on the outcome: the sum shown by two
@@ -142,7 +142,7 @@ The **distribution** (or **law**) of a random variable $X$ is the function
 $P_X$ on Borel sets defined by
 $$P_X(B) = P(X \in B).$$
 It is itself a probability measure, on the measurable space
-$(\mathbb R, \mathcal B)$. We write $X \sim D$ to say that $X$ has
+$(\mathbb{R}, \mathcal{B})$. We write $X \sim D$ to say that $X$ has
 distribution $D$, and two random variables with the same distribution are said
 to be **identically distributed**.
 
@@ -158,7 +158,7 @@ See [Probability distribution](https://en.wikipedia.org/wiki/Probability_distrib
 ### Cumulative distribution function
 
 The **cumulative distribution function** (cdf) of $X$ is
-$$F_X(x) = P(X \le x), \qquad x \in \mathbb R.$$
+$$F_X(x) = P(X \le x), \qquad x \in \mathbb{R}.$$
 It is non-decreasing, right-continuous, and satisfies
 $\lim_{x \to -\infty} F_X(x) = 0$ and $\lim_{x \to +\infty} F_X(x) = 1$.
 Moreover, $F_X$ determines the distribution of $X$: two random variables with
@@ -217,7 +217,7 @@ and [Probability Density Function, MathWorld](https://mathworld.wolfram.com/Prob
 
 The **quantile function** (or **percent point function**, ppf) of $X$ is the
 generalised inverse of its cdf,
-$$F_X^{-1}(q) = \inf\{x \in \mathbb R : F_X(x) \ge q\}, \qquad 0 < q < 1.$$
+$$F_X^{-1}(q) = \inf\{x \in \mathbb{R} : F_X(x) \ge q\}, \qquad 0 < q < 1.$$
 The number $F_X^{-1}(q)$ is the **$q$-quantile** of $X$: the smallest $x$ such
 that $X \le x$ with probability at least $q$. When $F_X$ is continuous and
 strictly increasing this is the ordinary inverse of $F_X$.
@@ -314,9 +314,9 @@ See [Moment](https://en.wikipedia.org/wiki/Moment_(mathematics)).
 Random variables $X$ and $Y$ on the same probability space have a **joint
 distribution**, the probability measure
 $$P_{X,Y}(B) = P\big((X, Y) \in B\big)$$
-on the Borel sets of the plane $\mathbb R^2$ (the sigma-algebra generated by
+on the Borel sets of the plane $\mathbb{R}^2$ (the sigma-algebra generated by
 the [product](https://en.wikipedia.org/wiki/Product_measure) of the two
-copies of $\mathcal B$). The distributions of $X$ and $Y$ on their own are its
+copies of $\mathcal{B}$). The distributions of $X$ and $Y$ on their own are its
 **marginals**. When it exists, the **joint density** $f_{X,Y}$ satisfies
 $P((X, Y) \in B) = \iint_B f_{X,Y}$, and the marginal density of $X$ is
 $f_X(x) = \int f_{X,Y}(x, y) \mathrm{d}y$. In the discrete case the **joint pmf** is
@@ -408,7 +408,7 @@ and [Correlation Coefficient, MathWorld](https://mathworld.wolfram.com/Correlati
 Random variables are functions on the same sample space, so they can be added,
 multiplied and scaled point by point:
 $$(X + Y)(\omega) = X(\omega) + Y(\omega), \qquad (XY)(\omega) = X(\omega) \cdot Y(\omega),$$
-and $(cX)(\omega) = c X(\omega)$ for a constant $c$. If $g : \mathbb R \to \mathbb R$ is
+and $(cX)(\omega) = c X(\omega)$ for a constant $c$. If $g : \mathbb{R} \to \mathbb{R}$ is
 Borel measurable then $g(X)$ is a random variable too, and so is $X/Y$ when $Y$
 is never zero. In every case the result is measurable, so it is again a random
 variable on the same probability space.
@@ -418,21 +418,21 @@ distributions. The variable $X + X$ is $2X$, whereas $X + X'$ for an
 independent copy $X'$ is a different random variable, even though $X$ and $X'$
 have the same distribution.
 
-### Algebra over $\mathbb R$
+### Algebra over $\mathbb{R}$
 
-An **algebra over $\mathbb R$** is a vector space over $\mathbb R$ that also has a
+An **algebra over $\mathbb{R}$** is a vector space over $\mathbb{R}$ that also has a
 multiplication, compatible with the vector-space operations. The set of random
 variables on a fixed probability space, with the operations above, is a
-**commutative algebra over $\mathbb R$** with identity: the constant variable
+**commutative algebra over $\mathbb{R}$** with identity: the constant variable
 $1$.
 
 This is the sense of "algebra" in distribution-algebra. It is unrelated to the
 sigma-algebra of section 1: a sigma-algebra is a collection of events closed
 under complements and countable unions, while this algebra is a collection of
 random variables closed under sums, products and scalings. The two meet in
-indicator variables, $\mathbf 1_A(\omega) = 1$ if $\omega \in A$ and $0$
-otherwise: $\mathbf 1_A \cdot \mathbf 1_B = \mathbf 1_{A \cap B}$, and
-$E[\mathbf 1_A] = P(A)$.
+indicator variables, $\mathbf{1}_A(\omega) = 1$ if $\omega \in A$ and $0$
+otherwise: $\mathbf{1}_A \cdot \mathbf{1}_B = \mathbf{1}_{A \cap B}$, and
+$E[\mathbf{1}_A] = P(A)$.
 
 See [Algebra over a field](https://en.wikipedia.org/wiki/Algebra_over_a_field)
 and [Commutative algebra](https://en.wikipedia.org/wiki/Commutative_algebra).
@@ -513,7 +513,7 @@ For a random variable $X$ with mean $\mu$ and variance $\sigma^2$ and any
 $k > 0$, **Chebyshev's inequality** states
 $$P(|X - \mu| \ge k) \le \frac{\sigma^2}{k^2}.$$
 
-Markov's follows from $a \mathbf 1_{\{Y \ge a\}} \le Y$ by taking expectations.
+Markov's follows from $a \mathbf{1}_{\{Y \ge a\}} \le Y$ by taking expectations.
 Chebyshev's is Markov's applied to $Y = (X - \mu)^2$ with $a = k^2$. They say
 that a variable cannot be far from its mean unless its variance is large, which
 is the idea behind the law of large numbers.
