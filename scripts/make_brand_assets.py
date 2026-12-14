@@ -379,9 +379,9 @@ def _two_dice(k):
     return np.clip(6 - np.abs(k - 7), 0, None) * ((k >= 2) & (k <= 12)) / 36
 
 
-def _two_dice_at_least_eight(k):
-    """Return the mass function of the sum of two fair dice, given that it is at least 8."""
-    return _two_dice(k) * (k >= 8) / (15 / 36)
+def _die_given_sum_at_least_eight(k):
+    """Return the mass function of one fair die X, given that X plus a second die is at least 8."""
+    return (k - 1) * ((k >= 2) & (k <= 6)) / 15
 
 
 def _higher_die(k):
@@ -890,9 +890,9 @@ QUERIES = [
     ),
     (
         "fn",
-        r"$X\,|\,A$",
-        (CATEGORICAL, dice(_two_dice, 11 / 36), LABEL["Cat"]),
-        (CATEGORICAL, dice(_two_dice_at_least_eight, 0.4), LABEL["Cat"]),
+        r"$X\,|\,X\!+\!Y\!\geq\!8$",
+        (CATEGORICAL, dice(_die, 11 / 36), LABEL["Cat"]),
+        (CATEGORICAL, dice(_die_given_sum_at_least_eight, 11 / 36), LABEL["Cat"]),
         FN_QUERY,
     ),
 ]
