@@ -11,6 +11,7 @@ it.
 | A measurement that varies symmetrically around a typical value | [Normal](#normal) | any real number |
 | A symmetric quantity with extreme outliers, such as a ratio of two noisy readings | [Cauchy](#cauchy) | any real number |
 | The number of successes out of a fixed number of tries | [Binomial](#binomial) | $0, 1, \dots, n$ |
+| A whole number from a short list with known odds, such as a die roll or a survey answer | [Categorical](#categorical) | the listed whole numbers |
 | The number of events in a stretch of time or space, with no fixed cap | [Poisson](#poisson) | $0, 1, 2, \dots$ |
 | The number of failed tries before the first success | [Geometric](#geometric) | $0, 1, 2, \dots$ |
 | The number of failed tries before the $r$-th success, or a count more spread out than Poisson | [NegativeBinomial](#negativebinomial) | $0, 1, 2, \dots$ |
@@ -142,6 +143,46 @@ defects = Binomial(n=20, p=0.15)
 # The batch is rejected with 6 or more defects: add up the probability of
 # 6, 7, ..., 20 defects. Exact, no sampling.
 p_reject = defects.pdf(np.arange(6, 21)).sum()  # About 0.067.
+```
+
+## Categorical
+
+![Die(6) and Die(6) + Die(6)](assets/distributions/categorical.png)
+
+`Categorical({value: probability, ...})`: a whole number from a finite list, each
+value with its own probability. `Die(sides)` is the fair die with faces
+$1, \dots, \text{sides}$.
+
+**Typical quantities.** A die roll or a spin of a wheel, a card's rank, a
+survey answer coded as a number, the number of items in an order when you know
+the odds of each size, the payoff of a game with a few outcomes.
+
+**Keep in mind.**
+
+* Discrete, and whole numbers only. Probabilities must be non-negative and add up
+  to 1. Values with probability $0$ are dropped.
+* Every face is listed, so it suits short lists. For a count with no fixed cap,
+  use [Poisson](#poisson) or [NegativeBinomial](#negativebinomial).
+* Everything is exact, including the quantiles. A face that appears several
+  times on a die is one value with a larger probability.
+* Exact rules: the sum, difference and product of independent Categoricals, their
+  `minimum` and `maximum`, and adding, subtracting or multiplying by a whole
+  number. Each lists every pair of outcomes, so two dice add up to the triangular
+  pmf on $2, \dots, 12$. Non-whole numbers fall back to sampling.
+
+```python
+from distribution_algebra import Categorical, Die, P
+
+# A board game moves your piece by the sum of two fair dice. Adding the two
+# dice lists all 36 pairs of faces, so the pmf is exact.
+move = Die(6) + Die(6)
+
+# The chance of moving 10 or more: 4 + 5 + 6 pairs out of 36. Exact, no sampling.
+p_far = P(move >= 10)  # 6/36 = 0.1667.
+
+# A loaded die that shows 6 half the time, and the other faces equally often.
+loaded = Categorical({1: 0.1, 2: 0.1, 3: 0.1, 4: 0.1, 5: 0.1, 6: 0.5})
+average_roll = loaded.mean  # 4.5, against 3.5 for a fair die.
 ```
 
 ## Poisson

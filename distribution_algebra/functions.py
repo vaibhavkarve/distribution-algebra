@@ -34,6 +34,9 @@ Exact rules:
   generally, on a shared interval, $\min$ adds the $\beta$ of Betas with
   $\alpha = 1$, and $\max$ adds the $\alpha$ of Betas with $\beta = 1$.
 
+* The minimum or maximum of independent Categoricals (dice), or of a Categorical
+  and a whole number, is a Categorical.
+
 Everything else, including every `sin` and `cos`, the minimum or maximum with a
 number, and the maximum of Exponentials, falls back to Monte Carlo sampling.
 `log` needs a variable that is never zero or negative, and raises `ValueError`
@@ -46,9 +49,12 @@ once each.
 
 from typing import Any, Literal
 
+import numpy as np
+
 from distribution_algebra.beta import Beta
 from distribution_algebra.beta4 import Beta4
 from distribution_algebra.binomial import Binomial
+from distribution_algebra.categorical import Categorical
 from distribution_algebra.distribution import UnivariateDistribution, VectorizedDistribution
 from distribution_algebra.gamma import Gamma
 from distribution_algebra.negative_binomial import NegativeBinomial
@@ -212,6 +218,11 @@ def _exact_extremum(kind: Extremum, x: UnivariateDistribution[Any], y: Any) -> A
     `y` may be any distribution or a number. The rules are listed in the module docs.
     """
     match kind, x, y:
+        case _, Categorical(), Categorical() | int():
+            # Every pair of outcomes is listed (a whole number is a one-outcome Categorical).
+            exact = x._combine(y, np.minimum if kind == "minimum" else np.maximum)
+            if exact is not None:
+                return exact
         case "minimum", Gamma(shape=1), Gamma(shape=1):
             # Exponentials: the rates 1 / scale add up.
             return Gamma(shape=1.0, scale=1 / (1 / x.scale + 1 / y.scale))

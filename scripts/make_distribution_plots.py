@@ -24,6 +24,7 @@ from distribution_algebra import (
     Binomial,
     Cauchy,
     ChiSquared,
+    Die,
     Exponential,
     Gamma,
     Geometric,
@@ -56,6 +57,7 @@ CHI2 = "#b2182b"
 UNIFORM = "#857f00"
 CAUCHY = "#6a3d9a"
 NEGBIN = "#8c564b"
+CATEGORICAL = "#3a4a8a"
 
 STYLES = ["-", "--", ":"]
 MARKERS = ["o", "s", "^"]
@@ -181,6 +183,16 @@ PLOTS: dict[str, Callable[[], None]] = {
             (r"$\mathrm{NegativeBinomial}(5, 0.4)$", NegativeBinomial(r=5, p=0.4)),
         ],
         xlim=(-0.5, 14.5),
+        discrete=True,
+    ),
+    "categorical": lambda: draw(
+        "categorical",
+        CATEGORICAL,
+        [
+            (r"$\mathrm{Die}(6)$", Die(6)),
+            (r"$\mathrm{Die}(6) + \mathrm{Die}(6)$", Die(6) + Die(6)),
+        ],
+        xlim=(0.5, 12.5),
         discrete=True,
     ),
     "lognormal": lambda: draw(

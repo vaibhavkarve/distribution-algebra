@@ -196,6 +196,24 @@ EXPECTED: dict[str, dict[str, tuple[float, float]]] = {
         "kelly_growth": (0.6 * log(1.2) + 0.4 * log(0.8), 0.003),
         "half_growth": (0.6 * log(1.5) + 0.4 * log(0.5), 0.005),
     },
+    "Highest of several dice": {
+        "p_single": (0.3, EXACT),
+        "p_advantage": (1 - (14 / 20) ** 2, EXACT),
+        "mean_advantage": (13.825, EXACT),
+        "mean_disadvantage": (7.175, EXACT),
+    },
+    "Efron's dice": {
+        "a_beats_b": (2 / 3, EXACT),
+        "b_beats_c": (2 / 3, EXACT),
+        "c_beats_d": (2 / 3, EXACT),
+        "d_beats_a": (2 / 3, EXACT),
+        "mean_gap": (1 / 3, EXACT),
+    },
+    "Sicherman dice": {
+        "same_totals": (1, EXACT),
+        "mean_sicherman": (7, EXACT),
+    },
+    "Bertrand's box paradox": {"p_other_gold": (2 / 3, EXACT)},
 }
 
 

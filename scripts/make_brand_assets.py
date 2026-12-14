@@ -54,6 +54,7 @@ CHI2 = "#b2182b"  # Crimson: vermillion shifted toward red and darkened.
 UNIFORM = "#857f00"  # Yellow, darkened to olive.
 CAUCHY = "#6a3d9a"  # Purple.
 NEGBIN = "#8c564b"  # Brown: orange darkened toward red.
+CATEGORICAL = "#3a4a8a"  # Indigo.
 SAMPLES = "#4b5563"  # Slate: no family, just a sample.
 
 # Operator and function keys carry white glyphs, so each has at least 5:1
@@ -363,6 +364,26 @@ def nbinom(r, p, ref=None):
     )
 
 
+def dice(pmf, ref):
+    """Return a key-drawing function for a Categorical with the given `pmf` on 0..12."""
+    return lambda ax, a, b, y, h, c: bars(ax, a, b, y, h, c, pmf, np.arange(0, 13), ref=ref)
+
+
+def _die(k):
+    """Return the mass function of one fair six-sided die."""
+    return ((k >= 1) & (k <= 6)) / 6
+
+
+def _two_dice(k):
+    """Return the mass function of the sum of two fair dice."""
+    return np.clip(6 - np.abs(k - 7), 0, None) * ((k >= 2) & (k <= 12)) / 36
+
+
+def _higher_die(k):
+    """Return the mass function of the larger of two fair dice."""
+    return (2 * k - 1) * ((k >= 1) & (k <= 6)) / 36
+
+
 def beta(a_, b_):
     """Return a key-drawing function for a Beta(`a_`, `b_`) density."""
     return lambda ax, a, b, y, h, c: curve(
@@ -489,6 +510,7 @@ LABEL = {
     "U": r"$\mathrm{Unif}$",
     "Ca": r"$\mathrm{Cauchy}$",
     "NB": r"$\mathrm{NegBin}$",
+    "Cat": r"$\mathrm{Cat}$",
 }
 
 # Rows are ("op", left key, operator, operator color, right key, result key) for
@@ -550,6 +572,14 @@ SUMS = [
         OP_ADD,
         (NEGBIN, nbinom(3, 0.5, NBREF), LABEL["NB"]),
         (NEGBIN, nbinom(5, 0.5, NBREF), LABEL["NB"]),
+    ),
+    (
+        "op",
+        (CATEGORICAL, dice(_die, 11 / 36), LABEL["Cat"]),
+        r"$+$",
+        OP_ADD,
+        (CATEGORICAL, dice(_die, 11 / 36), LABEL["Cat"]),
+        (CATEGORICAL, dice(_two_dice, 11 / 36), LABEL["Cat"]),
     ),
 ]
 PRODUCTS = [
@@ -643,6 +673,14 @@ EXTREMA = [
         OP_SUB,
         (UNIFORM, unit(stats.uniform.pdf), LABEL["U"]),
         (BETA, unit(lambda t: stats.beta.pdf(t, 2, 1)), LABEL["G"]),
+    ),
+    (
+        "op",
+        (CATEGORICAL, dice(_die, 11 / 36), LABEL["Cat"]),
+        r"$\max$",
+        OP_SUB,
+        (CATEGORICAL, dice(_die, 11 / 36), LABEL["Cat"]),
+        (CATEGORICAL, dice(_higher_die, 11 / 36), LABEL["Cat"]),
     ),
 ]
 # A "fn" row whose function key is None states that two distributions are the

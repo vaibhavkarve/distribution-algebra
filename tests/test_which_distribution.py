@@ -63,6 +63,7 @@ EXPECTED: dict[str, dict[str, tuple[float, float]]] = {
         "average == Cauchy(loc=0, scale=2)": (1, EXACT),
     },
     "Binomial": {"p_reject": (stats.binom(20, 0.15).sf(5), EXACT)},
+    "Categorical": {"p_far": (1 / 6, EXACT), "average_roll": (4.5, EXACT)},
     "Poisson": {"staffing": (stats.poisson(6).ppf(0.9), EXACT)},
     "Geometric": {
         "average": (0.25, EXACT),

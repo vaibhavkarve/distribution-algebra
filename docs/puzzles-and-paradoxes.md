@@ -943,3 +943,126 @@ kelly_growth = growth(best)  # About 0.020 per round, sampled.
 # your wealth each round makes it shrink: the losses compound faster.
 half_growth = growth(0.5)  # About -0.034 per round, sampled.
 ```
+
+## Dice
+
+### Highest of several dice
+
+Reference: [Dice, Wolfram MathWorld](https://mathworld.wolfram.com/Dice.html)
+
+Many tabletop games let you roll a 20-sided die twice and keep the higher result
+("advantage") or the lower ("disadvantage"). A `Die(20)` lists its twenty faces, and
+`maximum` and `minimum` of two independent dice list all 400 pairs, so every
+probability and mean is exact. Two separate `Die(20)` calls are two independent rolls.
+Passing the same variable twice would be one roll, as `maximum(X, X)` is `X`.
+
+```python
+from distribution_algebra import Die, P, maximum, minimum
+
+# Two independent rolls of a 20-sided die.
+first, second = Die(20), Die(20)
+
+# Advantage keeps the higher roll, disadvantage the lower one.
+advantage = maximum(first, second)
+disadvantage = minimum(first, second)
+
+# Reaching 15 or more: 6/20 with one roll, but 1 - (14/20)^2 with advantage.
+p_single = P(first >= 15)       # 0.30.
+p_advantage = P(advantage >= 15)  # 0.51.
+
+# On average, advantage is worth about +3.3 and disadvantage about -3.3 over a
+# single roll, whose mean is 10.5.
+mean_advantage = advantage.mean        # 13.825.
+mean_disadvantage = disadvantage.mean  # 7.175.
+```
+
+### Efron's dice
+
+Reference: [Efron's Dice, Wolfram MathWorld](https://mathworld.wolfram.com/EfronsDice.html)
+
+Four dice, each with its own faces, form a loop in which every die beats the next
+one two times out of three: A beats B, B beats C, C beats D and D beats A. "Beats"
+is not transitive, so there is no best die. A face that appears several times is
+one value with a larger probability, so `{0: 1/3, 4: 2/3}` is a die with faces
+0, 0, 4, 4, 4, 4. `P(X > Y)` compares two independent dice by listing every pair of
+faces, so the four chances are exact. Winning more often is also not the same as
+having the higher average: A beats B although its mean is lower.
+
+```python
+from distribution_algebra import Categorical, P
+
+# Each die has six faces. A face on two or more sides has the matching share.
+a = Categorical({0: 1 / 3, 4: 2 / 3})  # 0, 0, 4, 4, 4, 4.
+b = Categorical({3: 1.0})              # 3, 3, 3, 3, 3, 3.
+c = Categorical({2: 2 / 3, 6: 1 / 3})  # 2, 2, 2, 2, 6, 6.
+d = Categorical({1: 1 / 2, 5: 1 / 2})  # 1, 1, 1, 5, 5, 5.
+
+# Each die beats the next one with probability 2/3, and D closes the loop.
+a_beats_b = P(a > b)  # 2/3.
+b_beats_c = P(b > c)  # 2/3.
+c_beats_d = P(c > d)  # 2/3.
+d_beats_a = P(d > a)  # 2/3.
+
+# Yet A beats B with the lower average: 8/3 against 3.
+mean_gap = b.mean - a.mean  # 1/3.
+```
+
+### Sicherman dice
+
+Reference: [Sicherman Dice, Wolfram MathWorld](https://mathworld.wolfram.com/SichermanDice.html)
+
+Two ordinary dice give each total from 2 to 12 with the familiar triangular
+probabilities. There is exactly one other pair of six-sided dice, with positive
+whole-number faces, that gives the same totals: one with faces 1, 2, 2, 3, 3, 4
+and one with faces 1, 3, 4, 5, 6, 8. Adding two `Categorical` dice lists every pair
+of faces, so comparing the totals' probabilities, one by one, settles it exactly.
+
+```python
+import numpy as np
+
+from distribution_algebra import Categorical, Die
+
+# The ordinary pair: two fair dice.
+ordinary = Die(6) + Die(6)
+
+# The Sicherman pair. Repeated faces become shares: two of six sides is 1/3.
+first = Categorical({1: 1 / 6, 2: 2 / 6, 3: 2 / 6, 4: 1 / 6})  # 1, 2, 2, 3, 3, 4.
+second = Categorical({1: 1 / 6, 3: 1 / 6, 4: 1 / 6, 5: 1 / 6, 6: 1 / 6, 8: 1 / 6})
+sicherman = first + second
+
+# Every total from 2 to 12 has the same probability for both pairs.
+totals = np.arange(2, 13)
+same_totals = np.allclose(sicherman.pdf(totals), ordinary.pdf(totals))  # True.
+
+# The totals have the same mean, 7, too.
+mean_sicherman = sicherman.mean  # 7.0.
+```
+
+### Bertrand's box paradox
+
+Reference: [Bertrand's Box Paradox, Wolfram MathWorld](https://mathworld.wolfram.com/BertrandsBoxParadox.html)
+
+Three boxes each hold two coins: gold and gold, gold and silver, silver and silver.
+You pick a box at random, draw a coin without looking and it is gold. What is the
+chance that the other coin in the box is gold too? It feels like $1/2$, but it is $2/3$.
+The library conditions a variable on a range of its own values, so the bookkeeping is
+done by hand: number the six coins so that the gold ones come first, with the two coins
+of the gold-and-gold box as 0 and 1 and the gold coin of the mixed box as 2. Drawing a
+coin at random is a `Categorical`, "the coin is gold" is `coin <= 2`, and
+`truncate` keeps only those coins. The other side is then gold exactly when the coin
+is 0 or 1.
+
+```python
+from distribution_algebra import Categorical, P, truncate
+
+# Six coins, each equally likely to be the one you draw. Coins 0, 1 are the two
+# golds of the gold-and-gold box, 2 is the gold of the mixed box, 3 is its silver
+# coin, and 4, 5 are the silvers of the silver-and-silver box.
+coin = Categorical({k: 1 / 6 for k in range(6)})
+
+# Given that the coin is gold: the coin is one of 0, 1, 2, equally likely.
+gold = truncate(coin, high=2)
+
+# The other coin in the box is gold exactly when you hold coin 0 or 1.
+p_other_gold = P(gold <= 1)  # 2/3, not 1/2.
+```

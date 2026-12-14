@@ -56,7 +56,7 @@ z.mean, z.quantile(0.95)
 
 <p align="center">
   <img src="https://github.com/vaibhavkarve/distribution-algebra/raw/main/docs/assets/algebra.png"
-       alt="Every exact rule: Normal plus or minus Normal is Normal; Poisson plus Poisson is Poisson; Binomial plus Binomial with the same p is Binomial; Gamma plus Gamma with the same scale is Gamma; Negative Binomial plus Negative Binomial with the same p is Negative Binomial; Cauchy plus Cauchy is Cauchy; Lognormal times or divided by Lognormal is Lognormal; an Exponential is a Gamma with shape 1, and a Chi-squared with k degrees of freedom is a Gamma with shape k/2 and scale 2, so every Gamma rule applies to both; a Geometric is a Negative Binomial with r = 1, so every Negative Binomial rule applies to it; aX+b of a Normal is Normal; c to the power of a Normal is Lognormal; cX, c/X and X to the c of a Lognormal are Lognormal; cX of a Gamma is Gamma; the square of a standard Normal is Chi-squared; a centred Normal divided by a centred Normal is Cauchy; aX+b and c/X of a Cauchy are Cauchy; aX+b of a Uniform is Uniform; 1 minus a Beta is a Beta; 0 times anything is 0; adding the same variable n times gives nX, and X-X is 0; exp of a Normal is Lognormal, and log of a Lognormal is Normal; the minimum of Exponentials is Exponential, the minimum of Geometrics is Geometric, the minimum or maximum of Bernoullis is a Bernoulli, and the minimum or maximum of Uniforms is a Beta; the absolute value of a centred Normal is that Normal truncated to non-negative values; anything else becomes Monte Carlo samples; truncating any distribution to an interval is exact; and the probability P(X > c) is an exact number"
+       alt="Every exact rule: Normal plus or minus Normal is Normal; Poisson plus Poisson is Poisson; Binomial plus Binomial with the same p is Binomial; Gamma plus Gamma with the same scale is Gamma; Negative Binomial plus Negative Binomial with the same p is Negative Binomial; the sum, difference or product of Categoricals is a Categorical; Cauchy plus Cauchy is Cauchy; Lognormal times or divided by Lognormal is Lognormal; an Exponential is a Gamma with shape 1, and a Chi-squared with k degrees of freedom is a Gamma with shape k/2 and scale 2, so every Gamma rule applies to both; a Geometric is a Negative Binomial with r = 1, so every Negative Binomial rule applies to it; aX+b of a Normal is Normal; c to the power of a Normal is Lognormal; cX, c/X and X to the c of a Lognormal are Lognormal; cX of a Gamma is Gamma; the square of a standard Normal is Chi-squared; a centred Normal divided by a centred Normal is Cauchy; aX+b and c/X of a Cauchy are Cauchy; aX+b of a Uniform is Uniform; 1 minus a Beta is a Beta; 0 times anything is 0; adding the same variable n times gives nX, and X-X is 0; exp of a Normal is Lognormal, and log of a Lognormal is Normal; the minimum of Exponentials is Exponential, the minimum of Geometrics is Geometric, the minimum or maximum of Bernoullis is a Bernoulli, and the minimum or maximum of Uniforms is a Beta, and the minimum or maximum of Categoricals is a Categorical; the absolute value of a centred Normal is that Normal truncated to non-negative values; anything else becomes Monte Carlo samples; truncating any distribution to an interval is exact; and the probability P(X > c) is an exact number"
        width="760">
 </p>
 
@@ -103,7 +103,8 @@ For classic probability puzzles solved with the library, see
 ## Features
 
 - **Distributions:** `Normal`, `Lognormal`, `Gamma`, `Exponential`, `ChiSquared`, `Uniform`, `Cauchy`, `Beta`, `Beta4` (a Beta stretched onto any
-  interval), `Poisson`, `Binomial`, `NegativeBinomial` and `Geometric`, as well as user-defined univariate distributions and sample-based `Vectorized`
+  interval), `Poisson`, `Binomial`, `NegativeBinomial`, `Geometric` and `Categorical` (a whole number from a list with given
+  probabilities; `Die(6)` is a fair die), as well as user-defined univariate distributions and sample-based `Vectorized`
   distributions.
 - **Exact algebra where it exists:**
   - Normal ± Normal is Normal, and so is any affine transform `a * X + b`.
@@ -113,6 +114,9 @@ For classic probability puzzles solved with the library, see
     counts the failures before the `r`-th success, and `Geometric(p)` is
     `NegativeBinomial(1, p)`, so Geometric + Geometric with the same `p` is
     `NegativeBinomial(2, p)`.
+  - Categorical ± Categorical and Categorical × Categorical list every pair of outcomes, so
+    two dice add up to the triangular pmf on 2..12, exactly. The same goes for
+    adding, subtracting or multiplying by a whole number.
   - Gamma + Gamma with the same scale is Gamma, and so is `c * Gamma` for `c > 0`.
   - `Exponential(rate)` is `Gamma(1, 1 / rate)`, so it follows the Gamma rules:
     Exponential + Exponential with the same rate is Gamma, and `c * Exponential` is
@@ -134,7 +138,8 @@ For classic probability puzzles solved with the library, see
   against numbers. The minimum of independent Exponentials is Exponential, the
   minimum of independent Geometrics is Geometric, the minimum or maximum of
   Bernoullis (`Binomial(1, p)`) is a Bernoulli, and the minimum or maximum of
-  independent Uniforms on one interval is a Beta4 (a Beta on `[0, 1]`); the rest
+  independent Uniforms on one interval is a Beta4 (a Beta on `[0, 1]`), and the
+  minimum or maximum of Categoricals (dice) is a Categorical; the rest
   are sampled.
 - **Truncation:** `truncate(X, low, high)` is X given that it lies in `[low, high]`,
   with an exact pdf, cdf, quantiles, mean and variance (closed form for a truncated
