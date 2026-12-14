@@ -536,6 +536,12 @@ _LINEAGE: dict[int, _Node] = {}
 _EVALUATING: ContextVar[bool] = ContextVar("_EVALUATING", default=False)
 
 
+# Maps `id(distribution)` to the `id`s of the base variables whose values were
+# conditioned on when it was made by `given`. Combining it with one of those variables
+# would treat them as independent when they are not, so that is refused.
+_CONDITIONED_ON: dict[int, frozenset[int]] = {}
+
+
 def _is_distribution(value: Any) -> bool:
     """Return True if `value` is a named or vectorized distribution."""
     return isinstance(value, UnivariateDistribution | VectorizedDistribution)
@@ -562,6 +568,39 @@ def _leaves(value: Any) -> frozenset[int]:
 def _forget(key: int) -> None:
     """Drop the lineage of a distribution that has been garbage-collected."""
     _LINEAGE.pop(key, None)
+    _CONDITIONED_ON.pop(key, None)
+
+
+def _conditioned_on(value: Any) -> frozenset[int]:
+    """Return the `id`s of the base variables that `value` was conditioned on (none for a number)."""
+    return _CONDITIONED_ON.get(id(value), frozenset()) if _is_distribution(value) else frozenset()
+
+
+def _mark_conditioned(result: Any, involved: tuple[Any, ...]) -> None:
+    """Remember that `result` was made by conditioning on events about `involved`.
+
+    Args:
+       result: the conditioned distribution.
+       involved: the conditioned variables and everything the events compare.
+    """
+    leaves = frozenset().union(*(_leaves(value) | _conditioned_on(value) for value in involved))
+    key = id(result)
+    weakref.finalize(result, _forget, key)
+    _CONDITIONED_ON[key] = leaves
+
+
+def _check_not_conditioned_together(left: Any, right: Any) -> None:
+    """Raise if one operand was conditioned on a variable that the other one is built from.
+
+    Raises:
+       ValueError: always, when that is the case.
+    """
+    if _conditioned_on(left) & _leaves(right) or _conditioned_on(right) & _leaves(left):
+        raise ValueError(
+            "One operand was conditioned on an event involving a variable that the other "
+            "is built from, so they are no longer independent and cannot be combined "
+            "separately. Condition them together: `x, y = given((x, y), event)`."
+        )
 
 
 def _record(result: Any, op_name: str, operands: tuple[Any, ...]) -> None:
@@ -575,9 +614,12 @@ def _record(result: Any, op_name: str, operands: tuple[Any, ...]) -> None:
     refs = tuple(_ref(operand) for operand in operands)
     leaves = frozenset().union(*(_leaves(operand) for operand in operands))
     key = id(result)
-    if key not in _LINEAGE:
+    if key not in _LINEAGE and key not in _CONDITIONED_ON:
         weakref.finalize(result, _forget, key)
     _LINEAGE[key] = _Node(op_name=op_name, operands=refs, leaves=leaves)
+    conditioned = frozenset().union(*(_conditioned_on(operand) for operand in operands))
+    if conditioned:
+        _CONDITIONED_ON[key] = conditioned
 
 
 # How deep `_affine` looks into an expression before giving up. Folded results
@@ -874,6 +916,8 @@ def _tracked(op_name: str, method: Callable[..., Any]) -> Callable[..., Any]:
             # and `math.prod(xs)` (which starts from 1) stay exact.
             return self
         operands = (self, *args)
+        if args and args[0] is not self:
+            _check_not_conditioned_together(self, args[0])
         if args and args[0] is self:
             if op_name in _BINARY_OPERATORS and isinstance(self, UnivariateDistribution):
                 result = self._self_op(op_name)

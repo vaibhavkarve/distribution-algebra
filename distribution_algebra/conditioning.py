@@ -25,6 +25,12 @@ How the answer is computed:
 * Otherwise the variables are drawn jointly, and only the draws where the
   event holds are kept.
 
+A conditioned variable is a new variable that remembers only what it was
+conditioned on. Combining it with a variable from its event, as in
+`given(X, X + Y > 0) + Y`, raises a `ValueError`, because the two are no longer
+independent. Condition them together, `X2, Y2 = given((X, Y), X + Y > 0)`, and the
+results can be combined.
+
 `given_value(X, Y, y)` is $X$ given the observation $Y = y$. It is exact when
 `X` and `Y` are linear combinations of Normals. Sums, differences and multiples of
 Normals that share a variable stay Normal, with the covariance that the sharing
@@ -49,6 +55,7 @@ from distribution_algebra.distribution import (
     _form_cov,
     _is_number,
     _leaves,
+    _mark_conditioned,
     _normal_form,
     _NormalForm,
     _ref,
@@ -108,12 +115,16 @@ def given(variable: Any, event: Event, *more: Event) -> Any:
         e.left is variable and _is_number(e.right) for e in events
     ):
         low, high = _interval(variable, events)
-        return truncate(variable, low=low, high=high)
+        return _marked((truncate(variable, low=low, high=high),), (variable,), ())[0]
     conditions: list[_Condition] = [
         (e.left, COMPARISONS[e.op], e.right) for e in events
     ]
     variables = variable if isinstance(variable, tuple) else (variable,)
-    result = _condition(variables, conditions, as_categorical=not isinstance(variable, tuple))
+    result = _marked(
+        _condition(variables, conditions, as_categorical=not isinstance(variable, tuple)),
+        variables,
+        _sides(conditions),
+    )
     return result if isinstance(variable, tuple) else result[0]
 
 
@@ -174,13 +185,32 @@ def given_value(variable: Any, on: Any, value: float) -> Any:
         return variable
     first, second = _normal_form(_ref(variable)), _normal_form(_ref(on))
     if first is not None and second is not None:
-        return _normal_given_value(first, second, value)
+        return _marked((_normal_given_value(first, second, value),), (variable,), (on,))[0]
     if on.is_continuous:
         raise ValueError(
             "An exact value of a continuous variable has probability zero. "
             "Condition on a range instead, such as `given(X, Y > y - h, Y < y + h)`."
         )
-    return _condition((variable,), [(on, np.equal, value)], as_categorical=True)[0]
+    result = _condition((variable,), [(on, np.equal, value)], as_categorical=True)
+    return _marked(result, (variable,), (on,))[0]
+
+
+def _sides(conditions: list[_Condition]) -> tuple[Any, ...]:
+    """Return everything the conditions compare, left and right of each."""
+    return tuple(side for condition in conditions for side in (condition[0], condition[2]))
+
+
+def _marked(
+    results: tuple[Any, ...], variables: tuple[Any, ...], sides: tuple[Any, ...]
+) -> tuple[Any, ...]:
+    """Record that each new result was conditioned on events about `variables` and `sides`.
+
+    A result that is its input unchanged (nothing depended on the events) is not recorded.
+    """
+    for result, variable in zip(results, variables, strict=True):
+        if result is not variable:
+            _mark_conditioned(result, (*variables, *sides))
+    return results
 
 
 def _form_mean(form: _NormalForm) -> float:
@@ -276,7 +306,7 @@ def _condition(
        as_categorical: whether a single whole-number result from a listing of all
           combinations is returned as an exact `Categorical`.
     """
-    sides = tuple(side for condition in conditions for side in (condition[0], condition[2]))
+    sides = _sides(conditions)
     if _independent(variables, sides):
         return variables
     operands = (*variables, *sides)
@@ -335,7 +365,7 @@ def _enumerate(
         id(leaf): VectorizedDistribution(sample=grid.ravel(), is_continuous=False)
         for leaf, grid in zip(leaves, grids, strict=True)
     }
-    sides = tuple(side for condition in conditions for side in (condition[0], condition[2]))
+    sides = _sides(conditions)
     evaluated = _evaluate_refs(
         tuple(_ref(operand) for operand in (*variables, *sides)), len(weights), leaf_values
     )
@@ -359,7 +389,7 @@ def _vectorized(sample: NDArray[Any]) -> VectorizedDistribution[Any]:
 
 def _rejection(variables: tuple[Any, ...], conditions: list[_Condition]) -> tuple[Any, ...]:
     """Return `variables` given the conditions, keeping the joint draws where they hold."""
-    sides = tuple(side for condition in conditions for side in (condition[0], condition[2]))
+    sides = _sides(conditions)
     operands = (*variables, *sides)
     size = _sample_size(operands)
     fixed = any(isinstance(leaf, VectorizedDistribution) for leaf in _base_variables(operands))

@@ -424,3 +424,48 @@ def test_correlation_of_sampled_sums() -> None:
     total = first + second
     assert covariance(first, total) == pytest.approx(1.0, abs=0.05)
     assert correlation(first, total) == pytest.approx(0.5, abs=0.02)
+
+
+# --- A conditioned variable cannot be combined with what it was conditioned on. ---
+
+
+@given(finite, variances, finite, variances)
+@example(m1=0, v1=1, m2=0, v2=1)
+def test_a_conditioned_variable_refuses_the_variables_of_its_event(
+    m1: float, v1: float, m2: float, v2: float
+) -> None:
+    first, second = _normal(m1, v1), _normal(m2, v2)
+    kept = given_(first, first + second > m1 + m2)
+    for combine in (
+        lambda: kept + second,
+        lambda: second * kept,
+        lambda: (kept + 1) - second,  # Passed on through later operations.
+        lambda: P(kept > second),
+    ):
+        with pytest.raises(ValueError, match="Condition them together"):
+            combine()
+    # Variables that were not part of the event combine freely.
+    other = _normal(m2, v2)
+    assert (kept + other).mean == pytest.approx(kept.mean + m2, abs=0.05 * sqrt(v1 + v2))
+
+
+def test_an_observation_and_an_event_on_the_variable_itself_are_also_guarded() -> None:
+    skill = _normal(100, 225)
+    score = skill + _normal(0, 100)
+    after = given_value(skill, score, 130)
+    with pytest.raises(ValueError, match="Condition them together"):
+        after + score
+    retest = after + _normal(0, 100)  # Fresh luck is independent of the observation.
+    assert retest.mean == pytest.approx(100 + 225 / 325 * 30)
+    positive = given_(skill, skill > 100)
+    with pytest.raises(ValueError, match="Condition them together"):
+        positive + skill
+
+
+def test_variables_conditioned_together_combine() -> None:
+    first, second = Die(6), Die(6)
+    low, high = given_((first, second), first + second >= 11)
+    assert float((low + high).mean) >= 11
+    discrete = given_value(first, first + second, 8)
+    with pytest.raises(ValueError, match="Condition them together"):
+        discrete + second
