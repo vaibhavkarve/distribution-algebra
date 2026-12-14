@@ -727,7 +727,7 @@ SAME = [
     ("fn", r"$X\!-\!X$", (NORMAL, _n(0, 0.8), r"$X$"), (INK, point, r"$0$")),
     (
         "fn",
-        r"$X\!+\!(aX\!+\!Z)$",
+        r"$X\!+\!(aX\!+\!Y)$",
         (NORMAL, _n(0, 0.8), r"$X$"),
         (NORMAL, _n(0, 2.0), LABEL["N"]),
     ),
