@@ -11,3 +11,9 @@
 .md-typeset .arithmatex {
   color: var(--math-color);
 }
+
+/* MathJax's font has a single weight, so thicken the strokes to match the
+   heavier look of the surrounding text. */
+.md-typeset .arithmatex mjx-container {
+  -webkit-text-stroke: 0.35px currentcolor;
+}
