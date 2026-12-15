@@ -6,7 +6,7 @@ from typing import Any
 
 import numpy as np
 import pytest
-from hypothesis import example, given
+from hypothesis import assume, example, given
 from hypothesis import strategies as st
 
 from distribution_algebra.beta import Beta
@@ -18,6 +18,7 @@ from tests.conftest import (
     named_distributions,
     probabilities,
     rounding,
+    tail_probabilities,
     with_every_named_distribution,
 )
 
@@ -44,6 +45,8 @@ def test_beta4_quantile_is_rescaled_beta() -> None:
 @example(named=(Beta(alpha=3.0, beta=3.0), None), q=1e-200)
 # ...and returns a value 1e5 times too small here.
 @example(named=(Beta(alpha=0.5, beta=2.0), None), q=1e-9)
+# scipy's betaincinv is 56 times too small here.
+@example(named=(Beta(alpha=25.75, beta=1.5), None), q=1e-280)
 # scipy's Binomial inverse cdf is one too small here.
 @example(named=(Binomial(n=20, p=0.999999999), None), q=1e-180)
 @with_every_named_distribution(q=0.3)
@@ -134,3 +137,17 @@ def test_quantile_rejects_out_of_range(q: float) -> None:
 def test_ci_rejects_out_of_range(level: float) -> None:
     with pytest.raises(ValueError, match="level"):
         Normal(mean=0.0, var=1.0).ci(level)
+
+
+@given(
+    st.floats(min_value=0.2, max_value=50.0),
+    st.floats(min_value=0.2, max_value=50.0),
+    tail_probabilities.filter(lambda q: q < 0.5),  # Near 1 the cdf is steep at float spacing.
+)
+@example(alpha=25.75, beta=1.5, q=1e-280)
+def test_beta_quantile_matches_cdf_in_the_tail(alpha: float, beta: float, q: float) -> None:
+    # The cdf at the quantile is q, even where scipy's inverse is wrong.
+    dist = Beta(alpha=alpha, beta=beta)
+    x = float(dist.quantile(q))
+    assume(x >= TINY)  # Below it floats lose precision.
+    assert isclose(float(dist.cdf(x)), q, rel_tol=1e-4)

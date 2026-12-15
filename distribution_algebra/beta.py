@@ -32,6 +32,12 @@ from distribution_algebra.distribution import UnivariateDistribution
 # Natural log of 1e-20. Below this, Beta quantiles are given by a closed form.
 _LOG_TINY = log(1e-20)
 
+# Natural log of the smallest normal float: the bottom of the bisection in `Beta._ppf`.
+_LOG_FLOAT_MIN = log(float(np.finfo(np.float64).tiny))
+
+# A `betaincinv` answer is trusted when its cdf is within this relative error of `q`.
+_PPF_TOLERANCE = 1e-9
+
 
 @frozen(kw_only=True)
 class Beta(UnivariateDistribution[np.float64]):
@@ -143,12 +149,29 @@ class Beta(UnivariateDistribution[np.float64]):
         and return a wrong value or nan, with at most a warning (scipy issue 26531).
         For example it gives `2.5e-24` for `q=1e-9` with shapes `(0.5, 2)`, where the
         answer is `4.4e-19`.
+
+        `betaincinv` can be wrong too, for example `2.2e-13` instead of `1.2e-11` for
+        `q=1e-280` with shapes `(25.75, 1.5)`. So its answer is checked against the cdf,
+        and when it is off by more than a relative `1e-9` the answer is found by
+        bisection on the cdf instead.
         """
         if q > 0:
             log_x = log(q) + log(self.alpha) + scipy.special.betaln(self.alpha, self.beta)
             if log_x < self.alpha * _LOG_TINY:
                 return exp(log_x / self.alpha)
-        return float(scipy.special.betaincinv(self.alpha, self.beta, q))
+        x = float(scipy.special.betaincinv(self.alpha, self.beta, q))
+        if abs(scipy.special.betainc(self.alpha, self.beta, x) - q) <= _PPF_TOLERANCE * q:
+            return x
+        # Bisect on log x, between the smallest normal float and 1, where cdf(1) = 1 >= q.
+        low, high = _LOG_FLOAT_MIN, 0.0
+        while True:
+            middle = (low + high) / 2
+            if middle in (low, high):
+                return exp(high)
+            if scipy.special.betainc(self.alpha, self.beta, exp(middle)) >= q:
+                high = middle
+            else:
+                low = middle
 
     def __rsub__(self, other: Any) -> Any:
         r"""Return `other - self`.
