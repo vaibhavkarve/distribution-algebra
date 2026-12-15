@@ -641,6 +641,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../conditioning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    conditioning
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../config/" class="md-nav__link">
         
   
@@ -757,6 +785,17 @@
     <span class="md-ellipsis">
       
         event
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#distribution_algebra.event.COMPARISONS" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        COMPARISONS
       
     </span>
   </a>
@@ -1190,6 +1229,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#distribution_algebra.event.COMPARISONS" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        COMPARISONS
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#distribution_algebra.event.Comparison" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1258,8 +1308,9 @@
     <div class="doc doc-contents first">
 
         <p>Events such as <span class="arithmatex">\(X &gt; 3\)</span> or <span class="arithmatex">\(X \le Y\)</span>, built by comparing distributions.</p>
-<p>Comparing a distribution with <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code> or <code>&gt;=</code> gives an <code>Event</code>, not a
-<code>bool</code>. Pass the event to <code>distribution_algebra.P</code> to get its probability:</p>
+<p>Comparing a distribution with <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code> or <code>&gt;=</code>, or with <code>==</code> against a
+number, gives an <code>Event</code>, not a <code>bool</code>. (<code>==</code> against another distribution still
+compares their parameters and gives a <code>bool</code>.) Pass the event to <code>distribution_algebra.P</code> to get its probability:</p>
 <div class="highlight"><pre><span></span><code><a id="distribution_algebra.event--__codelineno-0-1" name="distribution_algebra.event--__codelineno-0-1" href="#distribution_algebra.event--__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Normal</span><span class="p">,</span> <span class="n">P</span>
 <a id="distribution_algebra.event--__codelineno-0-2" name="distribution_algebra.event--__codelineno-0-2" href="#distribution_algebra.event--__codelineno-0-2"></a>
 <a id="distribution_algebra.event--__codelineno-0-3" name="distribution_algebra.event--__codelineno-0-3" href="#distribution_algebra.event--__codelineno-0-3"></a><span class="n">X</span> <span class="o">=</span> <span class="n">Normal</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">var</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
@@ -1289,6 +1340,36 @@ instead of silently picking a branch.</p>
 
 
 
+<h2 id="distribution_algebra.event.COMPARISONS" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">COMPARISONS</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
+  </span>
+
+</h2>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">COMPARISONS</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="n">Comparison</span><span class="p">,</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="s2">&quot;&lt;&quot;</span><span class="p">:</span> <span class="n">operator</span><span class="o">.</span><span class="n">lt</span><span class="p">,</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="s2">&quot;&lt;=&quot;</span><span class="p">:</span> <span class="n">operator</span><span class="o">.</span><span class="n">le</span><span class="p">,</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="s2">&quot;&gt;&quot;</span><span class="p">:</span> <span class="n">operator</span><span class="o">.</span><span class="n">gt</span><span class="p">,</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="s2">&quot;&gt;=&quot;</span><span class="p">:</span> <span class="n">operator</span><span class="o">.</span><span class="n">ge</span><span class="p">,</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="s2">&quot;==&quot;</span><span class="p">:</span> <span class="n">operator</span><span class="o">.</span><span class="n">eq</span><span class="p">,</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="p">}</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The function behind each comparison operator.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
 <h2 id="distribution_algebra.event.Comparison" class="doc doc-heading">
             <span class="doc doc-object-name doc-attribute-name">Comparison</span>
 
@@ -1298,7 +1379,7 @@ instead of silently picking a branch.</p>
   </span>
 
 </h2>
-<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">Comparison</span><span class="p">:</span> <span class="n">TypeAlias</span> <span class="o">=</span> <span class="n">Literal</span><span class="p">[</span><span class="s1">&#39;&lt;&#39;</span><span class="p">,</span> <span class="s1">&#39;&lt;=&#39;</span><span class="p">,</span> <span class="s1">&#39;&gt;&#39;</span><span class="p">,</span> <span class="s1">&#39;&gt;=&#39;</span><span class="p">]</span>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">Comparison</span><span class="p">:</span> <span class="n">TypeAlias</span> <span class="o">=</span> <span class="n">Literal</span><span class="p">[</span><span class="s1">&#39;&lt;&#39;</span><span class="p">,</span> <span class="s1">&#39;&lt;=&#39;</span><span class="p">,</span> <span class="s1">&#39;&gt;&#39;</span><span class="p">,</span> <span class="s1">&#39;&gt;=&#39;</span><span class="p">,</span> <span class="s1">&#39;==&#39;</span><span class="p">]</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -1400,19 +1481,7 @@ as in <code>3 &lt; X</code>, is moved to the right by Python itself, giving <cod
 
               <details class="mkdocstrings-source">
                 <summary>Source code in <code>distribution_algebra/event.py</code></summary>
-                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#distribution_algebra.event.Event--source--__codelineno-0-26">26</a></span>
-<span class="normal"><a href="#distribution_algebra.event.Event--source--__codelineno-0-27">27</a></span>
-<span class="normal"><a href="#distribution_algebra.event.Event--source--__codelineno-0-28">28</a></span>
-<span class="normal"><a href="#distribution_algebra.event.Event--source--__codelineno-0-29">29</a></span>
-<span class="normal"><a href="#distribution_algebra.event.Event--source--__codelineno-0-30">30</a></span>
-<span class="normal"><a href="#distribution_algebra.event.Event--source--__codelineno-0-31">31</a></span>
-<span class="normal"><a href="#distribution_algebra.event.Event--source--__codelineno-0-32">32</a></span>
-<span class="normal"><a href="#distribution_algebra.event.Event--source--__codelineno-0-33">33</a></span>
-<span class="normal"><a href="#distribution_algebra.event.Event--source--__codelineno-0-34">34</a></span>
-<span class="normal"><a href="#distribution_algebra.event.Event--source--__codelineno-0-35">35</a></span>
-<span class="normal"><a href="#distribution_algebra.event.Event--source--__codelineno-0-36">36</a></span>
-<span class="normal"><a href="#distribution_algebra.event.Event--source--__codelineno-0-37">37</a></span>
-<span class="normal"><a href="#distribution_algebra.event.Event--source--__codelineno-0-38">38</a></span>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#distribution_algebra.event.Event--source--__codelineno-0-38">38</a></span>
 <span class="normal"><a href="#distribution_algebra.event.Event--source--__codelineno-0-39">39</a></span>
 <span class="normal"><a href="#distribution_algebra.event.Event--source--__codelineno-0-40">40</a></span>
 <span class="normal"><a href="#distribution_algebra.event.Event--source--__codelineno-0-41">41</a></span>
@@ -1429,36 +1498,48 @@ as in <code>3 &lt; X</code>, is moved to the right by Python itself, giving <cod
 <span class="normal"><a href="#distribution_algebra.event.Event--source--__codelineno-0-52">52</a></span>
 <span class="normal"><a href="#distribution_algebra.event.Event--source--__codelineno-0-53">53</a></span>
 <span class="normal"><a href="#distribution_algebra.event.Event--source--__codelineno-0-54">54</a></span>
-<span class="normal"><a href="#distribution_algebra.event.Event--source--__codelineno-0-55">55</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="distribution_algebra.event.Event--source--__codelineno-0-26" name="distribution_algebra.event.Event--source--__codelineno-0-26"></a><span class="nd">@attr</span><span class="o">.</span><span class="n">frozen</span><span class="p">(</span><span class="n">eq</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-<a id="distribution_algebra.event.Event--source--__codelineno-0-27" name="distribution_algebra.event.Event--source--__codelineno-0-27"></a><span class="k">class</span><span class="w"> </span><span class="nc">Event</span><span class="p">:</span>
-<a id="distribution_algebra.event.Event--source--__codelineno-0-28" name="distribution_algebra.event.Event--source--__codelineno-0-28"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;The event that `left op right` holds, such as `X &gt; 3` or `X &lt;= Y`.</span>
-<a id="distribution_algebra.event.Event--source--__codelineno-0-29" name="distribution_algebra.event.Event--source--__codelineno-0-29"></a>
-<a id="distribution_algebra.event.Event--source--__codelineno-0-30" name="distribution_algebra.event.Event--source--__codelineno-0-30"></a><span class="sd">    Built by comparing a distribution with a number or with another distribution.</span>
-<a id="distribution_algebra.event.Event--source--__codelineno-0-31" name="distribution_algebra.event.Event--source--__codelineno-0-31"></a><span class="sd">    `distribution_algebra.P` turns it into a probability.</span>
-<a id="distribution_algebra.event.Event--source--__codelineno-0-32" name="distribution_algebra.event.Event--source--__codelineno-0-32"></a>
-<a id="distribution_algebra.event.Event--source--__codelineno-0-33" name="distribution_algebra.event.Event--source--__codelineno-0-33"></a><span class="sd">    Params:</span>
-<a id="distribution_algebra.event.Event--source--__codelineno-0-34" name="distribution_algebra.event.Event--source--__codelineno-0-34"></a><span class="sd">       left: the distribution on the left of the comparison. A number on the left,</span>
-<a id="distribution_algebra.event.Event--source--__codelineno-0-35" name="distribution_algebra.event.Event--source--__codelineno-0-35"></a><span class="sd">          as in `3 &lt; X`, is moved to the right by Python itself, giving `X &gt; 3`.</span>
-<a id="distribution_algebra.event.Event--source--__codelineno-0-36" name="distribution_algebra.event.Event--source--__codelineno-0-36"></a><span class="sd">       op: the comparison operator.</span>
-<a id="distribution_algebra.event.Event--source--__codelineno-0-37" name="distribution_algebra.event.Event--source--__codelineno-0-37"></a><span class="sd">       right: a number or a distribution.</span>
-<a id="distribution_algebra.event.Event--source--__codelineno-0-38" name="distribution_algebra.event.Event--source--__codelineno-0-38"></a><span class="sd">    &quot;&quot;&quot;</span>
-<a id="distribution_algebra.event.Event--source--__codelineno-0-39" name="distribution_algebra.event.Event--source--__codelineno-0-39"></a>
-<a id="distribution_algebra.event.Event--source--__codelineno-0-40" name="distribution_algebra.event.Event--source--__codelineno-0-40"></a>    <span class="n">left</span><span class="p">:</span> <span class="n">Any</span>
-<a id="distribution_algebra.event.Event--source--__codelineno-0-41" name="distribution_algebra.event.Event--source--__codelineno-0-41"></a>    <span class="n">op</span><span class="p">:</span> <span class="n">Comparison</span>
-<a id="distribution_algebra.event.Event--source--__codelineno-0-42" name="distribution_algebra.event.Event--source--__codelineno-0-42"></a>    <span class="n">right</span><span class="p">:</span> <span class="n">Any</span>
-<a id="distribution_algebra.event.Event--source--__codelineno-0-43" name="distribution_algebra.event.Event--source--__codelineno-0-43"></a>
-<a id="distribution_algebra.event.Event--source--__codelineno-0-44" name="distribution_algebra.event.Event--source--__codelineno-0-44"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__bool__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<a id="distribution_algebra.event.Event--source--__codelineno-0-45" name="distribution_algebra.event.Event--source--__codelineno-0-45"></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;Refuse to act as a truth value, since an event is true only with some probability.</span>
-<a id="distribution_algebra.event.Event--source--__codelineno-0-46" name="distribution_algebra.event.Event--source--__codelineno-0-46"></a>
-<a id="distribution_algebra.event.Event--source--__codelineno-0-47" name="distribution_algebra.event.Event--source--__codelineno-0-47"></a><span class="sd">        Raises:</span>
-<a id="distribution_algebra.event.Event--source--__codelineno-0-48" name="distribution_algebra.event.Event--source--__codelineno-0-48"></a><span class="sd">           TypeError: always. Use `P(event)` for the probability instead.</span>
-<a id="distribution_algebra.event.Event--source--__codelineno-0-49" name="distribution_algebra.event.Event--source--__codelineno-0-49"></a><span class="sd">        &quot;&quot;&quot;</span>
-<a id="distribution_algebra.event.Event--source--__codelineno-0-50" name="distribution_algebra.event.Event--source--__codelineno-0-50"></a>        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span>
-<a id="distribution_algebra.event.Event--source--__codelineno-0-51" name="distribution_algebra.event.Event--source--__codelineno-0-51"></a>            <span class="sa">f</span><span class="s2">&quot;The event `</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">op</span><span class="si">}</span><span class="s2">` between distributions has no truth value. &quot;</span>
-<a id="distribution_algebra.event.Event--source--__codelineno-0-52" name="distribution_algebra.event.Event--source--__codelineno-0-52"></a>            <span class="s2">&quot;Use P(event) for its probability. A chained comparison such as &quot;</span>
-<a id="distribution_algebra.event.Event--source--__codelineno-0-53" name="distribution_algebra.event.Event--source--__codelineno-0-53"></a>            <span class="s2">&quot;`0 &lt; X &lt; 1` is not supported. For the smaller or larger of random &quot;</span>
-<a id="distribution_algebra.event.Event--source--__codelineno-0-54" name="distribution_algebra.event.Event--source--__codelineno-0-54"></a>            <span class="s2">&quot;variables, use `minimum` or `maximum` instead of `min` or `max`.&quot;</span>
-<a id="distribution_algebra.event.Event--source--__codelineno-0-55" name="distribution_algebra.event.Event--source--__codelineno-0-55"></a>        <span class="p">)</span>
+<span class="normal"><a href="#distribution_algebra.event.Event--source--__codelineno-0-55">55</a></span>
+<span class="normal"><a href="#distribution_algebra.event.Event--source--__codelineno-0-56">56</a></span>
+<span class="normal"><a href="#distribution_algebra.event.Event--source--__codelineno-0-57">57</a></span>
+<span class="normal"><a href="#distribution_algebra.event.Event--source--__codelineno-0-58">58</a></span>
+<span class="normal"><a href="#distribution_algebra.event.Event--source--__codelineno-0-59">59</a></span>
+<span class="normal"><a href="#distribution_algebra.event.Event--source--__codelineno-0-60">60</a></span>
+<span class="normal"><a href="#distribution_algebra.event.Event--source--__codelineno-0-61">61</a></span>
+<span class="normal"><a href="#distribution_algebra.event.Event--source--__codelineno-0-62">62</a></span>
+<span class="normal"><a href="#distribution_algebra.event.Event--source--__codelineno-0-63">63</a></span>
+<span class="normal"><a href="#distribution_algebra.event.Event--source--__codelineno-0-64">64</a></span>
+<span class="normal"><a href="#distribution_algebra.event.Event--source--__codelineno-0-65">65</a></span>
+<span class="normal"><a href="#distribution_algebra.event.Event--source--__codelineno-0-66">66</a></span>
+<span class="normal"><a href="#distribution_algebra.event.Event--source--__codelineno-0-67">67</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="distribution_algebra.event.Event--source--__codelineno-0-38" name="distribution_algebra.event.Event--source--__codelineno-0-38"></a><span class="nd">@attr</span><span class="o">.</span><span class="n">frozen</span><span class="p">(</span><span class="n">eq</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<a id="distribution_algebra.event.Event--source--__codelineno-0-39" name="distribution_algebra.event.Event--source--__codelineno-0-39"></a><span class="k">class</span><span class="w"> </span><span class="nc">Event</span><span class="p">:</span>
+<a id="distribution_algebra.event.Event--source--__codelineno-0-40" name="distribution_algebra.event.Event--source--__codelineno-0-40"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;The event that `left op right` holds, such as `X &gt; 3` or `X &lt;= Y`.</span>
+<a id="distribution_algebra.event.Event--source--__codelineno-0-41" name="distribution_algebra.event.Event--source--__codelineno-0-41"></a>
+<a id="distribution_algebra.event.Event--source--__codelineno-0-42" name="distribution_algebra.event.Event--source--__codelineno-0-42"></a><span class="sd">    Built by comparing a distribution with a number or with another distribution.</span>
+<a id="distribution_algebra.event.Event--source--__codelineno-0-43" name="distribution_algebra.event.Event--source--__codelineno-0-43"></a><span class="sd">    `distribution_algebra.P` turns it into a probability.</span>
+<a id="distribution_algebra.event.Event--source--__codelineno-0-44" name="distribution_algebra.event.Event--source--__codelineno-0-44"></a>
+<a id="distribution_algebra.event.Event--source--__codelineno-0-45" name="distribution_algebra.event.Event--source--__codelineno-0-45"></a><span class="sd">    Params:</span>
+<a id="distribution_algebra.event.Event--source--__codelineno-0-46" name="distribution_algebra.event.Event--source--__codelineno-0-46"></a><span class="sd">       left: the distribution on the left of the comparison. A number on the left,</span>
+<a id="distribution_algebra.event.Event--source--__codelineno-0-47" name="distribution_algebra.event.Event--source--__codelineno-0-47"></a><span class="sd">          as in `3 &lt; X`, is moved to the right by Python itself, giving `X &gt; 3`.</span>
+<a id="distribution_algebra.event.Event--source--__codelineno-0-48" name="distribution_algebra.event.Event--source--__codelineno-0-48"></a><span class="sd">       op: the comparison operator.</span>
+<a id="distribution_algebra.event.Event--source--__codelineno-0-49" name="distribution_algebra.event.Event--source--__codelineno-0-49"></a><span class="sd">       right: a number or a distribution.</span>
+<a id="distribution_algebra.event.Event--source--__codelineno-0-50" name="distribution_algebra.event.Event--source--__codelineno-0-50"></a><span class="sd">    &quot;&quot;&quot;</span>
+<a id="distribution_algebra.event.Event--source--__codelineno-0-51" name="distribution_algebra.event.Event--source--__codelineno-0-51"></a>
+<a id="distribution_algebra.event.Event--source--__codelineno-0-52" name="distribution_algebra.event.Event--source--__codelineno-0-52"></a>    <span class="n">left</span><span class="p">:</span> <span class="n">Any</span>
+<a id="distribution_algebra.event.Event--source--__codelineno-0-53" name="distribution_algebra.event.Event--source--__codelineno-0-53"></a>    <span class="n">op</span><span class="p">:</span> <span class="n">Comparison</span>
+<a id="distribution_algebra.event.Event--source--__codelineno-0-54" name="distribution_algebra.event.Event--source--__codelineno-0-54"></a>    <span class="n">right</span><span class="p">:</span> <span class="n">Any</span>
+<a id="distribution_algebra.event.Event--source--__codelineno-0-55" name="distribution_algebra.event.Event--source--__codelineno-0-55"></a>
+<a id="distribution_algebra.event.Event--source--__codelineno-0-56" name="distribution_algebra.event.Event--source--__codelineno-0-56"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__bool__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<a id="distribution_algebra.event.Event--source--__codelineno-0-57" name="distribution_algebra.event.Event--source--__codelineno-0-57"></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;Refuse to act as a truth value, since an event is true only with some probability.</span>
+<a id="distribution_algebra.event.Event--source--__codelineno-0-58" name="distribution_algebra.event.Event--source--__codelineno-0-58"></a>
+<a id="distribution_algebra.event.Event--source--__codelineno-0-59" name="distribution_algebra.event.Event--source--__codelineno-0-59"></a><span class="sd">        Raises:</span>
+<a id="distribution_algebra.event.Event--source--__codelineno-0-60" name="distribution_algebra.event.Event--source--__codelineno-0-60"></a><span class="sd">           TypeError: always. Use `P(event)` for the probability instead.</span>
+<a id="distribution_algebra.event.Event--source--__codelineno-0-61" name="distribution_algebra.event.Event--source--__codelineno-0-61"></a><span class="sd">        &quot;&quot;&quot;</span>
+<a id="distribution_algebra.event.Event--source--__codelineno-0-62" name="distribution_algebra.event.Event--source--__codelineno-0-62"></a>        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span>
+<a id="distribution_algebra.event.Event--source--__codelineno-0-63" name="distribution_algebra.event.Event--source--__codelineno-0-63"></a>            <span class="sa">f</span><span class="s2">&quot;The event `</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">op</span><span class="si">}</span><span class="s2">` between distributions has no truth value. &quot;</span>
+<a id="distribution_algebra.event.Event--source--__codelineno-0-64" name="distribution_algebra.event.Event--source--__codelineno-0-64"></a>            <span class="s2">&quot;Use P(event) for its probability. A chained comparison such as &quot;</span>
+<a id="distribution_algebra.event.Event--source--__codelineno-0-65" name="distribution_algebra.event.Event--source--__codelineno-0-65"></a>            <span class="s2">&quot;`0 &lt; X &lt; 1` is not supported. For the smaller or larger of random &quot;</span>
+<a id="distribution_algebra.event.Event--source--__codelineno-0-66" name="distribution_algebra.event.Event--source--__codelineno-0-66"></a>            <span class="s2">&quot;variables, use `minimum` or `maximum` instead of `min` or `max`.&quot;</span>
+<a id="distribution_algebra.event.Event--source--__codelineno-0-67" name="distribution_algebra.event.Event--source--__codelineno-0-67"></a>        <span class="p">)</span>
 </code></pre></div></td></tr></table></div>
               </details>
 
@@ -1516,29 +1597,29 @@ as in <code>3 &lt; X</code>, is moved to the right by Python itself, giving <cod
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>distribution_algebra/event.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#distribution_algebra.event.Event.__bool__--source--__codelineno-0-44">44</a></span>
-<span class="normal"><a href="#distribution_algebra.event.Event.__bool__--source--__codelineno-0-45">45</a></span>
-<span class="normal"><a href="#distribution_algebra.event.Event.__bool__--source--__codelineno-0-46">46</a></span>
-<span class="normal"><a href="#distribution_algebra.event.Event.__bool__--source--__codelineno-0-47">47</a></span>
-<span class="normal"><a href="#distribution_algebra.event.Event.__bool__--source--__codelineno-0-48">48</a></span>
-<span class="normal"><a href="#distribution_algebra.event.Event.__bool__--source--__codelineno-0-49">49</a></span>
-<span class="normal"><a href="#distribution_algebra.event.Event.__bool__--source--__codelineno-0-50">50</a></span>
-<span class="normal"><a href="#distribution_algebra.event.Event.__bool__--source--__codelineno-0-51">51</a></span>
-<span class="normal"><a href="#distribution_algebra.event.Event.__bool__--source--__codelineno-0-52">52</a></span>
-<span class="normal"><a href="#distribution_algebra.event.Event.__bool__--source--__codelineno-0-53">53</a></span>
-<span class="normal"><a href="#distribution_algebra.event.Event.__bool__--source--__codelineno-0-54">54</a></span>
-<span class="normal"><a href="#distribution_algebra.event.Event.__bool__--source--__codelineno-0-55">55</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="distribution_algebra.event.Event.__bool__--source--__codelineno-0-44" name="distribution_algebra.event.Event.__bool__--source--__codelineno-0-44"></a><span class="k">def</span><span class="w"> </span><span class="fm">__bool__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<a id="distribution_algebra.event.Event.__bool__--source--__codelineno-0-45" name="distribution_algebra.event.Event.__bool__--source--__codelineno-0-45"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;Refuse to act as a truth value, since an event is true only with some probability.</span>
-<a id="distribution_algebra.event.Event.__bool__--source--__codelineno-0-46" name="distribution_algebra.event.Event.__bool__--source--__codelineno-0-46"></a>
-<a id="distribution_algebra.event.Event.__bool__--source--__codelineno-0-47" name="distribution_algebra.event.Event.__bool__--source--__codelineno-0-47"></a><span class="sd">    Raises:</span>
-<a id="distribution_algebra.event.Event.__bool__--source--__codelineno-0-48" name="distribution_algebra.event.Event.__bool__--source--__codelineno-0-48"></a><span class="sd">       TypeError: always. Use `P(event)` for the probability instead.</span>
-<a id="distribution_algebra.event.Event.__bool__--source--__codelineno-0-49" name="distribution_algebra.event.Event.__bool__--source--__codelineno-0-49"></a><span class="sd">    &quot;&quot;&quot;</span>
-<a id="distribution_algebra.event.Event.__bool__--source--__codelineno-0-50" name="distribution_algebra.event.Event.__bool__--source--__codelineno-0-50"></a>    <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span>
-<a id="distribution_algebra.event.Event.__bool__--source--__codelineno-0-51" name="distribution_algebra.event.Event.__bool__--source--__codelineno-0-51"></a>        <span class="sa">f</span><span class="s2">&quot;The event `</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">op</span><span class="si">}</span><span class="s2">` between distributions has no truth value. &quot;</span>
-<a id="distribution_algebra.event.Event.__bool__--source--__codelineno-0-52" name="distribution_algebra.event.Event.__bool__--source--__codelineno-0-52"></a>        <span class="s2">&quot;Use P(event) for its probability. A chained comparison such as &quot;</span>
-<a id="distribution_algebra.event.Event.__bool__--source--__codelineno-0-53" name="distribution_algebra.event.Event.__bool__--source--__codelineno-0-53"></a>        <span class="s2">&quot;`0 &lt; X &lt; 1` is not supported. For the smaller or larger of random &quot;</span>
-<a id="distribution_algebra.event.Event.__bool__--source--__codelineno-0-54" name="distribution_algebra.event.Event.__bool__--source--__codelineno-0-54"></a>        <span class="s2">&quot;variables, use `minimum` or `maximum` instead of `min` or `max`.&quot;</span>
-<a id="distribution_algebra.event.Event.__bool__--source--__codelineno-0-55" name="distribution_algebra.event.Event.__bool__--source--__codelineno-0-55"></a>    <span class="p">)</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#distribution_algebra.event.Event.__bool__--source--__codelineno-0-56">56</a></span>
+<span class="normal"><a href="#distribution_algebra.event.Event.__bool__--source--__codelineno-0-57">57</a></span>
+<span class="normal"><a href="#distribution_algebra.event.Event.__bool__--source--__codelineno-0-58">58</a></span>
+<span class="normal"><a href="#distribution_algebra.event.Event.__bool__--source--__codelineno-0-59">59</a></span>
+<span class="normal"><a href="#distribution_algebra.event.Event.__bool__--source--__codelineno-0-60">60</a></span>
+<span class="normal"><a href="#distribution_algebra.event.Event.__bool__--source--__codelineno-0-61">61</a></span>
+<span class="normal"><a href="#distribution_algebra.event.Event.__bool__--source--__codelineno-0-62">62</a></span>
+<span class="normal"><a href="#distribution_algebra.event.Event.__bool__--source--__codelineno-0-63">63</a></span>
+<span class="normal"><a href="#distribution_algebra.event.Event.__bool__--source--__codelineno-0-64">64</a></span>
+<span class="normal"><a href="#distribution_algebra.event.Event.__bool__--source--__codelineno-0-65">65</a></span>
+<span class="normal"><a href="#distribution_algebra.event.Event.__bool__--source--__codelineno-0-66">66</a></span>
+<span class="normal"><a href="#distribution_algebra.event.Event.__bool__--source--__codelineno-0-67">67</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="distribution_algebra.event.Event.__bool__--source--__codelineno-0-56" name="distribution_algebra.event.Event.__bool__--source--__codelineno-0-56"></a><span class="k">def</span><span class="w"> </span><span class="fm">__bool__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<a id="distribution_algebra.event.Event.__bool__--source--__codelineno-0-57" name="distribution_algebra.event.Event.__bool__--source--__codelineno-0-57"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;Refuse to act as a truth value, since an event is true only with some probability.</span>
+<a id="distribution_algebra.event.Event.__bool__--source--__codelineno-0-58" name="distribution_algebra.event.Event.__bool__--source--__codelineno-0-58"></a>
+<a id="distribution_algebra.event.Event.__bool__--source--__codelineno-0-59" name="distribution_algebra.event.Event.__bool__--source--__codelineno-0-59"></a><span class="sd">    Raises:</span>
+<a id="distribution_algebra.event.Event.__bool__--source--__codelineno-0-60" name="distribution_algebra.event.Event.__bool__--source--__codelineno-0-60"></a><span class="sd">       TypeError: always. Use `P(event)` for the probability instead.</span>
+<a id="distribution_algebra.event.Event.__bool__--source--__codelineno-0-61" name="distribution_algebra.event.Event.__bool__--source--__codelineno-0-61"></a><span class="sd">    &quot;&quot;&quot;</span>
+<a id="distribution_algebra.event.Event.__bool__--source--__codelineno-0-62" name="distribution_algebra.event.Event.__bool__--source--__codelineno-0-62"></a>    <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span>
+<a id="distribution_algebra.event.Event.__bool__--source--__codelineno-0-63" name="distribution_algebra.event.Event.__bool__--source--__codelineno-0-63"></a>        <span class="sa">f</span><span class="s2">&quot;The event `</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">op</span><span class="si">}</span><span class="s2">` between distributions has no truth value. &quot;</span>
+<a id="distribution_algebra.event.Event.__bool__--source--__codelineno-0-64" name="distribution_algebra.event.Event.__bool__--source--__codelineno-0-64"></a>        <span class="s2">&quot;Use P(event) for its probability. A chained comparison such as &quot;</span>
+<a id="distribution_algebra.event.Event.__bool__--source--__codelineno-0-65" name="distribution_algebra.event.Event.__bool__--source--__codelineno-0-65"></a>        <span class="s2">&quot;`0 &lt; X &lt; 1` is not supported. For the smaller or larger of random &quot;</span>
+<a id="distribution_algebra.event.Event.__bool__--source--__codelineno-0-66" name="distribution_algebra.event.Event.__bool__--source--__codelineno-0-66"></a>        <span class="s2">&quot;variables, use `minimum` or `maximum` instead of `min` or `max`.&quot;</span>
+<a id="distribution_algebra.event.Event.__bool__--source--__codelineno-0-67" name="distribution_algebra.event.Event.__bool__--source--__codelineno-0-67"></a>    <span class="p">)</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>

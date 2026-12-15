@@ -641,6 +641,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../conditioning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    conditioning
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../config/" class="md-nav__link">
         
   
@@ -1213,11 +1241,17 @@
 </code></pre></div>
 <p>How the probability is computed:</p>
 <ul>
-<li><code>X op c</code> for a named distribution <code>X</code> and a number <code>c</code> is exact, from <code>cdf</code>.</li>
+<li><code>X op c</code> for a named distribution <code>X</code> and a number <code>c</code> is exact, from <code>cdf</code>.
+  <code>X == c</code> is the probability mass at <code>c</code> for a discrete variable and 0 for a
+  continuous one.</li>
 <li><code>X op Y</code> for two distributions is <code>X - Y op 0</code>. It is exact whenever <code>X - Y</code>
   has a closed form (for example two Normals), and estimated from a sample
   otherwise. Shared variables are respected, so <code>P(X &gt; X)</code> is 0 and
   <code>P(X + 1 &gt; X)</code> is 1.</li>
+<li><code>P(event, given=known)</code> is the probability of <code>event</code> when the <code>known</code> events
+  hold. It is exact for events about one named distribution, and for variables
+  that take finitely many values (dice, coins, <code>Binomial</code>, <code>Categorical</code>), and
+  estimated from a sample otherwise.</li>
 <li>Anything involving a sampled (<code>VectorizedDistribution</code>) result is the share of
   the sample for which the comparison holds.</li>
 </ul>
@@ -1250,12 +1284,14 @@
 
 
 </h2>
-<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">P</span><span class="p">(</span><span class="n">event</span><span class="p">:</span> <span class="n">Event</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">P</span><span class="p">(</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n">event</span><span class="p">:</span> <span class="n">Event</span><span class="p">,</span> <span class="n">given</span><span class="p">:</span> <span class="n">Event</span> <span class="o">|</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Event</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="p">()</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
 
-        <p>Return the probability that <code>event</code> holds.</p>
+        <p>Return the probability that <code>event</code> holds, optionally given other events.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -1284,6 +1320,24 @@
             </td>
             <td>
                 <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>given</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="Event (distribution_algebra.event.Event)" href="../event/#distribution_algebra.event.Event">Event</a> | <span title="tuple">tuple</span>[<a class="autorefs autorefs-internal" title="Event (distribution_algebra.event.Event)" href="../event/#distribution_algebra.event.Event">Event</a>, ...]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>an event, or a tuple of events, that is known to hold. The result is
+then the conditional probability <span class="arithmatex">\(P(\text{event} \mid \text{given})\)</span>. See
+<code>distribution_algebra.given</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>()</code>
             </td>
           </tr>
       </tbody>
@@ -1323,9 +1377,34 @@
     </table>
 
 
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="ValueError">ValueError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>if the <code>given</code> events are impossible, or too rare to estimate.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
             <details class="mkdocstrings-source">
               <summary>Source code in <code>distribution_algebra/probability.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#distribution_algebra.probability.P--source--__codelineno-0-43">43</a></span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#distribution_algebra.probability.P--source--__codelineno-0-41">41</a></span>
+<span class="normal"><a href="#distribution_algebra.probability.P--source--__codelineno-0-42">42</a></span>
+<span class="normal"><a href="#distribution_algebra.probability.P--source--__codelineno-0-43">43</a></span>
 <span class="normal"><a href="#distribution_algebra.probability.P--source--__codelineno-0-44">44</a></span>
 <span class="normal"><a href="#distribution_algebra.probability.P--source--__codelineno-0-45">45</a></span>
 <span class="normal"><a href="#distribution_algebra.probability.P--source--__codelineno-0-46">46</a></span>
@@ -1345,27 +1424,43 @@
 <span class="normal"><a href="#distribution_algebra.probability.P--source--__codelineno-0-60">60</a></span>
 <span class="normal"><a href="#distribution_algebra.probability.P--source--__codelineno-0-61">61</a></span>
 <span class="normal"><a href="#distribution_algebra.probability.P--source--__codelineno-0-62">62</a></span>
-<span class="normal"><a href="#distribution_algebra.probability.P--source--__codelineno-0-63">63</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="distribution_algebra.probability.P--source--__codelineno-0-43" name="distribution_algebra.probability.P--source--__codelineno-0-43"></a><span class="k">def</span><span class="w"> </span><span class="nf">P</span><span class="p">(</span><span class="n">event</span><span class="p">:</span> <span class="n">Event</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-<a id="distribution_algebra.probability.P--source--__codelineno-0-44" name="distribution_algebra.probability.P--source--__codelineno-0-44"></a><span class="w">    </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;Return the probability that `event` holds.</span>
-<a id="distribution_algebra.probability.P--source--__codelineno-0-45" name="distribution_algebra.probability.P--source--__codelineno-0-45"></a>
-<a id="distribution_algebra.probability.P--source--__codelineno-0-46" name="distribution_algebra.probability.P--source--__codelineno-0-46"></a><span class="sd">    Params:</span>
-<a id="distribution_algebra.probability.P--source--__codelineno-0-47" name="distribution_algebra.probability.P--source--__codelineno-0-47"></a><span class="sd">       event: a comparison such as `X &gt; 3`, `2 &lt;= X` or `X &lt; Y`, where `X` and</span>
-<a id="distribution_algebra.probability.P--source--__codelineno-0-48" name="distribution_algebra.probability.P--source--__codelineno-0-48"></a><span class="sd">          `Y` are distributions.</span>
-<a id="distribution_algebra.probability.P--source--__codelineno-0-49" name="distribution_algebra.probability.P--source--__codelineno-0-49"></a>
-<a id="distribution_algebra.probability.P--source--__codelineno-0-50" name="distribution_algebra.probability.P--source--__codelineno-0-50"></a><span class="sd">    Returns:</span>
-<a id="distribution_algebra.probability.P--source--__codelineno-0-51" name="distribution_algebra.probability.P--source--__codelineno-0-51"></a><span class="sd">       a probability in [0, 1]. Exact when the event reduces to a named</span>
-<a id="distribution_algebra.probability.P--source--__codelineno-0-52" name="distribution_algebra.probability.P--source--__codelineno-0-52"></a><span class="sd">       distribution compared with a number, estimated from a sample otherwise.</span>
-<a id="distribution_algebra.probability.P--source--__codelineno-0-53" name="distribution_algebra.probability.P--source--__codelineno-0-53"></a><span class="sd">    &quot;&quot;&quot;</span>
-<a id="distribution_algebra.probability.P--source--__codelineno-0-54" name="distribution_algebra.probability.P--source--__codelineno-0-54"></a>    <span class="k">match</span> <span class="n">event</span><span class="o">.</span><span class="n">right</span><span class="p">:</span>
-<a id="distribution_algebra.probability.P--source--__codelineno-0-55" name="distribution_algebra.probability.P--source--__codelineno-0-55"></a>        <span class="k">case</span> <span class="n">UnivariateDistribution</span><span class="p">()</span> <span class="o">|</span> <span class="n">VectorizedDistribution</span><span class="p">():</span>
-<a id="distribution_algebra.probability.P--source--__codelineno-0-56" name="distribution_algebra.probability.P--source--__codelineno-0-56"></a>            <span class="n">variable</span><span class="p">,</span> <span class="n">threshold</span> <span class="o">=</span> <span class="n">event</span><span class="o">.</span><span class="n">left</span> <span class="o">-</span> <span class="n">event</span><span class="o">.</span><span class="n">right</span><span class="p">,</span> <span class="mf">0.0</span>
-<a id="distribution_algebra.probability.P--source--__codelineno-0-57" name="distribution_algebra.probability.P--source--__codelineno-0-57"></a>        <span class="k">case</span><span class="w"> </span><span class="k">_</span><span class="p">:</span>
-<a id="distribution_algebra.probability.P--source--__codelineno-0-58" name="distribution_algebra.probability.P--source--__codelineno-0-58"></a>            <span class="n">variable</span><span class="p">,</span> <span class="n">threshold</span> <span class="o">=</span> <span class="n">event</span><span class="o">.</span><span class="n">left</span><span class="p">,</span> <span class="n">event</span><span class="o">.</span><span class="n">right</span>
-<a id="distribution_algebra.probability.P--source--__codelineno-0-59" name="distribution_algebra.probability.P--source--__codelineno-0-59"></a>    <span class="k">match</span> <span class="n">variable</span><span class="p">:</span>
-<a id="distribution_algebra.probability.P--source--__codelineno-0-60" name="distribution_algebra.probability.P--source--__codelineno-0-60"></a>        <span class="k">case</span> <span class="n">UnivariateDistribution</span><span class="p">():</span>
-<a id="distribution_algebra.probability.P--source--__codelineno-0-61" name="distribution_algebra.probability.P--source--__codelineno-0-61"></a>            <span class="k">return</span> <span class="n">_exact</span><span class="p">(</span><span class="n">variable</span><span class="p">,</span> <span class="n">event</span><span class="o">.</span><span class="n">op</span><span class="p">,</span> <span class="n">threshold</span><span class="p">)</span>
-<a id="distribution_algebra.probability.P--source--__codelineno-0-62" name="distribution_algebra.probability.P--source--__codelineno-0-62"></a>        <span class="k">case</span><span class="w"> </span><span class="k">_</span><span class="p">:</span>
-<a id="distribution_algebra.probability.P--source--__codelineno-0-63" name="distribution_algebra.probability.P--source--__codelineno-0-63"></a>            <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">_COMPARE</span><span class="p">[</span><span class="n">event</span><span class="o">.</span><span class="n">op</span><span class="p">](</span><span class="n">variable</span><span class="o">.</span><span class="n">sample</span><span class="p">,</span> <span class="n">threshold</span><span class="p">)))</span>
+<span class="normal"><a href="#distribution_algebra.probability.P--source--__codelineno-0-63">63</a></span>
+<span class="normal"><a href="#distribution_algebra.probability.P--source--__codelineno-0-64">64</a></span>
+<span class="normal"><a href="#distribution_algebra.probability.P--source--__codelineno-0-65">65</a></span>
+<span class="normal"><a href="#distribution_algebra.probability.P--source--__codelineno-0-66">66</a></span>
+<span class="normal"><a href="#distribution_algebra.probability.P--source--__codelineno-0-67">67</a></span>
+<span class="normal"><a href="#distribution_algebra.probability.P--source--__codelineno-0-68">68</a></span>
+<span class="normal"><a href="#distribution_algebra.probability.P--source--__codelineno-0-69">69</a></span>
+<span class="normal"><a href="#distribution_algebra.probability.P--source--__codelineno-0-70">70</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="distribution_algebra.probability.P--source--__codelineno-0-41" name="distribution_algebra.probability.P--source--__codelineno-0-41"></a><span class="k">def</span><span class="w"> </span><span class="nf">P</span><span class="p">(</span><span class="n">event</span><span class="p">:</span> <span class="n">Event</span><span class="p">,</span> <span class="n">given</span><span class="p">:</span> <span class="n">Event</span> <span class="o">|</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Event</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="p">())</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<a id="distribution_algebra.probability.P--source--__codelineno-0-42" name="distribution_algebra.probability.P--source--__codelineno-0-42"></a><span class="w">    </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;Return the probability that `event` holds, optionally given other events.</span>
+<a id="distribution_algebra.probability.P--source--__codelineno-0-43" name="distribution_algebra.probability.P--source--__codelineno-0-43"></a>
+<a id="distribution_algebra.probability.P--source--__codelineno-0-44" name="distribution_algebra.probability.P--source--__codelineno-0-44"></a><span class="sd">    Params:</span>
+<a id="distribution_algebra.probability.P--source--__codelineno-0-45" name="distribution_algebra.probability.P--source--__codelineno-0-45"></a><span class="sd">       event: a comparison such as `X &gt; 3`, `2 &lt;= X` or `X &lt; Y`, where `X` and</span>
+<a id="distribution_algebra.probability.P--source--__codelineno-0-46" name="distribution_algebra.probability.P--source--__codelineno-0-46"></a><span class="sd">          `Y` are distributions.</span>
+<a id="distribution_algebra.probability.P--source--__codelineno-0-47" name="distribution_algebra.probability.P--source--__codelineno-0-47"></a><span class="sd">       given: an event, or a tuple of events, that is known to hold. The result is</span>
+<a id="distribution_algebra.probability.P--source--__codelineno-0-48" name="distribution_algebra.probability.P--source--__codelineno-0-48"></a><span class="sd">          then the conditional probability $P(\text{event} \mid \text{given})$. See</span>
+<a id="distribution_algebra.probability.P--source--__codelineno-0-49" name="distribution_algebra.probability.P--source--__codelineno-0-49"></a><span class="sd">          `distribution_algebra.given`.</span>
+<a id="distribution_algebra.probability.P--source--__codelineno-0-50" name="distribution_algebra.probability.P--source--__codelineno-0-50"></a>
+<a id="distribution_algebra.probability.P--source--__codelineno-0-51" name="distribution_algebra.probability.P--source--__codelineno-0-51"></a><span class="sd">    Returns:</span>
+<a id="distribution_algebra.probability.P--source--__codelineno-0-52" name="distribution_algebra.probability.P--source--__codelineno-0-52"></a><span class="sd">       a probability in [0, 1]. Exact when the event reduces to a named</span>
+<a id="distribution_algebra.probability.P--source--__codelineno-0-53" name="distribution_algebra.probability.P--source--__codelineno-0-53"></a><span class="sd">       distribution compared with a number, estimated from a sample otherwise.</span>
+<a id="distribution_algebra.probability.P--source--__codelineno-0-54" name="distribution_algebra.probability.P--source--__codelineno-0-54"></a>
+<a id="distribution_algebra.probability.P--source--__codelineno-0-55" name="distribution_algebra.probability.P--source--__codelineno-0-55"></a><span class="sd">    Raises:</span>
+<a id="distribution_algebra.probability.P--source--__codelineno-0-56" name="distribution_algebra.probability.P--source--__codelineno-0-56"></a><span class="sd">       ValueError: if the `given` events are impossible, or too rare to estimate.</span>
+<a id="distribution_algebra.probability.P--source--__codelineno-0-57" name="distribution_algebra.probability.P--source--__codelineno-0-57"></a><span class="sd">    &quot;&quot;&quot;</span>
+<a id="distribution_algebra.probability.P--source--__codelineno-0-58" name="distribution_algebra.probability.P--source--__codelineno-0-58"></a>    <span class="k">match</span> <span class="n">event</span><span class="o">.</span><span class="n">right</span><span class="p">:</span>
+<a id="distribution_algebra.probability.P--source--__codelineno-0-59" name="distribution_algebra.probability.P--source--__codelineno-0-59"></a>        <span class="k">case</span> <span class="n">UnivariateDistribution</span><span class="p">()</span> <span class="o">|</span> <span class="n">VectorizedDistribution</span><span class="p">():</span>
+<a id="distribution_algebra.probability.P--source--__codelineno-0-60" name="distribution_algebra.probability.P--source--__codelineno-0-60"></a>            <span class="n">variable</span><span class="p">,</span> <span class="n">threshold</span> <span class="o">=</span> <span class="n">event</span><span class="o">.</span><span class="n">left</span> <span class="o">-</span> <span class="n">event</span><span class="o">.</span><span class="n">right</span><span class="p">,</span> <span class="mf">0.0</span>
+<a id="distribution_algebra.probability.P--source--__codelineno-0-61" name="distribution_algebra.probability.P--source--__codelineno-0-61"></a>        <span class="k">case</span><span class="w"> </span><span class="k">_</span><span class="p">:</span>
+<a id="distribution_algebra.probability.P--source--__codelineno-0-62" name="distribution_algebra.probability.P--source--__codelineno-0-62"></a>            <span class="n">variable</span><span class="p">,</span> <span class="n">threshold</span> <span class="o">=</span> <span class="n">event</span><span class="o">.</span><span class="n">left</span><span class="p">,</span> <span class="n">event</span><span class="o">.</span><span class="n">right</span>
+<a id="distribution_algebra.probability.P--source--__codelineno-0-63" name="distribution_algebra.probability.P--source--__codelineno-0-63"></a>    <span class="n">known</span> <span class="o">=</span> <span class="p">(</span><span class="n">given</span><span class="p">,)</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">given</span><span class="p">,</span> <span class="n">Event</span><span class="p">)</span> <span class="k">else</span> <span class="n">given</span>
+<a id="distribution_algebra.probability.P--source--__codelineno-0-64" name="distribution_algebra.probability.P--source--__codelineno-0-64"></a>    <span class="k">if</span> <span class="n">known</span><span class="p">:</span>
+<a id="distribution_algebra.probability.P--source--__codelineno-0-65" name="distribution_algebra.probability.P--source--__codelineno-0-65"></a>        <span class="n">variable</span> <span class="o">=</span> <span class="n">conditioning</span><span class="o">.</span><span class="n">given</span><span class="p">(</span><span class="n">variable</span><span class="p">,</span> <span class="o">*</span><span class="n">known</span><span class="p">)</span>
+<a id="distribution_algebra.probability.P--source--__codelineno-0-66" name="distribution_algebra.probability.P--source--__codelineno-0-66"></a>    <span class="k">match</span> <span class="n">variable</span><span class="p">:</span>
+<a id="distribution_algebra.probability.P--source--__codelineno-0-67" name="distribution_algebra.probability.P--source--__codelineno-0-67"></a>        <span class="k">case</span> <span class="n">UnivariateDistribution</span><span class="p">():</span>
+<a id="distribution_algebra.probability.P--source--__codelineno-0-68" name="distribution_algebra.probability.P--source--__codelineno-0-68"></a>            <span class="k">return</span> <span class="n">_exact</span><span class="p">(</span><span class="n">variable</span><span class="p">,</span> <span class="n">event</span><span class="o">.</span><span class="n">op</span><span class="p">,</span> <span class="n">threshold</span><span class="p">)</span>
+<a id="distribution_algebra.probability.P--source--__codelineno-0-69" name="distribution_algebra.probability.P--source--__codelineno-0-69"></a>        <span class="k">case</span><span class="w"> </span><span class="k">_</span><span class="p">:</span>
+<a id="distribution_algebra.probability.P--source--__codelineno-0-70" name="distribution_algebra.probability.P--source--__codelineno-0-70"></a>            <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">COMPARISONS</span><span class="p">[</span><span class="n">event</span><span class="o">.</span><span class="n">op</span><span class="p">](</span><span class="n">variable</span><span class="o">.</span><span class="n">sample</span><span class="p">,</span> <span class="n">threshold</span><span class="p">)))</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>

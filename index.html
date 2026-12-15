@@ -391,6 +391,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#conditioning" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Conditioning
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#development" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -783,6 +794,34 @@
     
   
     chisquared
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="conditioning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    conditioning
   
 
     
@@ -1325,6 +1364,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#conditioning" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Conditioning
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#development" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1445,7 +1495,7 @@ Monte Carlo sampling, with the same operators.</p>
 </code></pre></div>
 <p align="center">
   <img src="https://github.com/vaibhavkarve/distribution-algebra/raw/main/docs/assets/algebra.png"
-       alt="Every exact rule: Normal plus or minus Normal is Normal; Poisson plus Poisson is Poisson; Binomial plus Binomial with the same p is Binomial; Gamma plus Gamma with the same scale is Gamma; Negative Binomial plus Negative Binomial with the same p is Negative Binomial; the sum, difference or product of Categoricals is a Categorical; Cauchy plus Cauchy is Cauchy; Lognormal times or divided by Lognormal is Lognormal; an Exponential is a Gamma with shape 1, and a Chi-squared with k degrees of freedom is a Gamma with shape k/2 and scale 2, so every Gamma rule applies to both; a Geometric is a Negative Binomial with r = 1, so every Negative Binomial rule applies to it; aX+b of a Normal is Normal; c to the power of a Normal is Lognormal; cX, c/X and X to the c of a Lognormal are Lognormal; cX of a Gamma is Gamma; the square of a standard Normal is Chi-squared; a centred Normal divided by a centred Normal is Cauchy; aX+b and c/X of a Cauchy are Cauchy; aX+b of a Uniform is Uniform; 1 minus a Beta is a Beta; 0 times anything is 0; adding the same variable n times gives nX, and X-X is 0; exp of a Normal is Lognormal, and log of a Lognormal is Normal; the minimum of Exponentials is Exponential, the minimum of Geometrics is Geometric, the minimum or maximum of Bernoullis is a Bernoulli, and the minimum or maximum of Uniforms is a Beta, and the minimum or maximum of Categoricals is a Categorical; the absolute value of a centred Normal is that Normal truncated to non-negative values; anything else becomes Monte Carlo samples; truncating any distribution to an interval is exact; and the probability P(X > c) is an exact number"
+       alt="Every exact rule: Normal plus or minus Normal is Normal; Poisson plus Poisson is Poisson; Binomial plus Binomial with the same p is Binomial; Gamma plus Gamma with the same scale is Gamma; Negative Binomial plus Negative Binomial with the same p is Negative Binomial; the sum, difference or product of Categoricals is a Categorical; Cauchy plus Cauchy is Cauchy; Lognormal times or divided by Lognormal is Lognormal; an Exponential is a Gamma with shape 1, and a Chi-squared with k degrees of freedom is a Gamma with shape k/2 and scale 2, so every Gamma rule applies to both; a Geometric is a Negative Binomial with r = 1, so every Negative Binomial rule applies to it; aX+b of a Normal is Normal; c to the power of a Normal is Lognormal; cX, c/X and X to the c of a Lognormal are Lognormal; cX of a Gamma is Gamma; the square of a standard Normal is Chi-squared; a centred Normal divided by a centred Normal is Cauchy; aX+b and c/X of a Cauchy are Cauchy; aX+b of a Uniform is Uniform; 1 minus a Beta is a Beta; 0 times anything is 0; adding the same variable n times gives nX, and X-X is 0; a Normal added to a Normal built from it is Normal; exp of a Normal is Lognormal, and log of a Lognormal is Normal; the minimum of Exponentials is Exponential, the minimum of Geometrics is Geometric, the minimum or maximum of Bernoullis is a Bernoulli, and the minimum or maximum of Uniforms is a Beta, and the minimum or maximum of Categoricals is a Categorical; the absolute value of a centred Normal is that Normal truncated to non-negative values; anything else becomes Monte Carlo samples; truncating any distribution to an interval is exact; a Normal given an observed value of a Normal built from it is Normal; a whole-number variable given an event about variables with finitely many values is a Categorical; and the probability P(X > c) is an exact number"
        width="760">
 </p>
 
@@ -1527,6 +1577,12 @@ For classic probability puzzles solved with the library, see
 <li><strong>Truncation:</strong> <code>truncate(X, low, high)</code> is X given that it lies in <code>[low, high]</code>,
   with an exact pdf, cdf, quantiles, mean and variance (closed form for a truncated
   Normal).</li>
+<li><strong>Conditioning:</strong> <code>given(X, X + Y &gt; c)</code> is X given an event about other variables
+  that it depends on, and <code>given(skill, score == 90)</code> is X given an observed
+  value. Both are exact for variables with finitely many values (dice, coins) and
+  for observed Normals, and sampled otherwise. <code>P(A, given=B)</code> is a conditional
+  probability, and <code>correlation</code> and <code>covariance</code> measure dependence (see
+  <a href="#conditioning">Conditioning</a>).</li>
 <li><strong>Probabilities of events:</strong> <code>P(X &gt; 3)</code>, <code>P(X &lt;= Y)</code> and so on, exact from the cdf
   for named distributions and for differences with a closed form (see
   <a href="#probabilities">Probabilities</a>).</li>
@@ -1643,13 +1699,33 @@ gives its probability:</p>
 comparison between two distributions is <code>P(x - y &gt; 0)</code>, so it is exact when
 <code>x - y</code> has a closed form and estimated from a sample otherwise. An event is
 not a <code>bool</code>, so <code>if x &gt; 0:</code> raises an error instead of quietly picking a
-branch. <code>==</code> still compares parameters.</p>
+branch. Comparing with <code>==</code> against a number is an event too (<code>P(Poisson(lam=2.0) == 3)</code>
+is the probability of exactly 3, and <code>given(X, Y == 3)</code> observes <code>Y = 3</code>), while <code>==</code>
+between two distributions still compares their parameters.</p>
+<h2 id="conditioning">Conditioning</h2>
+<p>Variables that were built from each other, or from a common variable, depend on
+each other, and <code>given</code> conditions on that dependence:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Die</span><span class="p">,</span> <span class="n">Normal</span><span class="p">,</span> <span class="n">P</span><span class="p">,</span> <span class="n">correlation</span><span class="p">,</span> <span class="n">given</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="n">skill</span> <span class="o">=</span> <span class="n">Normal</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">var</span><span class="o">=</span><span class="mi">225</span><span class="p">)</span>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="n">score</span> <span class="o">=</span> <span class="n">skill</span> <span class="o">+</span> <span class="n">Normal</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">var</span><span class="o">=</span><span class="mi">100</span><span class="p">)</span>   <span class="c1"># score shares skill&#39;s draw.</span>
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="n">given</span><span class="p">(</span><span class="n">skill</span><span class="p">,</span> <span class="n">score</span> <span class="o">==</span> <span class="mi">130</span><span class="p">)</span>               <span class="c1"># Normal(mean=120.8, var=69.2), exact.</span>
+<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="n">correlation</span><span class="p">(</span><span class="n">skill</span><span class="p">,</span> <span class="n">score</span><span class="p">)</span>                 <span class="c1"># 0.83..., exact.</span>
+<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>
+<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="n">first</span><span class="p">,</span> <span class="n">second</span> <span class="o">=</span> <span class="n">Die</span><span class="p">(</span><span class="mi">6</span><span class="p">),</span> <span class="n">Die</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span>
+<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="n">P</span><span class="p">(</span><span class="n">first</span> <span class="o">&gt;=</span> <span class="mi">5</span><span class="p">,</span> <span class="n">given</span><span class="o">=</span><span class="n">first</span> <span class="o">+</span> <span class="n">second</span> <span class="o">&gt;=</span> <span class="mi">10</span><span class="p">)</span> <span class="c1"># 0.833, exact: every outcome is listed.</span>
+<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="n">given</span><span class="p">(</span><span class="n">first</span><span class="p">,</span> <span class="n">first</span> <span class="o">+</span> <span class="n">second</span> <span class="o">&gt;=</span> <span class="mi">10</span><span class="p">)</span>        <span class="c1"># A Categorical on 4, 5, 6.</span>
+</code></pre></div>
+<p>Sums of Normals that share a variable stay Normal, with the right covariance.
+<code>given((X, Y), event)</code> conditions several variables together and keeps their
+pairing, so <code>correlation</code> shows how selection makes independent variables
+negatively correlated (Berkson's paradox).</p>
 <h2 id="development">Development</h2>
 <p>The project is managed with <a href="https://docs.astral.sh/uv/">uv</a> and
 <a href="https://just.systems/">just</a>. After a change, run these in order:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>just<span class="w"> </span>lint<span class="w">       </span><span class="c1"># ruff, including docstring rules (Google style).</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>just<span class="w"> </span>typecheck<span class="w">  </span><span class="c1"># ty.</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>just<span class="w"> </span><span class="nb">test</span><span class="w">       </span><span class="c1"># pytest on Python 3.11 and 3.14, failing below 100% coverage.</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>just<span class="w"> </span>lint<span class="w">       </span><span class="c1"># ruff, including docstring rules (Google style).</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>just<span class="w"> </span>typecheck<span class="w">  </span><span class="c1"># ty.</span>
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>just<span class="w"> </span><span class="nb">test</span><span class="w">       </span><span class="c1"># pytest on Python 3.11 and 3.14, failing below 100% coverage.</span>
 </code></pre></div>
 <p>CI runs the same checks on every pull request. To run a few tests without the
 coverage check, pass <code>--no-cov</code>, for example

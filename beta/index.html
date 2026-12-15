@@ -811,6 +811,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../conditioning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    conditioning
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../config/" class="md-nav__link">
         
   
@@ -1782,7 +1810,7 @@ towards 0.</p>
 <a id="distribution_algebra.beta.Beta--source--__codelineno-0-157" name="distribution_algebra.beta.Beta--source--__codelineno-0-157"></a><span class="sd">        Any other `other` falls back to computing `(-self) + other` by sampling.</span>
 <a id="distribution_algebra.beta.Beta--source--__codelineno-0-158" name="distribution_algebra.beta.Beta--source--__codelineno-0-158"></a><span class="sd">        &quot;&quot;&quot;</span>
 <a id="distribution_algebra.beta.Beta--source--__codelineno-0-159" name="distribution_algebra.beta.Beta--source--__codelineno-0-159"></a>        <span class="k">match</span> <span class="n">other</span><span class="p">:</span>
-<a id="distribution_algebra.beta.Beta--source--__codelineno-0-160" name="distribution_algebra.beta.Beta--source--__codelineno-0-160"></a>            <span class="k">case</span> <span class="mi">1</span><span class="p">:</span>
+<a id="distribution_algebra.beta.Beta--source--__codelineno-0-160" name="distribution_algebra.beta.Beta--source--__codelineno-0-160"></a>            <span class="k">case</span> <span class="nb">int</span><span class="p">()</span> <span class="o">|</span> <span class="nb">float</span><span class="p">()</span> <span class="k">if</span> <span class="n">other</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
 <a id="distribution_algebra.beta.Beta--source--__codelineno-0-161" name="distribution_algebra.beta.Beta--source--__codelineno-0-161"></a>                <span class="k">return</span> <span class="n">Beta</span><span class="p">(</span><span class="n">alpha</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">beta</span><span class="p">,</span> <span class="n">beta</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">alpha</span><span class="p">)</span>
 <a id="distribution_algebra.beta.Beta--source--__codelineno-0-162" name="distribution_algebra.beta.Beta--source--__codelineno-0-162"></a>            <span class="k">case</span><span class="w"> </span><span class="k">_</span><span class="p">:</span>
 <a id="distribution_algebra.beta.Beta--source--__codelineno-0-163" name="distribution_algebra.beta.Beta--source--__codelineno-0-163"></a>                <span class="k">return</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__rsub__</span><span class="p">(</span><span class="n">other</span><span class="p">)</span>
@@ -1963,7 +1991,7 @@ Any other <code>other</code> falls back to computing <code>(-self) + other</code
 <a id="distribution_algebra.beta.Beta.__rsub__--source--__codelineno-0-157" name="distribution_algebra.beta.Beta.__rsub__--source--__codelineno-0-157"></a><span class="sd">    Any other `other` falls back to computing `(-self) + other` by sampling.</span>
 <a id="distribution_algebra.beta.Beta.__rsub__--source--__codelineno-0-158" name="distribution_algebra.beta.Beta.__rsub__--source--__codelineno-0-158"></a><span class="sd">    &quot;&quot;&quot;</span>
 <a id="distribution_algebra.beta.Beta.__rsub__--source--__codelineno-0-159" name="distribution_algebra.beta.Beta.__rsub__--source--__codelineno-0-159"></a>    <span class="k">match</span> <span class="n">other</span><span class="p">:</span>
-<a id="distribution_algebra.beta.Beta.__rsub__--source--__codelineno-0-160" name="distribution_algebra.beta.Beta.__rsub__--source--__codelineno-0-160"></a>        <span class="k">case</span> <span class="mi">1</span><span class="p">:</span>
+<a id="distribution_algebra.beta.Beta.__rsub__--source--__codelineno-0-160" name="distribution_algebra.beta.Beta.__rsub__--source--__codelineno-0-160"></a>        <span class="k">case</span> <span class="nb">int</span><span class="p">()</span> <span class="o">|</span> <span class="nb">float</span><span class="p">()</span> <span class="k">if</span> <span class="n">other</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
 <a id="distribution_algebra.beta.Beta.__rsub__--source--__codelineno-0-161" name="distribution_algebra.beta.Beta.__rsub__--source--__codelineno-0-161"></a>            <span class="k">return</span> <span class="n">Beta</span><span class="p">(</span><span class="n">alpha</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">beta</span><span class="p">,</span> <span class="n">beta</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">alpha</span><span class="p">)</span>
 <a id="distribution_algebra.beta.Beta.__rsub__--source--__codelineno-0-162" name="distribution_algebra.beta.Beta.__rsub__--source--__codelineno-0-162"></a>        <span class="k">case</span><span class="w"> </span><span class="k">_</span><span class="p">:</span>
 <a id="distribution_algebra.beta.Beta.__rsub__--source--__codelineno-0-163" name="distribution_algebra.beta.Beta.__rsub__--source--__codelineno-0-163"></a>            <span class="k">return</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__rsub__</span><span class="p">(</span><span class="n">other</span><span class="p">)</span>
