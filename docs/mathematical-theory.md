@@ -54,8 +54,12 @@ Everything else on this page lives on one probability space chosen at the
 start. A fair die, for example, has $\Omega = \lbrace 1, \dots, 6 \rbrace$, $\mathcal{F}$
 all subsets of $\Omega$, and $P(A) = |A|/6$.
 
+![A fair die: the event of an even roll is shaded, and its probability is the sum of its outcomes](assets/theory/probability-space.png)
+
 See [Probability space](https://en.wikipedia.org/wiki/Probability_space) and
 [Probability Space, MathWorld](https://mathworld.wolfram.com/ProbabilitySpace.html).
+
+Related pages: [Monty Hall problem](puzzles-and-paradoxes.md#monty-hall-problem), [de Méré's dice bets](puzzles-and-paradoxes.md#de-meres-dice-bets), [Birthday problem](puzzles-and-paradoxes.md#birthday-problem), [probability](probability.md) and [event](event.md).
 
 ### Axioms and first consequences
 
@@ -71,6 +75,8 @@ Together these show every probability lies between $0$ and $1$ and that
 bigger events are never less likely.
 
 See [Probability axioms](https://en.wikipedia.org/wiki/Probability_axioms).
+
+Related pages: [Birthday problem](puzzles-and-paradoxes.md#birthday-problem).
 
 ### Conditional probability and independence
 
@@ -88,6 +94,8 @@ the same space with $B$ playing the role of the whole.
 
 See [Conditional probability](https://en.wikipedia.org/wiki/Conditional_probability)
 and [Independence](https://en.wikipedia.org/wiki/Independence_(probability_theory)).
+
+Related pages: [Two-child paradox](puzzles-and-paradoxes.md#two-child-paradox), [Bertrand's box paradox](puzzles-and-paradoxes.md#bertrands-box-paradox), [Monty Hall problem](puzzles-and-paradoxes.md#monty-hall-problem), [Conditioning on what you observe](use-cases.md#conditioning-on-what-you-observe).
 
 ### Total probability and Bayes' theorem
 
@@ -111,6 +119,8 @@ $B_i$ given the evidence?".
 
 See [Law of total probability](https://en.wikipedia.org/wiki/Law_of_total_probability)
 and [Bayes' theorem](https://en.wikipedia.org/wiki/Bayes'_theorem).
+
+Related pages: [Base-rate fallacy with uncertain prevalence](puzzles-and-paradoxes.md#base-rate-fallacy-with-uncertain-prevalence), [Bertrand's box paradox](puzzles-and-paradoxes.md#bertrands-box-paradox).
 
 ## 2. Distributions
 
@@ -143,6 +153,8 @@ guarantees that $\lbrace X \in B \rbrace$ is an event.
 See [Random variable](https://en.wikipedia.org/wiki/Random_variable) and
 [Measurable function](https://en.wikipedia.org/wiki/Measurable_function).
 
+Related pages: [Which distribution?](which-distribution.md), [The pattern](use-cases.md#the-pattern).
+
 ### Distribution
 
 The **distribution** (or **law**) of a random variable $X$ is the function
@@ -164,6 +176,8 @@ $X$.
 
 See [Probability distribution](https://en.wikipedia.org/wiki/Probability_distribution).
 
+Related pages: [Which distribution?](which-distribution.md), [distribution](distribution.md).
+
 ### Cumulative distribution function
 
 The **cumulative distribution function** (cdf) of $X$ is
@@ -179,8 +193,12 @@ The cdf is the one description that works for every random variable, whatever
 its shape. The chance that $X$ lands in an interval is read off from it:
 $P(a < X \le b) = F_X(b) - F_X(a)$.
 
+![The cdf of a discrete variable is a staircase, and of a continuous variable a smooth curve](assets/theory/cdf.png)
+
 See [Cumulative distribution function](https://en.wikipedia.org/wiki/Cumulative_distribution_function)
 and [Distribution Function, MathWorld](https://mathworld.wolfram.com/DistributionFunction.html).
+
+Related pages: [Memorylessness](puzzles-and-paradoxes.md#memorylessness), [distribution](distribution.md).
 
 ### Survival function
 
@@ -191,7 +209,11 @@ $$S_X(x) = P(X > x) = 1 - F_X(x).$$
 It is non-increasing, and it is the natural description when $X$ is a waiting
 time or a lifetime: $S_X(t)$ is the chance of still waiting after $t$.
 
+![The cdf and the survival function of an Exponential variable](assets/theory/survival.png)
+
 See [Survival function](https://en.wikipedia.org/wiki/Survival_function).
+
+Related pages: [Memorylessness](puzzles-and-paradoxes.md#memorylessness), [Exponential](which-distribution.md#exponential).
 
 ### Probability mass function
 
@@ -207,7 +229,11 @@ The pmf lists the chance of each possible value. For a fair die it equals
 $1/6$ at each of $1, \dots, 6$. The cdf of a discrete variable is a staircase
 that jumps by $p_X(x)$ at each $x$.
 
+![A probability mass function, with the bars of one event shaded](assets/theory/pmf.png)
+
 See [Probability mass function](https://en.wikipedia.org/wiki/Probability_mass_function).
+
+Related pages: [Binomial](which-distribution.md#binomial), [Categorical](which-distribution.md#categorical), [Poisson](which-distribution.md#poisson), [Geometric](which-distribution.md#geometric), [NegativeBinomial](which-distribution.md#negativebinomial).
 
 ### Probability density function
 
@@ -227,8 +253,12 @@ $x$, and probabilities come from integrating it over a set. The integral over
 Borel sets is a [Lebesgue integral](https://en.wikipedia.org/wiki/Lebesgue_integration);
 for intervals it is the ordinary integral.
 
+![A probability density function, with the area over an interval shaded](assets/theory/pdf.png)
+
 See [Probability density function](https://en.wikipedia.org/wiki/Probability_density_function)
 and [Probability Density Function, MathWorld](https://mathworld.wolfram.com/ProbabilityDensityFunction.html).
+
+Related pages: [Normal](which-distribution.md#normal), [Lognormal](which-distribution.md#lognormal), [Gamma](which-distribution.md#gamma), [Beta](which-distribution.md#beta), [Uniform](which-distribution.md#uniform).
 
 ### Quantile function
 
@@ -248,7 +278,11 @@ from a uniform one. If $U$ is uniformly distributed on $(0, 1)$, meaning
 $F_U(u) = u$ there, then $F_X^{-1}(U)$ has the same distribution as $X$. This
 is called **inverse transform sampling**.
 
+![A quantile read off a cdf, and a Gamma variable built from uniform draws through its quantile function](assets/theory/quantile.png)
+
 See [Quantile function](https://en.wikipedia.org/wiki/Quantile_function).
+
+Related pages: [Summarize the result](use-cases.md#the-pattern), [Fermi estimate](puzzles-and-paradoxes.md#fermi-estimate), [Risk estimation](use-cases.md#risk-estimation).
 
 ## 3. Moments
 
@@ -267,6 +301,8 @@ depends on $X$ only through its distribution.
 
 See [Expected value](https://en.wikipedia.org/wiki/Expected_value) and
 [Expectation Value, MathWorld](https://mathworld.wolfram.com/ExpectedValue.html).
+
+Related pages: [Jensen's inequality](puzzles-and-paradoxes.md#jensens-inequality), [Volatility drag](puzzles-and-paradoxes.md#volatility-drag), [Inspection paradox](puzzles-and-paradoxes.md#inspection-paradox).
 
 ### Expectation of a function and linearity
 
@@ -288,6 +324,8 @@ This rule is called the
 Every quantity below is the expectation of some function of one or two random
 variables.
 
+Related pages: [Jensen's inequality](puzzles-and-paradoxes.md#jensens-inequality).
+
 ### Variance and standard deviation
 
 The **variance** of $X$ is the expected squared distance from the mean,
@@ -303,8 +341,12 @@ a^2 \operatorname{Var}(X)$, so shifting does not change spread and scaling by
 $a$ scales the standard deviation by $|a|$; and $\operatorname{Var}(X) = 0$
 exactly when $X$ equals a constant with probability $1$.
 
+![Two bell curves with the same mean and standard deviations 1 and 2](assets/theory/variance.png)
+
 See [Variance](https://en.wikipedia.org/wiki/Variance) and
 [Standard deviation](https://en.wikipedia.org/wiki/Standard_deviation).
+
+Related pages: [Why sample variance divides by n - 1](puzzles-and-paradoxes.md#why-sample-variance-divides-by-n-1), [Catastrophic cancellation](puzzles-and-paradoxes.md#catastrophic-cancellation), [Rounding errors grow like the square root of n](puzzles-and-paradoxes.md#rounding-errors-grow-like-sqrtn).
 
 ### Median and mode
 
@@ -318,8 +360,12 @@ The median splits the probability in half, and unlike the mean it always
 exists and is not pulled around by rare extreme values. The mode is the single
 most likely value, or the point of highest density.
 
+![The mode, median and mean of a skewed density](assets/theory/mean-median-mode.png)
+
 See [Median](https://en.wikipedia.org/wiki/Median) and
 [Mode](https://en.wikipedia.org/wiki/Mode_(statistics)).
+
+Related pages: [Volatility drag](puzzles-and-paradoxes.md#volatility-drag), [Fermi estimate](puzzles-and-paradoxes.md#fermi-estimate), [Lognormal](which-distribution.md#lognormal).
 
 ### Higher moments
 
@@ -355,7 +401,11 @@ The joint distribution holds strictly more information than the two marginals:
 it also records how the variables move together. This fact returns in
 section 5.
 
+![Pairs of correlated Normal variables, with each marginal distribution on the edges](assets/theory/joint.png)
+
 See [Joint probability distribution](https://en.wikipedia.org/wiki/Joint_probability_distribution).
+
+Related pages: [Distance between two random points](puzzles-and-paradoxes.md#distance-between-two-random-points), [Buffon's needle](puzzles-and-paradoxes.md#buffons-needle).
 
 ### Independent random variables
 
@@ -376,6 +426,8 @@ at once. Variables that are independent and identically distributed are called
 
 See [Independence](https://en.wikipedia.org/wiki/Independence_(probability_theory))
 and [i.i.d.](https://en.wikipedia.org/wiki/Independent_and_identically_distributed_random_variables).
+
+Related pages: [Broken stick](puzzles-and-paradoxes.md#broken-stick), [Highest of several dice](puzzles-and-paradoxes.md#highest-of-several-dice), [When not to use it](use-cases.md#when-not-to-use-it).
 
 ### Conditional distribution
 
@@ -401,7 +453,11 @@ use the formula for events directly; the density ratio above is taken as the
 definition. The mean of the conditional distribution is the **conditional
 expectation** $E[X \mid Y = y]$.
 
+![A Normal density, and the same density conditioned on the event that the variable exceeds 1](assets/theory/conditional.png)
+
 See [Conditional probability distribution](https://en.wikipedia.org/wiki/Conditional_probability_distribution).
+
+Related pages: [Conditioning on what you observe](use-cases.md#conditioning-on-what-you-observe), [truncation](truncation.md).
 
 ### Covariance
 
@@ -422,6 +478,8 @@ $\operatorname{Cov}(X, Y) = 0$, because $E[XY] = E[X] \cdot E[Y]$.
 See [Covariance](https://en.wikipedia.org/wiki/Covariance) and
 [Covariance, MathWorld](https://mathworld.wolfram.com/Covariance.html).
 
+Related pages: [When not to use it](use-cases.md#when-not-to-use-it).
+
 ### Correlation
 
 When $\sigma_X, \sigma_Y > 0$, the **correlation** (Pearson) of $X$ and $Y$ is
@@ -438,8 +496,12 @@ uncorrelated, but the converse fails: if $X$ is uniform on $(-1, 1)$ and
 $Y = X^2$, then $\operatorname{Cov}(X, Y) = E[X^3] - E[X]E[X^2] = 0$ although
 $Y$ is determined by $X$.
 
+![Scatter plots of pairs with correlation 0.9, 0, -0.7, and a dependent pair with correlation near 0](assets/theory/correlation.png)
+
 See [Pearson correlation coefficient](https://en.wikipedia.org/wiki/Pearson_correlation_coefficient)
 and [Correlation Coefficient, MathWorld](https://mathworld.wolfram.com/CorrelationCoefficient.html).
+
+Related pages: [When not to use it](use-cases.md#when-not-to-use-it).
 
 ## 5. The algebra of random variables
 
@@ -460,6 +522,8 @@ distributions. The variable $X + X$ is $2X$, whereas $X + X'$ for an
 independent copy $X'$ is a different random variable, even though $X$ and $X'$
 have the same distribution.
 
+Related pages: [algebra](algebra.md), [functions](functions.md), [The pattern](use-cases.md#the-pattern).
+
 ### Algebra over $\mathbb{R}$
 
 An **algebra over $\mathbb{R}$** is a vector space over $\mathbb{R}$ that also has a
@@ -479,6 +543,8 @@ $E[\mathbf{1}_A] = P(A)$.
 See [Algebra over a field](https://en.wikipedia.org/wiki/Algebra_over_a_field)
 and [Commutative algebra](https://en.wikipedia.org/wiki/Commutative_algebra).
 
+Related pages: [algebra](algebra.md).
+
 ### Distributions of functions and sums
 
 The distribution of $g(X)$ is determined by the distribution of $X$ alone:
@@ -497,7 +563,11 @@ grouped in any order. Many named distributions are closed under it: the sum of
 two independent Normal variables is Normal, with the means and the variances
 added.
 
+![The distribution of one die and of the sum of two independent dice](assets/theory/convolution.png)
+
 See [Convolution of probability distributions](https://en.wikipedia.org/wiki/Convolution_of_probability_distributions).
+
+Related pages: [Sicherman dice](puzzles-and-paradoxes.md#sicherman-dice), [Highest of several dice](puzzles-and-paradoxes.md#highest-of-several-dice), [Counting events](use-cases.md#counting-events), [Growth and compounding](use-cases.md#growth-and-compounding).
 
 ### Dependence changes the result
 
@@ -513,6 +583,10 @@ $E[X + Y] = E[X] + E[Y]$. The variance does, through the covariance term:
 $\operatorname{Var}(X + Y) = \operatorname{Var}(X) + \operatorname{Var}(Y) +
 2\operatorname{Cov}(X, Y)$. In the three examples above the covariances are
 $0$, $\tfrac14$ and $-\tfrac14$, giving variances $\tfrac12$, $1$ and $0$.
+
+![The sum of a coin and an independent copy, of a coin and itself, and of a coin and its opposite](assets/theory/dependence.png)
+
+Related pages: [When not to use it](use-cases.md#when-not-to-use-it), [Independence](index.md#independence).
 
 ## 6. Limit theorems
 
@@ -533,6 +607,8 @@ it.
 See [Normal distribution](https://en.wikipedia.org/wiki/Normal_distribution) and
 [Normal Distribution, MathWorld](https://mathworld.wolfram.com/NormalDistribution.html).
 
+Related pages: [Normal](which-distribution.md#normal), [Ratio of Normals is heavy-tailed](puzzles-and-paradoxes.md#ratio-of-normals-is-heavy-tailed).
+
 ### Modes of convergence
 
 Let $X_1, X_2, \dots$ and $X$ be random variables. We say $X_n \to X$
@@ -551,6 +627,8 @@ that their distributions do.
 
 See [Convergence of random variables](https://en.wikipedia.org/wiki/Convergence_of_random_variables).
 
+Related pages: [Brownian motion as the limit of small steps](puzzles-and-paradoxes.md#brownian-motion-as-the-limit-of-small-steps).
+
 ### Markov and Chebyshev inequalities
 
 For a random variable $Y \ge 0$ with a mean and any $a > 0$, **Markov's
@@ -567,6 +645,8 @@ Markov's follows from $a \mathbf{1}_{\lbrace Y \ge a \rbrace} \le Y$ by taking e
 Chebyshev's is Markov's applied to $Y = (X - \mu)^2$ with $a = k^2$. They say
 that a variable cannot be far from its mean unless its variance is large, which
 is the idea behind the law of large numbers.
+
+![Tail probabilities and the Markov and Chebyshev bounds above them](assets/theory/tail-bounds.png)
 
 See [Markov's inequality](https://en.wikipedia.org/wiki/Markov's_inequality) and
 [Chebyshev's inequality](https://en.wikipedia.org/wiki/Chebyshev's_inequality).
@@ -585,8 +665,12 @@ Chebyshev's inequality: $\operatorname{Var}(\bar X_n) = \sigma^2/n$, so
 $P(|\bar X_n - \mu| \ge \varepsilon) \le \sigma^2/(n\varepsilon^2) \to 0$. The
 laws themselves need only that the mean exists.
 
+![Running averages of Exponential draws settling on the mean](assets/theory/law-of-large-numbers.png)
+
 See [Law of large numbers](https://en.wikipedia.org/wiki/Law_of_large_numbers)
 and [Law of Large Numbers, MathWorld](https://mathworld.wolfram.com/LawofLargeNumbers.html).
+
+Related pages: [Monte Carlo simulation, minus the loops](use-cases.md#monte-carlo-simulation-minus-the-loops), [Is this coin fair?](puzzles-and-paradoxes.md#is-this-coin-fair).
 
 ### Central limit theorem
 
@@ -604,8 +688,12 @@ $\sigma/\sqrt n$, and it is close to a Normal bell curve whatever the shape
 of the distribution of the $X_i$. This is why sums and averages of many small
 independent contributions are so often approximately Normal.
 
+![Standardized averages of Exponential draws approaching the standard Normal curve](assets/theory/central-limit-theorem.png)
+
 See [Central limit theorem](https://en.wikipedia.org/wiki/Central_limit_theorem)
 and [Central Limit Theorem, MathWorld](https://mathworld.wolfram.com/CentralLimitTheorem.html).
+
+Related pages: [Central limit theorem](puzzles-and-paradoxes.md#central-limit-theorem), [Brownian motion as the limit of small steps](puzzles-and-paradoxes.md#brownian-motion-as-the-limit-of-small-steps), [Normal](which-distribution.md#normal).
 
 ### When the theorems do not apply
 
@@ -619,4 +707,8 @@ Averaging does not tame a distribution whose tails are too heavy. The
 hypotheses of the theorems, a finite mean for the law of large numbers and a
 finite variance for the central limit theorem, cannot be dropped.
 
+![Running averages of Normal draws settle, while running averages of Cauchy draws keep jumping](assets/theory/cauchy-running-mean.png)
+
 See [Cauchy distribution](https://en.wikipedia.org/wiki/Cauchy_distribution).
+
+Related pages: [Cauchy](which-distribution.md#cauchy), [Ratio of Normals is heavy-tailed](puzzles-and-paradoxes.md#ratio-of-normals-is-heavy-tailed), [Lighthouse problem](puzzles-and-paradoxes.md#lighthouse-problem).
