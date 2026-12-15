@@ -157,7 +157,7 @@ class Beta(UnivariateDistribution[np.float64]):
         Any other `other` falls back to computing `(-self) + other` by sampling.
         """
         match other:
-            case 1:
+            case int() | float() if other == 1:
                 return Beta(alpha=self.beta, beta=self.alpha)
             case _:
                 return super().__rsub__(other)
