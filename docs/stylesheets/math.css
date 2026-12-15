@@ -1,0 +1,13 @@
+/* Set mathematics apart from the surrounding prose. Both colors keep a
+   contrast ratio of at least 6.5:1 against the page background. */
+[data-md-color-scheme="default"] {
+  --math-color: #7b2d8e;
+}
+
+[data-md-color-scheme="slate"] {
+  --math-color: #e0a3f0;
+}
+
+.md-typeset .arithmatex {
+  color: var(--math-color);
+}

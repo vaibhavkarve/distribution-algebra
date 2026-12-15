@@ -31,7 +31,9 @@ A **measure** on a measurable space $(\Omega, \mathcal{F})$ is a function
 $\mu : \mathcal{F} \to [0, \infty]$ with $\mu(\varnothing) = 0$ that is
 **countably additive**: for any countable list of pairwise disjoint sets
 $A_1, A_2, \dots$ in $\mathcal{F}$,
+
 $$\mu\Big(\bigcup_i A_i\Big) = \sum_i \mu(A_i).$$
+
 A **probability measure** is a measure $P$ with $P(\Omega) = 1$.
 
 A measure assigns a size to each set you are allowed to ask about, and
@@ -73,7 +75,9 @@ See [Probability axioms](https://en.wikipedia.org/wiki/Probability_axioms).
 ### Conditional probability and independence
 
 If $P(B) > 0$, the **conditional probability** of $A$ given $B$ is
+
 $$P(A \mid B) = \frac{P(A \cap B)}{P(B)}.$$
+
 Events $A$ and $B$ are **independent** if $P(A \cap B) = P(A) \cdot P(B)$. When
 $P(B) > 0$, this says exactly that $P(A \mid B) = P(A)$: learning that $B$
 happened does not change the chance of $A$.
@@ -90,9 +94,12 @@ and [Independence](https://en.wikipedia.org/wiki/Independence_(probability_theor
 Suppose $B_1, B_2, \dots$ is a countable list of pairwise disjoint events with
 $P(B_i) > 0$ whose union is $\Omega$. Then for every event $A$, the **law of
 total probability** says
+
 $$P(A) = \sum_i P(A \mid B_i) \cdot P(B_i).$$
+
 **Bayes' theorem** reverses a conditional probability: if $P(A) > 0$ and
 $P(B) > 0$,
+
 $$P(B \mid A) = \frac{P(A \mid B) \cdot P(B)}{P(A)}.$$
 
 The first formula follows by writing $A$ as the disjoint union of the pieces
@@ -140,7 +147,9 @@ See [Random variable](https://en.wikipedia.org/wiki/Random_variable) and
 
 The **distribution** (or **law**) of a random variable $X$ is the function
 $P_X$ on Borel sets defined by
+
 $$P_X(B) = P(X \in B).$$
+
 It is itself a probability measure, on the measurable space
 $(\mathbb{R}, \mathcal{B})$. We write $X \sim D$ to say that $X$ has
 distribution $D$, and two random variables with the same distribution are said
@@ -158,7 +167,9 @@ See [Probability distribution](https://en.wikipedia.org/wiki/Probability_distrib
 ### Cumulative distribution function
 
 The **cumulative distribution function** (cdf) of $X$ is
+
 $$F_X(x) = P(X \le x), \qquad x \in \mathbb{R}.$$
+
 It is non-decreasing, right-continuous, and satisfies
 $\lim_{x \to -\infty} F_X(x) = 0$ and $\lim_{x \to +\infty} F_X(x) = 1$.
 Moreover, $F_X$ determines the distribution of $X$: two random variables with
@@ -174,7 +185,9 @@ and [Distribution Function, MathWorld](https://mathworld.wolfram.com/Distributio
 ### Survival function
 
 The **survival function** of $X$ is
+
 $$S_X(x) = P(X > x) = 1 - F_X(x).$$
+
 It is non-increasing, and it is the natural description when $X$ is a waiting
 time or a lifetime: $S_X(t)$ is the chance of still waiting after $t$.
 
@@ -184,7 +197,9 @@ See [Survival function](https://en.wikipedia.org/wiki/Survival_function).
 
 A random variable is **discrete** if there is a countable set $C$ with
 $P(X \in C) = 1$. Its **probability mass function** (pmf) is
+
 $$p_X(x) = P(X = x),$$
+
 and it satisfies $\sum_{x \in C} p_X(x) = 1$ and
 $P(X \in B) = \sum_{x \in B \cap C} p_X(x)$ for every Borel set $B$.
 
@@ -199,7 +214,9 @@ See [Probability mass function](https://en.wikipedia.org/wiki/Probability_mass_f
 A random variable is **continuous** (more precisely, absolutely continuous) if
 there is a function $f_X \ge 0$ with $\int_{-\infty}^{\infty} f_X(x) \mathrm{d}x = 1$
 and
+
 $$P(X \in B) = \int_B f_X(x) \mathrm{d}x$$
+
 for every Borel set $B$. The function $f_X$ is the **probability density
 function** (pdf) of $X$. The cdf is then $F_X(x) = \int_{-\infty}^x f_X(t) \mathrm{d}t$,
 and $f_X = F_X'$ wherever $F_X$ is differentiable.
@@ -217,7 +234,9 @@ and [Probability Density Function, MathWorld](https://mathworld.wolfram.com/Prob
 
 The **quantile function** (or **percent point function**, ppf) of $X$ is the
 generalised inverse of its cdf,
+
 $$F_X^{-1}(q) = \inf\lbrace x \in \mathbb{R} : F_X(x) \ge q \rbrace, \qquad 0 < q < 1.$$
+
 The number $F_X^{-1}(q)$ is the **$q$-quantile** of $X$: the smallest $x$ such
 that $X \le x$ with probability at least $q$. When $F_X$ is continuous and
 strictly increasing this is the ordinary inverse of $F_X$.
@@ -236,7 +255,9 @@ See [Quantile function](https://en.wikipedia.org/wiki/Quantile_function).
 ### Mean
 
 The **expectation** or **mean** of a random variable $X$ is
+
 $$E[X] = \sum_x x p_X(x) \quad\text{or}\quad E[X] = \int_{-\infty}^{\infty} x f_X(x) \mathrm{d}x,$$
+
 for a discrete or a continuous variable respectively, provided the sum or
 integral converges absolutely. If it does not, $X$ has no mean.
 
@@ -251,11 +272,15 @@ See [Expected value](https://en.wikipedia.org/wiki/Expected_value) and
 
 For a function $g$ of $X$ (Borel measurable, as in the definition of a random
 variable),
+
 $$E[g(X)] = \sum_x g(x) p_X(x) \quad\text{or}\quad E[g(X)] = \int g(x) f_X(x) \mathrm{d}x,$$
+
 whenever it converges absolutely. You do not need the distribution of $g(X)$
 itself. Expectation is **linear**: for constants $a, b$ and random variables
 $X, Y$ with means,
+
 $$E[aX + bY] = a E[X] + b E[Y],$$
+
 with no assumption about how $X$ and $Y$ depend on each other.
 
 This rule is called the
@@ -266,7 +291,9 @@ variables.
 ### Variance and standard deviation
 
 The **variance** of $X$ is the expected squared distance from the mean,
+
 $$\operatorname{Var}(X) = E\big[(X - E[X])^2\big] = E[X^2] - E[X]^2,$$
+
 and the **standard deviation** is $\sigma_X = \sqrt{\operatorname{Var}(X)}$.
 They exist when $E[X^2]$ is finite.
 
@@ -313,7 +340,9 @@ See [Moment](https://en.wikipedia.org/wiki/Moment_(mathematics)).
 
 Random variables $X$ and $Y$ on the same probability space have a **joint
 distribution**, the probability measure
+
 $$P_{X,Y}(B) = P\big((X, Y) \in B\big)$$
+
 on the Borel sets of the plane $\mathbb{R}^2$ (the sigma-algebra generated by
 the [product](https://en.wikipedia.org/wiki/Product_measure) of the two
 copies of $\mathcal{B}$). The distributions of $X$ and $Y$ on their own are its
@@ -331,7 +360,9 @@ See [Joint probability distribution](https://en.wikipedia.org/wiki/Joint_probabi
 ### Independent random variables
 
 Random variables $X$ and $Y$ are **independent** if
+
 $$P(X \in A,\ Y \in B) = P(X \in A) \cdot P(Y \in B)$$
+
 for all Borel sets $A, B$. Equivalently, $F_{X,Y}(x, y) = F_X(x) \cdot F_Y(y)$ for all
 $x, y$, which in turn means the joint pmf or pdf is the product of the
 marginals. If $X$ and $Y$ are independent and have means, then
@@ -352,10 +383,14 @@ For an event $B$ with $P(B) > 0$, the **conditional distribution** of $X$ given
 $B$ is $P(X \in A \mid B)$ for Borel sets $A$, which is again a distribution.
 When $Y$ is discrete and $p_Y(y) > 0$, the conditional pmf of $X$ given
 $Y = y$ is
+
 $$p_{X \mid Y}(x \mid y) = \frac{p_{X,Y}(x, y)}{p_Y(y)}.$$
+
 When $X$ and $Y$ have a joint density and $f_Y(y) > 0$, the conditional density
 is
+
 $$f_{X \mid Y}(x \mid y) = \frac{f_{X,Y}(x, y)}{f_Y(y)}.$$
+
 Bayes' theorem takes the form
 $f_{Y \mid X}(y \mid x) = f_{X \mid Y}(x \mid y) \cdot f_Y(y)/f_X(x)$, and likewise for
 pmfs.
@@ -371,9 +406,12 @@ See [Conditional probability distribution](https://en.wikipedia.org/wiki/Conditi
 ### Covariance
 
 The **covariance** of $X$ and $Y$ is
+
 $$\operatorname{Cov}(X, Y) = E\big[(X - E[X])(Y - E[Y])\big] = E[XY] - E[X] \cdot E[Y],$$
+
 defined when both have finite variance. Then $\operatorname{Cov}(X, X) =
 \operatorname{Var}(X)$, and for all constants $a, b$,
+
 $$\operatorname{Var}(aX + bY) = a^2 \operatorname{Var}(X) + b^2 \operatorname{Var}(Y) + 2ab \operatorname{Cov}(X, Y).$$
 
 Covariance is positive when the variables tend to be above their means
@@ -387,7 +425,9 @@ See [Covariance](https://en.wikipedia.org/wiki/Covariance) and
 ### Correlation
 
 When $\sigma_X, \sigma_Y > 0$, the **correlation** (Pearson) of $X$ and $Y$ is
+
 $$\rho_{X,Y} = \frac{\operatorname{Cov}(X, Y)}{\sigma_X \cdot \sigma_Y}.$$
+
 It always satisfies $-1 \le \rho_{X,Y} \le 1$, and $|\rho_{X,Y}| = 1$ exactly
 when $Y = aX + b$ with probability $1$ for some constants $a \neq 0$ and $b$.
 
@@ -407,7 +447,9 @@ and [Correlation Coefficient, MathWorld](https://mathworld.wolfram.com/Correlati
 
 Random variables are functions on the same sample space, so they can be added,
 multiplied and scaled point by point:
+
 $$(X + Y)(\omega) = X(\omega) + Y(\omega), \qquad (XY)(\omega) = X(\omega) \cdot Y(\omega),$$
+
 and $(cX)(\omega) = c X(\omega)$ for a constant $c$. If $g : \mathbb{R} \to \mathbb{R}$ is
 Borel measurable then $g(X)$ is a random variable too, and so is $X/Y$ when $Y$
 is never zero. In every case the result is measurable, so it is again a random
@@ -443,8 +485,11 @@ The distribution of $g(X)$ is determined by the distribution of $X$ alone:
 $P(g(X) \in B) = P_X(g^{-1}(B))$. For a sum, however, you need both variables.
 If $X$ and $Y$ are independent, the distribution of $X + Y$ is the
 **convolution** of the two distributions. In the discrete case,
+
 $$p_{X+Y}(z) = \sum_x p_X(x) \cdot p_Y(z - x),$$
+
 and in the continuous case
+
 $$f_{X+Y}(z) = \int_{-\infty}^{\infty} f_X(x) \cdot f_Y(z - x) \mathrm{d}x.$$
 
 Convolution is commutative and associative, so sums of independent variables can be
@@ -475,7 +520,9 @@ $0$, $\tfrac14$ and $-\tfrac14$, giving variances $\tfrac12$, $1$ and $0$.
 
 The **Normal distribution** with mean $\mu$ and variance $\sigma^2 > 0$,
 written $N(\mu, \sigma^2)$, is the continuous distribution with density
+
 $$f(x) = \frac{1}{\sigma\sqrt{2\pi}} \exp\Big(-\frac{(x - \mu)^2}{2\sigma^2}\Big).$$
+
 The case $N(0, 1)$ is the **standard Normal**, with cdf written $\Phi$.
 
 Its mean is $\mu$ and its variance is $\sigma^2$. If $X \sim N(\mu, \sigma^2)$,
@@ -508,9 +555,12 @@ See [Convergence of random variables](https://en.wikipedia.org/wiki/Convergence_
 
 For a random variable $Y \ge 0$ with a mean and any $a > 0$, **Markov's
 inequality** states
+
 $$P(Y \ge a) \le \frac{E[Y]}{a}.$$
+
 For a random variable $X$ with mean $\mu$ and variance $\sigma^2$ and any
 $k > 0$, **Chebyshev's inequality** states
+
 $$P(|X - \mu| \ge k) \le \frac{\sigma^2}{k^2}.$$
 
 Markov's follows from $a \mathbf{1}_{\lbrace Y \ge a \rbrace} \le Y$ by taking expectations.
@@ -543,7 +593,9 @@ and [Law of Large Numbers, MathWorld](https://mathworld.wolfram.com/LawofLargeNu
 Let $X_1, X_2, \dots$ be i.i.d. with mean $\mu$ and finite variance
 $\sigma^2 > 0$. Then the standardised sample mean converges in distribution to
 the standard Normal:
+
 $$\frac{\bar X_n - \mu}{\sigma/\sqrt n} \longrightarrow N(0, 1) \quad\text{in distribution},$$
+
 that is, $P\big((\bar X_n - \mu)\sqrt n/\sigma \le x\big) \to \Phi(x)$ for every $x$.
 
 The law of large numbers says the sample mean approaches $\mu$; this theorem
