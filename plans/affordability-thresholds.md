@@ -61,50 +61,56 @@ What needs other issues:
 
 ## Data sources
 
-Reachability checked on 2026-12-16 from a network that allows only a
-fixed list of hosts. Every official host below was refused, so no
-table could be pulled directly.
+Retrieved on 2026-12-16 from the Census Bureau API, ACS 2019-2023 5-year
+estimates (`https://api.census.gov/data/2023/acs/acs5`):
 
-| Source | Reached? | Notes |
-| --- | --- | --- |
-| Census Bureau API (`api.census.gov`), ACS 5-year tables | Metadata only | Variable definitions load (B19001, B19013, B25063, B25064 confirmed for the 2023 5-year release). Data queries redirect to a "Missing Key" page: they need a free API key. |
-| Census FTP (`www2.census.gov`) | No | Refused. |
-| HUD User (`huduser.gov`), income limits and Fair Market Rents | No | Host allowed, but it answers automated requests with a bot challenge instead of the file. |
-| Boston open data (`data.boston.gov`) | No | Refused. |
-| MassGIS / mass.gov parcels | No | Refused. |
-| Zillow research data | No | Refused. |
-| Google BigQuery public dataset `census_bureau_acs` | Host reachable, no credentials | Would give ACS tables by place and county, but needs a Google Cloud project. |
-| Wikipedia (`en.wikipedia.org`) | Yes | Quotes Census figures with citations. |
+| Geography | Households | Median household income (B19013) | Median gross rent (B25064) | Households at $200,000 or more |
+| --- | --- | --- | --- | --- |
+| Boston city | 279,216 | $94,755 | $2,093 | 21.8% |
+| Suffolk County | 322,184 | $92,859 | $2,069 | 20.5% |
+| Middlesex County | 630,939 | $126,779 | $2,126 | 29.6% |
+| Norfolk County | 281,408 | $126,497 | $2,072 | 29.8% |
+| Essex County | 311,676 | $99,431 | $1,673 | 20.0% |
+| Plymouth County | 200,995 | $109,698 | $1,655 | 21.6% |
+| Massachusetts | 2,762,070 | $101,341 | $1,687 | 21.1% |
 
-Figures retrieved from Wikipedia on 2026-12-16, each quoting a Census product:
+The five counties pooled (Suffolk, Middlesex, Norfolk, Essex, Plymouth) hold
+1,747,202 households and stand in for Greater Boston until a metro-area
+definition is chosen.
 
-| Quantity | Value | Quoted source |
-| --- | --- | --- |
-| Boston, median household income, 2024 | $97,791 | Census `data.census.gov` profile (Wikipedia, "Boston") |
-| Boston, median family income, 2024 | $110,710 | same |
-| Massachusetts, median household income, 2023 | $101,341 | Census QuickFacts (Wikipedia, "List of Massachusetts locations by per capita income") |
-| Massachusetts, per capita income, 2023 | $56,284 | same |
+Fitting one Lognormal to the 16 income brackets (B19001, least squares on the
+cumulative shares) gives:
 
-These show the inputs are of the expected size, and each gives the median of a
-Lognormal income ($\mu = \ln \text{median}$). A median alone does not fix the
-spread, so $\sigma$ needs a second quantile or the bracket counts, and none of
-the shares in this plan can be reported until they are pulled. The Greater
-Boston figure was not found in a reachable source.
+| Geography | $\mu$ | $\sigma$ | Fitted median | ACS median | Largest CDF error at a bracket edge |
+| --- | --- | --- | --- | --- | --- |
+| Boston city | 11.386 | 1.334 | $88,047 | $94,755 | 5.2 points |
+| Massachusetts | 11.474 | 1.111 | $96,229 | $101,341 | 4.4 points |
+| Five counties pooled | 11.597 | 1.154 | $108,768 | | 4.6 points |
 
-The ACS data queries need a free Census API key, passed as `&key=...`, for
-example:
+The fit is usable but biased. The share of households with income of $100,000
+or more is 48.0% in the Boston brackets and 46.2% under the fitted Lognormal;
+at $75,000 it is 57.9% against 54.8%. For Massachusetts the pairs are 50.6%
+against 48.6% and 61.6% against 58.9%. A single Lognormal understates the upper
+half by two to three points and the fitted median is 5 to 7% too low. The
+notebook should show this error next to every answer, and a better family or a
+mixture ([#87](https://github.com/vaibhavkarve/distribution-algebra/issues/87))
+may be needed.
+
+Not retrieved: the HUD income limits. `huduser.gov` answers automated requests
+with a bot challenge, so they come from a manual download of the fiscal-year
+spreadsheet. Zillow, Boston open data and MassGIS are not needed for this
+problem.
+
+The query shape, with the key supplied by an environment variable and never
+written to a file:
 
 ```text
-https://api.census.gov/data/2023/acs/acs5?get=NAME,B19013_001E,B25064_001E&for=place:07000&in=state:25&key=KEY
+https://api.census.gov/data/2023/acs/acs5?get=NAME,B19013_001E,B25064_001E&for=place:07000&in=state:25&key=$CENSUS_API_KEY
 ```
 
-Boston is state 25, place 07000. The state is `for=state:25`. Greater Boston is
-the counties of the Boston-Cambridge-Newton metro area. The variable names
-`B19001_001E` to `B19001_017E` (income brackets), `B25063_001E` to
-`B25063_027E` (rent brackets), `B19013_001E` and `B25064_001E` (medians) are
-confirmed against the Census variable listing; the data values are not yet
-retrieved. HUD income limits are published as a spreadsheet per fiscal year and
-need a manual download.
+Boston is state 25, place 07000. The API needs a free key. Variables used:
+`B19001_002E` to `B19001_017E` (income brackets), `B25063_002E` to
+`B25063_027E` (gross rent brackets), `B19013_001E` and `B25064_001E` (medians).
 
 ## The notebook
 
