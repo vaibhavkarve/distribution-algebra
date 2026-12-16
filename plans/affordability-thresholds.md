@@ -2,6 +2,12 @@
 
 Problem 5 of [#144](https://github.com/vaibhavkarve/distribution-algebra/issues/144).
 
+The end product is an interactive [marimo](https://marimo.io) notebook,
+`notebooks/affordability.py`. A reader picks a geography, a rent, a
+rent-to-income threshold and an AMI band with widgets, and sees the affordable
+share, the income distribution with the cutoff marked, and the rent that serves
+a chosen share of households. The rest of this plan is how to get there.
+
 ## Problem
 
 Which share of households can afford a unit at a given rent or price? Planners
@@ -100,25 +106,47 @@ confirmed against the Census variable listing; the data values are not yet
 retrieved. HUD income limits are published as a spreadsheet per fiscal year and
 need a manual download.
 
+## The notebook
+
+Cells, in order. marimo reruns every dependent cell when a widget changes, so
+each answer below updates as the reader moves a control.
+
+1. **Data.** Loads the committed snapshot (see step 1 below) and shows its
+   vintage, retrieval date and source table.
+2. **Controls.** A dropdown for the geography (Boston, Greater Boston,
+   Massachusetts), a slider for monthly rent, a slider for the rent-to-income
+   threshold (default 0.30), and a dropdown for the HUD band (30%, 50%, 80% of
+   AMI).
+3. **Distributions.** Builds the income and rent Lognormals for the chosen
+   geography and shows the fit error against the ACS brackets.
+4. **Answers.** The share of households that can afford the chosen rent, the
+   share under the chosen AMI band, and the rent that keeps a chosen share of
+   households under the threshold. With an uncertain rent, the share comes from
+   the income/rent ratio.
+5. **Plots.** The income density with the cutoff shaded, using the library's
+   plotting extra.
+
 ## Implementation steps
 
 1. **Pull data.** A script under `scripts/` requests B19001 and B25063 bracket
-   counts, plus B19013 and B25064 medians, for Boston city, Suffolk and the
-   Greater Boston counties, and Massachusetts. It saves the raw response and
-   records the vintage and retrieval date.
-2. **Get HUD cutoffs.** Read the Boston-Cambridge-Quincy HUD income limits and
-   the AMI for the same year, keeping the 30%, 50% and 80% limits by household
-   size.
-3. **Fit.** Compute a Lognormal for income and rent per geography from the
+   counts, plus B19013 and B25064 medians, for Boston city, the Greater Boston
+   counties and Massachusetts, and HUD's income limits. It writes a small
+   snapshot (CSV) under `notebooks/data/` with the vintage and retrieval date,
+   so the notebook runs offline and needs no API key.
+2. **Fit.** Compute a Lognormal for income and rent per geography from the
    bracket counts (least squares on the bracket cumulative shares, capped at the
    top bracket). Replace this with `Lognormal.fit` when
    [#146](https://github.com/vaibhavkarve/distribution-algebra/issues/146) lands.
-4. **Worked example.** A docs page that builds the distributions, answers the
-   three questions above for each geography and prints the fit error beside the
-   result. Fit parameters and the source table go in the page so it can be
-   rerun.
-5. **Mixtures.** When [#87](https://github.com/vaibhavkarve/distribution-algebra/issues/87)
+3. **Notebook.** Build `notebooks/affordability.py` with the cells above.
+   `marimo` goes in the `dev` dependency group. `just notebook` runs
+   `marimo edit` on it, and `marimo export html` produces a static copy.
+4. **Checks.** The notebook is ordinary Python, so `just lint` and
+   `just typecheck` cover it. Its calculation cells call plain functions that
+   live in the package or in `scripts/`, and tests cover those functions at fixed
+   inputs, so coverage stays at 100% and the notebook cannot drift from the
+   library.
+5. **Publish.** Link the exported notebook from the docs, or host it as a marimo
+   WebAssembly app so readers need no install.
+6. **Mixtures.** When [#87](https://github.com/vaibhavkarve/distribution-algebra/issues/87)
    lands, replace the single regional fit with a household-weighted mixture of
    tract or town fits.
-6. **Tests.** The example's numbers go into the existing docs-example tests with
-   fixed inputs, so the page cannot drift from the library.
