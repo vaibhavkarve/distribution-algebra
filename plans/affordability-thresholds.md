@@ -61,9 +61,9 @@ table could be pulled directly.
 
 | Source | Reached? | Notes |
 | --- | --- | --- |
-| Census Bureau API (`api.census.gov`), ACS 5-year tables | No | Refused by the sandbox. This is the intended source: free, keyless for light use, tract, place, county and state levels. |
+| Census Bureau API (`api.census.gov`), ACS 5-year tables | Metadata only | Variable definitions load (B19001, B19013, B25063, B25064 confirmed for the 2023 5-year release). Data queries redirect to a "Missing Key" page: they need a free API key. |
 | Census FTP (`www2.census.gov`) | No | Refused. |
-| HUD User (`huduser.gov`), income limits and Fair Market Rents | No | Refused. |
+| HUD User (`huduser.gov`), income limits and Fair Market Rents | No | Host allowed, but it answers automated requests with a bot challenge instead of the file. |
 | Boston open data (`data.boston.gov`) | No | Refused. |
 | MassGIS / mass.gov parcels | No | Refused. |
 | Zillow research data | No | Refused. |
@@ -85,18 +85,20 @@ spread, so $\sigma$ needs a second quantile or the bracket counts, and none of
 the shares in this plan can be reported until they are pulled. The Greater
 Boston figure was not found in a reachable source.
 
-Because the official hosts are refused here, the implementation runs on a
-machine that can reach `api.census.gov`, using the keyless endpoint, for
+The ACS data queries need a free Census API key, passed as `&key=...`, for
 example:
 
 ```text
-https://api.census.gov/data/2023/acs/acs5?get=NAME,B19013_001E,B25064_001E&for=place:07000&in=state:25
+https://api.census.gov/data/2023/acs/acs5?get=NAME,B19013_001E,B25064_001E&for=place:07000&in=state:25&key=KEY
 ```
 
-(Boston is state 25, place 07000; the state is `for=state:25`; Greater Boston is
-the counties of the Boston-Cambridge-Newton metro area.) The variable names above
-are from the ACS 5-year documentation; they have not been confirmed against a
-live response.
+Boston is state 25, place 07000. The state is `for=state:25`. Greater Boston is
+the counties of the Boston-Cambridge-Newton metro area. The variable names
+`B19001_001E` to `B19001_017E` (income brackets), `B25063_001E` to
+`B25063_027E` (rent brackets), `B19013_001E` and `B25064_001E` (medians) are
+confirmed against the Census variable listing; the data values are not yet
+retrieved. HUD income limits are published as a spreadsheet per fiscal year and
+need a manual download.
 
 ## Implementation steps
 
