@@ -3,6 +3,10 @@
 Each published version of `distribution-algebra` and what it added, newest first.
 Every merged pull request is released as a new patch version.
 
+## 0.1.70 (2026-12-16)
+
+- Reword the README's AI banner and add this changelog ([#143](https://github.com/vaibhavkarve/distribution-algebra/pull/143)).
+
 ## 0.1.69 (2026-12-15)
 
 - Add conditioning and correlation ([#136](https://github.com/vaibhavkarve/distribution-algebra/pull/136)).
