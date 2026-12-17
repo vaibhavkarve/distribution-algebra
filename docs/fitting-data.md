@@ -21,15 +21,11 @@ print(fit.n, fit.ks, fit.log_likelihood)  # 6 0.136 -73.03
 can add, multiply and query like any other. The rest of the `Fit` says how well
 that distribution matches the data:
 
-| Field | Meaning |
-| --- | --- |
-| `n` | the number of observations used |
-| `log_likelihood` | $\sum_i \log f(x_i)$, the log-likelihood of the data under the fit |
-| `ks` | the Kolmogorov-Smirnov statistic $\sup_x \lvert \hat F(x) - F(x) \rvert$, the largest gap between the data's cumulative distribution $\hat F$ and the fitted one $F$ |
-
-A `ks` near 0 means the fit follows the data closely. For $n$ observations
-that really come from the fitted family, `ks` is typically about $1 / \sqrt{n}$;
-a much larger value says another family may suit the data better.
+| Field | Meaning | What counts as good |
+| --- | --- | --- |
+| `n` | the number of observations used | more is better; with only a handful of observations (under about 20) even a wrong family can match them well, so read `ks` with care |
+| `log_likelihood` | $\sum_i \log f(x_i)$, the log-likelihood of the data under the fit | no value is good on its own: it grows with `n` and depends on the units of the data. Use it to compare families fitted to the same data, where the higher value fits better |
+| `ks` | the Kolmogorov-Smirnov statistic $\sup_x \lvert \hat F(x) - F(x) \rvert$, the largest gap between the data's cumulative distribution $\hat F$ and the fitted one $F$ | close to 0, and no larger than about $1 / \sqrt{n}$ (0.1 for 100 observations, 0.03 for 1,000); a value several times that suggests another family may suit the data better |
 
 ## Which distributions can be fitted
 
