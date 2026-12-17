@@ -49,13 +49,31 @@ def _(mo):
 
 @app.cell(hide_code=True)
 def _(mo, pd):
-    # In the browser the files are fetched over HTTP, and pandas would otherwise
-    # read a `Content-Encoding: gzip` header as a gzipped file.
+    import io
+    import urllib.request
+    from pathlib import Path
+
     DATA = mo.notebook_location() / "public"
-    brackets = pd.read_csv(DATA / "brackets.csv", compression=None)
-    medians = pd.read_csv(DATA / "medians.csv", compression=None)
-    hud = pd.read_csv(DATA / "hud_limits.csv", compression=None)
-    sources = pd.read_csv(DATA / "sources.csv", compression=None)
+
+    def read_table(name: str) -> pd.DataFrame:
+        """Read one CSV file from `public/`, on disk or over HTTP in the browser.
+
+        The bytes are read here and handed to pandas, because given a URL pandas
+        treats a `Content-Encoding: gzip` response header as a gzipped body even
+        though the browser has already decoded it.
+        """
+        location = str(DATA / name)
+        if "://" in location:
+            with urllib.request.urlopen(location) as response:
+                content = response.read()
+        else:
+            content = Path(location).read_bytes()
+        return pd.read_csv(io.BytesIO(content))
+
+    brackets = read_table("brackets.csv")
+    medians = read_table("medians.csv")
+    hud = read_table("hud_limits.csv")
+    sources = read_table("sources.csv")
 
     FIVE_COUNTIES = [
         "Suffolk County",
