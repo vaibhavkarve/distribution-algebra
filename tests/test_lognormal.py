@@ -33,9 +33,9 @@ def test_power_and_scaling(x: Lognormal, a: float, b: float) -> None:
     assert isclose(
         scaled_and_powered.normal_mean, a * x.normal_mean + log(b), abs_tol=Config.abs_tol
     )
-    assert isclose(scaled_and_powered.normal_var, a**2 * x.normal_var, abs_tol=Config.abs_tol), (
-        scaled_and_powered.var / scaled_and_powered.mean**2
-    )
+    assert isclose(
+        scaled_and_powered.normal_var, a**2 * x.normal_var, abs_tol=Config.abs_tol
+    ), (scaled_and_powered.var / scaled_and_powered.mean**2)
 
 
 def test_pdf_matches_scipy() -> None:

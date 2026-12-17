@@ -28,6 +28,7 @@ EXACT = 1e-9
 SAMPLED = 0.01
 
 
+
 def _lognormal_median(mean: float, var: float) -> float:
     return mean / sqrt(1 + var / mean**2)
 
@@ -268,3 +269,4 @@ def test_problem_code_gives_known_answer(heading: str) -> None:
     for expression, (expected, tolerance) in EXPECTED[heading].items():
         value = float(eval(expression, namespace))  # noqa: S307
         assert value == pytest.approx(expected, abs=tolerance), expression
+

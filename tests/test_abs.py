@@ -67,7 +67,9 @@ def test_abs_of_centred_normal_is_its_upper_half(var: float, x: float) -> None:
     assert result == truncate(Normal(mean=0.0, var=var), low=0.0)
     # The folded density doubles the Normal's on [0, inf): P(|Z| <= x) = 2 P(0 <= Z <= x).
     normal = Normal(mean=0.0, var=var)
-    assert isclose(float(result.cdf(x)), 2 * float(normal.cdf(x)) - 1, rel_tol=1e-6, abs_tol=1e-9)
+    assert isclose(
+        float(result.cdf(x)), 2 * float(normal.cdf(x)) - 1, rel_tol=1e-6, abs_tol=1e-9
+    )
     assert isclose(result.mean, sqrt(var) * sqrt(2 / pi), rel_tol=1e-9)
 
 

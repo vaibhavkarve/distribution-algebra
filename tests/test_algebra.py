@@ -18,14 +18,16 @@ from distribution_algebra.normal import Normal
 from distribution_algebra.poisson import Poisson
 
 
-def randomly_chosen_distributions() -> dict[
-    str,
-    UnivariateDistribution[np.float64]
-    | UnivariateDistribution[np.int_]
-    | VectorizedDistribution[np.float64]
-    | VectorizedDistribution[np.int_]
-    | float,
-]:
+def randomly_chosen_distributions() -> (
+    dict[
+        str,
+        UnivariateDistribution[np.float64]
+        | UnivariateDistribution[np.int_]
+        | VectorizedDistribution[np.float64]
+        | VectorizedDistribution[np.int_]
+        | float,
+    ]
+):
     return {
         "float": random(),
         "Normal": Normal(mean=random(), var=random()),
@@ -37,8 +39,8 @@ def randomly_chosen_distributions() -> dict[
             sample=Config.rng.random(size=Config.sample_size), is_continuous=True
         ),
         "VectorizedDistribution (discrete)": VectorizedDistribution(
-            sample=Config.rng.integers(100, size=Config.sample_size),  # type: ignore[arg-type]
-            is_continuous=False,
+            sample=Config.rng.integers(100, size=Config.sample_size), # type: ignore[arg-type]
+            is_continuous=False
         ),
         "Binomial": Binomial(n=randint(0, 100), p=random()),
     }
@@ -74,8 +76,12 @@ def test_operations(data: st.DataObject) -> None:
     assert Binomial(n=n, p=p) + Binomial(n=m, p=p) == Binomial(n=n + m, p=p)
 
 
-UnivariateUnion: TypeAlias = UnivariateDistribution[np.float64] | UnivariateDistribution[np.int_]
-VectorizedUnion: TypeAlias = VectorizedDistribution[np.float64] | VectorizedDistribution[np.int_]
+UnivariateUnion: TypeAlias = (
+    UnivariateDistribution[np.float64] | UnivariateDistribution[np.int_]
+)
+VectorizedUnion: TypeAlias = (
+    VectorizedDistribution[np.float64] | VectorizedDistribution[np.int_]
+)
 DistributionUnion: TypeAlias = UnivariateUnion | VectorizedUnion  # type: ignore[operator]
 
 
@@ -83,7 +89,9 @@ DistributionUnion: TypeAlias = UnivariateUnion | VectorizedUnion  # type: ignore
 @pytest.mark.filterwarnings("ignore:invalid value encountered in power:RuntimeWarning")
 @pytest.mark.filterwarnings("ignore:divide by zero encountered in power:RuntimeWarning")
 @pytest.mark.filterwarnings("ignore:overflow encountered in power:RuntimeWarning")
-@pytest.mark.filterwarnings("ignore:divide by zero encountered in divide:RuntimeWarning")
+@pytest.mark.filterwarnings(
+    "ignore:divide by zero encountered in divide:RuntimeWarning"
+)
 @pytest.mark.filterwarnings("ignore:invalid value encountered in divide:RuntimeWarning")
 @pytest.mark.filterwarnings("ignore:overflow encountered in divide:RuntimeWarning")
 @pytest.mark.parametrize(
@@ -96,7 +104,9 @@ DistributionUnion: TypeAlias = UnivariateUnion | VectorizedUnion  # type: ignore
     randomly_chosen_distributions().values(),
     ids=randomly_chosen_distributions().keys(),
 )
-def test_all_pairwise_combinations(dist1: DistributionUnion, dist2: DistributionUnion) -> None:
+def test_all_pairwise_combinations(
+    dist1: DistributionUnion, dist2: DistributionUnion
+) -> None:
     addition: UnivariateUnion | VectorizedUnion = dist1 + dist2
     multiplication: UnivariateUnion | VectorizedUnion = dist1 * dist2
     subtraction: UnivariateUnion | VectorizedUnion = dist1 - dist2
