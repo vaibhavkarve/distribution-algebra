@@ -222,10 +222,11 @@ class Gamma(UnivariateDistribution[np.float64]):
 
         Example:
            ```python
-           from distribution_algebra import Gamma
+           from distribution_algebra import Fit, Gamma
 
            # Months from permit to completion.
-           fit = Gamma.fit([14, 18, 22, 25, 31, 40])
+           months: list[int] = [14, 18, 22, 25, 31, 40]
+           fit: Fit[Gamma] = Gamma.fit(months)
            fit.distribution.mean  # 25.0
            ```
         """

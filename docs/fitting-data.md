@@ -4,14 +4,14 @@ Every distribution in the library can be built from known parameters. When you
 have observations instead, `fit` estimates the parameters:
 
 ```python
-from distribution_algebra import Lognormal
+from distribution_algebra import Fit, Lognormal
 
 # Household incomes from a survey.
-incomes = [41_000, 56_000, 72_000, 95_000, 130_000, 210_000]
-fit = Lognormal.fit(incomes)
+incomes: list[int] = [41_000, 56_000, 72_000, 95_000, 130_000, 210_000]
+fit: Fit[Lognormal] = Lognormal.fit(incomes)
 
-income = fit.distribution  # the fitted Lognormal
-print(fit.n, fit.ks, fit.log_likelihood)
+income: Lognormal = fit.distribution  # Lognormal(mean=100397.6, var=3394327624.5)
+print(fit.n, fit.ks, fit.log_likelihood)  # 6 0.136 -73.03
 ```
 
 `fit` returns a `Fit`. Its `distribution` is an ordinary distribution that you
@@ -55,9 +55,10 @@ match the sample's mean and variance instead:
 from distribution_algebra import Gamma
 
 # Months from permit to completion.
-months = [14, 18, 22, 25, 31, 40]
-by_likelihood = Gamma.fit(months).distribution
-by_moments = Gamma.fit(months, method="moments").distribution
+months: list[int] = [14, 18, 22, 25, 31, 40]
+by_likelihood: Gamma = Gamma.fit(months).distribution  # shape 8.71, scale 2.87
+by_moments: Gamma = Gamma.fit(months, method="moments").distribution
+# by_moments has shape 8.52 and scale 2.93.
 ```
 
 ## Weights
@@ -67,9 +68,11 @@ responses that stand for different numbers of households. Observations with
 weight 0 are ignored.
 
 ```python
-from distribution_algebra import Normal
+from distribution_algebra import Fit, Normal
 
-fit = Normal.fit([3.0, 4.0, 5.0], weights=[1, 2, 1])
+# The 4.0 counts twice as much as the other values.
+fit: Fit[Normal] = Normal.fit([3.0, 4.0, 5.0], weights=[1, 2, 1])
+fit.distribution  # Normal(mean=4.0, var=0.5)
 ```
 
 ## Summary information instead of data
@@ -89,8 +92,8 @@ distribution lies. It exists for `Normal`, `Lognormal`, `Gamma` and `Cauchy`:
 from distribution_algebra import Lognormal
 
 # A report says a tenth of households earn under $40,000 and a tenth over $200,000.
-income = Lognormal.from_quantiles(low=(0.1, 40_000), high=(0.9, 200_000))
-income.median
+income: Lognormal = Lognormal.from_quantiles(low=(0.1, 40_000), high=(0.9, 200_000))
+income.median  # About 89,443.
 ```
 
 ## Counts per bracket
@@ -104,13 +107,15 @@ open-ended bracket like "$200,000 or more":
 ```python
 from math import inf
 
-from distribution_algebra import Lognormal
+from distribution_algebra import Fit, Lognormal
 
-fit = Lognormal.fit_brackets(
+fit: Fit[Lognormal] = Lognormal.fit_brackets(
     edges=[0, 25_000, 50_000, 100_000, 200_000, inf],
     counts=[120, 180, 300, 280, 120],
 )
-share_above_150k = 1 - fit.distribution.cdf(150_000)
+fit.n  # 1000
+fit.ks  # About 0.022: the largest gap at a bracket edge.
+share_above_150k: float = 1 - float(fit.distribution.cdf(150_000))  # About 0.22.
 ```
 
 For bracketed data, `n` is the total count, `log_likelihood` is the

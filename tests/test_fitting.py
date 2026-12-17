@@ -1,6 +1,7 @@
 """Fitting distributions to data, to summary moments and quantiles, and to brackets."""
 
 import re
+import textwrap
 from collections.abc import Callable
 from math import inf, isclose
 from pathlib import Path
@@ -28,6 +29,7 @@ from distribution_algebra import (
     Poisson,
     Uniform,
     UnivariateDistribution,
+    fitting,
 )
 
 SAMPLE_SIZE = 400
@@ -476,3 +478,23 @@ def test_the_fitting_example_on_the_use_cases_page_runs() -> None:
     assert isclose(float(namespace["rent"].median), 2235, abs_tol=1)
     assert isclose(float(namespace["rent"].ci(0.9)[0]), 1376, abs_tol=1)
     assert isclose(float(P(namespace["rent"] > 3_000)), 0.16, abs_tol=0.005)
+
+
+@pytest.mark.parametrize(
+    "documented",
+    [
+        fitting,
+        Normal.fit,
+        Lognormal.fit,
+        Lognormal.fit_brackets,
+        Gamma.fit,
+        Beta.fit,
+        Poisson.fit,
+    ],
+    ids=lambda documented: getattr(documented, "__qualname__", "fitting module"),
+)
+def test_the_examples_in_the_docstrings_run(documented: Any) -> None:
+    blocks = re.findall(r"```python\n(.*?)```", documented.__doc__, flags=re.DOTALL)
+    assert blocks
+    for block in blocks:
+        exec(textwrap.dedent(block), {})  # noqa: S102 (the documented examples)

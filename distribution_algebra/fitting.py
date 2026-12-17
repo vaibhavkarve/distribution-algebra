@@ -5,11 +5,12 @@ Every fittable class has a `fit` classmethod that takes observed values and retu
 a `Fit`: the fitted distribution together with how well it matches the data.
 
 ```python
-from distribution_algebra import Lognormal
+from distribution_algebra import Fit, Lognormal
 
-fit = Lognormal.fit([41_000, 56_000, 72_000, 95_000, 130_000, 210_000])
-fit.distribution  # the fitted Lognormal
-fit.ks            # the largest gap between the data's CDF and the fitted CDF
+incomes: list[int] = [41_000, 56_000, 72_000, 95_000, 130_000, 210_000]
+fit: Fit[Lognormal] = Lognormal.fit(incomes)
+fit.distribution  # Lognormal(mean=100397.6, var=3394327624.5)
+fit.ks            # About 0.136: the largest gap between the data's CDF and the fit's.
 ```
 
 Raw samples are the main input, and `fit` also accepts `weights`. When there is no

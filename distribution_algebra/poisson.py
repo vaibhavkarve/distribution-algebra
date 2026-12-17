@@ -148,10 +148,11 @@ class Poisson(UnivariateDistribution[np.int_]):
 
         Example:
            ```python
-           from distribution_algebra import Poisson
+           from distribution_algebra import Fit, Poisson
 
            # Permits issued per week.
-           fit = Poisson.fit([3, 5, 2, 4, 6, 3])
+           permits: list[int] = [3, 5, 2, 4, 6, 3]
+           fit: Fit[Poisson] = Poisson.fit(permits)
            fit.distribution  # Poisson(lam=3.83)
            ```
         """

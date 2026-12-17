@@ -286,11 +286,11 @@ class Lognormal(UnivariateDistribution[np.float64]):
 
         Example:
            ```python
-           from distribution_algebra import Lognormal
+           from distribution_algebra import Fit, Lognormal
 
-           incomes = [41_000, 56_000, 72_000, 95_000, 130_000, 210_000]
-           fit = Lognormal.fit(incomes)
-           fit.distribution.median  # about 88,000
+           incomes: list[int] = [41_000, 56_000, 72_000, 95_000, 130_000, 210_000]
+           fit: Fit[Lognormal] = Lognormal.fit(incomes)
+           fit.distribution.median  # About 86,836.
            ```
         """
         x, w = prepare(data, weights)
@@ -337,14 +337,14 @@ class Lognormal(UnivariateDistribution[np.float64]):
            ```python
            from math import inf
 
-           from distribution_algebra import Lognormal
+           from distribution_algebra import Fit, Lognormal
 
            # Households per income bracket.
-           fit = Lognormal.fit_brackets(
+           fit: Fit[Lognormal] = Lognormal.fit_brackets(
                edges=[0, 25_000, 50_000, 100_000, 200_000, inf],
                counts=[120, 180, 300, 280, 120],
            )
-           fit.distribution.median
+           fit.distribution.median  # About 75,963.
            ```
         """
         e, c = check_brackets(edges, counts)

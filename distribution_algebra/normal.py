@@ -289,10 +289,11 @@ class Normal(UnivariateDistribution[np.float64]):
 
         Example:
            ```python
-           from distribution_algebra import Normal
+           from distribution_algebra import Fit, Normal
 
-           fit = Normal.fit([4.9, 5.1, 5.4, 4.7, 5.0])
-           fit.distribution  # about Normal(mean=5.02, var=0.063)
+           readings: list[float] = [4.9, 5.1, 5.4, 4.7, 5.0]
+           fit: Fit[Normal] = Normal.fit(readings)
+           fit.distribution  # Normal(mean=5.02, var=0.0536)
            ```
         """
         x, w = prepare(data, weights)

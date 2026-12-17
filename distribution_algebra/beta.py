@@ -219,10 +219,12 @@ class Beta(UnivariateDistribution[np.float64]):
 
         Example:
            ```python
-           from distribution_algebra import Beta
+           from distribution_algebra import Beta, Fit
 
            # Share of households paying more than 30% of income in rent, by tract.
-           fit = Beta.fit([0.31, 0.42, 0.38, 0.55, 0.47, 0.36])
+           shares: list[float] = [0.31, 0.42, 0.38, 0.55, 0.47, 0.36]
+           fit: Fit[Beta] = Beta.fit(shares)
+           fit.distribution  # Beta(alpha=16.5, beta=23.3)
            ```
         """
         x, w = prepare(data, weights)
