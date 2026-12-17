@@ -3,6 +3,10 @@
 Each published version of `distribution-algebra` and what it added, newest first.
 Every merged pull request is released as a new patch version.
 
+## 0.1.78 (2026-12-17)
+
+- Rewrite the affordability notebook prose and chart every HUD limit and share at once ([#158](https://github.com/vaibhavkarve/distribution-algebra/pull/158)).
+
 ## 0.1.77 (2026-12-17)
 
 - Turn the affordability notebook into a narrative with live charts ([#157](https://github.com/vaibhavkarve/distribution-algebra/pull/157)).
