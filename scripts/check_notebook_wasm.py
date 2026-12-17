@@ -1,0 +1,76 @@
+#!/usr/bin/env python3
+"""Open the exported affordability notebook in a real browser and check that it runs.
+
+The notebook's tests run it in ordinary Python. The page readers get runs in
+Pyodide, which reads files and installs packages differently, so this script
+loads the exported WebAssembly page in headless Chromium and waits for the
+first answer to appear. It fails if a cell shows an error, or if no answer
+appears in time. It needs network access to the Pyodide and PyPI hosts.
+
+Run `just notebook-check`. Chromium comes from `uv run playwright install chromium`.
+"""
+
+import functools
+import http.server
+import sys
+import threading
+from pathlib import Path
+
+from playwright.sync_api import Error, TimeoutError, sync_playwright
+
+PAGE = Path(__file__).resolve().parent.parent / "docs" / "notebooks" / "affordability"
+"""Folder holding the exported notebook (see `just _write_notebook`)."""
+
+ANSWER = "households earn that much"
+"""Text of the first answer the notebook shows."""
+
+ERRORS = ("Something went wrong", "Traceback", "WasmInitializationError")
+"""Text a failed cell or a failed start-up leaves on the page."""
+
+TIMEOUT_MS = 420_000
+"""How long to wait for the first answer: Pyodide and every package download first."""
+
+
+def serve() -> http.server.ThreadingHTTPServer:
+    """Serve the exported notebook on a free local port, in a background thread."""
+    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(PAGE))
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    return server
+
+
+def main() -> int:
+    """Load the page and return 0 when the answer appears, 1 otherwise."""
+    server = serve()
+    url = f"http://127.0.0.1:{server.server_address[1]}/index.html"
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        page = browser.new_page()
+        failed = []
+        page.on("requestfailed", lambda request: failed.append(request.url))
+        page.goto(url)
+        try:
+            page.wait_for_function(
+                "([ok, bad]) => { const t = document.body.innerText;"
+                " return t.includes(ok) || bad.some(b => t.includes(b)); }",
+                arg=[ANSWER, list(ERRORS)],
+                timeout=TIMEOUT_MS,
+            )
+        except TimeoutError:
+            print("No answer appeared before the timeout.")
+        text = page.inner_text("body")
+        browser.close()
+    server.shutdown()
+    if ANSWER in text and not any(error in text for error in ERRORS):
+        print("The notebook ran in the browser.")
+        return 0
+    print(text[:2000])
+    print("Failed requests:", *failed[:10], sep="\n  ")
+    return 1
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except Error as error:
+        sys.exit(f"Browser error: {error}")
