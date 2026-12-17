@@ -20,8 +20,11 @@ from distribution_algebra import (
     Categorical,
     Cauchy,
     ChiSquared,
+    Die,
+    Exponential,
     Fit,
     Gamma,
+    Geometric,
     Lognormal,
     NegativeBinomial,
     Normal,
@@ -30,6 +33,7 @@ from distribution_algebra import (
     Uniform,
     UnivariateDistribution,
     fitting,
+    truncate,
 )
 
 SAMPLE_SIZE = 400
@@ -498,3 +502,57 @@ def test_the_examples_in_the_docstrings_run(documented: Any) -> None:
     assert blocks
     for block in blocks:
         exec(textwrap.dedent(block), {})  # noqa: S102 (the documented examples)
+
+
+FITTABLE: tuple[type[UnivariateDistribution[Any]], ...] = (
+    Normal,
+    Lognormal,
+    Gamma,
+    Beta,
+    Beta4,
+    ChiSquared,
+    Uniform,
+    Cauchy,
+    Poisson,
+    Binomial,
+    NegativeBinomial,
+    Categorical,
+)
+
+
+def test_the_fitting_page_lists_exactly_the_classes_with_fit() -> None:
+    page = (Path(__file__).resolve().parent.parent / "docs" / "fitting-data.md").read_text()
+    section = page.split("## Which distributions can be fitted")[1].split("## What cannot")[0]
+    listed = set(re.findall(r"^\| `(\w+)` \| `\w+\.fit\(", section, flags=re.MULTILINE))
+    assert listed == {cls.__name__ for cls in FITTABLE}
+    for cls in FITTABLE:
+        assert hasattr(cls, "fit")
+
+
+def test_what_the_fitting_page_says_cannot_be_fitted_has_no_fit() -> None:
+    for unfittable in (
+        Exponential,
+        Geometric,
+        Die,
+        truncate(Normal(mean=0.0, var=1.0), low=0.0),
+        Normal(mean=0.0, var=1.0) + Normal(mean=1.0, var=1.0),
+        Normal(mean=0.0, var=1.0) * Gamma(shape=2.0, scale=1.0),
+    ):
+        assert not hasattr(unfittable, "fit")
+
+
+@pytest.mark.parametrize("name", ["from_moments", "from_quantiles", "fit_brackets"])
+def test_the_summary_constructors_table_matches_the_classes(name: str) -> None:
+    page = (Path(__file__).resolve().parent.parent / "docs" / "fitting-data.md").read_text()
+    table = page.split("| Distribution | `from_moments`")[1].split("\n\n")[0]
+    column = {"from_moments": 1, "from_quantiles": 2, "fit_brackets": 3}[name]
+    for row in table.splitlines()[2:]:
+        cells = [cell.strip() for cell in row.strip("|").split("|")]
+        if cells[0] == "every other class":
+            continue
+        cls = {c.__name__: c for c in FITTABLE}[cells[0].strip("`")]
+        assert hasattr(cls, name) == cells[column].startswith("yes")
+    listed = {row.strip("|").split("|")[0].strip().strip("`") for row in table.splitlines()[2:]}
+    for cls in FITTABLE:
+        if cls.__name__ not in listed:
+            assert not hasattr(cls, name)

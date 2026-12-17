@@ -1,7 +1,10 @@
 # Fitting distributions to data
 
 Every distribution in the library can be built from known parameters. When you
-have observations instead, `fit` estimates the parameters:
+have observations instead, most of the named distributions have a `fit` that
+estimates the parameters. [Which ones, and which have no fit method at all](#which-distributions-can-be-fitted),
+is listed below, so check before looking for a method that does not exist.
+Here is one that does:
 
 ```python
 from distribution_algebra import Fit, Lognormal
@@ -30,6 +33,8 @@ a much larger value says another family may suit the data better.
 
 ## Which distributions can be fitted
 
+These classes have a `fit` classmethod:
+
 | Distribution | Call | Methods |
 | --- | --- | --- |
 | `Normal` | `Normal.fit(data)` | maximum likelihood (the same as moments) |
@@ -45,8 +50,46 @@ a much larger value says another family may suit the data better.
 | `NegativeBinomial` | `NegativeBinomial.fit(data)` | `"mle"`, `"moments"` |
 | `Categorical` | `Categorical.fit(data)` | the weighted frequency of each value |
 
-`Exponential`, `Geometric` and `Die` are constructors of other classes, so fit
-`Gamma`, `NegativeBinomial` or `Categorical` instead.
+## What cannot be fitted
+
+Calling `fit` on anything below raises an `AttributeError`, because there is no
+such method. Use the alternative in the right-hand column.
+
+| What | Why there is no `fit` | What to do instead |
+| --- | --- | --- |
+| `Exponential` | a constructor that returns a `Gamma`, not a class | `Exponential(rate=1 / mean)` with the sample mean, or `Gamma.fit` and check that the shape is near 1 |
+| `Geometric` | a constructor that returns a `NegativeBinomial`, not a class | `Geometric(p=1 / (1 + mean))` with the sample mean, or `NegativeBinomial.fit` |
+| `Die` | a constructor that returns a `Categorical`, not a class | `Categorical.fit(data)` |
+| `truncate(...)` results | a truncated distribution is its base distribution restricted to a range | fit the base distribution to data that has not been cut, then truncate it |
+| Sums, products, `given`, `minimum`, `maximum`, `exp`, `log` and other results of combining distributions | the result is derived from its inputs and has no parameters of its own | fit each input, then combine the fits |
+| Mixtures of distributions | the library has no mixture distribution yet ([#87](https://github.com/vaibhavkarve/distribution-algebra/issues/87)) | fit each part to its own data |
+
+Some fits that look possible are not supported either:
+
+* **The end points of a `Beta4` and the number of tries of a `Binomial`.** `Beta4.fit`
+  and `Binomial.fit` need you to supply them
+  ([#152](https://github.com/vaibhavkarve/distribution-algebra/issues/152),
+  [#153](https://github.com/vaibhavkarve/distribution-algebra/issues/153)).
+* **Data that was cut off before you saw it**, such as incomes recorded only above a
+  threshold, or values capped at a maximum. `fit` treats every value as a complete
+  observation. The one exception is an open-ended last bracket in `fit_brackets`.
+* **Uncertainty in the fitted parameters.** A `Fit` holds one best estimate per
+  parameter ([#148](https://github.com/vaibhavkarve/distribution-algebra/issues/148)).
+* **Choosing the best family.** Fit each candidate yourself and compare their `ks`
+  ([#150](https://github.com/vaibhavkarve/distribution-algebra/issues/150)).
+
+Which of the other ways to build a distribution each class has:
+
+| Distribution | `from_moments` | `from_quantiles` | `fit_brackets` |
+| --- | --- | --- | --- |
+| `Normal` | no, use the constructor | yes | yes |
+| `Lognormal` | no, use the constructor | yes | yes |
+| `Gamma` | yes | yes | yes |
+| `Beta` | yes | no | no |
+| `Uniform` | yes | no | no |
+| `NegativeBinomial` | yes | no | no |
+| `Cauchy` | no, it has no moments | yes | no |
+| every other class | no | no | no |
 
 Maximum likelihood is the default, `method="mle"`. Pass `method="moments"` to
 match the sample's mean and variance instead:
@@ -79,14 +122,14 @@ fit.distribution  # Normal(mean=4.0, var=0.5)
 
 Reports often give a mean and a spread, or a few percentiles, and no raw data.
 
-`from_moments(mean, var)` builds the distribution with that mean and variance.
-It exists for `Gamma`, `Beta`, `Uniform` and `NegativeBinomial`; for `Normal`,
-`Lognormal` and `Poisson` the constructor already takes the mean and variance
-or the rate.
+`from_moments(mean, var)` builds the distribution with that mean and variance,
+for the classes marked in the table above. For `Normal` and `Lognormal` the
+constructor already takes the mean and variance, and for `Poisson` it takes the
+rate, which is the mean.
 
 `from_quantiles` builds the distribution that passes through two quantiles, each
 given as a probability and the value below which that share of the
-distribution lies. It exists for `Normal`, `Lognormal`, `Gamma` and `Cauchy`:
+distribution lies, for the classes marked in the table above:
 
 ```python
 from distribution_algebra import Lognormal
@@ -100,7 +143,8 @@ income.median  # About 89,443.
 
 Published tables often give the number of observations in each range, not the
 observations themselves, such as households per income bracket. `fit_brackets`
-fits `Normal`, `Lognormal` and `Gamma` to such counts by maximum likelihood.
+fits `Normal`, `Lognormal` and `Gamma` to such counts by maximum likelihood; no
+other class has it.
 `edges` has one more entry than `counts`, and the last edge can be `inf` for an
 open-ended bracket like "$200,000 or more":
 
