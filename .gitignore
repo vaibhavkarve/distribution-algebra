@@ -7,3 +7,6 @@ dist/
 site/
 __pycache__/
 docs/notebooks/
+
+# marimo session caches
+__marimo__/
