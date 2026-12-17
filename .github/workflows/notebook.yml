@@ -1,0 +1,45 @@
+name: Notebook
+
+# The notebook runs in the browser on the docs site, so this loads the exported
+# page in headless Chromium. It is slow (Pyodide and every package download
+# first), so it runs only when the notebook, its data or this check change.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "notebooks/**"
+      - "scripts/check_notebook_wasm.py"
+      - "justfile"
+      - ".github/workflows/notebook.yml"
+  pull_request:
+    paths:
+      - "notebooks/**"
+      - "scripts/check_notebook_wasm.py"
+      - "justfile"
+      - ".github/workflows/notebook.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  browser:
+    name: Notebook runs in the browser
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+      - uses: extractions/setup-just@v4
+      - name: Install dependencies
+        run: uv sync --locked
+      - name: Install Chromium
+        run: uv run --locked playwright install --with-deps chromium
+      - name: Export the notebook and load it in the browser
+        run: just notebook-check

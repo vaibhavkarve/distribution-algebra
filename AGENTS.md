@@ -104,9 +104,10 @@ whoever or whatever makes it.
 ## Notebook
 
 - `notebooks/affordability.py` runs in the browser (Pyodide) on the docs site, so
-  it can fail there when it passes in Python. CI exports it and loads it in
-  headless Chromium (`just notebook-check`); run that after any change to the
-  notebook or its data files.
+  it can fail there when it passes in Python. The `Notebook` workflow exports it and loads it in
+  headless Chromium (`just notebook-check`). It runs only when the notebook, its
+  data, the check script or the `justfile` change, so run it locally after such a
+  change.
 - Refresh its Census and HUD data with `just affordability-data`. The keys come
   from `CENSUS_API_KEY` and `HUD_API_TOKEN`; never write them to a file.
 
