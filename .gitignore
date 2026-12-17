@@ -6,3 +6,4 @@ typings
 dist/
 site/
 __pycache__/
+docs/notebooks/
