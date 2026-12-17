@@ -52,8 +52,8 @@ These classes have a `fit` classmethod:
 
 ## What cannot be fitted
 
-Calling `fit` on anything below raises an `AttributeError`, because there is no
-such method. Use the alternative in the right-hand column.
+None of the following has a `fit` method of its own, so `Exponential.fit(data)`
+raises an `AttributeError`. Use the alternative in the right-hand column.
 
 | What | Why there is no `fit` | What to do instead |
 | --- | --- | --- |
@@ -61,8 +61,12 @@ such method. Use the alternative in the right-hand column.
 | `Geometric` | a constructor that returns a `NegativeBinomial`, not a class | `Geometric(p=1 / (1 + mean))` with the sample mean, or `NegativeBinomial.fit` |
 | `Die` | a constructor that returns a `Categorical`, not a class | `Categorical.fit(data)` |
 | `truncate(...)` results | a truncated distribution is its base distribution restricted to a range | fit the base distribution to data that has not been cut, then truncate it |
-| Sums, products, `given`, `minimum`, `maximum`, `exp`, `log` and other results of combining distributions | the result is derived from its inputs and has no parameters of its own | fit each input, then combine the fits |
+| Sampled results of combining distributions, such as `Normal * Gamma`, `given`, `minimum`, `maximum`, `exp` and `log` | the result is a set of draws derived from its inputs, with no parameters of its own | fit each input, then combine the fits |
 | Mixtures of distributions | the library has no mixture distribution yet ([#87](https://github.com/vaibhavkarve/distribution-algebra/issues/87)) | fit each part to its own data |
+
+A combination that comes out as a named distribution, such as the sum of two
+`Normal`s, is an ordinary instance of that class. Its `fit` is the class's, so
+it fits new data to that family and does not re-estimate the combination.
 
 Some fits that look possible are not supported either:
 

@@ -535,10 +535,11 @@ def test_what_the_fitting_page_says_cannot_be_fitted_has_no_fit() -> None:
         Geometric,
         Die,
         truncate(Normal(mean=0.0, var=1.0), low=0.0),
-        Normal(mean=0.0, var=1.0) + Normal(mean=1.0, var=1.0),
         Normal(mean=0.0, var=1.0) * Gamma(shape=2.0, scale=1.0),
     ):
         assert not hasattr(unfittable, "fit")
+    # A combination that comes out as a named distribution is just that class.
+    assert (Normal(mean=0.0, var=1.0) + Normal(mean=1.0, var=1.0)).fit == Normal.fit
 
 
 @pytest.mark.parametrize("name", ["from_moments", "from_quantiles", "fit_brackets"])
