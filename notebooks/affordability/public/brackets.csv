@@ -1,0 +1,281 @@
+geography,kind,lower,upper,households
+Boston city,income,0.0,10000.0,20666.0
+Boston city,income,10000.0,15000.0,15265.0
+Boston city,income,15000.0,20000.0,9587.0
+Boston city,income,20000.0,25000.0,8488.0
+Boston city,income,25000.0,30000.0,7266.0
+Boston city,income,30000.0,35000.0,6842.0
+Boston city,income,35000.0,40000.0,6465.0
+Boston city,income,40000.0,45000.0,6404.0
+Boston city,income,45000.0,50000.0,6839.0
+Boston city,income,50000.0,60000.0,11927.0
+Boston city,income,60000.0,75000.0,17713.0
+Boston city,income,75000.0,100000.0,27686.0
+Boston city,income,100000.0,125000.0,24171.0
+Boston city,income,125000.0,150000.0,19173.0
+Boston city,income,150000.0,200000.0,29994.0
+Boston city,income,200000.0,,60730.0
+Boston city,rent,0.0,100.0,779.0
+Boston city,rent,100.0,150.0,672.0
+Boston city,rent,150.0,200.0,1426.0
+Boston city,rent,200.0,250.0,2090.0
+Boston city,rent,250.0,300.0,4287.0
+Boston city,rent,300.0,350.0,4879.0
+Boston city,rent,350.0,400.0,2722.0
+Boston city,rent,400.0,450.0,2548.0
+Boston city,rent,450.0,500.0,2156.0
+Boston city,rent,500.0,550.0,2188.0
+Boston city,rent,550.0,600.0,1806.0
+Boston city,rent,600.0,650.0,1474.0
+Boston city,rent,650.0,700.0,1402.0
+Boston city,rent,700.0,750.0,1985.0
+Boston city,rent,750.0,800.0,1376.0
+Boston city,rent,800.0,900.0,2992.0
+Boston city,rent,900.0,1000.0,2851.0
+Boston city,rent,1000.0,1250.0,7873.0
+Boston city,rent,1250.0,1500.0,9468.0
+Boston city,rent,1500.0,2000.0,27160.0
+Boston city,rent,2000.0,2500.0,33096.0
+Boston city,rent,2500.0,3000.0,23232.0
+Boston city,rent,3000.0,3500.0,15470.0
+Boston city,rent,3500.0,,22697.0
+Suffolk County,income,0.0,10000.0,23380.0
+Suffolk County,income,10000.0,15000.0,17292.0
+Suffolk County,income,15000.0,20000.0,11518.0
+Suffolk County,income,20000.0,25000.0,9943.0
+Suffolk County,income,25000.0,30000.0,8478.0
+Suffolk County,income,30000.0,35000.0,8094.0
+Suffolk County,income,35000.0,40000.0,7492.0
+Suffolk County,income,40000.0,45000.0,7830.0
+Suffolk County,income,45000.0,50000.0,8006.0
+Suffolk County,income,50000.0,60000.0,14070.0
+Suffolk County,income,60000.0,75000.0,21335.0
+Suffolk County,income,75000.0,100000.0,32764.0
+Suffolk County,income,100000.0,125000.0,28319.0
+Suffolk County,income,125000.0,150000.0,22600.0
+Suffolk County,income,150000.0,200000.0,34928.0
+Suffolk County,income,200000.0,,66135.0
+Suffolk County,rent,0.0,100.0,842.0
+Suffolk County,rent,100.0,150.0,704.0
+Suffolk County,rent,150.0,200.0,1526.0
+Suffolk County,rent,200.0,250.0,2376.0
+Suffolk County,rent,250.0,300.0,4677.0
+Suffolk County,rent,300.0,350.0,5541.0
+Suffolk County,rent,350.0,400.0,3128.0
+Suffolk County,rent,400.0,450.0,3025.0
+Suffolk County,rent,450.0,500.0,2482.0
+Suffolk County,rent,500.0,550.0,2428.0
+Suffolk County,rent,550.0,600.0,2105.0
+Suffolk County,rent,600.0,650.0,1589.0
+Suffolk County,rent,650.0,700.0,1515.0
+Suffolk County,rent,700.0,750.0,2393.0
+Suffolk County,rent,750.0,800.0,1513.0
+Suffolk County,rent,800.0,900.0,3265.0
+Suffolk County,rent,900.0,1000.0,3259.0
+Suffolk County,rent,1000.0,1250.0,8912.0
+Suffolk County,rent,1250.0,1500.0,11114.0
+Suffolk County,rent,1500.0,2000.0,32156.0
+Suffolk County,rent,2000.0,2500.0,38449.0
+Suffolk County,rent,2500.0,3000.0,26320.0
+Suffolk County,rent,3000.0,3500.0,16830.0
+Suffolk County,rent,3500.0,,23545.0
+Middlesex County,income,0.0,10000.0,22407.0
+Middlesex County,income,10000.0,15000.0,15673.0
+Middlesex County,income,15000.0,20000.0,13901.0
+Middlesex County,income,20000.0,25000.0,12075.0
+Middlesex County,income,25000.0,30000.0,12682.0
+Middlesex County,income,30000.0,35000.0,11861.0
+Middlesex County,income,35000.0,40000.0,11257.0
+Middlesex County,income,40000.0,45000.0,12336.0
+Middlesex County,income,45000.0,50000.0,12736.0
+Middlesex County,income,50000.0,60000.0,25164.0
+Middlesex County,income,60000.0,75000.0,40871.0
+Middlesex County,income,75000.0,100000.0,61026.0
+Middlesex County,income,100000.0,125000.0,59637.0
+Middlesex County,income,125000.0,150000.0,50361.0
+Middlesex County,income,150000.0,200000.0,82219.0
+Middlesex County,income,200000.0,,186733.0
+Middlesex County,rent,0.0,100.0,665.0
+Middlesex County,rent,100.0,150.0,705.0
+Middlesex County,rent,150.0,200.0,869.0
+Middlesex County,rent,200.0,250.0,1361.0
+Middlesex County,rent,250.0,300.0,2862.0
+Middlesex County,rent,300.0,350.0,3558.0
+Middlesex County,rent,350.0,400.0,2732.0
+Middlesex County,rent,400.0,450.0,2042.0
+Middlesex County,rent,450.0,500.0,2431.0
+Middlesex County,rent,500.0,550.0,1587.0
+Middlesex County,rent,550.0,600.0,2024.0
+Middlesex County,rent,600.0,650.0,1133.0
+Middlesex County,rent,650.0,700.0,1624.0
+Middlesex County,rent,700.0,750.0,1645.0
+Middlesex County,rent,750.0,800.0,1737.0
+Middlesex County,rent,800.0,900.0,2913.0
+Middlesex County,rent,900.0,1000.0,3262.0
+Middlesex County,rent,1000.0,1250.0,11184.0
+Middlesex County,rent,1250.0,1500.0,13887.0
+Middlesex County,rent,1500.0,2000.0,46559.0
+Middlesex County,rent,2000.0,2500.0,50017.0
+Middlesex County,rent,2500.0,3000.0,34530.0
+Middlesex County,rent,3000.0,3500.0,20326.0
+Middlesex County,rent,3500.0,,25037.0
+Norfolk County,income,0.0,10000.0,10204.0
+Norfolk County,income,10000.0,15000.0,6731.0
+Norfolk County,income,15000.0,20000.0,4947.0
+Norfolk County,income,20000.0,25000.0,6289.0
+Norfolk County,income,25000.0,30000.0,5915.0
+Norfolk County,income,30000.0,35000.0,5059.0
+Norfolk County,income,35000.0,40000.0,5312.0
+Norfolk County,income,40000.0,45000.0,5523.0
+Norfolk County,income,45000.0,50000.0,6386.0
+Norfolk County,income,50000.0,60000.0,11143.0
+Norfolk County,income,60000.0,75000.0,17300.0
+Norfolk County,income,75000.0,100000.0,27614.0
+Norfolk County,income,100000.0,125000.0,26876.0
+Norfolk County,income,125000.0,150000.0,22517.0
+Norfolk County,income,150000.0,200000.0,35755.0
+Norfolk County,income,200000.0,,83837.0
+Norfolk County,rent,0.0,100.0,254.0
+Norfolk County,rent,100.0,150.0,161.0
+Norfolk County,rent,150.0,200.0,132.0
+Norfolk County,rent,200.0,250.0,182.0
+Norfolk County,rent,250.0,300.0,1330.0
+Norfolk County,rent,300.0,350.0,1626.0
+Norfolk County,rent,350.0,400.0,1210.0
+Norfolk County,rent,400.0,450.0,996.0
+Norfolk County,rent,450.0,500.0,1161.0
+Norfolk County,rent,500.0,550.0,916.0
+Norfolk County,rent,550.0,600.0,525.0
+Norfolk County,rent,600.0,650.0,689.0
+Norfolk County,rent,650.0,700.0,346.0
+Norfolk County,rent,700.0,750.0,403.0
+Norfolk County,rent,750.0,800.0,412.0
+Norfolk County,rent,800.0,900.0,1203.0
+Norfolk County,rent,900.0,1000.0,1021.0
+Norfolk County,rent,1000.0,1250.0,4203.0
+Norfolk County,rent,1250.0,1500.0,4724.0
+Norfolk County,rent,1500.0,2000.0,18524.0
+Norfolk County,rent,2000.0,2500.0,19676.0
+Norfolk County,rent,2500.0,3000.0,12053.0
+Norfolk County,rent,3000.0,3500.0,6736.0
+Norfolk County,rent,3500.0,,7243.0
+Essex County,income,0.0,10000.0,12114.0
+Essex County,income,10000.0,15000.0,11995.0
+Essex County,income,15000.0,20000.0,8889.0
+Essex County,income,20000.0,25000.0,9233.0
+Essex County,income,25000.0,30000.0,8903.0
+Essex County,income,30000.0,35000.0,7822.0
+Essex County,income,35000.0,40000.0,7256.0
+Essex County,income,40000.0,45000.0,9033.0
+Essex County,income,45000.0,50000.0,7644.0
+Essex County,income,50000.0,60000.0,15270.0
+Essex County,income,60000.0,75000.0,22691.0
+Essex County,income,75000.0,100000.0,35663.0
+Essex County,income,100000.0,125000.0,29841.0
+Essex County,income,125000.0,150000.0,25990.0
+Essex County,income,150000.0,200000.0,36901.0
+Essex County,income,200000.0,,62431.0
+Essex County,rent,0.0,100.0,212.0
+Essex County,rent,100.0,150.0,346.0
+Essex County,rent,150.0,200.0,331.0
+Essex County,rent,200.0,250.0,774.0
+Essex County,rent,250.0,300.0,2418.0
+Essex County,rent,300.0,350.0,3244.0
+Essex County,rent,350.0,400.0,2074.0
+Essex County,rent,400.0,450.0,1410.0
+Essex County,rent,450.0,500.0,1551.0
+Essex County,rent,500.0,550.0,1556.0
+Essex County,rent,550.0,600.0,1105.0
+Essex County,rent,600.0,650.0,1153.0
+Essex County,rent,650.0,700.0,926.0
+Essex County,rent,700.0,750.0,842.0
+Essex County,rent,750.0,800.0,796.0
+Essex County,rent,800.0,900.0,2163.0
+Essex County,rent,900.0,1000.0,1640.0
+Essex County,rent,1000.0,1250.0,9504.0
+Essex County,rent,1250.0,1500.0,11687.0
+Essex County,rent,1500.0,2000.0,30066.0
+Essex County,rent,2000.0,2500.0,19371.0
+Essex County,rent,2500.0,3000.0,8685.0
+Essex County,rent,3000.0,3500.0,3944.0
+Essex County,rent,3500.0,,2486.0
+Plymouth County,income,0.0,10000.0,6849.0
+Plymouth County,income,10000.0,15000.0,4760.0
+Plymouth County,income,15000.0,20000.0,4188.0
+Plymouth County,income,20000.0,25000.0,4845.0
+Plymouth County,income,25000.0,30000.0,4516.0
+Plymouth County,income,30000.0,35000.0,5070.0
+Plymouth County,income,35000.0,40000.0,5602.0
+Plymouth County,income,40000.0,45000.0,5344.0
+Plymouth County,income,45000.0,50000.0,5003.0
+Plymouth County,income,50000.0,60000.0,9305.0
+Plymouth County,income,60000.0,75000.0,15063.0
+Plymouth County,income,75000.0,100000.0,21723.0
+Plymouth County,income,100000.0,125000.0,20335.0
+Plymouth County,income,125000.0,150000.0,18478.0
+Plymouth County,income,150000.0,200000.0,26588.0
+Plymouth County,income,200000.0,,43326.0
+Plymouth County,rent,0.0,100.0,108.0
+Plymouth County,rent,100.0,150.0,57.0
+Plymouth County,rent,150.0,200.0,98.0
+Plymouth County,rent,200.0,250.0,261.0
+Plymouth County,rent,250.0,300.0,813.0
+Plymouth County,rent,300.0,350.0,1215.0
+Plymouth County,rent,350.0,400.0,737.0
+Plymouth County,rent,400.0,450.0,534.0
+Plymouth County,rent,450.0,500.0,551.0
+Plymouth County,rent,500.0,550.0,851.0
+Plymouth County,rent,550.0,600.0,752.0
+Plymouth County,rent,600.0,650.0,597.0
+Plymouth County,rent,650.0,700.0,603.0
+Plymouth County,rent,700.0,750.0,292.0
+Plymouth County,rent,750.0,800.0,487.0
+Plymouth County,rent,800.0,900.0,728.0
+Plymouth County,rent,900.0,1000.0,1018.0
+Plymouth County,rent,1000.0,1250.0,3337.0
+Plymouth County,rent,1250.0,1500.0,4774.0
+Plymouth County,rent,1500.0,2000.0,11453.0
+Plymouth County,rent,2000.0,2500.0,7639.0
+Plymouth County,rent,2500.0,3000.0,3317.0
+Plymouth County,rent,3000.0,3500.0,1334.0
+Plymouth County,rent,3500.0,,1191.0
+Massachusetts,income,0.0,10000.0,119101.0
+Massachusetts,income,10000.0,15000.0,97443.0
+Massachusetts,income,15000.0,20000.0,77973.0
+Massachusetts,income,20000.0,25000.0,77544.0
+Massachusetts,income,25000.0,30000.0,73019.0
+Massachusetts,income,30000.0,35000.0,68402.0
+Massachusetts,income,35000.0,40000.0,71220.0
+Massachusetts,income,40000.0,45000.0,70760.0
+Massachusetts,income,45000.0,50000.0,70319.0
+Massachusetts,income,50000.0,60000.0,133222.0
+Massachusetts,income,60000.0,75000.0,202761.0
+Massachusetts,income,75000.0,100000.0,303224.0
+Massachusetts,income,100000.0,125000.0,266007.0
+Massachusetts,income,125000.0,150000.0,222468.0
+Massachusetts,income,150000.0,200000.0,326064.0
+Massachusetts,income,200000.0,,582543.0
+Massachusetts,rent,0.0,100.0,3098.0
+Massachusetts,rent,100.0,150.0,3494.0
+Massachusetts,rent,150.0,200.0,4079.0
+Massachusetts,rent,200.0,250.0,7913.0
+Massachusetts,rent,250.0,300.0,19655.0
+Massachusetts,rent,300.0,350.0,23731.0
+Massachusetts,rent,350.0,400.0,16034.0
+Massachusetts,rent,400.0,450.0,13821.0
+Massachusetts,rent,450.0,500.0,13653.0
+Massachusetts,rent,500.0,550.0,12229.0
+Massachusetts,rent,550.0,600.0,11077.0
+Massachusetts,rent,600.0,650.0,9886.0
+Massachusetts,rent,650.0,700.0,10137.0
+Massachusetts,rent,700.0,750.0,11142.0
+Massachusetts,rent,750.0,800.0,11000.0
+Massachusetts,rent,800.0,900.0,26496.0
+Massachusetts,rent,900.0,1000.0,31670.0
+Massachusetts,rent,1000.0,1250.0,95667.0
+Massachusetts,rent,1250.0,1500.0,97019.0
+Massachusetts,rent,1500.0,2000.0,204764.0
+Massachusetts,rent,2000.0,2500.0,160120.0
+Massachusetts,rent,2500.0,3000.0,93887.0
+Massachusetts,rent,3000.0,3500.0,52621.0
+Massachusetts,rent,3500.0,,63641.0
