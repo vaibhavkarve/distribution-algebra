@@ -21,7 +21,7 @@ Every merged pull request is released as a new patch version.
 
 ## 0.1.66 (2026-12-13)
 
-- Add `abs()` of random variables and the `HalfNormal` distribution ([#131](https://github.com/vaibhavkarve/distribution-algebra/pull/131)).
+- Add `abs()` of random variables, exact for a centred Normal and a symmetric Uniform ([#131](https://github.com/vaibhavkarve/distribution-algebra/pull/131)).
 
 ## 0.1.65 (2026-12-13)
 
