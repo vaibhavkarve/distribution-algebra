@@ -13,6 +13,7 @@ Run `just notebook-check`. Chromium comes from `uv run playwright install chromi
 import functools
 import gzip
 import http.server
+import re
 import sys
 import threading
 from pathlib import Path
@@ -22,8 +23,11 @@ from playwright.sync_api import Error, TimeoutError, sync_playwright
 PAGE = Path(__file__).resolve().parent.parent / "docs" / "notebooks" / "affordability"
 """Folder holding the exported notebook (see `just _write_notebook`)."""
 
-ANSWER = "households earn that much"
-"""Text of the first answer the notebook shows."""
+ANSWER = r"\d+(\.\d+)?% of households earn that much"
+"""Pattern of the first answer the notebook shows, as a regular expression.
+
+It needs a computed percentage, so the code that produces the sentence does not match.
+"""
 
 ERRORS = ("Something went wrong", "Traceback", "WasmInitializationError")
 """Text a failed cell or a failed start-up leaves on the page."""
@@ -75,7 +79,7 @@ def main() -> int:
         try:
             page.wait_for_function(
                 "([ok, bad]) => { const t = document.body.innerText;"
-                " return t.includes(ok) || bad.some(b => t.includes(b)); }",
+                " return new RegExp(ok).test(t) || bad.some(b => t.includes(b)); }",
                 arg=[ANSWER, list(ERRORS)],
                 timeout=TIMEOUT_MS,
             )
@@ -84,7 +88,7 @@ def main() -> int:
         text = page.inner_text("body")
         browser.close()
     server.shutdown()
-    if ANSWER in text and not any(error in text for error in ERRORS):
+    if re.search(ANSWER, text) and not any(error in text for error in ERRORS):
         print("The notebook ran in the browser.")
         return 0
     print(text[:2000])
