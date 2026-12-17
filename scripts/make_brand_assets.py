@@ -55,6 +55,7 @@ UNIFORM = "#857f00"  # Yellow, darkened to olive.
 CAUCHY = "#6a3d9a"  # Purple.
 NEGBIN = "#8c564b"  # Brown: orange darkened toward red.
 CATEGORICAL = "#3a4a8a"  # Indigo.
+MIXTURE = "#c2185b"  # Deep pink.
 SAMPLES = "#4b5563"  # Slate: no family, just a sample.
 
 # Operator and function keys carry white glyphs, so each has at least 5:1
@@ -516,6 +517,7 @@ LABEL = {
     "Ca": r"$\mathrm{Cauchy}$",
     "NB": r"$\mathrm{NegBin}$",
     "Cat": r"$\mathrm{Cat}$",
+    "Mix": r"$\mathrm{Mix}$",
 }
 
 # Rows are ("op", left key, operator, operator color, right key, result key) for
@@ -896,6 +898,34 @@ QUERIES = [
         FN_QUERY,
     ),
 ]
+
+
+def mixture(ax, a, b, y, h, c):
+    """A half-and-half mixture of N(-1.2, 0.8) and N(1.4, 0.8): two humps of equal height."""
+    curve(
+        ax,
+        a,
+        b,
+        y,
+        h,
+        c,
+        lambda t: 0.5 * stats.norm.pdf(t, -1.2, 0.8) + 0.5 * stats.norm.pdf(t, 1.4, 0.8),
+        -4,
+        4,
+    )
+
+
+# Choosing one of two distributions at random, with given odds.
+MIXTURES = [
+    (
+        "op",
+        (NORMAL, normal(-1.2, 0.8), LABEL["N"]),
+        r"$\mathrm{mix}$",
+        MIXTURE,
+        (NORMAL, normal(1.4, 0.8), LABEL["N"]),
+        (MIXTURE, mixture, LABEL["Mix"]),
+    ),
+]
 FALLBACK = [
     (
         "op",
@@ -918,6 +948,7 @@ COLUMNS = [
         ("With a constant", CONSTANT),
         ("Functions", FUNCTIONS),
         ("Conditioning and probabilities", QUERIES),
+        ("Mixtures", MIXTURES),
         ("Everything else", FALLBACK),
     ],
 ]
