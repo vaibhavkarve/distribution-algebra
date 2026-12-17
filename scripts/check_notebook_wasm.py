@@ -11,6 +11,7 @@ Run `just notebook-check`. Chromium comes from `uv run playwright install chromi
 """
 
 import functools
+import gzip
 import http.server
 import sys
 import threading
@@ -31,9 +32,31 @@ TIMEOUT_MS = 420_000
 """How long to wait for the first answer: Pyodide and every package download first."""
 
 
+class GzipHandler(http.server.SimpleHTTPRequestHandler):
+    """Serve files the way GitHub Pages does: gzipped, with `Content-Encoding: gzip`.
+
+    A plain local server sends bare files, so a notebook that mishandles the
+    `Content-Encoding` header on its data files would pass here and fail for readers.
+    """
+
+    def do_GET(self) -> None:  # noqa: N802
+        """Send the requested file gzipped when the browser accepts it."""
+        path = Path(self.translate_path(self.path))
+        if "gzip" not in self.headers.get("Accept-Encoding", "") or not path.is_file():
+            super().do_GET()
+            return
+        body = gzip.compress(path.read_bytes())
+        self.send_response(200)
+        self.send_header("Content-Type", self.guess_type(str(path)))
+        self.send_header("Content-Encoding", "gzip")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+
 def serve() -> http.server.ThreadingHTTPServer:
     """Serve the exported notebook on a free local port, in a background thread."""
-    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(PAGE))
+    handler = functools.partial(GzipHandler, directory=str(PAGE))
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     return server
