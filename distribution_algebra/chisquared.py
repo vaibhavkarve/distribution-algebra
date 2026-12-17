@@ -25,15 +25,28 @@ Exact rules, for independent operands:
 Every other operation falls back to Monte Carlo sampling.
 """
 
+from __future__ import annotations
+
+from math import log
 from typing import Any, cast
 
 import numpy as np
 import scipy
+import scipy.optimize
+import scipy.special
 from attr import field, frozen, validators
-from numpy.typing import NDArray
+from numpy.typing import ArrayLike, NDArray
 
 from distribution_algebra.config import RngLike, resolve_rng
 from distribution_algebra.distribution import UnivariateDistribution, point_mass
+from distribution_algebra.fitting import (
+    Fit,
+    Method,
+    prepare,
+    require_range,
+    solve,
+    summarize,
+)
 from distribution_algebra.gamma import Gamma
 
 
@@ -166,3 +179,35 @@ class ChiSquared(UnivariateDistribution[np.float64]):
                 return Gamma(shape=self.df / 2, scale=2.0 / other)
             case _:
                 return super().__truediv__(other)
+
+    @classmethod
+    def fit(
+        cls, data: ArrayLike, *, weights: ArrayLike | None = None, method: Method = "mle"
+    ) -> Fit[ChiSquared]:
+        r"""Fit a Chi-squared to positive `data`.
+
+        Maximum likelihood solves $\psi(k / 2) = \overline{\log x} - \log 2$ for the
+        degrees of freedom $k$, where $\psi$ is the digamma function. The method of
+        moments sets $k$ to the mean of the data.
+
+        Params:
+           data: the observed values, all positive.
+           weights: how much each value counts. Defaults to equal weights.
+           method: `"mle"` or `"moments"`.
+
+        Raises:
+           ValueError: if there is no data, a value is not positive and finite, the
+              weights are invalid, or the degrees of freedom fall outside the range
+              searched (from 1e-10 to 1e12).
+        """
+        x, w = prepare(data, weights)
+        require_range(x, low=0.0)
+        if method == "moments":
+            return summarize(cls(df=float(np.sum(w * x))), x, w)
+        target = float(np.sum(w * np.log(x))) - log(2)
+
+        def df_equation(k: float) -> float:
+            """Return the maximum likelihood equation for `df`, zero at the answer."""
+            return float(scipy.special.digamma(k / 2)) - target
+
+        return summarize(cls(df=solve(df_equation, 1e-10, 1e12, "degrees of freedom")), x, w)

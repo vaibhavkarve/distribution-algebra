@@ -1,0 +1,464 @@
+"""Fitting distributions to data, to summary moments and quantiles, and to brackets."""
+
+import re
+from collections.abc import Callable
+from math import inf, isclose
+from pathlib import Path
+from typing import Any
+
+import attrs
+import numpy as np
+import pytest
+from hypothesis import example, given, settings
+from hypothesis import strategies as st
+
+from distribution_algebra import (
+    Beta,
+    Beta4,
+    Binomial,
+    Categorical,
+    Cauchy,
+    ChiSquared,
+    Fit,
+    Gamma,
+    Lognormal,
+    NegativeBinomial,
+    Normal,
+    Poisson,
+    Uniform,
+    UnivariateDistribution,
+)
+
+SAMPLE_SIZE = 400
+
+
+@st.composite
+def fittable(draw: st.DrawFn) -> tuple[UnivariateDistribution[Any], Callable[..., Fit[Any]]]:
+    """Draw a distribution that can be fitted, and the call that fits data to its class."""
+    shape = st.floats(min_value=0.5, max_value=20.0)
+    scale = st.floats(min_value=0.1, max_value=50.0)
+    match draw(st.integers(min_value=0, max_value=10)):
+        case 0:
+            return Normal(mean=draw(st.floats(-100, 100)), var=draw(scale)), Normal.fit
+        case 1:
+            mu, sigma2 = draw(st.floats(-3, 3)), draw(st.floats(0.05, 1.5))
+            return Lognormal.from_normal_mean_var(mu, sigma2), Lognormal.fit
+        case 2:
+            return Gamma(shape=draw(shape), scale=draw(scale)), Gamma.fit
+        case 3:
+            return Beta(alpha=draw(shape), beta=draw(shape)), Beta.fit
+        case 4:
+            return ChiSquared(df=draw(shape)), ChiSquared.fit
+        case 5:
+            low = draw(st.floats(-100, 100))
+            return Uniform(low=low, high=low + draw(scale)), Uniform.fit
+        case 6:
+            return Cauchy(loc=draw(st.floats(-100, 100)), scale=draw(scale)), Cauchy.fit
+        case 7:
+            return Poisson(lam=draw(st.floats(0.5, 100.0))), Poisson.fit
+        case 8:
+            n = draw(st.integers(min_value=1, max_value=200))
+            return Binomial(n=n, p=draw(st.floats(0.05, 0.95))), lambda data, **kw: Binomial.fit(
+                data, n, **kw
+            )
+        case 9:
+            r, p = draw(st.floats(0.5, 20.0)), draw(st.floats(0.05, 0.7))
+            return NegativeBinomial(r=r, p=p), NegativeBinomial.fit
+        case _:
+            weights = draw(st.lists(st.floats(0.05, 1.0), min_size=2, max_size=8))
+            pmf = {value: w / sum(weights) for value, w in enumerate(weights)}
+            return Categorical(pmf), Categorical.fit
+
+
+def draws(dist: UnivariateDistribution[Any], seed: int, size: int = SAMPLE_SIZE) -> Any:
+    """Draw `size` values from `dist`, reproducibly."""
+    return dist.draw(size, np.random.default_rng(seed))
+
+
+def log_likelihood(dist: UnivariateDistribution[Any], x: Any) -> float:
+    """Return the log-likelihood of the values `x` under `dist`."""
+    with np.errstate(divide="ignore"):
+        return float(np.sum(np.log(dist.pdf(x))))
+
+
+def parameters(dist: UnivariateDistribution[Any]) -> list[float]:
+    """Return the floating-point parameters of a named distribution."""
+    return [float(v) for v in attrs.astuple(dist) if isinstance(v, int | float)]
+
+
+# ---- Fitting raw samples -----------------------------------------------------------
+
+
+@given(fittable(), st.integers(min_value=0, max_value=2**32 - 1))
+@example((Normal(mean=1.0, var=4.0), Normal.fit), 0)
+@example((Lognormal(mean=2.0, var=3.0), Lognormal.fit), 0)
+@example((Gamma(shape=2.0, scale=1.5), Gamma.fit), 0)
+@example((Beta(alpha=2.0, beta=5.0), Beta.fit), 0)
+@example((ChiSquared(df=3), ChiSquared.fit), 0)
+@example((Uniform(low=-1.0, high=3.0), Uniform.fit), 0)
+@example((Cauchy(loc=1.0, scale=2.0), Cauchy.fit), 0)
+@example((Poisson(lam=4.5), Poisson.fit), 0)
+@example((Binomial(n=20, p=0.3), lambda data, **kw: Binomial.fit(data, 20, **kw)), 0)
+@example((NegativeBinomial(r=3.5, p=0.4), NegativeBinomial.fit), 0)
+@example((Categorical({-2: 0.1, 0: 0.4, 3: 0.2, 7: 0.3}), Categorical.fit), 0)
+def test_fit_matches_the_sample_it_was_drawn_from(
+    case: tuple[UnivariateDistribution[Any], Callable[..., Fit[Any]]], seed: int
+) -> None:
+    dist, fit_to = case
+    data = draws(dist, seed)
+    fit = fit_to(data)
+    assert isinstance(fit.distribution, type(dist))
+    assert fit.n == SAMPLE_SIZE
+    assert np.isfinite(fit.log_likelihood)
+    # The KS statistic of a correct model is about 1 / sqrt(n) = 0.05; 0.2 is far out.
+    assert 0 <= fit.ks < 0.2
+
+
+@given(fittable(), st.integers(min_value=0, max_value=2**32 - 1))
+@example((Normal(mean=1.0, var=4.0), Normal.fit), 0)
+@example((Lognormal(mean=2.0, var=3.0), Lognormal.fit), 0)
+@example((Gamma(shape=2.0, scale=1.5), Gamma.fit), 0)
+@example((Beta(alpha=2.0, beta=5.0), Beta.fit), 0)
+@example((ChiSquared(df=3), ChiSquared.fit), 0)
+@example((Cauchy(loc=1.0, scale=2.0), Cauchy.fit), 0)
+@example((NegativeBinomial(r=3.5, p=0.4), NegativeBinomial.fit), 0)
+@settings(max_examples=max(10, settings().max_examples * 3 // 10))
+def test_maximum_likelihood_beats_nearby_parameters(
+    case: tuple[UnivariateDistribution[Any], Callable[..., Fit[Any]]], seed: int
+) -> None:
+    dist, fit_to = case
+    if isinstance(dist, Uniform | Poisson | Binomial | Categorical):
+        return  # Closed forms at the edge of the parameter space; no smooth maximum.
+    data = draws(dist, seed)
+    fit = fit_to(data)
+    best = log_likelihood(fit.distribution, data)
+    names = [f.name for f in attrs.fields(type(dist))]
+    for name in names:
+        for factor in (0.98, 1.02):
+            nearby = attrs.evolve(
+                fit.distribution, **{name: getattr(fit.distribution, name) * factor}
+            )
+            assert log_likelihood(nearby, data) <= best + 1e-6 * (1 + abs(best))
+
+
+@given(fittable(), st.integers(min_value=0, max_value=2**32 - 1))
+@example((Normal(mean=1.0, var=4.0), Normal.fit), 0)
+@example((Poisson(lam=4.5), Poisson.fit), 0)
+@example((Categorical({-2: 0.1, 0: 0.4, 3: 0.2, 7: 0.3}), Categorical.fit), 0)
+@example((Gamma(shape=2.0, scale=1.5), Gamma.fit), 0)
+@example((Beta(alpha=2.0, beta=5.0), Beta.fit), 0)
+@example((Cauchy(loc=1.0, scale=2.0), Cauchy.fit), 0)
+@settings(max_examples=max(10, settings().max_examples * 3 // 10))
+def test_whole_number_weights_act_like_repeated_values(
+    case: tuple[UnivariateDistribution[Any], Callable[..., Fit[Any]]], seed: int
+) -> None:
+    dist, fit_to = case
+    if isinstance(dist, NegativeBinomial):
+        return  # Thirty counts are often not spread out more than a Poisson.
+    data = draws(dist, seed, size=30)
+    weights = np.random.default_rng(seed).integers(1, 4, size=30)
+    weighted = fit_to(data, weights=weights).distribution
+    repeated = fit_to(np.repeat(data, weights)).distribution
+    for a, b in zip(parameters(weighted), parameters(repeated), strict=True):
+        assert isclose(a, b, rel_tol=1e-4, abs_tol=1e-6)
+
+
+def test_zero_weight_values_are_ignored() -> None:
+    fit = Uniform.fit([1.0, 2.0, 3.0, 1000.0], weights=[1, 1, 1, 0])
+    assert fit.distribution == Uniform(low=1.0, high=3.0)
+    assert fit.n == 3
+
+
+@given(
+    st.lists(st.floats(0.01, 100.0), min_size=2, max_size=40, unique=True),
+    st.sampled_from(["Lognormal", "Gamma", "Uniform", "ChiSquared"]),
+)
+@example([1.0, 2.0, 4.0], "Lognormal")
+@example([1.0, 2.0, 4.0], "Gamma")
+@example([1.0, 2.0, 4.0], "Uniform")
+@example([1.0, 2.0, 4.0], "ChiSquared")
+def test_method_of_moments_matches_the_mean_and_variance(data: list[float], name: str) -> None:
+    cls = {"Lognormal": Lognormal, "Gamma": Gamma, "Uniform": Uniform, "ChiSquared": ChiSquared}[
+        name
+    ]
+    fitted = cls.fit(data, method="moments").distribution
+    if name == "ChiSquared":
+        # A Chi-squared has one parameter: only the mean is matched.
+        assert isclose(float(fitted.mean), np.mean(data), rel_tol=1e-9)
+    else:
+        assert isclose(float(fitted.mean), np.mean(data), rel_tol=1e-9)
+        assert isclose(float(fitted.var), np.var(data), rel_tol=1e-6)
+
+
+@given(st.lists(st.floats(0.01, 0.99), min_size=2, max_size=40, unique=True))
+@example([0.2, 0.4, 0.5])
+def test_beta_method_of_moments_matches_the_mean_and_variance(data: list[float]) -> None:
+    fitted = Beta.fit(data, method="moments").distribution
+    assert isclose(float(fitted.mean), np.mean(data), rel_tol=1e-9)
+    assert isclose(float(fitted.var), np.var(data), rel_tol=1e-6)
+
+
+@given(st.lists(st.integers(0, 60), min_size=2, max_size=40))
+@example([0, 1, 5, 9, 2])
+def test_negative_binomial_method_of_moments_matches_the_mean_and_variance(
+    data: list[int],
+) -> None:
+    if not np.var(data) > np.mean(data):
+        with pytest.raises(ValueError, match="spread to fit|needs 0 < mean < var"):
+            NegativeBinomial.fit(data, method="moments")
+        return
+    fitted = NegativeBinomial.fit(data, method="moments").distribution
+    assert isclose(float(fitted.mean), np.mean(data), rel_tol=1e-9)
+    assert isclose(float(fitted.var), np.var(data), rel_tol=1e-6)
+
+
+def test_beta4_fit_recovers_the_range_and_shapes() -> None:
+    truth = Beta4(alpha=2.0, beta=5.0, minimum=-3.0, maximum=7.0)
+    fit = Beta4.fit(draws(truth, 0, 20_000), minimum=-3.0, maximum=7.0)
+    assert isclose(fit.distribution.alpha, 2.0, rel_tol=0.1)
+    assert isclose(fit.distribution.beta, 5.0, rel_tol=0.1)
+    moments = Beta4.fit(draws(truth, 0, 20_000), -3.0, 7.0, method="moments").distribution
+    assert isclose(moments.alpha, 2.0, rel_tol=0.1)
+
+
+def test_fit_recovers_parameters_from_a_large_sample() -> None:
+    gamma = Gamma.fit(draws(Gamma(shape=3.0, scale=2.0), 1, 50_000)).distribution
+    assert isclose(gamma.shape, 3.0, rel_tol=0.05)
+    assert isclose(gamma.scale, 2.0, rel_tol=0.05)
+    cauchy = Cauchy.fit(draws(Cauchy(loc=1.0, scale=2.0), 1, 50_000)).distribution
+    assert isclose(cauchy.loc, 1.0, abs_tol=0.1)
+    assert isclose(cauchy.scale, 2.0, rel_tol=0.05)
+    nbinom = NegativeBinomial.fit(draws(NegativeBinomial(r=3.5, p=0.4), 1, 50_000)).distribution
+    assert isclose(nbinom.r, 3.5, rel_tol=0.1)
+    assert isclose(nbinom.p, 0.4, rel_tol=0.05)
+    chi = ChiSquared.fit(draws(ChiSquared(df=4.0), 1, 50_000)).distribution
+    assert isclose(chi.df, 4.0, rel_tol=0.05)
+    beta = Beta.fit(draws(Beta(alpha=2.0, beta=5.0), 1, 50_000)).distribution
+    assert isclose(beta.alpha, 2.0, rel_tol=0.05)
+    assert isclose(beta.beta, 5.0, rel_tol=0.05)
+
+
+def test_binomial_fit_estimates_p() -> None:
+    assert Binomial.fit([2, 3, 4], n=10).distribution == Binomial(n=10, p=0.3)
+
+
+def test_categorical_fit_is_the_weighted_frequency() -> None:
+    fit = Categorical.fit([1, 1, 2, 5], weights=[1, 1, 1, 1])
+    assert fit.distribution == Categorical({1: 0.5, 2: 0.25, 5: 0.25})
+    assert fit.ks == 0.0
+
+
+def test_poisson_fit_is_the_mean() -> None:
+    assert isclose(Poisson.fit([3, 5, 2, 4, 6, 3]).distribution.lam, 23 / 6)
+
+
+def test_normal_fit_uses_divisor_n() -> None:
+    assert Normal.fit([1.0, 2.0, 3.0]).distribution == Normal(mean=2.0, var=2 / 3)
+
+
+def test_fit_reports_how_well_it_matches() -> None:
+    data = draws(Normal(mean=0.0, var=1.0), 0)
+    good = Normal.fit(data)
+    skewed = Normal.fit(draws(Gamma(shape=1.0, scale=1.0), 0))
+    assert good.ks < skewed.ks
+    assert good.sample is not None
+    assert good.weights is not None
+    assert good.edges is None
+    assert good.counts is None
+    assert np.isclose(good.weights.sum(), 1.0)
+    lognormal = Lognormal.fit(np.exp(data))
+    assert isclose(lognormal.log_likelihood, good.log_likelihood - float(np.sum(data)))
+
+
+# ---- Summary moments and quantiles --------------------------------------------------
+
+
+@given(
+    st.sampled_from(["Gamma", "Beta", "Uniform", "NegativeBinomial"]),
+    st.floats(0.5, 20.0),
+    st.floats(0.05, 0.7),
+)
+@example("Gamma", 3.0, 0.4)
+@example("Beta", 3.0, 0.4)
+@example("Uniform", 3.0, 0.4)
+@example("NegativeBinomial", 3.0, 0.4)
+def test_from_moments_reproduces_the_mean_and_variance(name: str, a: float, b: float) -> None:
+    truth: Any = {
+        "Gamma": Gamma(shape=a, scale=b),
+        "Beta": Beta(alpha=a, beta=a + b),
+        "Uniform": Uniform(low=b, high=a + b),
+        "NegativeBinomial": NegativeBinomial(r=a, p=b),
+    }[name]
+    rebuilt = type(truth).from_moments(float(truth.mean), float(truth.var))
+    assert isclose(float(rebuilt.mean), float(truth.mean), rel_tol=1e-9)
+    assert isclose(float(rebuilt.var), float(truth.var), rel_tol=1e-9)
+
+
+@given(
+    st.sampled_from(["Normal", "Lognormal", "Gamma", "Cauchy"]),
+    st.floats(0.5, 20.0),
+    st.floats(0.5, 20.0),
+    st.floats(0.02, 0.3),
+    st.floats(0.7, 0.98),
+)
+@example("Normal", 3.0, 2.0, 0.1, 0.9)
+@example("Lognormal", 3.0, 2.0, 0.1, 0.9)
+@example("Gamma", 3.0, 2.0, 0.1, 0.9)
+@example("Cauchy", 3.0, 2.0, 0.1, 0.9)
+def test_from_quantiles_passes_through_the_given_quantiles(
+    name: str, a: float, b: float, p_low: float, p_high: float
+) -> None:
+    truth: Any = {
+        "Normal": Normal(mean=a, var=b),
+        "Lognormal": Lognormal.from_normal_mean_var(a / 10, b / 10),
+        "Gamma": Gamma(shape=a, scale=b),
+        "Cauchy": Cauchy(loc=a, scale=b),
+    }[name]
+    low = (p_low, float(truth.quantile(p_low)))
+    high = (p_high, float(truth.quantile(p_high)))
+    rebuilt = type(truth).from_quantiles(low, high)
+    assert isclose(float(rebuilt.quantile(p_low)), low[1], rel_tol=1e-6, abs_tol=1e-9)
+    assert isclose(float(rebuilt.quantile(p_high)), high[1], rel_tol=1e-6, abs_tol=1e-9)
+    assert all(
+        isclose(x, y, rel_tol=1e-4) for x, y in zip(parameters(rebuilt), parameters(truth), strict=True)
+    )
+
+
+def test_from_quantiles_of_a_report() -> None:
+    income = Lognormal.from_quantiles(low=(0.1, 40_000), high=(0.9, 200_000))
+    assert isclose(float(income.quantile(0.1)), 40_000, rel_tol=1e-9)
+    assert isclose(float(income.quantile(0.9)), 200_000, rel_tol=1e-9)
+
+
+# ---- Brackets ------------------------------------------------------------------------
+
+
+@given(
+    st.sampled_from(["Normal", "Lognormal", "Gamma"]),
+    st.floats(1.0, 20.0),
+    st.floats(1.0, 20.0),
+)
+@example("Normal", 5.0, 3.0)
+@example("Lognormal", 5.0, 3.0)
+@example("Gamma", 5.0, 3.0)
+@settings(max_examples=max(10, settings().max_examples * 3 // 10))
+def test_fit_brackets_recovers_the_distribution_the_counts_came_from(
+    name: str, a: float, b: float
+) -> None:
+    truth: Any = {
+        "Normal": Normal(mean=a, var=b),
+        "Lognormal": Lognormal.from_normal_mean_var(a / 10, b / 10),
+        "Gamma": Gamma(shape=a, scale=b),
+    }[name]
+    probabilities = [0.05, 0.2, 0.4, 0.6, 0.8, 0.95]
+    inner = [float(truth.quantile(p)) for p in probabilities]
+    edges = [-inf if name == "Normal" else 0.0, *inner, inf]
+    # Expected counts out of a million households.
+    cdf = np.concatenate([[0.0], [float(truth.cdf(e)) for e in inner], [1.0]])
+    counts = 1e6 * np.diff(cdf)
+    fit = type(truth).fit_brackets(edges, counts)
+    assert fit.n == 1_000_000
+    assert fit.ks < 1e-3
+    for x, y in zip(parameters(fit.distribution), parameters(truth), strict=True):
+        assert isclose(x, y, rel_tol=1e-2)
+
+
+def test_fit_brackets_fits_households_per_income_bracket() -> None:
+    fit = Lognormal.fit_brackets(
+        edges=[0, 25_000, 50_000, 100_000, 200_000, inf], counts=[120, 180, 300, 280, 120]
+    )
+    assert fit.n == 1000
+    assert fit.sample is None
+    assert fit.weights is None
+    assert fit.edges is not None
+    assert fit.counts is not None
+    assert 50_000 < float(fit.distribution.median) < 100_000
+    assert np.isfinite(fit.log_likelihood)
+    assert fit.ks < 0.1
+
+
+# ---- Bad input ----------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("call", "message"),
+    [
+        (lambda: Normal.fit([]), "no data"),
+        (lambda: Normal.fit([1.0, np.nan]), "infinite or missing"),
+        (lambda: Normal.fit([1.0, np.inf]), "infinite or missing"),
+        (lambda: Normal.fit([1.0, 2.0], weights=[1.0]), "one weight per value"),
+        (lambda: Normal.fit([1.0, 2.0], weights=[1.0, -1.0]), "not negative"),
+        (lambda: Normal.fit([1.0, 2.0], weights=[1.0, np.nan]), "not negative"),
+        (lambda: Normal.fit([1.0, 2.0], weights=[0.0, 0.0]), "At least one weight"),
+        (lambda: Normal.fit([2.0, 2.0, 2.0]), "all equal"),
+        (lambda: Uniform.fit([2.0, 2.0]), "all equal"),
+        (lambda: Lognormal.fit([1.0, 0.0]), "needs values in"),
+        (lambda: Gamma.fit([1.0, -1.0]), "needs values in"),
+        (lambda: Gamma.fit([2.0, 2.0, 2.0]), "all equal"),
+        (lambda: Gamma.fit([2.0, 2.0, 2.0], method="moments"), "all equal"),
+        (lambda: Gamma.fit([1.0, 1.0 + 1e-7]), "nearly so"),
+        (lambda: Beta.fit([0.2, 1.0]), "needs values in"),
+        (lambda: Beta.fit([0.5, 0.5]), "all equal"),
+        (lambda: Beta.fit([1e-9, 1e-9, 1e-9 + 1e-12]), "did not converge"),
+        (lambda: Beta4.fit([1.0, 5.0], minimum=1.0, maximum=5.0), "needs values in"),
+        (lambda: ChiSquared.fit([1.0, 0.0]), "needs values in"),
+        (lambda: ChiSquared.fit([1e300, 2e300]), "No degrees of freedom"),
+        (lambda: Poisson.fit([1.5, 2.0]), "whole numbers"),
+        (lambda: Poisson.fit([-1, 2]), "whole numbers"),
+        (lambda: Poisson.fit([0, 0]), "Every count is 0"),
+        (lambda: Binomial.fit([1, 11], n=10), "whole numbers"),
+        (lambda: Binomial.fit([1, 2], n=0), "at least 1"),
+        (lambda: NegativeBinomial.fit([1, 1, 2]), "use Poisson.fit"),
+        (lambda: NegativeBinomial.fit([0, 0], method="moments"), "all equal"),
+        (lambda: NegativeBinomial.fit([1, 1, 2], method="moments"), "needs 0 < mean < var"),
+        (lambda: Categorical.fit([1.5, 2.0]), "whole numbers"),
+        (lambda: Cauchy.fit([1.0, 1.0, 1.0, 2.0]), "must exceed"),
+    ],
+)
+def test_fit_rejects_bad_input_with_a_clear_message(call: Callable[[], Any], message: str) -> None:
+    with pytest.raises(ValueError, match=message):
+        call()
+
+
+@pytest.mark.parametrize(
+    ("call", "message"),
+    [
+        (lambda: Normal.from_quantiles((0.9, 1.0), (0.1, 2.0)), "probability"),
+        (lambda: Normal.from_quantiles((0.1, 3.0), (0.9, 2.0)), "must exceed"),
+        (lambda: Lognormal.from_quantiles((0.1, -1.0), (0.9, 2.0)), "must be positive"),
+        (lambda: Gamma.from_quantiles((0.1, 1.0), (0.9, 1.0000001)), "No shape"),
+        (lambda: Gamma.from_moments(1.0, 0.0), "positive variance"),
+        (lambda: Gamma.from_moments(float("inf"), 1.0), "finite mean"),
+        (lambda: Beta.from_moments(2.0, 0.1), "0 < mean < 1"),
+        (lambda: Beta.from_moments(0.5, 0.3), "var < mean"),
+        (lambda: Uniform.from_moments(1.0, -1.0), "positive variance"),
+        (lambda: NegativeBinomial.from_moments(3.0, 2.0), "needs 0 < mean < var"),
+        (lambda: Normal.fit_brackets([0, 1, 2], [1]), "one more edge"),
+        (lambda: Normal.fit_brackets([0, 1], [1]), "at least two counts"),
+        (lambda: Normal.fit_brackets([0, 2, 1, 3], [1, 1, 1]), "increasing"),
+        (lambda: Normal.fit_brackets([0, 1, 2, 3], [1, -1, 1]), "not negative"),
+        (lambda: Normal.fit_brackets([0, 1, 2, 3], [1, np.nan, 1]), "not negative"),
+        (lambda: Normal.fit_brackets([0, 1, 2, 3], [0, 5, 0]), "at least two brackets"),
+    ],
+)
+def test_constructors_reject_bad_input_with_a_clear_message(
+    call: Callable[[], Any], message: str
+) -> None:
+    with pytest.raises(ValueError, match=message):
+        call()
+
+
+def test_fit_brackets_survives_a_search_that_overflows() -> None:
+    # Nearly all households in the first bracket: the best Lognormal is absurdly wide,
+    # and the search passes through variances too large for a float.
+    fit = Lognormal.fit_brackets([0, 2.9, 7.3, 8.9, inf], [1e6, 0, 1, 10])
+    assert np.isfinite(fit.log_likelihood)
+    assert fit.ks < 1e-3
+
+
+def test_every_code_block_on_the_fitting_page_runs() -> None:
+    page = (Path(__file__).resolve().parent.parent / "docs" / "fitting-data.md").read_text()
+    blocks = re.findall(r"```python\n(.*?)```", page, flags=re.DOTALL)
+    assert len(blocks) == 5
+    for block in blocks:
+        exec(block, {})  # noqa: S102 (the documented examples)

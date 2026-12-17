@@ -23,15 +23,36 @@ Exact rules, for independent operands:
 Every other operation falls back to Monte Carlo sampling.
 """
 
-from typing import Any, cast
+from __future__ import annotations
+
+from math import exp, log
+from typing import Any, Self, cast
 
 import numpy as np
 import scipy
+import scipy.optimize
+import scipy.special
+import scipy.stats
 from attr import field, frozen, validators
-from numpy.typing import NDArray
+from numpy.typing import ArrayLike, NDArray
 
 from distribution_algebra.config import RngLike, resolve_rng
 from distribution_algebra.distribution import UnivariateDistribution, point_mass
+from distribution_algebra.fitting import (
+    Fit,
+    Method,
+    Quantile,
+    bracket_quantiles,
+    check_brackets,
+    check_moments,
+    check_quantiles,
+    fit_grouped,
+    mean_var,
+    prepare,
+    require_range,
+    solve,
+    summarize,
+)
 
 
 @frozen(kw_only=True)
@@ -177,3 +198,106 @@ class Gamma(UnivariateDistribution[np.float64]):
                 return Gamma(shape=self.shape, scale=self.scale / other)
             case _:
                 return super().__truediv__(other)
+
+    @classmethod
+    def fit(
+        cls, data: ArrayLike, *, weights: ArrayLike | None = None, method: Method = "mle"
+    ) -> Fit[Gamma]:
+        r"""Fit a Gamma to positive `data`.
+
+        Maximum likelihood solves $\log k - \psi(k) = \log \bar x - \overline{\log x}$
+        for the shape $k$, where $\psi$ is the digamma function and the bars are
+        weighted averages, and sets the scale to $\bar x / k$. The method of moments
+        matches the mean and variance.
+
+        Params:
+           data: the observed values, all positive.
+           weights: how much each value counts. Defaults to equal weights.
+           method: `"mle"` or `"moments"`.
+
+        Raises:
+           ValueError: if there is no data, a value is not positive and finite, the
+              weights are invalid, the values are all equal or nearly so, or no shape
+              from 1e-10 to 1e12 fits.
+
+        Example:
+           ```python
+           from distribution_algebra import Gamma
+
+           # Months from permit to completion.
+           fit = Gamma.fit([14, 18, 22, 25, 31, 40])
+           fit.distribution.mean  # 25.0
+           ```
+        """
+        x, w = prepare(data, weights)
+        require_range(x, low=0.0)
+        mean, var = mean_var(x, w)
+        if method == "moments":
+            return summarize(cls.from_moments(mean, var), x, w)
+        gap = log(mean) - float(np.sum(w * np.log(x)))
+        if not gap > 1e-12:
+            raise ValueError("The data are all equal or nearly so, so there is no spread to fit.")
+
+        def shape_equation(k: float) -> float:
+            """Return the maximum likelihood equation for the shape, zero at the answer."""
+            return log(k) - float(scipy.special.digamma(k)) - gap
+
+        shape = solve(shape_equation, 1e-10, 1e12, "shape")
+        return summarize(cls(shape=shape, scale=mean / shape), x, w)
+
+    @classmethod
+    def from_moments(cls, mean: float, var: float) -> Self:
+        """Return the Gamma with the given mean and variance.
+
+        Raises:
+           ValueError: if the mean is not positive or the variance is not positive.
+        """
+        check_moments(mean, var)
+        return cls(shape=mean**2 / var, scale=var / mean)
+
+    @classmethod
+    def from_quantiles(cls, low: Quantile, high: Quantile) -> Self:
+        """Return the Gamma with the given two quantiles.
+
+        The ratio of the two values fixes the shape, and either value then fixes the
+        scale.
+
+        Params:
+           low: a probability and the positive value below which that share lies.
+           high: the same for a larger probability and value.
+
+        Raises:
+           ValueError: if the probabilities are not increasing inside (0, 1), the
+              values are not positive and increasing, or no shape from 0.01 to
+              100,000 gives their ratio.
+        """
+        check_quantiles(low, high, positive=True)
+        (p1, x1), (p2, x2) = low, high
+
+        def ratio_gap(k: float) -> float:
+            """Return how far the quantile ratio of Gamma(k) is from the target."""
+            return float(scipy.stats.gamma.ppf(p1, k) / scipy.stats.gamma.ppf(p2, k)) - x1 / x2
+
+        shape = solve(ratio_gap, 1e-2, 1e5, "shape")
+        return cls(shape=shape, scale=x2 / float(scipy.stats.gamma.ppf(p2, shape)))
+
+    @classmethod
+    def fit_brackets(cls, edges: ArrayLike, counts: ArrayLike) -> Fit[Gamma]:
+        """Fit a Gamma to counts of observations in value ranges, by maximum likelihood.
+
+        Params:
+           edges: the range boundaries in increasing order, one more than `counts`.
+              The first should be 0 and the last may be `inf`.
+           counts: the number of observations between each pair of edges.
+
+        Raises:
+           ValueError: if the edges and counts are invalid or the search fails.
+        """
+        e, c = check_brackets(edges, counts)
+        start = cls.from_quantiles(*bracket_quantiles(e, c))
+
+        def make(theta: NDArray[np.float64]) -> Gamma:
+            """Return the Gamma with shape `exp(theta[0])` and scale `exp(theta[1])`."""
+            return cls(shape=exp(float(theta[0])), scale=exp(float(theta[1])))
+
+        return fit_grouped(make, [log(start.shape), log(start.scale)], e, c)

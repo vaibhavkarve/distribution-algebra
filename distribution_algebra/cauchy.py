@@ -32,15 +32,24 @@ quantiles, `ci` and `P` to describe it.
 
 from __future__ import annotations
 
-from typing import Any, cast
+from typing import Any, Self, cast
 
 import numpy as np
 import scipy
 from attr import field, frozen, validators
-from numpy.typing import NDArray
+from numpy.typing import ArrayLike, NDArray
 
 from distribution_algebra.config import RngLike, resolve_rng
 from distribution_algebra.distribution import UnivariateDistribution, point_mass
+from distribution_algebra.fitting import (
+    Fit,
+    Quantile,
+    check_quantiles,
+    maximize,
+    prepare,
+    summarize,
+    weighted_quantile,
+)
 
 
 @frozen(kw_only=True)
@@ -212,3 +221,52 @@ class Cauchy(UnivariateDistribution[np.float64]):
     def __neg__(self) -> Cauchy:
         r"""Return $-\mathrm{Cauchy}(x_0, \gamma) = \mathrm{Cauchy}(-x_0, \gamma)$."""
         return self._affine(-1.0, 0.0)
+
+    @classmethod
+    def fit(cls, data: ArrayLike, *, weights: ArrayLike | None = None) -> Fit[Cauchy]:
+        """Fit a Cauchy to `data` by maximum likelihood.
+
+        A Cauchy has no mean or variance to match, so there is no method of moments.
+        The search starts from the quartiles of the data.
+
+        Params:
+           data: the observed values.
+           weights: how much each value counts. Defaults to equal weights.
+
+        Raises:
+           ValueError: if there is no data, a value is not finite, the weights are
+              invalid, half or more of the weight sits on one value, or the search
+              fails.
+        """
+        x, w = prepare(data, weights)
+        start = cls.from_quantiles(
+            (0.25, weighted_quantile(x, w, 0.25)), (0.75, weighted_quantile(x, w, 0.75))
+        )
+
+        def neg_log_likelihood(theta: NDArray[np.float64]) -> float:
+            """Return minus the average log-likelihood for location `theta[0]` and scale `exp(theta[1])`."""
+            with np.errstate(all="ignore"):
+                scale = np.exp(theta[1])
+                value = -np.sum(w * (-np.log(scale) - np.log1p(((x - theta[0]) / scale) ** 2)))
+            return float(value) if np.isfinite(value) else float("inf")
+
+        loc, log_scale = maximize(neg_log_likelihood, [start.loc, float(np.log(start.scale))])
+        return summarize(cls(loc=float(loc), scale=float(np.exp(log_scale))), x, w)
+
+    @classmethod
+    def from_quantiles(cls, low: Quantile, high: Quantile) -> Self:
+        """Return the Cauchy with the given two quantiles.
+
+        Params:
+           low: a probability and the value below which that share lies.
+           high: the same for a larger probability and value.
+
+        Raises:
+           ValueError: if the probabilities are not increasing inside (0, 1) or the
+              values are not increasing.
+        """
+        check_quantiles(low, high)
+        (p1, x1), (p2, x2) = low, high
+        t1, t2 = np.tan(np.pi * (np.array([p1, p2]) - 0.5))
+        scale = (x2 - x1) / (t2 - t1)
+        return cls(loc=float(x1 - scale * t1), scale=float(scale))

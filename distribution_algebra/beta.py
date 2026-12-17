@@ -18,16 +18,29 @@ Exact rules:
 Every other operation falls back to Monte Carlo sampling.
 """
 
+from __future__ import annotations
+
 from math import exp, log, nan
-from typing import Any, cast
+from typing import Any, Self, cast
 
 import numpy as np
 import scipy
+import scipy.special
 from attr import field, frozen, validators
-from numpy.typing import NDArray
+from numpy.typing import ArrayLike, NDArray
 
 from distribution_algebra.config import RngLike, resolve_rng
 from distribution_algebra.distribution import UnivariateDistribution
+from distribution_algebra.fitting import (
+    Fit,
+    Method,
+    check_moments,
+    maximize,
+    mean_var,
+    prepare,
+    require_range,
+    summarize,
+)
 
 # Natural log of 1e-20. Below this, Beta quantiles are given by a closed form.
 _LOG_TINY = log(1e-20)
@@ -161,3 +174,78 @@ class Beta(UnivariateDistribution[np.float64]):
                 return Beta(alpha=self.beta, beta=self.alpha)
             case _:
                 return super().__rsub__(other)
+
+    @classmethod
+    def fit(
+        cls, data: ArrayLike, *, weights: ArrayLike | None = None, method: Method = "mle"
+    ) -> Fit[Beta]:
+        """Fit a Beta to `data` strictly between 0 and 1.
+
+        Maximum likelihood searches for the shapes that maximise the likelihood. The
+        method of moments matches the mean and variance.
+
+        Params:
+           data: the observed values, all strictly between 0 and 1.
+           weights: how much each value counts. Defaults to equal weights.
+           method: `"mle"` or `"moments"`.
+
+        Raises:
+           ValueError: if there is no data, a value is not strictly between 0 and 1,
+              the weights are invalid, the values are all equal, or the search fails.
+              The method of moments also needs a variance below $m(1 - m)$ for mean $m$.
+
+        Example:
+           ```python
+           from distribution_algebra import Beta
+
+           # Share of households paying more than 30% of income in rent, by tract.
+           fit = Beta.fit([0.31, 0.42, 0.38, 0.55, 0.47, 0.36])
+           ```
+        """
+        x, w = prepare(data, weights)
+        require_range(x, low=0.0, high=1.0)
+        alpha, beta = estimate_beta(x, w, method)
+        return summarize(cls(alpha=alpha, beta=beta), x, w)
+
+    @classmethod
+    def from_moments(cls, mean: float, var: float) -> Self:
+        """Return the Beta with the given mean and variance.
+
+        Raises:
+           ValueError: if the mean is not strictly between 0 and 1 or the variance is
+              not between 0 and $m(1 - m)$ for mean $m$.
+        """
+        check_moments(mean, var)
+        if not 0 < mean < 1 or not var < mean * (1 - mean):
+            raise ValueError(
+                f"A Beta needs 0 < mean < 1 and var < mean * (1 - mean), got {mean=}, {var=}."
+            )
+        total = mean * (1 - mean) / var - 1
+        return cls(alpha=mean * total, beta=(1 - mean) * total)
+
+
+def estimate_beta(
+    x: NDArray[np.float64], w: NDArray[np.float64], method: Method
+) -> tuple[float, float]:
+    r"""Return the shapes $(\alpha, \beta)$ of the Beta fitted to `x` with weights `w`.
+
+    Raises:
+       ValueError: if the values are all equal, the method of moments does not apply,
+          or the maximum likelihood search does not converge.
+    """
+    mean, var = mean_var(x, w)
+    if method == "moments":
+        fitted = Beta.from_moments(mean, var)
+        return fitted.alpha, fitted.beta
+    log_x = float(np.sum(w * np.log(x)))
+    log_1mx = float(np.sum(w * np.log1p(-x)))
+
+    def neg_log_likelihood(theta: NDArray[np.float64]) -> float:
+        """Return minus the average log-likelihood for shapes `exp(theta)`."""
+        with np.errstate(all="ignore"):
+            a, b = np.exp(theta)
+            value = -((a - 1) * log_x + (b - 1) * log_1mx - scipy.special.betaln(a, b))
+        return float(value) if np.isfinite(value) else float("inf")
+
+    a, b = np.exp(maximize(neg_log_likelihood, [0.0, 0.0]))
+    return float(a), float(b)

@@ -17,16 +17,31 @@ Exact rules, for independent operands and numbers $c$:
 Sums of Lognormals are not Lognormal, so they fall back to Monte Carlo sampling.
 """
 
+from __future__ import annotations
+
 from math import exp, expm1, inf, isclose, isfinite, log, log1p, nextafter, sqrt
 from typing import Any, Self
 
 import numpy as np
 import scipy
 from attr import cmp_using, field, frozen, validators
-from numpy.typing import NDArray
+from numpy.typing import ArrayLike, NDArray
 
 from distribution_algebra.config import Config, RngLike, resolve_rng
 from distribution_algebra.distribution import UnivariateDistribution, point_mass
+from distribution_algebra.fitting import (
+    Fit,
+    Method,
+    Quantile,
+    bracket_quantiles,
+    check_brackets,
+    check_quantiles,
+    fit_grouped,
+    mean_var,
+    prepare,
+    require_range,
+    summarize,
+)
 
 
 @frozen(kw_only=True)
@@ -249,3 +264,94 @@ class Lognormal(UnivariateDistribution[np.float64]):
         from distribution_algebra.normal import Normal
 
         return Normal(mean=self.normal_mean, var=self.normal_var)
+
+    @classmethod
+    def fit(
+        cls, data: ArrayLike, *, weights: ArrayLike | None = None, method: Method = "mle"
+    ) -> Fit[Lognormal]:
+        r"""Fit a Lognormal to positive `data`.
+
+        Maximum likelihood fits a Normal to the logarithms of the data. The method of
+        moments matches the mean and variance of the data itself.
+
+        Params:
+           data: the observed values, all positive.
+           weights: how much each value counts. Defaults to equal weights.
+           method: `"mle"` or `"moments"`.
+
+        Raises:
+           ValueError: if there is no data, a value is not positive and finite, the
+              weights are invalid, or the values are all equal.
+           OverflowError: if the fitted variance is too large for a float.
+
+        Example:
+           ```python
+           from distribution_algebra import Lognormal
+
+           incomes = [41_000, 56_000, 72_000, 95_000, 130_000, 210_000]
+           fit = Lognormal.fit(incomes)
+           fit.distribution.median  # about 88,000
+           ```
+        """
+        x, w = prepare(data, weights)
+        require_range(x, low=0.0)
+        if method == "moments":
+            mean, var = mean_var(x, w)
+            return summarize(cls(mean=mean, var=var), x, w)
+        mu, sigma2 = mean_var(np.log(x), w)
+        return summarize(cls.from_normal_mean_var(mu, sigma2), x, w)
+
+    @classmethod
+    def from_quantiles(cls, low: Quantile, high: Quantile) -> Self:
+        """Return the Lognormal with the given two quantiles.
+
+        Params:
+           low: a probability and the positive value below which that share lies,
+              such as `(0.1, 40_000)` for a 10th percentile of 40,000.
+           high: the same for a larger probability and value.
+
+        Raises:
+           ValueError: if the probabilities are not increasing inside (0, 1) or the
+              values are not positive and increasing.
+        """
+        check_quantiles(low, high, positive=True)
+        (p1, x1), (p2, x2) = low, high
+        z1, z2 = scipy.stats.norm.ppf([p1, p2])
+        sigma = (log(x2) - log(x1)) / (z2 - z1)
+        return cls.from_normal_mean_var(log(x1) - sigma * z1, sigma**2)
+
+    @classmethod
+    def fit_brackets(cls, edges: ArrayLike, counts: ArrayLike) -> Fit[Lognormal]:
+        """Fit a Lognormal to counts of observations in value ranges, by maximum likelihood.
+
+        Params:
+           edges: the range boundaries in increasing order, one more than `counts`.
+              The first should be 0 and the last may be `inf`, for an open-ended
+              top range such as "$200,000 or more".
+           counts: the number of observations between each pair of edges.
+
+        Raises:
+           ValueError: if the edges and counts are invalid or the search fails.
+
+        Example:
+           ```python
+           from math import inf
+
+           from distribution_algebra import Lognormal
+
+           # Households per income bracket.
+           fit = Lognormal.fit_brackets(
+               edges=[0, 25_000, 50_000, 100_000, 200_000, inf],
+               counts=[120, 180, 300, 280, 120],
+           )
+           fit.distribution.median
+           ```
+        """
+        e, c = check_brackets(edges, counts)
+        start = cls.from_quantiles(*bracket_quantiles(e, c))
+
+        def make(theta: NDArray[np.float64]) -> Lognormal:
+            """Return the Lognormal whose log has mean `theta[0]` and variance `exp(theta[1])`."""
+            return cls.from_normal_mean_var(float(theta[0]), exp(float(theta[1])))
+
+        return fit_grouped(make, [start.normal_mean, log(start.normal_var)], e, c)

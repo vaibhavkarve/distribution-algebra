@@ -64,6 +64,7 @@ nav:
     - Home: index.md
     - Use cases: use-cases.md
     - Which distribution?: which-distribution.md
+    - Fitting distributions to data: fitting-data.md
     - Puzzles and paradoxes: puzzles-and-paradoxes.md
     - API Reference:
         - algebra: algebra.md
@@ -79,6 +80,7 @@ nav:
         - distribution: distribution.md
         - event: event.md
         - exponential: exponential.md
+        - fitting: fitting.md
         - functions: functions.md
         - gamma: gamma.md
         - geometric: geometric.md
