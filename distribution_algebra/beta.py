@@ -191,7 +191,7 @@ class Beta(UnivariateDistribution[np.float64]):
 
         Raises:
            ValueError: if there is no data, a value is not strictly between 0 and 1,
-              the weights are invalid, the values are all equal, or the search fails.
+              the weights are invalid, or the values are all equal or too close together.
               The method of moments also needs a variance below $m(1 - m)$ for mean $m$.
 
         Example:
@@ -230,8 +230,8 @@ def estimate_beta(
     r"""Return the shapes $(\alpha, \beta)$ of the Beta fitted to `x` with weights `w`.
 
     Raises:
-       ValueError: if the values are all equal, the method of moments does not apply,
-          or the maximum likelihood search does not converge.
+       ValueError: if the values are all equal or too close together, or the method
+          of moments does not apply.
     """
     mean, var = mean_var(x, w)
     if method == "moments":
@@ -248,4 +248,6 @@ def estimate_beta(
         return float(value) if np.isfinite(value) else float("inf")
 
     a, b = np.exp(maximize(neg_log_likelihood, [0.0, 0.0]))
+    if max(a, b) > 1e12:
+        raise ValueError("The values are too close together for a Beta fit.")
     return float(a), float(b)

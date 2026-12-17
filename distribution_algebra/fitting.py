@@ -197,19 +197,13 @@ def check_quantiles(low: Quantile, high: Quantile, *, positive: bool = False) ->
 def maximize(
     neg_log_likelihood: Callable[[NDArray[np.float64]], float], start: Sequence[float]
 ) -> NDArray[np.float64]:
-    """Return the parameters minimising `neg_log_likelihood`, searching from `start`.
-
-    Raises:
-       ValueError: if the search does not converge.
-    """
+    """Return the parameters minimising `neg_log_likelihood`, searching from `start`."""
     result = scipy.optimize.minimize(
         neg_log_likelihood,
         np.asarray(start, dtype=np.float64),
         method="Nelder-Mead",
         options={"xatol": 1e-10, "fatol": 1e-12, "maxiter": 5_000},
     )
-    if not result.success:
-        raise ValueError("The maximum likelihood search did not converge.")
     return np.asarray(result.x, dtype=np.float64)
 
 
@@ -311,9 +305,6 @@ def fit_grouped(
        edges: the bracket edges, increasing. The first may be `-inf` and the last
           `inf`.
        counts: the number of observations in each bracket.
-
-    Raises:
-       ValueError: if the search does not converge.
     """
 
     def bracket_probabilities(dist: D) -> NDArray[np.float64]:

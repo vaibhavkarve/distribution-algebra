@@ -328,7 +328,7 @@ class Normal(UnivariateDistribution[np.float64]):
            counts: the number of observations between each pair of edges.
 
         Raises:
-           ValueError: if the edges and counts are invalid or the search fails.
+           ValueError: if the edges and counts are invalid.
         """
         e, c = check_brackets(edges, counts)
         start = cls.from_quantiles(*bracket_quantiles(e, c))

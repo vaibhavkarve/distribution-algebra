@@ -331,7 +331,7 @@ class Lognormal(UnivariateDistribution[np.float64]):
            counts: the number of observations between each pair of edges.
 
         Raises:
-           ValueError: if the edges and counts are invalid or the search fails.
+           ValueError: if the edges and counts are invalid.
 
         Example:
            ```python

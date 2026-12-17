@@ -235,8 +235,7 @@ class Cauchy(UnivariateDistribution[np.float64]):
 
         Raises:
            ValueError: if there is no data, a value is not finite, the weights are
-              invalid, half or more of the weight sits on one value, or the search
-              fails.
+              invalid, or half or more of the weight sits on one value.
         """
         x, w = prepare(data, weights)
         start = cls.from_quantiles(

@@ -399,7 +399,7 @@ def test_fit_brackets_fits_households_per_income_bracket() -> None:
         (lambda: Gamma.fit([1.0, 1.0 + 1e-7]), "nearly so"),
         (lambda: Beta.fit([0.2, 1.0]), "needs values in"),
         (lambda: Beta.fit([0.5, 0.5]), "all equal"),
-        (lambda: Beta.fit([1e-9, 1e-9, 1e-9 + 1e-12]), "did not converge"),
+        (lambda: Beta.fit([0.5, 0.5 + 1e-12]), "too close together"),
         (lambda: Beta4.fit([1.0, 5.0], minimum=1.0, maximum=5.0), "needs values in"),
         (lambda: ChiSquared.fit([1.0, 0.0]), "needs values in"),
         (lambda: ChiSquared.fit([1e300, 2e300]), "No degrees of freedom"),
