@@ -102,9 +102,7 @@ def test_to_vectorized_size() -> None:
 
 
 def test_summary_helpers_on_known_sample() -> None:
-    vd = VectorizedDistribution(
-        sample=np.arange(101, dtype=np.float64), is_continuous=True
-    )
+    vd = VectorizedDistribution(sample=np.arange(101, dtype=np.float64), is_continuous=True)
     assert vd.median == 50.0
     assert vd.quantile(0.0) == 0.0
     assert vd.quantile(0.25) == 25.0

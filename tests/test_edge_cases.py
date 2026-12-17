@@ -158,7 +158,7 @@ def test_vectorized_fractional_power_of_negative_warns() -> None:
 def test_vectorized_zero_base_to_zero_power_warns() -> None:
     zeros = VectorizedDistribution(sample=np.zeros(4), is_continuous=True)
     with pytest.warns(UserWarning, match="0\\*\\*0"):
-        _ = 0 ** zeros
+        _ = 0**zeros
 
 
 # ---- Named distributions ------------------------------------------------------

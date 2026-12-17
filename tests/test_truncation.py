@@ -47,6 +47,7 @@ def seeded_rng() -> Iterator[None]:
     with config_context(rng=SEED):
         yield
 
+
 @given(named_distributions(), inner_probabilities)
 @with_every_named_distribution(q=0.3)
 def test_cdf_matches_scipy(named: tuple[Any, Any], q: float) -> None:

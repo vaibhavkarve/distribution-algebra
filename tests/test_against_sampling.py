@@ -45,7 +45,6 @@ N: int = 50_000
 KS_ALPHA: float = 1e-4
 
 
-
 @pytest.fixture(autouse=True)
 def seeded_rng() -> Iterator[None]:
     with config_context(rng=SEED):

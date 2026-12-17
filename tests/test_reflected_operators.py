@@ -40,7 +40,7 @@ def test_vectorized_rtruediv() -> None:
 
 def test_vectorized_rpow() -> None:
     x = vec([0.0, 1.0, 3.0])
-    assert 2 ** x == vec([1.0, 2.0, 8.0])
+    assert 2**x == vec([1.0, 2.0, 8.0])
 
 
 def test_vectorized_radd_rmul() -> None:
@@ -53,7 +53,7 @@ def test_discrete_vectorized_rpow_with_negative_exponents() -> None:
     x: VectorizedDistribution[np.int_] = VectorizedDistribution(
         sample=np.array([-1, 0, 2]), is_continuous=False
     )
-    result = 2 ** x
+    result = 2**x
     assert result.is_continuous
     assert np.allclose(result.sample, [0.5, 1.0, 4.0])
 
@@ -93,8 +93,8 @@ def test_normal_rpow_is_lognormal(mu: float, var: float, c: float) -> None:
 
 def test_normal_rpow_with_base_one_or_negative_is_vectorized() -> None:
     x = Normal(mean=0, var=1)
-    assert isinstance(1 ** x, VectorizedDistribution)
-    assert np.all((1 ** x).sample == 1.0)
+    assert isinstance(1**x, VectorizedDistribution)
+    assert np.all((1**x).sample == 1.0)
 
 
 @given(mean=st.floats(0.1, 10), var=st.floats(0.1, 10), c=st.floats(0.1, 10))
@@ -127,7 +127,7 @@ def test_reflected_ops_match_moments() -> None:
     assert abs(b.mean - 5) < 0.1
 
     # E[2 ** N(1, 1)] = exp(log 2 + log(2)**2 / 2)
-    assert abs((2 ** x).mean - exp(log(2) + log(2) ** 2 / 2)) < 1e-9
+    assert abs((2**x).mean - exp(log(2) + log(2) ** 2 / 2)) < 1e-9
 
     # 2 / Lognormal has mean 2 * E[1/X] = 2 * exp(-μ + σ² / 2)
     ln = Lognormal(mean=2, var=1)

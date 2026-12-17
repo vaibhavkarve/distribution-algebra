@@ -96,7 +96,9 @@ def test_a_variable_added_to_itself_is_twice_itself(dist: Categorical) -> None:
 def test_moments_and_mode_come_from_the_probabilities(dist: Categorical) -> None:
     mean = sum(x * p for x, p in dist.pmf)
     assert isclose(dist.mean, mean, rel_tol=1e-9, abs_tol=1e-9)
-    assert isclose(dist.var, sum((x - mean) ** 2 * p for x, p in dist.pmf), rel_tol=1e-9, abs_tol=1e-9)
+    assert isclose(
+        dist.var, sum((x - mean) ** 2 * p for x, p in dist.pmf), rel_tol=1e-9, abs_tol=1e-9
+    )
     assert dist.pdf(np.array([dist.mode]))[0] == max(p for _, p in dist.pmf)
     assert dist.support == (min(x for x, _ in dist.pmf), max(x for x, _ in dist.pmf))
 

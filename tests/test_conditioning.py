@@ -120,9 +120,7 @@ def test_an_independent_event_changes_nothing(named: tuple[Any, Any], other: Any
 # --- Variables with finitely many values are listed exactly. ---
 
 
-def _brute_force(
-    sides: tuple[int, int], keep: Callable[[int, int], bool]
-) -> dict[int, float]:
+def _brute_force(sides: tuple[int, int], keep: Callable[[int, int], bool]) -> dict[int, float]:
     """The first die's distribution given `keep(first, second)`, by counting pairs."""
     counts: dict[int, int] = {}
     for first, second in product(range(1, sides[0] + 1), range(1, sides[1] + 1)):
@@ -140,9 +138,7 @@ def test_dice_given_their_total_match_counting(
     assume(total <= sides_first + sides_second)
     first, second = Die(sides_first), Die(sides_second)
     result = given_(first, first + second >= total)
-    expected = _brute_force(
-        (sides_first, sides_second), lambda a, b: a + b >= total
-    )
+    expected = _brute_force((sides_first, sides_second), lambda a, b: a + b >= total)
     assert isinstance(result, Categorical)
     assert dict(result.pmf) == pytest.approx(expected)
     p_big_first = P(first >= sides_first, given=first + second >= total)
@@ -279,9 +275,7 @@ def test_berkson_paradox() -> None:
     talent, looks = _normal(0, 1), _normal(0, 1)
     assert correlation(talent, looks) == 0
     admitted_talent, admitted_looks = given_((talent, looks), talent + looks > 0)
-    assert correlation(admitted_talent, admitted_looks) == pytest.approx(
-        -1 / (pi - 1), abs=0.02
-    )
+    assert correlation(admitted_talent, admitted_looks) == pytest.approx(-1 / (pi - 1), abs=0.02)
 
 
 # --- Observing a value with `==`. ---

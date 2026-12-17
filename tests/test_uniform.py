@@ -69,15 +69,11 @@ def test_sum_of_two_is_triangular() -> None:
 @pytest.mark.parametrize(
     "result",
     [
-        pytest.param(
-            lambda: Uniform(low=0.0, high=1.0) + Uniform(low=0.0, high=1.0), id="sum"
-        ),
+        pytest.param(lambda: Uniform(low=0.0, high=1.0) + Uniform(low=0.0, high=1.0), id="sum"),
         pytest.param(
             lambda: Uniform(low=0.0, high=1.0) - Uniform(low=0.0, high=1.0), id="difference"
         ),
-        pytest.param(
-            lambda: Uniform(low=0.0, high=1.0) * Uniform(low=0.0, high=1.0), id="product"
-        ),
+        pytest.param(lambda: Uniform(low=0.0, high=1.0) * Uniform(low=0.0, high=1.0), id="product"),
         pytest.param(lambda: 1 / Uniform(low=1.0, high=2.0), id="reciprocal"),
         pytest.param(lambda: Uniform(low=1.0, high=2.0) ** 2, id="power"),
         pytest.param(

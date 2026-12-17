@@ -327,7 +327,8 @@ def test_from_quantiles_passes_through_the_given_quantiles(
     assert isclose(float(rebuilt.quantile(p_low)), low[1], rel_tol=1e-6, abs_tol=1e-9)
     assert isclose(float(rebuilt.quantile(p_high)), high[1], rel_tol=1e-6, abs_tol=1e-9)
     assert all(
-        isclose(x, y, rel_tol=1e-4) for x, y in zip(parameters(rebuilt), parameters(truth), strict=True)
+        isclose(x, y, rel_tol=1e-4)
+        for x, y in zip(parameters(rebuilt), parameters(truth), strict=True)
     )
 
 

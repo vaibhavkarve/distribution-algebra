@@ -56,9 +56,7 @@ st.register_type_strategy(
     st.builds(
         Normal,
         mean=st.floats(width=16, min_value=-FLOAT16_MAX, max_value=FLOAT16_MAX),
-        var=st.floats(
-            width=16, min_value=0.0, max_value=FLOAT16_MAX, exclude_min=True
-        ),
+        var=st.floats(width=16, min_value=0.0, max_value=FLOAT16_MAX, exclude_min=True),
     ),
 )
 
@@ -68,9 +66,7 @@ st.register_type_strategy(
     Poisson,
     st.builds(
         Poisson,
-        lam=st.floats(
-            min_value=0, exclude_min=True, allow_infinity=False, allow_nan=False
-        ),
+        lam=st.floats(min_value=0, exclude_min=True, allow_infinity=False, allow_nan=False),
     ),
 )
 
@@ -80,12 +76,8 @@ st.register_type_strategy(
     Lognormal,
     st.builds(
         Lognormal,
-        mean=st.floats(
-            width=16, min_value=0.0, max_value=FLOAT16_MAX, exclude_min=True
-        ),
-        var=st.floats(
-            width=16, min_value=0.0, max_value=FLOAT16_MAX, exclude_min=True
-        ),
+        mean=st.floats(width=16, min_value=0.0, max_value=FLOAT16_MAX, exclude_min=True),
+        var=st.floats(width=16, min_value=0.0, max_value=FLOAT16_MAX, exclude_min=True),
     ),
 )
 
@@ -95,12 +87,8 @@ st.register_type_strategy(
     Beta,
     st.builds(
         Beta,
-        alpha=st.floats(
-            min_value=0.0, exclude_min=True, allow_infinity=False, allow_nan=False
-        ),
-        beta=st.floats(
-            min_value=0.0, exclude_min=True, allow_infinity=False, allow_nan=False
-        ),
+        alpha=st.floats(min_value=0.0, exclude_min=True, allow_infinity=False, allow_nan=False),
+        beta=st.floats(min_value=0.0, exclude_min=True, allow_infinity=False, allow_nan=False),
     ),
 )
 
@@ -146,7 +134,9 @@ success_probabilities = st.one_of(
 # cdfs, which loses about 1e-16 / weight of relative accuracy.
 categoricals = st.dictionaries(
     st.integers(min_value=-50, max_value=50),
-    st.one_of(st.floats(min_value=1e-3, max_value=1.0), st.floats(-5.0, 0.0).map(lambda e: 10.0**e)),
+    st.one_of(
+        st.floats(min_value=1e-3, max_value=1.0), st.floats(-5.0, 0.0).map(lambda e: 10.0**e)
+    ),
     min_size=1,
     max_size=12,
 ).map(lambda weights: Categorical({k: w / sum(weights.values()) for k, w in weights.items()}))
@@ -287,4 +277,3 @@ def with_every_named_distribution(**kwargs: Any) -> Callable[[Any], Any]:
         return test
 
     return decorate
-
