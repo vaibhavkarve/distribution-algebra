@@ -16,16 +16,24 @@ Exact rules, for independent operands:
 Every other operation falls back to Monte Carlo sampling.
 """
 
+from __future__ import annotations
+
 from math import floor
 from typing import Any
 
 import attr
 import numpy as np
 import scipy
-from numpy.typing import NDArray
+from numpy.typing import ArrayLike, NDArray
 
 from distribution_algebra.config import RngLike, resolve_rng
 from distribution_algebra.distribution import UnivariateDistribution
+from distribution_algebra.fitting import (
+    Fit,
+    prepare,
+    require_whole,
+    summarize,
+)
 
 
 @attr.frozen(kw_only=True)
@@ -123,3 +131,34 @@ class Poisson(UnivariateDistribution[np.int_]):
     def support(self) -> tuple[np.int_, np.int_]:
         """The whole numbers from 0 up, with the largest integer standing in for infinity."""
         return np.int_(0), np.int_(np.iinfo(np.int_).max)
+
+    @classmethod
+    def fit(cls, data: ArrayLike, *, weights: ArrayLike | None = None) -> Fit[Poisson]:
+        """Fit a Poisson to counts by maximum likelihood.
+
+        The estimate is the mean count, which is also the method of moments estimate.
+
+        Params:
+           data: the observed counts, whole numbers from 0 up.
+           weights: how much each count matters. Defaults to equal weights.
+
+        Raises:
+           ValueError: if there is no data, a value is not a whole number from 0 up,
+              the weights are invalid, or every count is 0.
+
+        Example:
+           ```python
+           from distribution_algebra import Fit, Poisson
+
+           # Permits issued per week.
+           permits: list[int] = [3, 5, 2, 4, 6, 3]
+           fit: Fit[Poisson] = Poisson.fit(permits)
+           fit.distribution  # Poisson(lam=3.83)
+           ```
+        """
+        x, w = prepare(data, weights)
+        require_whole(x)
+        lam = float(np.sum(w * x))
+        if not lam > 0:
+            raise ValueError("Every count is 0, so the rate cannot be positive.")
+        return summarize(cls(lam=lam), x, w, discrete=True)

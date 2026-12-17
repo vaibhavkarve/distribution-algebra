@@ -712,3 +712,116 @@ finite variance for the central limit theorem, cannot be dropped.
 See [Cauchy distribution](https://en.wikipedia.org/wiki/Cauchy_distribution).
 
 Related pages: [Cauchy](which-distribution.md#cauchy), [Ratio of Normals is heavy-tailed](puzzles-and-paradoxes.md#ratio-of-normals-is-heavy-tailed), [Lighthouse problem](puzzles-and-paradoxes.md#lighthouse-problem).
+
+## 7. Fitting
+
+### Likelihood and maximum likelihood
+
+Suppose $x_1, \dots, x_n$ are observed values that we model as i.i.d. draws from
+a distribution with density (or mass function) $f(x; \theta)$ that depends on a
+parameter $\theta$. The **likelihood** of $\theta$ is
+
+$$L(\theta) = \prod_{i=1}^n f(x_i; \theta),$$
+
+and the **log-likelihood** is $\ell(\theta) = \sum_{i=1}^n \log f(x_i; \theta)$.
+The **maximum likelihood estimate** $\hat\theta$ is the value of $\theta$ that
+maximises $L$, equivalently $\ell$.
+
+The likelihood scores each candidate parameter by how probable the observed
+values would be under it, and the estimate is the candidate that makes the data
+least surprising. Taking logarithms turns the product into a sum and does not
+move the maximum. For $N(\mu, \sigma^2)$ the maximum is at the sample mean
+$\hat\mu = \bar x$ and at $\hat\sigma^2 = \frac{1}{n}\sum_i (x_i - \bar x)^2$,
+with divisor $n$ rather than $n - 1$. For $\mathrm{Poisson}(\lambda)$ it is
+$\hat\lambda = \bar x$. For a $\mathrm{Lognormal}$ it is the Normal estimate
+computed on the logarithms $\log x_i$. When no closed form exists, as for the
+shape of a Gamma, the maximum is found numerically.
+
+![The log-likelihood of a Normal mean peaks at the sample mean](assets/theory/likelihood.png)
+
+See [Maximum likelihood estimation](https://en.wikipedia.org/wiki/Maximum_likelihood_estimation)
+and [Maximum Likelihood, MathWorld](https://mathworld.wolfram.com/MaximumLikelihood.html).
+
+Related pages: [Fitting distributions to data](fitting-data.md).
+
+### Method of moments
+
+The **method of moments** picks the parameters for which the distribution's
+mean and variance equal the sample's: it solves $E[X] = \bar x$ and
+$\operatorname{Var}(X) = \frac{1}{n}\sum_i (x_i - \bar x)^2$ for the parameters.
+For $\mathrm{Gamma}(k, \theta)$ these are $k\theta = \bar x$ and
+$k\theta^2 = s^2$, so $k = \bar x^2 / s^2$ and $\theta = s^2 / \bar x$, where
+$s^2$ is the sample variance.
+
+It needs only a mean and a variance, so it also works from a report that gives
+those two numbers and no data. By the law of large numbers the sample moments
+approach the true ones, so the estimate approaches the true parameters. It
+generally differs from the maximum likelihood estimate, and it can fail: a Beta
+needs a variance below $m(1 - m)$ for mean $m$.
+
+See [Method of moments](https://en.wikipedia.org/wiki/Method_of_moments_(statistics)).
+
+Related pages: [Gamma](which-distribution.md#gamma), [Beta](which-distribution.md#beta).
+
+### Matching quantiles
+
+Two quantiles $q_1 = Q(p_1)$ and $q_2 = Q(p_2)$ of a distribution with two
+parameters usually determine both. For a location-scale family with standard
+quantile function $Q_0$ and parameters $\mu$ and $\sigma$, the quantile function
+is $Q(p) = \mu + \sigma Q_0(p)$, so
+
+$$\sigma = \frac{q_2 - q_1}{Q_0(p_2) - Q_0(p_1)}, \qquad \mu = q_1 - \sigma Q_0(p_1).$$
+
+A Lognormal is a Normal on the logarithm, so the same formulas apply to
+$\log q_1$ and $\log q_2$. For a Gamma the ratio $q_1 / q_2$ depends only on the
+shape, which is found numerically, and either quantile then fixes the scale.
+
+This is how a distribution is built from a published range, such as the 10th
+and 90th percentile of household income.
+
+See [Quantile function](https://en.wikipedia.org/wiki/Quantile_function) and
+[Location–scale family](https://en.wikipedia.org/wiki/Location%E2%80%93scale_family).
+
+Related pages: [Fitting distributions to data](fitting-data.md#summary-information-instead-of-data).
+
+### Grouped data
+
+Sometimes only the number $c_j$ of observations in each range $[a_{j-1}, a_j)$
+is known, such as households per income bracket, and the last range may be
+open-ended. The probability of range $j$ under parameter $\theta$ is
+$F(a_j; \theta) - F(a_{j-1}; \theta)$, with $F(\infty; \theta) = 1$, and the
+log-likelihood of the counts is
+
+$$\ell(\theta) = \sum_j c_j \log\big(F(a_j; \theta) - F(a_{j-1}; \theta)\big).$$
+
+Maximising it is maximum likelihood on the counts. Since only the cumulative
+distribution function enters, an open top range needs no upper edge.
+
+See [Grouped data](https://en.wikipedia.org/wiki/Data_binning) and
+[Maximum likelihood estimation](https://en.wikipedia.org/wiki/Maximum_likelihood_estimation).
+
+Related pages: [Fitting distributions to data](fitting-data.md#counts-per-bracket).
+
+### Goodness of fit
+
+The **empirical cumulative distribution function** of $x_1, \dots, x_n$ is
+$\hat F(x) = \frac{1}{n}\,\#\lbrace i : x_i \le x \rbrace$, the share of the data at most $x$. The
+**Kolmogorov–Smirnov statistic** of a fitted cdf $F$ is
+
+$$D = \sup_x \big|\hat F(x) - F(x)\big|,$$
+
+the largest vertical gap between the two curves. It lies between $0$ and $1$.
+
+A small $D$ says the fitted distribution follows the data. If the data really
+are i.i.d. draws from $F$, then $\sqrt n\,D$ has a limiting distribution that does not
+depend on $F$, so $D$ is typically of order $1/\sqrt n$. When the parameters
+are estimated from the same data the gap is smaller than for a fixed $F$, so
+a value much larger than $1/\sqrt n$ is a sign that another family may suit the
+data better.
+
+![The Kolmogorov–Smirnov statistic is the largest gap between the data's cdf and the fitted cdf](assets/theory/ks-statistic.png)
+
+See [Kolmogorov–Smirnov test](https://en.wikipedia.org/wiki/Kolmogorov%E2%80%93Smirnov_test) and
+[Kolmogorov-Smirnov Test, MathWorld](https://mathworld.wolfram.com/Kolmogorov-SmirnovTest.html).
+
+Related pages: [Fitting distributions to data](fitting-data.md).

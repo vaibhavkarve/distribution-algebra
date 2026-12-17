@@ -28,6 +28,7 @@ from distribution_algebra import (
     Die,
     Exponential,
     Gamma,
+    Lognormal,
     Normal,
     config_context,
     seed,
@@ -490,6 +491,47 @@ def no_mean() -> None:
     save(fig, "cauchy-running-mean")
 
 
+def likelihood() -> None:
+    """The log-likelihood of a Normal mean peaks at the sample mean, where `fit` puts it."""
+    seed(3)
+    data = Normal(mean=2, var=1).draw(15)
+    fit = Normal.fit(data)
+    var = float(fit.distribution.var)
+    means = grid(0.5, 3.5)
+    log_likelihood = [
+        float(np.sum(np.log(Normal(mean=m, var=var).pdf(data)))) for m in means
+    ]
+    fig, (ax,) = canvas(height=2.8)
+    ax.plot(means, log_likelihood, color=NORMAL, linewidth=2)
+    best = float(fit.distribution.mean)
+    ax.axvline(best, color=HIGHLIGHT, linewidth=1.4, linestyle="--")
+    ax.set_xlabel("candidate mean $\\mu$")
+    ax.set_ylabel("$\\ell(\\mu)$")
+    ax.text(best + 0.08, min(log_likelihood) * 0.2 + max(log_likelihood) * 0.8, "$\\hat\\mu = \\bar{x}$", color=HIGHLIGHT, fontsize=11)
+    save(fig, "likelihood")
+
+
+def ks_statistic() -> None:
+    """The Kolmogorov-Smirnov statistic is the largest gap between the data's cdf and the fit's."""
+    seed(4)
+    data = np.sort(Gamma(shape=3, scale=1).draw(40))
+    fit = Lognormal.fit(data)
+    x = grid(float(data.min()) * 0.8, float(data.max()) * 1.05)
+    fig, (ax,) = canvas(height=3.0)
+    steps = np.arange(1, len(data) + 1) / len(data)
+    ax.step(data, steps, where="post", color=MUTED, linewidth=1.4, label="data $\\hat F$")
+    ax.plot(x, fit.distribution.cdf(x), color=EXPON, linewidth=2, label="fitted $F$")
+    fitted = fit.distribution.cdf(data)
+    gaps = np.maximum(np.abs(steps - fitted), np.abs(steps - 1 / len(data) - fitted))
+    at = int(np.argmax(gaps))
+    ax.vlines(data[at], fitted[at], steps[at] if gaps[at] == abs(steps[at] - fitted[at]) else steps[at] - 1 / len(data), color=HIGHLIGHT, linewidth=2.4)
+    ax.set_xlabel("$x$")
+    ax.set_ylabel("cumulative share")
+    ax.legend(frameon=False, fontsize=9.5, loc="lower right")
+    ax.set_title(f"largest gap = {fit.ks:.2f}", fontsize=10, color=HIGHLIGHT)
+    save(fig, "ks-statistic")
+
+
 PLOTS: dict[str, Callable[[], None]] = {
     "probability-space": probability_space,
     "pmf": pmf,
@@ -508,6 +550,8 @@ PLOTS: dict[str, Callable[[], None]] = {
     "central-limit": central_limit,
     "tail-bounds": tail_bounds,
     "no-mean": no_mean,
+    "likelihood": likelihood,
+    "ks-statistic": ks_statistic,
 }
 
 if __name__ == "__main__":

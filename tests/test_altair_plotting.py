@@ -136,3 +136,32 @@ def test_plot_all_distributions(tmp_path: Path) -> None:
     out = tmp_path / "chart.html"
     chart.save(out)
     assert "vega" in out.read_text()
+
+
+def test_plot_fit_of_a_continuous_sample_layers_histogram_and_pdf_line() -> None:
+    fit = Normal.fit(Normal(mean=0.0, var=1.0).draw(500, np.random.default_rng(0)))
+    chart = altair_plotting.plot(fit)
+    spec = chart.to_dict()
+    assert [layer["mark"]["type"] for layer in spec["layer"]] == ["bar", "line"]
+    assert spec["title"] == str(fit.distribution)
+    histogram, pdf = layer_values(chart)
+    assert len(histogram) == altair_plotting.BINS
+    assert len(pdf) == 1_000
+
+
+def test_plot_fit_of_counts_layers_bars_and_pmf_points() -> None:
+    fit = Poisson.fit([1, 2, 2, 3, 3, 3, 6])
+    chart = altair_plotting.plot(fit, title="Permits")
+    spec = chart.to_dict()
+    assert [layer["mark"]["type"] for layer in spec["layer"]] == ["bar", "point"]
+    assert spec["title"] == "Permits"
+    frequencies, pmf = layer_values(chart)
+    assert [row["x"] for row in frequencies] == [1, 2, 3, 6]
+    assert [row["x"] for row in pmf] == [1, 2, 3, 4, 5, 6]
+
+
+def test_plot_fit_of_brackets_layers_a_bar_per_finite_bracket() -> None:
+    fit = Lognormal.fit_brackets([0, 25, 50, 100, np.inf], [20, 30, 35, 15])
+    bars, pdf = layer_values(altair_plotting.plot(fit))
+    assert len(bars) == 3
+    assert pdf[-1]["x"] == 100

@@ -21,6 +21,9 @@ smaller or larger of random variables: the minimum of Exponentials is Exponentia
 `given` conditions a variable on events about variables it depends on, `correlation`
 measures the dependence. `abs` works too: `abs(Normal(mean=0, var=1))` is that Normal truncated to `[0, inf)`.
 
+Call `fit` on a class, such as `Lognormal.fit(data)`, to estimate its parameters from
+observations; it returns a `Fit` that also reports how well the distribution matches.
+
 Call `seed` to make sampled results reproducible, and `config_context` to change
 settings such as the sample size for one block of code.
 """
@@ -38,6 +41,7 @@ from distribution_algebra.config import config_context, seed
 from distribution_algebra.distribution import UnivariateDistribution, VectorizedDistribution
 from distribution_algebra.event import Event
 from distribution_algebra.exponential import Exponential
+from distribution_algebra.fitting import Fit
 from distribution_algebra.functions import cos, exp, log, maximum, minimum, sin
 from distribution_algebra.gamma import Gamma
 from distribution_algebra.geometric import Geometric
@@ -77,6 +81,7 @@ __all__ = [
     "correlation",
     "covariance",
     "Event",
+    "Fit",
     "exp",
     "log",
     "sin",

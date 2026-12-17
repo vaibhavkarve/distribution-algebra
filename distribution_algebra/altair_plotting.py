@@ -50,6 +50,7 @@ from distribution_algebra.beta4 import Beta4
 from distribution_algebra.binomial import Binomial
 from distribution_algebra.config import Config
 from distribution_algebra.distribution import T_in, UnivariateDistribution, VectorizedDistribution
+from distribution_algebra.fitting import Fit
 from distribution_algebra.lognormal import Lognormal
 from distribution_algebra.normal import Normal
 from distribution_algebra.poisson import Poisson
@@ -166,6 +167,59 @@ def plot_univariate_distribution(
 
     properties: dict[str, Any] = {"title": title or str(udist), **kwargs}
     return alt.LayerChart(layer=[sample_chart, pdf_chart], **properties)
+
+
+@plot.register(Fit)
+def plot_fit(fit: Fit[Any], title: str | None = None, **kwargs: Any) -> alt.LayerChart:
+    """Return a chart of a fit: its data, layered with the fitted pdf line or pmf points.
+
+    Raw observations are drawn as a weighted density histogram (continuous) or bars
+    of relative frequency (discrete). Bracketed counts are drawn as bars of density,
+    one per bracket with finite edges.
+    """
+    dist = fit.distribution
+    if fit.edges is not None and fit.counts is not None:
+        finite = np.isfinite(fit.edges[:-1]) & np.isfinite(fit.edges[1:])
+        density = fit.counts[finite] / fit.counts.sum() / np.diff(fit.edges)[finite]
+        data_chart = _histogram_chart(density, fit.edges[np.isfinite(fit.edges)], {})
+        lower, upper = (float(v) for v in fit.edges[np.isfinite(fit.edges)][[0, -1]])
+    elif dist.is_continuous:
+        assert fit.sample is not None
+        density, edges = np.histogram(fit.sample, bins=BINS, weights=fit.weights, density=True)
+        data_chart = _histogram_chart(density, edges, {})
+        lower, upper = float(fit.sample.min()), float(fit.sample.max())
+    else:
+        assert fit.sample is not None
+        values, inverse = np.unique(fit.sample, return_inverse=True)
+        frequency = np.bincount(inverse.ravel(), weights=fit.weights)
+        data = alt.Data(values=_rows(x=values, frequency=frequency))
+        data_chart = alt.Chart(
+            data, mark=alt.MarkDef("bar", opacity=0.5, color=SAMPLE_COLOR, size=8)
+        ).encode(
+            x=alt.X("x:Q", title="x"),
+            y=alt.Y("frequency:Q", title="probability"),
+            tooltip=["x:Q", "frequency:Q"],
+        )
+        lower, upper = float(values.min()), float(values.max())
+
+    if dist.is_continuous:
+        grid: NDArray[np.float64] = np.linspace(lower, upper, num=1_000)
+        with np.errstate(divide="ignore", invalid="ignore", over="ignore"):
+            pdf = dist.pdf(grid)
+        finite_pdf = np.isfinite(pdf)
+        data = alt.Data(values=_rows(x=grid[finite_pdf], pdf=pdf[finite_pdf]))
+        fit_chart = alt.Chart(data, mark=alt.MarkDef("line", color=PDF_COLOR)).encode(
+            x="x:Q", y=alt.Y("pdf:Q", title="density"), tooltip=["x:Q", "pdf:Q"]
+        )
+    else:
+        points = np.arange(int(lower), int(upper) + 1)
+        data = alt.Data(values=_rows(x=points, pmf=dist.pdf(points)))
+        fit_chart = alt.Chart(
+            data, mark=alt.MarkDef("point", color=PDF_COLOR, filled=True, size=40)
+        ).encode(x="x:Q", y=alt.Y("pmf:Q", title="probability"), tooltip=["x:Q", "pmf:Q"])
+
+    properties: dict[str, Any] = {"title": title or str(dist), **kwargs}
+    return alt.LayerChart(layer=[data_chart, fit_chart], **properties)
 
 
 def plot_all_distributions() -> alt.VConcatChart:
