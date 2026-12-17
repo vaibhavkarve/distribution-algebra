@@ -48,6 +48,11 @@ _write_notebook:
     uv run marimo export html-wasm notebooks/affordability.py -o docs/notebooks/affordability --mode run --show-code --force
     rm -f docs/notebooks/affordability/CLAUDE.md
 
+# Load the exported notebook in headless Chromium and check that it runs. Needs network access.
+notebook-check:
+    just _write_notebook
+    uv run python scripts/check_notebook_wasm.py
+
 # Open the affordability notebook for editing in the browser.
 notebook:
     uv run marimo edit notebooks/affordability.py
