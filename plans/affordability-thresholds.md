@@ -119,13 +119,32 @@ How the notebook handles it:
   of tract fits is the later fix if no single family reaches a `ks` the notebook
   can call good.
 
-Not retrieved: the HUD income limits. `huduser.gov` answers automated requests
-with a bot challenge, so they come from a manual download of the fiscal-year
-spreadsheet. Zillow, Boston open data and MassGIS are not needed for this
+HUD income limits, fiscal year 2025, from the HUD User API
+(`https://www.huduser.gov/hudapi/public/il/data/METRO14460MM1120?year=2025`,
+retrieved 2026-12-17) for the Boston-Cambridge-Quincy, MA-NH HUD Metro FMR Area:
+
+| Household size | 30% of AMI | 50% of AMI | 80% of AMI |
+| --- | --- | --- | --- |
+| 1 person | $34,750 | $57,900 | $92,650 |
+| 2 people | $39,700 | $66,200 | $105,850 |
+| 3 people | $44,650 | $74,450 | $119,100 |
+| 4 people | $49,600 | $82,700 | $132,300 |
+
+The area median income (AMI) is $160,900, against an ACS median household income
+of $94,755 for Boston city. The HUD figure is for a four-person family across
+the whole metro area, so it sits well above the all-households median, and the
+notebook says which one each band is measured against. The HUD metro area is a
+second definition of "Greater Boston", next to the five pooled counties. The
+notebook uses the HUD area for AMI bands and the five counties for ACS incomes,
+and says so. Zillow, Boston open data and MassGIS are not needed for this
 problem.
 
-The query shape, with the key supplied by an environment variable and never
-written to a file:
+The HUD API needs a free token, sent as `Authorization: Bearer ...`; areas are
+listed at `fmr/listMetroAreas` and limits come from `il/data/{entityId}`.
+
+The ACS query shape, with the key supplied by an environment variable
+(`CENSUS_API_KEY`; the HUD token is `HUD_API_TOKEN`) and never written to a
+file:
 
 ```text
 https://api.census.gov/data/2023/acs/acs5?get=NAME,B19013_001E,B25064_001E&for=place:07000&in=state:25&key=$CENSUS_API_KEY
