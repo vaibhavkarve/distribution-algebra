@@ -93,10 +93,31 @@ or more is 48.0% in the Boston brackets and 43.8% under the fitted Lognormal;
 at $75,000 it is 57.9% against 52.4%. For Massachusetts the pairs are 50.6%
 against 46.6% and 61.6% against 56.7%. A single Lognormal understates the upper
 half by four to six points and the fitted median is 8 to 14% too low (matching
-the 22% of households in the top bracket pulls the body down). The notebook
-should show this error next to every answer, and a better family or a mixture
-([#87](https://github.com/vaibhavkarve/distribution-algebra/issues/87)) may be
-needed.
+the 22% of households in the top bracket pulls the body down).
+
+`Gamma.fit_brackets` on the same Boston brackets does much better: `ks` 0.016,
+median $90,879 against the ACS $94,755, and 46.7% at $100,000 or more against
+48.0%. Matching two quantiles instead of all brackets fixes the median but not
+the tails: a Lognormal through the 50th and 75th percentiles reproduces the
+median ($94,997) and the upper tail, and misses the lower tail (19.0% under
+$40,000 against 26.7% observed).
+
+How the notebook handles it:
+
+- Income is fitted with every family that has `fit_brackets` (`Lognormal`,
+  `Gamma`, `Normal`) and the notebook uses the one with the smallest `ks`,
+  showing the others' `ks` too. Gamma wins on Boston.
+- Fixed-rent questions, `P(income > 40 * rent)`, band shares and the rent that
+  serves a chosen share are exact for any family, because they only need
+  `cdf` and `quantile`.
+- An uncertain rent with a Gamma income divides a Gamma by a Lognormal, which
+  has no closed form and falls back to sampling. The notebook says which
+  answers are exact and which are sampled. This case is what the numerical
+  engine ([#140](https://github.com/vaibhavkarve/distribution-algebra/issues/140))
+  would make exact.
+- A mixture ([#87](https://github.com/vaibhavkarve/distribution-algebra/issues/87))
+  of tract fits is the later fix if no single family reaches a `ks` the notebook
+  can call good.
 
 Not retrieved: the HUD income limits. `huduser.gov` answers automated requests
 with a bot challenge, so they come from a manual download of the fiscal-year
