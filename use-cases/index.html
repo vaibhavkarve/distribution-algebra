@@ -448,6 +448,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#fitting-a-distribution-to-data" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fitting a distribution to data
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#when-not-to-use-it" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -481,6 +492,33 @@
     
   
     Which distribution?
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../fitting-data/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Fitting distributions to data
   
 
     
@@ -564,10 +602,10 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7" >
         
           
-          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
             
   
   
@@ -585,8 +623,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_6">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -947,6 +985,34 @@
     
   
     exponential
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../fitting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    fitting
   
 
     
@@ -1401,6 +1467,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#fitting-a-distribution-to-data" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fitting a distribution to data
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#when-not-to-use-it" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1447,7 +1524,8 @@ self-contained example you can paste into a Python session.</p>
    a positive quantity with a long right tail (costs, durations, sizes), a
    <code>Poisson</code> or <code>Binomial</code> for counts, and a <code>Beta</code> for a probability or a
    fraction. <a href="../which-distribution/">Which distribution?</a> goes through every
-   distribution the library has, with plots.</li>
+   distribution the library has, with plots. If you have data instead of known
+   parameters, <a href="../fitting-data/">fit a distribution to it</a>.</li>
 <li><strong>Combine them with ordinary arithmetic</strong> (<code>+</code>, <code>-</code>, <code>*</code>, <code>/</code>, <code>**</code>).</li>
 <li><strong>Summarize the result</strong> with <code>mean</code>, <code>median</code>, <code>quantile(q)</code> for a
    percentile, or <code>ci(level)</code> for the range that holds a given share of
@@ -1576,6 +1654,39 @@ and how a sample-based result approximates an exact one.</p>
 <a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="n">plot</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
 <a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="n">plot</span><span class="p">(</span><span class="n">x</span> <span class="o">+</span> <span class="n">Normal</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="mf">3.0</span><span class="p">,</span> <span class="n">var</span><span class="o">=</span><span class="mf">4.0</span><span class="p">))</span>
 </code></pre></div>
+<h2 id="fitting-a-distribution-to-data">Fitting a distribution to data</h2>
+<p>The examples above start from distributions whose parameters you already know.
+When you have observations instead, <code>fit</code> estimates the parameters by
+<a href="../mathematical-theory/#likelihood-and-maximum-likelihood">maximum likelihood</a>
+and reports how well the result matches the data. Fit each family you are
+considering to the same data, compare them, and keep the one that matches best.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Fit</span><span class="p">,</span> <span class="n">Gamma</span><span class="p">,</span> <span class="n">Lognormal</span><span class="p">,</span> <span class="n">P</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="c1"># Monthly rents ($) from a sample of listings.</span>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="n">rents</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span>
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>    <span class="mi">1450</span><span class="p">,</span> <span class="mi">1620</span><span class="p">,</span> <span class="mi">1700</span><span class="p">,</span> <span class="mi">1850</span><span class="p">,</span> <span class="mi">1900</span><span class="p">,</span> <span class="mi">2100</span><span class="p">,</span> <span class="mi">2200</span><span class="p">,</span> <span class="mi">2350</span><span class="p">,</span> <span class="mi">2600</span><span class="p">,</span> <span class="mi">2900</span><span class="p">,</span> <span class="mi">3300</span><span class="p">,</span> <span class="mi">4100</span>
+<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="p">]</span>
+<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>
+<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="c1"># Fit each candidate family to the same data.</span>
+<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="n">lognormal</span><span class="p">:</span> <span class="n">Fit</span><span class="p">[</span><span class="n">Lognormal</span><span class="p">]</span> <span class="o">=</span> <span class="n">Lognormal</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">rents</span><span class="p">)</span>
+<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="n">gamma</span><span class="p">:</span> <span class="n">Fit</span><span class="p">[</span><span class="n">Gamma</span><span class="p">]</span> <span class="o">=</span> <span class="n">Gamma</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">rents</span><span class="p">)</span>
+<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a>
+<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a><span class="c1"># `ks` is the largest gap between the data&#39;s cumulative curve and the fitted one,</span>
+<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a><span class="c1"># so the smaller it is, the closer the match.</span>
+<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a><span class="n">lognormal</span><span class="o">.</span><span class="n">ks</span>  <span class="c1"># About 0.126.</span>
+<a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a><span class="n">gamma</span><span class="o">.</span><span class="n">ks</span>      <span class="c1"># About 0.132: a little further from the data.</span>
+<a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a>
+<a id="__codelineno-8-17" name="__codelineno-8-17" href="#__codelineno-8-17"></a><span class="c1"># The fitted distribution is an ordinary one, so everything above applies to it.</span>
+<a id="__codelineno-8-18" name="__codelineno-8-18" href="#__codelineno-8-18"></a><span class="n">rent</span><span class="p">:</span> <span class="n">Lognormal</span> <span class="o">=</span> <span class="n">lognormal</span><span class="o">.</span><span class="n">distribution</span>
+<a id="__codelineno-8-19" name="__codelineno-8-19" href="#__codelineno-8-19"></a><span class="n">rent</span><span class="o">.</span><span class="n">median</span>     <span class="c1"># About 2,235.</span>
+<a id="__codelineno-8-20" name="__codelineno-8-20" href="#__codelineno-8-20"></a><span class="n">rent</span><span class="o">.</span><span class="n">ci</span><span class="p">(</span><span class="mf">0.9</span><span class="p">)</span>    <span class="c1"># The range holding 90% of rents: about (1,376, 3,632).</span>
+<a id="__codelineno-8-21" name="__codelineno-8-21" href="#__codelineno-8-21"></a><span class="n">P</span><span class="p">(</span><span class="n">rent</span> <span class="o">&gt;</span> <span class="mi">3_000</span><span class="p">)</span>  <span class="c1"># The share of rents above $3,000: about 0.16.</span>
+</code></pre></div>
+<p><code>fit</code> also takes weights, and there are ways to build a distribution from a mean
+and variance, from two quantiles, or from counts per bracket when there is no raw
+data. See <a href="../fitting-data/">Fitting distributions to data</a>, and the
+<a href="../mathematical-theory/#goodness-of-fit">goodness of fit</a> entry for what <code>ks</code>
+measures.</p>
 <h2 id="when-not-to-use-it">When not to use it</h2>
 <p>Different variables are always
 <a href="../mathematical-theory/#independent-random-variables">independent</a>, and a variable reused in an
@@ -1603,7 +1714,7 @@ a probabilistic-programming library is a better fit.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 17, 2026 09:46:11 UTC">December 17, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 17, 2026 15:09:17 UTC">December 17, 2026</span>
   </span>
 
     
