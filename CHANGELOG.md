@@ -3,6 +3,10 @@
 Each published version of `distribution-algebra` and what it added, newest first.
 Every merged pull request is released as a new patch version.
 
+## 0.1.73 (2026-12-17)
+
+- Add fitting distributions to data (#146) ([#149](https://github.com/vaibhavkarve/distribution-algebra/pull/149)).
+
 ## 0.1.72 (2026-12-17)
 
 - Reword the AI banner and add a changelog ([#143](https://github.com/vaibhavkarve/distribution-algebra/pull/143)).
