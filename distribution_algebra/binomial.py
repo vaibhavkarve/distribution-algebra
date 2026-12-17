@@ -19,6 +19,8 @@ Exact rules, for independent operands:
 Every other operation falls back to Monte Carlo sampling.
 """
 
+from __future__ import annotations
+
 import warnings
 from math import floor
 from typing import Any
@@ -26,10 +28,16 @@ from typing import Any
 import attr
 import numpy as np
 import scipy
-from numpy.typing import NDArray
+from numpy.typing import ArrayLike, NDArray
 
 from distribution_algebra.config import RngLike, resolve_rng
 from distribution_algebra.distribution import UnivariateDistribution
+from distribution_algebra.fitting import (
+    Fit,
+    prepare,
+    require_whole,
+    summarize,
+)
 
 
 @attr.frozen(kw_only=True)
@@ -163,3 +171,28 @@ class Binomial(UnivariateDistribution[np.int_]):
                 return Binomial(n=self.n + n2, p=self.p)
             case _:
                 return super().__add__(other)
+
+    @classmethod
+    def fit(
+        cls, data: ArrayLike, n: int, *, weights: ArrayLike | None = None
+    ) -> Fit[Binomial]:
+        """Fit a Binomial with a known number of tries `n` by maximum likelihood.
+
+        The estimate of `p` is the mean number of successes divided by `n`, which is
+        also the method of moments estimate. The number of tries is not estimated,
+        because it is nearly always known.
+
+        Params:
+           data: the observed numbers of successes, whole numbers from 0 to `n`.
+           n: the number of tries behind each observation, at least 1.
+           weights: how much each observation counts. Defaults to equal weights.
+
+        Raises:
+           ValueError: if there is no data, a value is not a whole number from 0 to
+              `n`, the weights are invalid, or `n` is less than 1.
+        """
+        if n < 1:
+            raise ValueError(f"The number of tries must be at least 1, got {n}.")
+        x, w = prepare(data, weights)
+        require_whole(x, high=n)
+        return summarize(cls(n=n, p=float(np.sum(w * x)) / n), x, w, discrete=True)

@@ -33,7 +33,10 @@ $\sigma^2$.
 **Typical quantities.** Measurement errors, heights and weights in a population,
 test scores, the daily change in a temperature or a price, manufacturing
 tolerances, and any total or average of many small independent effects (the
-central limit theorem is why it shows up so often).
+[central limit theorem](mathematical-theory.md#central-limit-theorem) is why it
+shows up so often).
+
+**Theory.** [The Normal distribution](mathematical-theory.md#the-normal-distribution), [Central limit theorem](mathematical-theory.md#central-limit-theorem), [Distributions of functions and sums](mathematical-theory.md#distributions-of-functions-and-sums).
 
 **Keep in mind.**
 
@@ -76,6 +79,8 @@ centred on zero, the point where a beam from a randomly turned lamp hits a
 wall, the shape of a spectral line (where physicists call it a Lorentzian),
 and noise with occasional huge outliers, used to stress-test methods that
 assume a Normal.
+
+**Theory.** [When the theorems do not apply](mathematical-theory.md#when-the-theorems-do-not-apply), [Probability density function](mathematical-theory.md#probability-density-function).
 
 **Keep in mind.**
 
@@ -121,6 +126,8 @@ succeed with probability $p$.
 patients who respond to a treatment, customers who convert out of $n$ visitors,
 votes for a candidate in a poll, servers that are up out of a cluster.
 
+**Theory.** [Probability mass function](mathematical-theory.md#probability-mass-function), [Distributions of functions and sums](mathematical-theory.md#distributions-of-functions-and-sums).
+
 **Keep in mind.**
 
 * Discrete: whole numbers from $0$ to $n$ only, never more than $n$.
@@ -156,6 +163,8 @@ $1, \dots, \text{sides}$.
 **Typical quantities.** A die roll or a spin of a wheel, a card's rank, a
 survey answer coded as a number, the number of items in an order when you know
 the odds of each size, the payoff of a game with a few outcomes.
+
+**Theory.** [Probability mass function](mathematical-theory.md#probability-mass-function), [Distributions of functions and sums](mathematical-theory.md#distributions-of-functions-and-sums).
 
 **Keep in mind.**
 
@@ -196,6 +205,8 @@ independently at an average rate of $\lambda$ per window.
 second, insurance claims or security incidents per year, typos per page,
 radioactive decays per second, goals in a football match.
 
+**Theory.** [Probability mass function](mathematical-theory.md#probability-mass-function), [Distributions of functions and sums](mathematical-theory.md#distributions-of-functions-and-sums).
+
 **Keep in mind.**
 
 * Discrete: $0, 1, 2, \dots$ with no upper limit.
@@ -234,6 +245,8 @@ that `NegativeBinomial(r=1, p=p)`, so every Negative Binomial rule applies.
 calls before the first sale, retries before a flaky request succeeds, rolls of
 a die before the first six, months before a part fails when each month carries
 the same risk.
+
+**Theory.** [Probability mass function](mathematical-theory.md#probability-mass-function).
 
 **Keep in mind.**
 
@@ -276,6 +289,8 @@ a shape $r$ that need not be a whole number, it is the usual model for counts
 that are more spread out than a Poisson: insurance claims per policy, accidents
 per driver, hospital visits per patient, bug reports per module.
 
+**Theory.** [Probability mass function](mathematical-theory.md#probability-mass-function).
+
 **Keep in mind.**
 
 * Discrete: $0, 1, 2, \dots$ with no upper limit. It counts failures, not
@@ -312,6 +327,8 @@ logarithm (use `Lognormal.from_normal_mean_var` for those).
 claim, project and repair durations, file sizes, city populations, the size of
 particles, and stock prices over time. Anything that grows by multiplying many
 small independent factors.
+
+**Theory.** [Probability density function](mathematical-theory.md#probability-density-function), [Median and mode](mathematical-theory.md#median-and-mode).
 
 **Keep in mind.**
 
@@ -357,6 +374,8 @@ rather than by wearing out. It is the waiting-time side of the Poisson
 distribution: if counts per hour are $\mathrm{Poisson}(\lambda)$, the gaps
 between events are $\mathrm{Exponential}(\lambda)$.
 
+**Theory.** [Survival function](mathematical-theory.md#survival-function), [Probability density function](mathematical-theory.md#probability-density-function).
+
 **Keep in mind.**
 
 * Non-negative values only, and the most likely value is $0$: short waits are
@@ -399,6 +418,8 @@ events,
 service and repair times, rainfall totals, insurance claim sizes, and the
 lifetime of a part. In Bayesian work it is the standard prior for a positive
 rate, such as a Poisson's $\lambda$.
+
+**Theory.** [Probability density function](mathematical-theory.md#probability-density-function), [Distributions of functions and sums](mathematical-theory.md#distributions-of-functions-and-sums).
 
 **Keep in mind.**
 
@@ -448,6 +469,8 @@ sample variance $s^2$ and true variance $\sigma^2$, $(n - 1)s^2 / \sigma^2$ is
 $\chi^2(n - 1)$. Test statistics such as Pearson's goodness-of-fit statistic,
 and the power of Normal noise in a signal.
 
+**Theory.** [Probability density function](mathematical-theory.md#probability-density-function).
+
 **Keep in mind.**
 
 * Non-negative values only. Below $2$ degrees of freedom the density goes to
@@ -494,6 +517,8 @@ average. Also fractions and proportions, such as the share of a budget spent or
 the fraction of a task completed. It is the standard prior for a Binomial's
 $p$.
 
+**Theory.** [Probability density function](mathematical-theory.md#probability-density-function).
+
 **Keep in mind.**
 
 * Bounded: values lie between $0$ and $1$ only.
@@ -527,6 +552,8 @@ timetable when you arrive at a random moment, the position of a break along a
 cable, the rounding error of a measurement (between $-0.5$ and $0.5$ of the
 last digit), the phase of a wave, a random arrival time within a time slot. It
 is also the honest choice when all you know is a range.
+
+**Theory.** [Probability density function](mathematical-theory.md#probability-density-function).
 
 **Keep in mind.**
 
@@ -567,6 +594,8 @@ any interval $[a, b]$.
 most": task durations in a project plan (as in PERT), costs with a contractual
 ceiling, the time a trip takes on a known route, a percentage that has
 practical floor and ceiling values.
+
+**Theory.** [Probability density function](mathematical-theory.md#probability-density-function).
 
 **Keep in mind.**
 

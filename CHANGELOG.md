@@ -1,0 +1,211 @@
+# Changelog
+
+Each published version of `distribution-algebra` and what it added, newest first.
+Every merged pull request is released as a new patch version.
+
+## 0.1.73 (2026-12-17)
+
+- Add fitting distributions to data (#146) ([#149](https://github.com/vaibhavkarve/distribution-algebra/pull/149)).
+
+## 0.1.72 (2026-12-17)
+
+- Reword the AI banner and add a changelog ([#143](https://github.com/vaibhavkarve/distribution-algebra/pull/143)).
+
+## 0.1.71 (2026-12-17)
+
+- Fix Beta quantiles by checking them against the cdf and bisecting when scipy's inverse is wrong ([#138](https://github.com/vaibhavkarve/distribution-algebra/pull/138)).
+
+## 0.1.70 (2026-12-17)
+
+- Add the Mathematical theory docs page ([#137](https://github.com/vaibhavkarve/distribution-algebra/pull/137)).
+
+## 0.1.69 (2026-12-15)
+
+- Add conditioning and correlation ([#136](https://github.com/vaibhavkarve/distribution-algebra/pull/136)).
+
+## 0.1.68 (2026-12-14)
+
+- Add `Categorical` and `Die`, with dice puzzles ([#134](https://github.com/vaibhavkarve/distribution-algebra/pull/134)).
+
+## 0.1.67 (2026-12-13)
+
+- Raise a clear `ZeroDivisionError` when dividing by zero ([#133](https://github.com/vaibhavkarve/distribution-algebra/pull/133)).
+
+## 0.1.66 (2026-12-13)
+
+- Add `abs()` of random variables, exact for a centred Normal and a symmetric Uniform ([#131](https://github.com/vaibhavkarve/distribution-algebra/pull/131)).
+
+## 0.1.65 (2026-12-13)
+
+- Add the `Cauchy` distribution ([#132](https://github.com/vaibhavkarve/distribution-algebra/pull/132)).
+
+## 0.1.64 (2026-12-13)
+
+- Add the `NegativeBinomial` and `Geometric` distributions ([#130](https://github.com/vaibhavkarve/distribution-algebra/pull/130)).
+
+## 0.1.63 (2026-12-13)
+
+- Add `minimum` and `maximum` of random variables ([#129](https://github.com/vaibhavkarve/distribution-algebra/pull/129)).
+
+## 0.1.62 (2026-12-13)
+
+- Add the `config_context` context manager ([#128](https://github.com/vaibhavkarve/distribution-algebra/pull/128)).
+
+## 0.1.61 (2026-12-13)
+
+- Add `exp`, `log`, `sin` and `cos` of random variables ([#127](https://github.com/vaibhavkarve/distribution-algebra/pull/127)).
+
+## 0.1.60 (2026-12-13)
+
+- Seed the sampled edge-case tests ([#126](https://github.com/vaibhavkarve/distribution-algebra/pull/126)).
+
+## 0.1.59 (2026-12-13)
+
+- Extend the infographic with truncation, probabilities, Gamma special cases and a version footer ([#121](https://github.com/vaibhavkarve/distribution-algebra/pull/121)).
+
+## 0.1.58 (2026-12-13)
+
+- Add probability queries like `P(X > c)` and `P(X > Y)` ([#120](https://github.com/vaibhavkarve/distribution-algebra/pull/120)).
+- Add AGENTS.md with the project's working rules ([#125](https://github.com/vaibhavkarve/distribution-algebra/pull/125)).
+
+## 0.1.57 (2026-12-13)
+
+- Fix Beta and Binomial quantiles and truncated-moment accuracy ([#124](https://github.com/vaibhavkarve/distribution-algebra/pull/124)).
+
+## 0.1.56 (2026-12-13)
+
+- Make `Exponential` a constructor that returns a `Gamma` ([#123](https://github.com/vaibhavkarve/distribution-algebra/pull/123)).
+
+## 0.1.55 (2026-12-13)
+
+- Test exact distributions with Hypothesis properties, fixing two bugs they found ([#122](https://github.com/vaibhavkarve/distribution-algebra/pull/122)).
+
+## 0.1.54 (2026-12-13)
+
+- Keep a reused variable exact in chains like `X + X + X` ([#119](https://github.com/vaibhavkarve/distribution-algebra/pull/119)).
+
+## 0.1.53 (2026-12-13)
+
+- Add memorylessness, Bessel's correction and rounding error to the puzzles page ([#117](https://github.com/vaibhavkarve/distribution-algebra/pull/117)).
+
+## 0.1.52 (2026-12-13)
+
+- Add `cdf` to sampled distributions ([#116](https://github.com/vaibhavkarve/distribution-algebra/pull/116)).
+
+## 0.1.51 (2026-12-13)
+
+- Keep named distributions exact under identities like `X + 0` and `X * 1` ([#115](https://github.com/vaibhavkarve/distribution-algebra/pull/115)).
+
+## 0.1.50 (2026-12-13)
+
+- Accept outside contributions as issues only ([#112](https://github.com/vaibhavkarve/distribution-algebra/pull/112)).
+
+## 0.1.49 (2026-12-13)
+
+- Share draws when a variable is reused, so `2 * X - X` and similar expressions are correct ([#114](https://github.com/vaibhavkarve/distribution-algebra/pull/114)).
+
+## 0.1.48 (2026-12-12)
+
+- Require docstrings and 100% test coverage; support Python 3.14 ([#113](https://github.com/vaibhavkarve/distribution-algebra/pull/113)).
+
+## 0.1.47 (2026-12-12)
+
+- Add `truncate`, and a public `cdf` on every distribution ([#111](https://github.com/vaibhavkarve/distribution-algebra/pull/111)).
+
+## 0.1.46 (2026-12-12)
+
+- Add `ChiSquared`, with exact sums, scaling and `Normal(0, 1)**2` ([#110](https://github.com/vaibhavkarve/distribution-algebra/pull/110)).
+
+## 0.1.45 (2026-12-12)
+
+- Add the `Uniform` distribution ([#109](https://github.com/vaibhavkarve/distribution-algebra/pull/109)).
+
+## 0.1.44 (2026-12-12)
+
+- Add the "Which distribution?" docs page ([#107](https://github.com/vaibhavkarve/distribution-algebra/pull/107)).
+
+## 0.1.43 (2026-12-12)
+
+- Export `Beta4` from the package ([#108](https://github.com/vaibhavkarve/distribution-algebra/pull/108)).
+
+## 0.1.42 (2026-12-12)
+
+- Add `Exponential`, with exact scaling and Gamma sums ([#106](https://github.com/vaibhavkarve/distribution-algebra/pull/106)).
+
+## 0.1.41 (2026-12-11)
+
+- Add the `Gamma` distribution with exact scaling and same-scale sums ([#105](https://github.com/vaibhavkarve/distribution-algebra/pull/105)).
+
+## 0.1.40 (2026-12-11)
+
+- Add the remaining puzzles to the Puzzles and paradoxes page ([#102](https://github.com/vaibhavkarve/distribution-algebra/pull/102)).
+
+## 0.1.39 (2026-12-11)
+
+- Fix the AI:W logo on the docs site and in dark mode ([#104](https://github.com/vaibhavkarve/distribution-algebra/pull/104)).
+
+## 0.1.38 (2026-12-11)
+
+- Add the AI:W badge and AI-usage banner to the README ([#103](https://github.com/vaibhavkarve/distribution-algebra/pull/103)).
+
+## 0.1.37 (2026-12-10)
+
+- Add the Puzzles and paradoxes docs page with the classic puzzles ([#101](https://github.com/vaibhavkarve/distribution-algebra/pull/101)).
+
+## 0.1.36 (2026-12-10)
+
+- Make the logo, banner and infographic colors accessible ([#100](https://github.com/vaibhavkarve/distribution-algebra/pull/100)).
+
+## 0.1.35 (2026-12-10)
+
+- Use a static BSD-3-Clause license badge ([#94](https://github.com/vaibhavkarve/distribution-algebra/pull/94)).
+
+## 0.1.34 (2026-12-09)
+
+- Show every exact rule in the README infographic ([#93](https://github.com/vaibhavkarve/distribution-algebra/pull/93)).
+
+## 0.1.33 (2026-12-09)
+
+- Fix empty Plotting and Beta4 docs pages ([#92](https://github.com/vaibhavkarve/distribution-algebra/pull/92)).
+
+## 0.1.32 (2026-12-09)
+
+- Relicense from GPL-3.0-or-later to BSD-3-Clause ([#91](https://github.com/vaibhavkarve/distribution-algebra/pull/91)).
+
+## 0.1.31 (2026-12-09)
+
+- Add the new README, logo, banner and docs styling ([#74](https://github.com/vaibhavkarve/distribution-algebra/pull/74)).
+
+## 0.1.30 (2026-12-09)
+
+- Add exact `quantile` and `ci` to named distributions ([#76](https://github.com/vaibhavkarve/distribution-algebra/pull/76)).
+
+## 0.1.29 (2026-12-09)
+
+- Add an optional Vega-Altair plotting backend (`altair` extra) ([#73](https://github.com/vaibhavkarve/distribution-algebra/pull/73)).
+
+## 0.1.28 (2026-12-09)
+
+- Remove leftover type-checker ignores ([#71](https://github.com/vaibhavkarve/distribution-algebra/pull/71)).
+
+## 0.1.27 (2026-12-09)
+
+- Fix vulnerable dependencies and repair the lockfile ([#55](https://github.com/vaibhavkarve/distribution-algebra/pull/55)).
+- Export `Binomial` from the package ([#56](https://github.com/vaibhavkarve/distribution-algebra/pull/56)).
+- Add CI ([#57](https://github.com/vaibhavkarve/distribution-algebra/pull/57)).
+- Drop Python 3.10 ([#58](https://github.com/vaibhavkarve/distribution-algebra/pull/58)).
+- Publish releases to PyPI from GitHub Actions ([#60](https://github.com/vaibhavkarve/distribution-algebra/pull/60)).
+- Trim runtime dependencies; matplotlib becomes the optional `plot` extra ([#61](https://github.com/vaibhavkarve/distribution-algebra/pull/61)).
+- Check types with ty and lint with ruff ([#62](https://github.com/vaibhavkarve/distribution-algebra/pull/62)).
+- Add `seed()`, `rng`/`size` arguments, and `quantile`, `std` and `ci` helpers ([#63](https://github.com/vaibhavkarve/distribution-algebra/pull/63)).
+- Fix reflected operators such as `5 - X`, `2 / X` and `2 ** X` ([#64](https://github.com/vaibhavkarve/distribution-algebra/pull/64)).
+- Fix wrong medians, modes and supports, and `X * 0` crashes ([#65](https://github.com/vaibhavkarve/distribution-algebra/pull/65)).
+- Raise real exceptions instead of asserting ([#66](https://github.com/vaibhavkarve/distribution-algebra/pull/66)).
+- Treat `X + X` as one random variable, fixing its variance ([#67](https://github.com/vaibhavkarve/distribution-algebra/pull/67)).
+- Test closed-form rules against scipy and sampling ([#68](https://github.com/vaibhavkarve/distribution-algebra/pull/68)).
+- Add plotting smoke tests ([#69](https://github.com/vaibhavkarve/distribution-algebra/pull/69)).
+- Release to PyPI automatically on every merge ([#70](https://github.com/vaibhavkarve/distribution-algebra/pull/70)).
+
+## 0.1.1 to 0.1.26 (2023-01-02 to 2024-07-06)
+
+- The first releases: `Normal`, `Beta`, `Beta4` and `Binomial` distributions, exact algebra rules between them, sampling for everything else, plotting, and documentation. These versions predate pull requests.

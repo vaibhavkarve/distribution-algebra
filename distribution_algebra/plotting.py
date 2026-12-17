@@ -54,6 +54,7 @@ from distribution_algebra.beta4 import Beta4
 from distribution_algebra.binomial import Binomial
 from distribution_algebra.config import Config
 from distribution_algebra.distribution import T_in, UnivariateDistribution, VectorizedDistribution
+from distribution_algebra.fitting import Fit
 from distribution_algebra.lognormal import Lognormal
 from distribution_algebra.normal import Normal
 from distribution_algebra.poisson import Poisson
@@ -110,6 +111,43 @@ def plot_univariate_distribution(
         num=Config.sample_size,
     )
     return ax.plot(linspace, udist.pdf(linspace), color="r")  # type: ignore
+
+
+@plot.register(Fit)
+def plot_fit(fit: Fit[Any], ax: None | plt.Axes = None, **kwargs: Any) -> list[Line2D]:
+    """Plot a fit: the data it was fitted to, with the fitted pdf or pmf on top.
+
+    Raw observations are drawn as a weighted density histogram (continuous) or bars
+    of relative frequency (discrete). Bracketed counts are drawn as bars of density,
+    one per bracket with finite edges.
+
+    Args:
+        fit: The fit to plot.
+        ax: The axis to draw on. Defaults to the current axis.
+        **kwargs: Passed on to the histogram or bars of the data.
+
+    Returns:
+        The line (continuous) or points (discrete) of the fitted pdf or pmf.
+    """
+    ax = ax or plt.gca()
+    dist = fit.distribution
+    if fit.edges is not None and fit.counts is not None:
+        finite = np.isfinite(fit.edges[:-1]) & np.isfinite(fit.edges[1:])
+        widths = np.diff(fit.edges)[finite]
+        density = fit.counts[finite] / fit.counts.sum() / widths
+        ax.bar(fit.edges[:-1][finite], density, width=widths, align="edge", alpha=0.25, **kwargs)
+        edges = fit.edges[np.isfinite(fit.edges)]
+        grid = np.linspace(edges.min(), edges.max(), num=Config.sample_size)
+        return ax.plot(grid, dist.pdf(grid), color="r")
+    assert fit.sample is not None
+    if not dist.is_continuous:
+        values, inverse = np.unique(fit.sample, return_inverse=True)
+        heights = np.bincount(inverse.ravel(), weights=fit.weights)
+        ax.bar(values, heights, alpha=0.25, align="center", width=0.2, **kwargs)
+        return ax.plot(values, dist.pdf(values), "o", color="r")
+    ax.hist(fit.sample, bins=100, weights=fit.weights, density=True, alpha=0.25, **kwargs)
+    grid = np.linspace(fit.sample.min(), fit.sample.max(), num=Config.sample_size)
+    return ax.plot(grid, dist.pdf(grid), color="r")
 
 
 @plot.register(VectorizedDistribution)

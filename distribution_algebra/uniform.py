@@ -26,15 +26,24 @@ distribution), so they fall back to Monte Carlo sampling, like every other opera
 
 from __future__ import annotations
 
-from typing import Any, cast
+from math import sqrt
+from typing import Any, Self, cast
 
 import numpy as np
 import scipy
 from attr import Attribute, field, frozen
-from numpy.typing import NDArray
+from numpy.typing import ArrayLike, NDArray
 
 from distribution_algebra.config import RngLike, resolve_rng
 from distribution_algebra.distribution import UnivariateDistribution, point_mass
+from distribution_algebra.fitting import (
+    Fit,
+    Method,
+    check_moments,
+    mean_var,
+    prepare,
+    summarize,
+)
 
 
 @frozen(kw_only=True)
@@ -208,3 +217,39 @@ class Uniform(UnivariateDistribution[np.float64]):
         if self.low == -self.high:
             return Uniform(low=0.0, high=self.high)
         return super().__abs__()
+
+    @classmethod
+    def fit(
+        cls, data: ArrayLike, *, weights: ArrayLike | None = None, method: Method = "mle"
+    ) -> Fit[Uniform]:
+        """Fit a Uniform to `data`.
+
+        Maximum likelihood takes the smallest and largest value as the ends, so the
+        fitted interval never contains the whole range of a new sample. The method of
+        moments matches the mean and variance.
+
+        Params:
+           data: the observed values.
+           weights: how much each value counts. Defaults to equal weights.
+           method: `"mle"` or `"moments"`.
+
+        Raises:
+           ValueError: if there is no data, a value is not finite, the weights are
+              invalid, or the values are all equal.
+        """
+        x, w = prepare(data, weights)
+        mean, var = mean_var(x, w)
+        if method == "moments":
+            return summarize(cls.from_moments(mean, var), x, w)
+        return summarize(cls(low=float(x.min()), high=float(x.max())), x, w)
+
+    @classmethod
+    def from_moments(cls, mean: float, var: float) -> Self:
+        """Return the Uniform with the given mean and variance.
+
+        Raises:
+           ValueError: if the variance is not positive.
+        """
+        check_moments(mean, var)
+        half_width = sqrt(3 * var)
+        return cls(low=mean - half_width, high=mean + half_width)

@@ -118,3 +118,30 @@ def test_plot_all_distributions() -> None:
     fig = plotting.plot_all_distributions()
     assert len(fig.axes) == 6
     assert all(ax.lines for ax in fig.axes)
+
+
+def test_plot_fit_of_a_continuous_sample_draws_histogram_and_pdf() -> None:
+    fit = Normal.fit(Normal(mean=0.0, var=1.0).draw(500, np.random.default_rng(0)))
+    _, ax = plt.subplots()
+    (line,) = plotting.plot(fit, ax=ax)
+    assert fit.sample is not None
+    assert len(ax.patches) == 100
+    assert line.get_xdata()[0] == fit.sample.min()
+    assert np.allclose(line.get_ydata(), fit.distribution.pdf(line.get_xdata()))
+
+
+def test_plot_fit_of_counts_draws_bars_and_pmf_points() -> None:
+    fit = Poisson.fit([1, 2, 2, 3, 3, 3, 6])
+    _, ax = plt.subplots()
+    (points,) = plotting.plot(fit, ax=ax)
+    assert len(ax.patches) == 4
+    assert list(points.get_xdata()) == [1, 2, 3, 6]
+    assert np.allclose(points.get_ydata(), fit.distribution.pdf(np.array([1, 2, 3, 6])))
+
+
+def test_plot_fit_of_brackets_draws_a_bar_per_finite_bracket() -> None:
+    fit = Lognormal.fit_brackets([0, 25, 50, 100, np.inf], [20, 30, 35, 15])
+    _, ax = plt.subplots()
+    (line,) = plotting.plot(fit, ax=ax)
+    assert len(ax.patches) == 3
+    assert line.get_xdata()[-1] == 100

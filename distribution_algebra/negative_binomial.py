@@ -30,16 +30,29 @@ Exact rules, for independent operands:
 Every other operation falls back to Monte Carlo sampling.
 """
 
-from math import floor
-from typing import Any
+from __future__ import annotations
+
+from math import exp, floor, log
+from typing import Any, Self
 
 import attr
 import numpy as np
 import scipy
-from numpy.typing import NDArray
+import scipy.special
+from numpy.typing import ArrayLike, NDArray
 
 from distribution_algebra.config import RngLike, resolve_rng
 from distribution_algebra.distribution import UnivariateDistribution
+from distribution_algebra.fitting import (
+    Fit,
+    Method,
+    check_moments,
+    maximize,
+    mean_var,
+    prepare,
+    require_whole,
+    summarize,
+)
 
 
 @attr.frozen(kw_only=True)
@@ -134,3 +147,59 @@ class NegativeBinomial(UnivariateDistribution[np.int_]):
             case _:
                 return super().__add__(other)
 
+    @classmethod
+    def fit(
+        cls, data: ArrayLike, *, weights: ArrayLike | None = None, method: Method = "mle"
+    ) -> Fit[NegativeBinomial]:
+        """Fit a Negative Binomial to counts that vary more than a Poisson would allow.
+
+        Maximum likelihood searches for the `r` that maximises the likelihood, with
+        `p` set so that the mean matches the data's. The method of moments matches
+        the mean and variance.
+
+        Params:
+           data: the observed counts, whole numbers from 0 up.
+           weights: how much each count matters. Defaults to equal weights.
+           method: `"mle"` or `"moments"`.
+
+        Raises:
+           ValueError: if there is no data, a value is not a whole number from 0 up,
+              the weights are invalid, or the variance of the counts does not exceed
+              their mean (use `Poisson.fit` for those).
+        """
+        x, w = prepare(data, weights)
+        require_whole(x)
+        mean, var = mean_var(x, w)
+        if method == "moments":
+            return summarize(cls.from_moments(mean, var), x, w, discrete=True)
+        if not var > mean:
+            raise ValueError("The counts are not spread out more than a Poisson; use Poisson.fit.")
+        constant = float(np.sum(w * (scipy.special.gammaln(x + 1))))
+
+        def neg_log_likelihood(theta: NDArray[np.float64]) -> float:
+            """Return minus the average log-likelihood for `r = exp(theta[0])` and the matching `p`."""
+            r = np.exp(theta[0])
+            p = r / (r + mean)
+            value = -np.sum(
+                w * (scipy.special.gammaln(x + r) - scipy.special.gammaln(r))
+            ) + constant - r * np.log(p) - mean * np.log1p(-p)
+            return float(value) if np.isfinite(value) else float("inf")
+
+        # Start where the method of moments puts r.
+        (log_r,) = maximize(neg_log_likelihood, [log(mean**2 / (var - mean))])
+        r = exp(log_r)
+        return summarize(cls(r=r, p=r / (r + mean)), x, w, discrete=True)
+
+    @classmethod
+    def from_moments(cls, mean: float, var: float) -> Self:
+        """Return the Negative Binomial with the given mean and variance.
+
+        Raises:
+           ValueError: if the mean is not positive or the variance does not exceed it.
+        """
+        check_moments(mean, var)
+        if not 0 < mean < var:
+            raise ValueError(
+                f"A Negative Binomial needs 0 < mean < var, got {mean=}, {var=}."
+            )
+        return cls(r=mean**2 / (var - mean), p=mean / var)

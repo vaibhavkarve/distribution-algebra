@@ -26,15 +26,23 @@ Every other operation, including a Categorical with another kind of
 distribution and any non-whole number, falls back to Monte Carlo sampling.
 """
 
+from __future__ import annotations
+
 from collections.abc import Callable, Mapping
 from typing import Any
 
 import attr
 import numpy as np
-from numpy.typing import NDArray
+from numpy.typing import ArrayLike, NDArray
 
 from distribution_algebra.config import RngLike, resolve_rng
 from distribution_algebra.distribution import UnivariateDistribution
+from distribution_algebra.fitting import (
+    Fit,
+    prepare,
+    require_whole,
+    summarize,
+)
 
 # Pairing every outcome of two Categoricals needs a table of this many entries. Beyond
 # it the operation is sampled instead of listed.
@@ -207,6 +215,28 @@ class Categorical(UnivariateDistribution[np.int_]):
         if self.values[0] >= 0:
             return self
         return _merge(np.abs(self.values), self.probabilities)
+
+
+    @classmethod
+    def fit(cls, data: ArrayLike, *, weights: ArrayLike | None = None) -> Fit[Categorical]:
+        """Fit a Categorical to whole-number data: each value gets its weighted frequency.
+
+        This is the maximum likelihood estimate.
+
+        Params:
+           data: the observed whole numbers.
+           weights: how much each value counts. Defaults to equal weights.
+
+        Raises:
+           ValueError: if there is no data, a value is not a whole number, or the
+              weights are invalid.
+        """
+        x, w = prepare(data, weights)
+        require_whole(x, low=-np.inf)
+        values, inverse = np.unique(x, return_inverse=True)
+        frequencies = np.bincount(inverse.ravel(), weights=w)
+        pmf = {int(v): float(f) for v, f in zip(values, frequencies, strict=True)}
+        return summarize(cls(pmf), x, w, discrete=True)
 
 
 def _merge(values: NDArray[np.int_], weights: NDArray[np.float64]) -> Categorical:

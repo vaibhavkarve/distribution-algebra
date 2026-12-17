@@ -18,11 +18,14 @@ Almost every use follows the same three steps:
    a positive quantity with a long right tail (costs, durations, sizes), a
    `Poisson` or `Binomial` for counts, and a `Beta` for a probability or a
    fraction. [Which distribution?](which-distribution.md) goes through every
-   distribution the library has, with plots.
+   distribution the library has, with plots. If you have data instead of known
+   parameters, [fit a distribution to it](fitting-data.md).
 2. **Combine them with ordinary arithmetic** (`+`, `-`, `*`, `/`, `**`).
 3. **Summarize the result** with `mean`, `median`, `quantile(q)` for a
    percentile, or `ci(level)` for the range that holds a given share of
-   outcomes.
+   outcomes. [Mathematical theory](mathematical-theory.md) defines the
+   [moments](mathematical-theory.md#3-moments) and the
+   [quantile function](mathematical-theory.md#quantile-function) behind them.
 
 When a combination has a known formula, such as a sum of Normals or a product
 of Lognormals, the result is that exact distribution. Otherwise the result is a
@@ -55,7 +58,8 @@ loss can have very different worst cases.
 Sometimes you only see an outcome when it crosses a threshold. Losses under an
 insurance deductible are never reported, so the claims an insurer sees follow a
 different distribution from the losses behind them. `truncate` gives that
-distribution: the original, given that it lies in a range.
+distribution: the original, given that it lies in a range (a
+[conditional distribution](mathematical-theory.md#conditional-distribution)).
 
 ```python
 from distribution_algebra import Lognormal, truncate
@@ -76,7 +80,9 @@ percentiles are exact.
 
 A typical Monte Carlo script draws samples for every input, pushes them through
 a formula in a loop or with array code, and then summarizes. Here, the formula
-*is* the simulation.
+*is* the simulation. The
+[law of large numbers](mathematical-theory.md#law-of-large-numbers) is why more
+draws give a steadier answer.
 
 ```python
 from distribution_algebra import Normal, Lognormal, seed
@@ -112,7 +118,8 @@ total.quantile(0.8)  # A date you can commit to with 80% confidence.
 ## Counting events
 
 Arrivals, defects, failures and requests are counts. Sums of independent Poisson
-counts are Poisson, and sums of Binomial counts with the same success rate are
+counts are Poisson (a
+[convolution](mathematical-theory.md#distributions-of-functions-and-sums)), and sums of Binomial counts with the same success rate are
 Binomial, so totals across days, sites or teams stay exact.
 
 ```python
@@ -176,9 +183,49 @@ plot(x)
 plot(x + Normal(mean=3.0, var=4.0))
 ```
 
+## Fitting a distribution to data
+
+The examples above start from distributions whose parameters you already know.
+When you have observations instead, `fit` estimates the parameters by
+[maximum likelihood](mathematical-theory.md#likelihood-and-maximum-likelihood)
+and reports how well the result matches the data. Fit each family you are
+considering to the same data, compare them, and keep the one that matches best.
+
+```python
+from distribution_algebra import Fit, Gamma, Lognormal, P
+
+# Monthly rents ($) from a sample of listings.
+rents: list[int] = [
+    1450, 1620, 1700, 1850, 1900, 2100, 2200, 2350, 2600, 2900, 3300, 4100
+]
+
+# Fit each candidate family to the same data.
+lognormal: Fit[Lognormal] = Lognormal.fit(rents)
+gamma: Fit[Gamma] = Gamma.fit(rents)
+
+# `ks` is the largest gap between the data's cumulative curve and the fitted one,
+# so the smaller it is, the closer the match.
+lognormal.ks  # About 0.126.
+gamma.ks      # About 0.132: a little further from the data.
+
+# The fitted distribution is an ordinary one, so everything above applies to it.
+rent: Lognormal = lognormal.distribution
+rent.median     # About 2,235.
+rent.ci(0.9)    # The range holding 90% of rents: about (1,376, 3,632).
+P(rent > 3_000)  # The share of rents above $3,000: about 0.16.
+```
+
+`fit` also takes weights, and there are ways to build a distribution from a mean
+and variance, from two quantiles, or from counts per bracket when there is no raw
+data. See [Fitting distributions to data](fitting-data.md), and the
+[goodness of fit](mathematical-theory.md#goodness-of-fit) entry for what `ks`
+measures.
+
 ## When not to use it
 
-Different variables are always independent, and a variable reused in an
+Different variables are always
+[independent](mathematical-theory.md#independent-random-variables), and a variable reused in an
 expression is the same variable each time (see
-[Independence](index.md#independence)). If your inputs are strongly correlated, or you need conditioning or inference from data,
+[Independence](index.md#independence)). If your inputs are strongly
+[correlated](mathematical-theory.md#correlation), or you need conditioning or inference from data,
 a probabilistic-programming library is a better fit.
