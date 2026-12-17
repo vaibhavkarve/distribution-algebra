@@ -49,11 +49,13 @@ def _(mo):
 
 @app.cell(hide_code=True)
 def _(mo, pd):
+    # In the browser the files are fetched over HTTP, and pandas would otherwise
+    # read a `Content-Encoding: gzip` header as a gzipped file.
     DATA = mo.notebook_location() / "public"
-    brackets = pd.read_csv(DATA / "brackets.csv")
-    medians = pd.read_csv(DATA / "medians.csv")
-    hud = pd.read_csv(DATA / "hud_limits.csv")
-    sources = pd.read_csv(DATA / "sources.csv")
+    brackets = pd.read_csv(DATA / "brackets.csv", compression=None)
+    medians = pd.read_csv(DATA / "medians.csv", compression=None)
+    hud = pd.read_csv(DATA / "hud_limits.csv", compression=None)
+    sources = pd.read_csv(DATA / "sources.csv", compression=None)
 
     FIVE_COUNTIES = [
         "Suffolk County",
