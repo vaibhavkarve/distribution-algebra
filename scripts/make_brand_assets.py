@@ -379,6 +379,11 @@ def _two_dice(k):
     return np.clip(6 - np.abs(k - 7), 0, None) * ((k >= 2) & (k <= 12)) / 36
 
 
+def _die_given_sum_at_least_eight(k):
+    """Return the mass function of one fair die X, given that X plus a second die is at least 8."""
+    return (k - 1) * ((k >= 2) & (k <= 6)) / 15
+
+
 def _higher_die(k):
     """Return the mass function of the larger of two fair dice."""
     return (2 * k - 1) * ((k >= 1) & (k <= 6)) / 36
@@ -720,6 +725,12 @@ SAME = [
         FN_SAME,
     ),
     ("fn", r"$X\!-\!X$", (NORMAL, _n(0, 0.8), r"$X$"), (INK, point, r"$0$")),
+    (
+        "fn",
+        r"$X\!+\!(aX\!+\!Y)$",
+        (NORMAL, _n(0, 0.8), r"$X$"),
+        (NORMAL, _n(0, 2.0), LABEL["N"]),
+    ),
 ]
 CONSTANT = [
     ("fn", r"$aX\!+\!b$", (NORMAL, _n(-1, 0.8), LABEL["N"]), (NORMAL, _n(1.2, 1.3), LABEL["N"])),
@@ -870,6 +881,20 @@ QUERIES = [
         (INK, probability(stats.norm.sf(TAIL_C)), r"$\mathrm{probability}$"),
         FN_QUERY,
     ),
+    (
+        "fn",
+        r"$X\,|\,Y\!=\!y$",
+        (NORMAL, normal(), LABEL["N"]),
+        (NORMAL, normal(0.8, 0.6), LABEL["N"]),
+        FN_QUERY,
+    ),
+    (
+        "fn",
+        r"$X\,|\,Y\!>\!c$",
+        (CATEGORICAL, dice(_die, 11 / 36), LABEL["Cat"]),
+        (CATEGORICAL, dice(_die_given_sum_at_least_eight, 11 / 36), LABEL["Cat"]),
+        FN_QUERY,
+    ),
 ]
 FALLBACK = [
     (
@@ -892,7 +917,7 @@ COLUMNS = [
     [
         ("With a constant", CONSTANT),
         ("Functions", FUNCTIONS),
-        ("Truncation and probabilities", QUERIES),
+        ("Conditioning and probabilities", QUERIES),
         ("Everything else", FALLBACK),
     ],
 ]

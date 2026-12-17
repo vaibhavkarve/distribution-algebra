@@ -18,7 +18,8 @@ Comparisons give events, and `P` gives their probability:
 `exp`, `log`, `sin` and `cos` apply a function to a random variable:
 `exp(Normal(mean=0, var=1))` is a Lognormal. `minimum` and `maximum` give the
 smaller or larger of random variables: the minimum of Exponentials is Exponential.
-`abs` works too: `abs(Normal(mean=0, var=1))` is that Normal truncated to `[0, inf)`.
+`given` conditions a variable on events about variables it depends on, `correlation`
+measures the dependence. `abs` works too: `abs(Normal(mean=0, var=1))` is that Normal truncated to `[0, inf)`.
 
 Call `seed` to make sampled results reproducible, and `config_context` to change
 settings such as the sample size for one block of code.
@@ -32,6 +33,7 @@ from distribution_algebra.binomial import Binomial
 from distribution_algebra.categorical import Categorical, Die
 from distribution_algebra.cauchy import Cauchy
 from distribution_algebra.chisquared import ChiSquared
+from distribution_algebra.conditioning import correlation, covariance, given
 from distribution_algebra.config import config_context, seed
 from distribution_algebra.distribution import UnivariateDistribution, VectorizedDistribution
 from distribution_algebra.event import Event
@@ -71,6 +73,9 @@ __all__ = [
     "seed",
     "config_context",
     "P",
+    "given",
+    "correlation",
+    "covariance",
     "Event",
     "exp",
     "log",

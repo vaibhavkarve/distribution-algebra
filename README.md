@@ -56,7 +56,7 @@ z.mean, z.quantile(0.95)
 
 <p align="center">
   <img src="https://github.com/vaibhavkarve/distribution-algebra/raw/main/docs/assets/algebra.png"
-       alt="Every exact rule: Normal plus or minus Normal is Normal; Poisson plus Poisson is Poisson; Binomial plus Binomial with the same p is Binomial; Gamma plus Gamma with the same scale is Gamma; Negative Binomial plus Negative Binomial with the same p is Negative Binomial; the sum, difference or product of Categoricals is a Categorical; Cauchy plus Cauchy is Cauchy; Lognormal times or divided by Lognormal is Lognormal; an Exponential is a Gamma with shape 1, and a Chi-squared with k degrees of freedom is a Gamma with shape k/2 and scale 2, so every Gamma rule applies to both; a Geometric is a Negative Binomial with r = 1, so every Negative Binomial rule applies to it; aX+b of a Normal is Normal; c to the power of a Normal is Lognormal; cX, c/X and X to the c of a Lognormal are Lognormal; cX of a Gamma is Gamma; the square of a standard Normal is Chi-squared; a centred Normal divided by a centred Normal is Cauchy; aX+b and c/X of a Cauchy are Cauchy; aX+b of a Uniform is Uniform; 1 minus a Beta is a Beta; 0 times anything is 0; adding the same variable n times gives nX, and X-X is 0; exp of a Normal is Lognormal, and log of a Lognormal is Normal; the minimum of Exponentials is Exponential, the minimum of Geometrics is Geometric, the minimum or maximum of Bernoullis is a Bernoulli, and the minimum or maximum of Uniforms is a Beta, and the minimum or maximum of Categoricals is a Categorical; the absolute value of a centred Normal is that Normal truncated to non-negative values; anything else becomes Monte Carlo samples; truncating any distribution to an interval is exact; and the probability P(X > c) is an exact number"
+       alt="Every exact rule: Normal plus or minus Normal is Normal; Poisson plus Poisson is Poisson; Binomial plus Binomial with the same p is Binomial; Gamma plus Gamma with the same scale is Gamma; Negative Binomial plus Negative Binomial with the same p is Negative Binomial; the sum, difference or product of Categoricals is a Categorical; Cauchy plus Cauchy is Cauchy; Lognormal times or divided by Lognormal is Lognormal; an Exponential is a Gamma with shape 1, and a Chi-squared with k degrees of freedom is a Gamma with shape k/2 and scale 2, so every Gamma rule applies to both; a Geometric is a Negative Binomial with r = 1, so every Negative Binomial rule applies to it; aX+b of a Normal is Normal; c to the power of a Normal is Lognormal; cX, c/X and X to the c of a Lognormal are Lognormal; cX of a Gamma is Gamma; the square of a standard Normal is Chi-squared; a centred Normal divided by a centred Normal is Cauchy; aX+b and c/X of a Cauchy are Cauchy; aX+b of a Uniform is Uniform; 1 minus a Beta is a Beta; 0 times anything is 0; adding the same variable n times gives nX, and X-X is 0; a Normal added to a Normal built from it is Normal; exp of a Normal is Lognormal, and log of a Lognormal is Normal; the minimum of Exponentials is Exponential, the minimum of Geometrics is Geometric, the minimum or maximum of Bernoullis is a Bernoulli, and the minimum or maximum of Uniforms is a Beta, and the minimum or maximum of Categoricals is a Categorical; the absolute value of a centred Normal is that Normal truncated to non-negative values; anything else becomes Monte Carlo samples; truncating any distribution to an interval is exact; a Normal given an observed value of a Normal built from it is Normal; a whole-number variable given an event about variables with finitely many values is a Categorical; and the probability P(X > c) is an exact number"
        width="760">
 </p>
 
@@ -146,6 +146,12 @@ For the definitions and results behind the library, see
 - **Truncation:** `truncate(X, low, high)` is X given that it lies in `[low, high]`,
   with an exact pdf, cdf, quantiles, mean and variance (closed form for a truncated
   Normal).
+- **Conditioning:** `given(X, X + Y > c)` is X given an event about other variables
+  that it depends on, and `given(skill, score == 90)` is X given an observed
+  value. Both are exact for variables with finitely many values (dice, coins) and
+  for observed Normals, and sampled otherwise. `P(A, given=B)` is a conditional
+  probability, and `correlation` and `covariance` measure dependence (see
+  [Conditioning](#conditioning)).
 - **Probabilities of events:** `P(X > 3)`, `P(X <= Y)` and so on, exact from the cdf
   for named distributions and for differences with a closed form (see
   [Probabilities](#probabilities)).
@@ -272,7 +278,32 @@ A comparison against a number is exact for every named distribution. A
 comparison between two distributions is `P(x - y > 0)`, so it is exact when
 `x - y` has a closed form and estimated from a sample otherwise. An event is
 not a `bool`, so `if x > 0:` raises an error instead of quietly picking a
-branch. `==` still compares parameters.
+branch. Comparing with `==` against a number is an event too (`P(Poisson(lam=2.0) == 3)`
+is the probability of exactly 3, and `given(X, Y == 3)` observes `Y = 3`), while `==`
+between two distributions still compares their parameters.
+
+## Conditioning
+
+Variables that were built from each other, or from a common variable, depend on
+each other, and `given` conditions on that dependence:
+
+```python
+from distribution_algebra import Die, Normal, P, correlation, given
+
+skill = Normal(mean=100, var=225)
+score = skill + Normal(mean=0, var=100)   # score shares skill's draw.
+given(skill, score == 130)               # Normal(mean=120.8, var=69.2), exact.
+correlation(skill, score)                 # 0.83..., exact.
+
+first, second = Die(6), Die(6)
+P(first >= 5, given=first + second >= 10) # 0.833, exact: every outcome is listed.
+given(first, first + second >= 10)        # A Categorical on 4, 5, 6.
+```
+
+Sums of Normals that share a variable stay Normal, with the right covariance.
+`given((X, Y), event)` conditions several variables together and keeps their
+pairing, so `correlation` shows how selection makes independent variables
+negatively correlated (Berkson's paradox).
 
 ## Development
 

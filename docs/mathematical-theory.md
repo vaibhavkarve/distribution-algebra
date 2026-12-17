@@ -95,7 +95,7 @@ the same space with $B$ playing the role of the whole.
 See [Conditional probability](https://en.wikipedia.org/wiki/Conditional_probability)
 and [Independence](https://en.wikipedia.org/wiki/Independence_(probability_theory)).
 
-Related pages: [Two-child paradox](puzzles-and-paradoxes.md#two-child-paradox), [Bertrand's box paradox](puzzles-and-paradoxes.md#bertrands-box-paradox), [Monty Hall problem](puzzles-and-paradoxes.md#monty-hall-problem), [Conditioning on what you observe](use-cases.md#conditioning-on-what-you-observe).
+Related pages: [Two-child paradox](puzzles-and-paradoxes.md#two-child-paradox), [Bertrand's box paradox](puzzles-and-paradoxes.md#bertrands-box-paradox), [Monty Hall problem](puzzles-and-paradoxes.md#monty-hall-problem), [Conditioning on what you observe](use-cases.md#conditioning-on-what-you-observe), [Conditioning](index.md#conditioning).
 
 ### Total probability and Bayes' theorem
 
@@ -457,7 +457,7 @@ expectation** $E[X \mid Y = y]$.
 
 See [Conditional probability distribution](https://en.wikipedia.org/wiki/Conditional_probability_distribution).
 
-Related pages: [Conditioning on what you observe](use-cases.md#conditioning-on-what-you-observe), [truncation](truncation.md).
+Related pages: [Conditioning on what you observe](use-cases.md#conditioning-on-what-you-observe), [truncation](truncation.md), [Conditioning](index.md#conditioning) and [conditioning](conditioning.md).
 
 ### Covariance
 
@@ -478,7 +478,7 @@ $\operatorname{Cov}(X, Y) = 0$, because $E[XY] = E[X] \cdot E[Y]$.
 See [Covariance](https://en.wikipedia.org/wiki/Covariance) and
 [Covariance, MathWorld](https://mathworld.wolfram.com/Covariance.html).
 
-Related pages: [When not to use it](use-cases.md#when-not-to-use-it).
+Related pages: [Conditioning](index.md#conditioning) and [conditioning](conditioning.md).
 
 ### Correlation
 
@@ -501,7 +501,7 @@ $Y$ is determined by $X$.
 See [Pearson correlation coefficient](https://en.wikipedia.org/wiki/Pearson_correlation_coefficient)
 and [Correlation Coefficient, MathWorld](https://mathworld.wolfram.com/CorrelationCoefficient.html).
 
-Related pages: [When not to use it](use-cases.md#when-not-to-use-it).
+Related pages: [Conditioning](index.md#conditioning) and [conditioning](conditioning.md).
 
 ## 5. The algebra of random variables
 

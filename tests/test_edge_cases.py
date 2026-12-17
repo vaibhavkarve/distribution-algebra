@@ -120,7 +120,7 @@ def test_user_defined_distribution_repr_and_equality() -> None:
     assert repr(Dice()) == "Dice({})"
     assert Dice() == Dice()
     assert Dice() != Normal(mean=0, var=1)
-    assert Dice().__eq__(3) is NotImplemented
+    assert Dice().__eq__("3") is NotImplemented  # type: ignore[arg-type]
 
 
 def test_equality_compares_parameters_with_tolerance() -> None:
