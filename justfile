@@ -45,7 +45,7 @@ publish:
 
 # Export the affordability notebook as a static WebAssembly page into the docs.
 _write_notebook:
-    uv run marimo export html-wasm notebooks/affordability.py -o docs/notebooks/affordability --mode run --show-code --force
+    uv run marimo export html-wasm notebooks/affordability.py -o docs/notebooks/affordability --mode run --force
     rm -f docs/notebooks/affordability/CLAUDE.md
 
 # Load the exported notebook in headless Chromium and check that it runs. Needs network access.
