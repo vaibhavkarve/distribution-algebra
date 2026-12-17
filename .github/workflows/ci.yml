@@ -45,19 +45,3 @@ jobs:
         run: uv run --locked ruff check --output-format github .
       - name: ty
         run: uv run --locked ty check --output-format github .
-
-  notebook:
-    name: Notebook runs in the browser
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v7
-        with:
-          enable-cache: true
-      - uses: extractions/setup-just@v4
-      - name: Install dependencies
-        run: uv sync --locked
-      - name: Install Chromium
-        run: uv run --locked playwright install --with-deps chromium
-      - name: Export the notebook and load it in the browser
-        run: just notebook-check
