@@ -55,6 +55,8 @@
     
       <link rel="stylesheet" href="../assets/_mkdocstrings.css">
     
+      <link rel="stylesheet" href="../stylesheets/math.css">
+    
     <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
@@ -579,6 +581,33 @@
   
   
   
+    <li class="md-nav__item">
+      <a href="../mathematical-theory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mathematical theory
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
     
     
     
@@ -590,10 +619,10 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
         
           
-          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
             
   
   
@@ -611,8 +640,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1605,7 +1634,9 @@ it.</p>
 <p><strong>Typical quantities.</strong> Measurement errors, heights and weights in a population,
 test scores, the daily change in a temperature or a price, manufacturing
 tolerances, and any total or average of many small independent effects (the
-central limit theorem is why it shows up so often).</p>
+<a href="../mathematical-theory/#central-limit-theorem">central limit theorem</a> is why it
+shows up so often).</p>
+<p><strong>Theory.</strong> <a href="../mathematical-theory/#the-normal-distribution">The Normal distribution</a>, <a href="../mathematical-theory/#central-limit-theorem">Central limit theorem</a>, <a href="../mathematical-theory/#distributions-of-functions-and-sums">Distributions of functions and sums</a>.</p>
 <p><strong>Keep in mind.</strong></p>
 <ul>
 <li>It takes every real value, negative ones included. A Normal for something
@@ -1642,6 +1673,7 @@ centred on zero, the point where a beam from a randomly turned lamp hits a
 wall, the shape of a spectral line (where physicists call it a Lorentzian),
 and noise with occasional huge outliers, used to stress-test methods that
 assume a Normal.</p>
+<p><strong>Theory.</strong> <a href="../mathematical-theory/#when-the-theorems-do-not-apply">When the theorems do not apply</a>, <a href="../mathematical-theory/#probability-density-function">Probability density function</a>.</p>
 <p><strong>Keep in mind.</strong></p>
 <ul>
 <li>No mean and no variance: <code>mean</code> and <code>var</code> are <code>nan</code>. The average of a sample
@@ -1680,6 +1712,7 @@ succeed with probability <span class="arithmatex">\(p\)</span>.</p>
 <p><strong>Typical quantities.</strong> Heads in <span class="arithmatex">\(n\)</span> coin flips, defective items in a batch,
 patients who respond to a treatment, customers who convert out of <span class="arithmatex">\(n\)</span> visitors,
 votes for a candidate in a poll, servers that are up out of a cluster.</p>
+<p><strong>Theory.</strong> <a href="../mathematical-theory/#probability-mass-function">Probability mass function</a>, <a href="../mathematical-theory/#distributions-of-functions-and-sums">Distributions of functions and sums</a>.</p>
 <p><strong>Keep in mind.</strong></p>
 <ul>
 <li>Discrete: whole numbers from <span class="arithmatex">\(0\)</span> to <span class="arithmatex">\(n\)</span> only, never more than <span class="arithmatex">\(n\)</span>.</li>
@@ -1710,6 +1743,7 @@ value with its own probability. <code>Die(sides)</code> is the fair die with fac
 <p><strong>Typical quantities.</strong> A die roll or a spin of a wheel, a card's rank, a
 survey answer coded as a number, the number of items in an order when you know
 the odds of each size, the payoff of a game with a few outcomes.</p>
+<p><strong>Theory.</strong> <a href="../mathematical-theory/#probability-mass-function">Probability mass function</a>, <a href="../mathematical-theory/#distributions-of-functions-and-sums">Distributions of functions and sums</a>.</p>
 <p><strong>Keep in mind.</strong></p>
 <ul>
 <li>Discrete, and whole numbers only. Probabilities must be non-negative and add up
@@ -1743,6 +1777,7 @@ independently at an average rate of <span class="arithmatex">\(\lambda\)</span> 
 <p><strong>Typical quantities.</strong> Calls to a support line per hour, website requests per
 second, insurance claims or security incidents per year, typos per page,
 radioactive decays per second, goals in a football match.</p>
+<p><strong>Theory.</strong> <a href="../mathematical-theory/#probability-mass-function">Probability mass function</a>, <a href="../mathematical-theory/#distributions-of-functions-and-sums">Distributions of functions and sums</a>.</p>
 <p><strong>Keep in mind.</strong></p>
 <ul>
 <li>Discrete: <span class="arithmatex">\(0, 1, 2, \dots\)</span> with no upper limit.</li>
@@ -1776,6 +1811,7 @@ that <code>NegativeBinomial(r=1, p=p)</code>, so every Negative Binomial rule ap
 calls before the first sale, retries before a flaky request succeeds, rolls of
 a die before the first six, months before a part fails when each month carries
 the same risk.</p>
+<p><strong>Theory.</strong> <a href="../mathematical-theory/#probability-mass-function">Probability mass function</a>.</p>
 <p><strong>Keep in mind.</strong></p>
 <ul>
 <li>Discrete: <span class="arithmatex">\(0, 1, 2, \dots\)</span> with no upper limit, and the most likely value is
@@ -1811,6 +1847,7 @@ lost before a team's <span class="arithmatex">\(r\)</span>-th win, defective par
 a shape <span class="arithmatex">\(r\)</span> that need not be a whole number, it is the usual model for counts
 that are more spread out than a Poisson: insurance claims per policy, accidents
 per driver, hospital visits per patient, bug reports per module.</p>
+<p><strong>Theory.</strong> <a href="../mathematical-theory/#probability-mass-function">Probability mass function</a>.</p>
 <p><strong>Keep in mind.</strong></p>
 <ul>
 <li>Discrete: <span class="arithmatex">\(0, 1, 2, \dots\)</span> with no upper limit. It counts failures, not
@@ -1842,6 +1879,7 @@ logarithm (use <code>Lognormal.from_normal_mean_var</code> for those).</p>
 claim, project and repair durations, file sizes, city populations, the size of
 particles, and stock prices over time. Anything that grows by multiplying many
 small independent factors.</p>
+<p><strong>Theory.</strong> <a href="../mathematical-theory/#probability-density-function">Probability density function</a>, <a href="../mathematical-theory/#median-and-mode">Median and mode</a>.</p>
 <p><strong>Keep in mind.</strong></p>
 <ul>
 <li>Positive values only.</li>
@@ -1880,6 +1918,7 @@ gap between radioactive decays; the lifetime of a part that fails at random
 rather than by wearing out. It is the waiting-time side of the Poisson
 distribution: if counts per hour are <span class="arithmatex">\(\mathrm{Poisson}(\lambda)\)</span>, the gaps
 between events are <span class="arithmatex">\(\mathrm{Exponential}(\lambda)\)</span>.</p>
+<p><strong>Theory.</strong> <a href="../mathematical-theory/#survival-function">Survival function</a>, <a href="../mathematical-theory/#probability-density-function">Probability density function</a>.</p>
 <p><strong>Keep in mind.</strong></p>
 <ul>
 <li>Non-negative values only, and the most likely value is <span class="arithmatex">\(0\)</span>: short waits are
@@ -1917,6 +1956,7 @@ events,
 service and repair times, rainfall totals, insurance claim sizes, and the
 lifetime of a part. In Bayesian work it is the standard prior for a positive
 rate, such as a Poisson's <span class="arithmatex">\(\lambda\)</span>.</p>
+<p><strong>Theory.</strong> <a href="../mathematical-theory/#probability-density-function">Probability density function</a>, <a href="../mathematical-theory/#distributions-of-functions-and-sums">Distributions of functions and sums</a>.</p>
 <p><strong>Keep in mind.</strong></p>
 <ul>
 <li>Positive values only.</li>
@@ -1959,6 +1999,7 @@ machined part's offset. The spread of Normal data: for <span class="arithmatex">
 sample variance <span class="arithmatex">\(s^2\)</span> and true variance <span class="arithmatex">\(\sigma^2\)</span>, <span class="arithmatex">\((n - 1)s^2 / \sigma^2\)</span> is
 <span class="arithmatex">\(\chi^2(n - 1)\)</span>. Test statistics such as Pearson's goodness-of-fit statistic,
 and the power of Normal noise in a signal.</p>
+<p><strong>Theory.</strong> <a href="../mathematical-theory/#probability-density-function">Probability density function</a>.</p>
 <p><strong>Keep in mind.</strong></p>
 <ul>
 <li>Non-negative values only. Below <span class="arithmatex">\(2\)</span> degrees of freedom the density goes to
@@ -1999,6 +2040,7 @@ click-through rate, a defect rate, the prevalence of a disease, a batting
 average. Also fractions and proportions, such as the share of a budget spent or
 the fraction of a task completed. It is the standard prior for a Binomial's
 <span class="arithmatex">\(p\)</span>.</p>
+<p><strong>Theory.</strong> <a href="../mathematical-theory/#probability-density-function">Probability density function</a>.</p>
 <p><strong>Keep in mind.</strong></p>
 <ul>
 <li>Bounded: values lie between <span class="arithmatex">\(0\)</span> and <span class="arithmatex">\(1\)</span> only.</li>
@@ -2027,6 +2069,7 @@ timetable when you arrive at a random moment, the position of a break along a
 cable, the rounding error of a measurement (between <span class="arithmatex">\(-0.5\)</span> and <span class="arithmatex">\(0.5\)</span> of the
 last digit), the phase of a wave, a random arrival time within a time slot. It
 is also the honest choice when all you know is a range.</p>
+<p><strong>Theory.</strong> <a href="../mathematical-theory/#probability-density-function">Probability density function</a>.</p>
 <p><strong>Keep in mind.</strong></p>
 <ul>
 <li>Bounded: values lie between <span class="arithmatex">\(a\)</span> and <span class="arithmatex">\(b\)</span> only, and every stretch of the same
@@ -2061,6 +2104,7 @@ any interval <span class="arithmatex">\([a, b]\)</span>.</p>
 most": task durations in a project plan (as in PERT), costs with a contractual
 ceiling, the time a trip takes on a known route, a percentage that has
 practical floor and ceiling values.</p>
+<p><strong>Theory.</strong> <a href="../mathematical-theory/#probability-density-function">Probability density function</a>.</p>
 <p><strong>Keep in mind.</strong></p>
 <ul>
 <li>Bounded: values never fall outside <span class="arithmatex">\([a, b]\)</span>, so outcomes beyond the stated
@@ -2104,7 +2148,7 @@ practical floor and ceiling values.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 14, 2026 01:50:31 UTC">December 14, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 17, 2026 09:46:11 UTC">December 17, 2026</span>
   </span>
 
     

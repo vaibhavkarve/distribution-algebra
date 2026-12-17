@@ -16,7 +16,7 @@
         <link rel="prev" href="../which-distribution/">
       
       
-        <link rel="next" href="../algebra/">
+        <link rel="next" href="../mathematical-theory/">
       
       
         
@@ -54,6 +54,8 @@
     
     
       <link rel="stylesheet" href="../assets/_mkdocstrings.css">
+    
+      <link rel="stylesheet" href="../stylesheets/math.css">
     
     <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
@@ -884,6 +886,33 @@
   
   
   
+    <li class="md-nav__item">
+      <a href="../mathematical-theory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mathematical theory
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
     
     
     
@@ -895,10 +924,10 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
         
           
-          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
             
   
   
@@ -916,8 +945,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -2133,6 +2162,7 @@ known values.</p>
 <h2 id="classic-puzzles">Classic puzzles</h2>
 <h3 id="monty-hall-problem">Monty Hall problem</h3>
 <p>Reference: <a href="https://mathworld.wolfram.com/MontyHallProblem.html">Monty Hall Problem, Wolfram MathWorld</a></p>
+<p>Theory: <a href="../mathematical-theory/#conditional-probability-and-independence">Conditional probability and independence</a>, <a href="../mathematical-theory/#total-probability-and-bayes-theorem">Total probability and Bayes' theorem</a>.</p>
 <p>The library has no notion of doors or of a host who knows where the car is, so
 the one step of reasoning that makes the puzzle work is done by hand: the host
 always opens an empty door, so switching wins exactly when your first pick was
@@ -2161,6 +2191,7 @@ wrong. With that, "your first pick is right" is a <code>Binomial(n=1, p=1/3)</co
 </code></pre></div>
 <h3 id="de-meres-dice-bets">de Méré's dice bets</h3>
 <p>Reference: <a href="https://mathworld.wolfram.com/deMeresProblem.html">de Méré's Problem, Wolfram MathWorld</a></p>
+<p>Theory: <a href="../mathematical-theory/#probability-space-and-events">Probability space and events</a>, <a href="../mathematical-theory/#independent-random-variables">Independent random variables</a>.</p>
 <p>The Chevalier de Méré won money betting on at least one six in 4 rolls of a die
 and lost it betting on at least one double six in 24 rolls of two dice, though
 he reasoned the two bets were equal. Each bet counts successes over independent
@@ -2188,6 +2219,7 @@ probability mass from 1 upwards. Both answers are exact, with no sampling.</p>
 </code></pre></div>
 <h3 id="problem-of-points">Problem of points</h3>
 <p>Reference: <a href="https://en.wikipedia.org/wiki/Problem_of_points">Problem of points, Wikipedia</a></p>
+<p>Theory: <a href="../mathematical-theory/#probability-mass-function">Probability mass function</a>.</p>
 <p>Two players stop a fair game early, when the first needs 2 more wins and the
 second needs 3. Fermat's trick is to imagine the game played out for the
 4 rounds that would settle it for certain. The first player takes the match if
@@ -2215,6 +2247,7 @@ upper tail of a <code>Binomial(n=4, p=0.5)</code>. The answer, <span class="arit
 </code></pre></div>
 <h3 id="birthday-problem">Birthday problem</h3>
 <p>Reference: <a href="https://mathworld.wolfram.com/BirthdayProblem.html">Birthday Problem, Wolfram MathWorld</a></p>
+<p>Theory: <a href="../mathematical-theory/#axioms-and-first-consequences">Axioms and first consequences</a>.</p>
 <p>This uses the classic Poisson approximation rather than the exact product
 formula. Among 23 people there are <span class="arithmatex">\(\binom{23}{2} = 253\)</span> pairs, and each pair shares a
 birthday with probability <span class="arithmatex">\(1/365\)</span>, so the number of matching pairs is close to a <code>Poisson</code>
@@ -2245,6 +2278,7 @@ over 365 days, ignoring leap years.</p>
 </code></pre></div>
 <h3 id="two-child-paradox">Two-child paradox</h3>
 <p>Reference: <a href="https://en.wikipedia.org/wiki/Boy_or_girl_paradox">Boy or girl paradox, Wikipedia</a></p>
+<p>Theory: <a href="../mathematical-theory/#conditional-probability-and-independence">Conditional probability and independence</a>.</p>
 <p>The answer depends on how you learned there is a boy. Model the two children as
 two coin flips, 1 for a boy. <code>given</code> conditions on what you learned. If you only
 know the family has at least one boy, both are boys with probability <span class="arithmatex">\(1/3\)</span>. If you
@@ -2295,6 +2329,7 @@ exact.</p>
 </code></pre></div>
 <h3 id="buffons-needle">Buffon's needle</h3>
 <p>Reference: <a href="https://mathworld.wolfram.com/BuffonsNeedleProblem.html">Buffon's Needle Problem, Wolfram MathWorld</a></p>
+<p>Theory: <a href="../mathematical-theory/#independent-random-variables">Independent random variables</a>, <a href="../mathematical-theory/#probability-density-function">Probability density function</a>.</p>
 <p>Drop a needle of length 1 on a floor ruled with lines 1 apart. Where it lands is
 two independent <code>Uniform</code> variables: the distance from the needle's center to
 the nearest line, and the angle between the needle and the lines. The needle
@@ -2323,6 +2358,7 @@ answer is a sampled estimate, so it moves slightly with the seed.</p>
 </code></pre></div>
 <h3 id="broken-stick">Broken stick</h3>
 <p>Reference: <a href="https://randomservices.org/random/buffon/Triangles.html">Random Triangles, Random (Kyle Siegrist)</a></p>
+<p>Theory: <a href="../mathematical-theory/#independent-random-variables">Independent random variables</a>, <a href="../mathematical-theory/#distributions-of-functions-and-sums">Distributions of functions and sums</a>.</p>
 <p>Break a stick of length 1 at two points chosen independently and uniformly
 along it. The three pieces form a triangle with probability <span class="arithmatex">\(1/4\)</span>, and the
 longest piece is <span class="arithmatex">\(11/18\)</span> of the stick on average, far more than a third.
@@ -2351,6 +2387,7 @@ estimates, so they move slightly with the seed.</p>
 </code></pre></div>
 <h3 id="distance-between-two-random-points">Distance between two random points</h3>
 <p>Reference: <a href="https://mathworld.wolfram.com/LineLinePicking.html">Line Line Picking, Wolfram MathWorld</a></p>
+<p>Theory: <a href="../mathematical-theory/#distributions-of-functions-and-sums">Distributions of functions and sums</a>.</p>
 <p>Pick two points at random on a stick of length 1. How far apart are they on
 average? Each point sits at <span class="arithmatex">\(1/2\)</span> on average, but the gap between them is not
 <span class="arithmatex">\(1/2\)</span>: it is <span class="arithmatex">\(1/3\)</span>. The gap is <code>abs</code> of the difference of two independent
@@ -2374,6 +2411,7 @@ them are under <span class="arithmatex">\(0.29\)</span>.</p>
 </code></pre></div>
 <h3 id="lighthouse-problem">Lighthouse problem</h3>
 <p>Reference: <a href="https://furnstahl.github.io/Physics-8820/notebooks/Basics/radioactive_lighthouse_exercise.html">Radioactive lighthouse problem, Ohio State Physics 8820</a></p>
+<p>Theory: <a href="../mathematical-theory/#when-the-theorems-do-not-apply">When the theorems do not apply</a>, <a href="../mathematical-theory/#law-of-large-numbers">Law of large numbers</a>.</p>
 <p>A lighthouse stands 1 km off a straight coast and sends out flashes in random
 directions. Where a flash hits the coast is <span class="arithmatex">\(\tan\theta\)</span> km from the point
 nearest the lighthouse, for an angle <span class="arithmatex">\(\theta\)</span> spread evenly over
@@ -2409,6 +2447,7 @@ the seed.</p>
 </code></pre></div>
 <h3 id="coupon-collectors-problem">Coupon collector's problem</h3>
 <p>Reference: <a href="https://en.wikipedia.org/wiki/Coupon_collector%27s_problem">Coupon collector's problem, Wikipedia</a></p>
+<p>Theory: <a href="../mathematical-theory/#mean">Mean</a>, <a href="../mathematical-theory/#expectation-of-a-function-and-linearity">Expectation of a function and linearity</a>.</p>
 <p>How many rolls of a fair die does it take to see every face? Split the wait
 into stages: with <span class="arithmatex">\(k\)</span> faces seen, the rolls wasted on old faces before a new
 one are <code>Geometric((6 - k) / 6)</code>. The stages have different success
@@ -2444,6 +2483,7 @@ rolls, is exact. The chance of needing more than 18 rolls is sampled.</p>
 <h2 id="sums-and-limits">Sums and limits</h2>
 <h3 id="central-limit-theorem">Central limit theorem</h3>
 <p>Reference: <a href="https://mathworld.wolfram.com/CentralLimitTheorem.html">Central Limit Theorem, Wolfram MathWorld</a></p>
+<p>Theory: <a href="../mathematical-theory/#central-limit-theorem">Central limit theorem</a>.</p>
 <p>Adding up many independent random numbers gives something close to a bell
 curve, whatever their own shape. The classic demonstration adds 12 uniform
 numbers on <span class="arithmatex">\([0, 1]\)</span> and subtracts 6, which has mean 0 and variance
@@ -2470,6 +2510,7 @@ to, not exactly, the standard normal's.</p>
 </code></pre></div>
 <h3 id="brownian-motion-as-the-limit-of-small-steps">Brownian motion as the limit of small steps</h3>
 <p>Reference: <a href="https://en.wikipedia.org/wiki/Donsker%27s_theorem">Donsker's theorem, Wikipedia</a></p>
+<p>Theory: <a href="../mathematical-theory/#modes-of-convergence">Modes of convergence</a>, <a href="../mathematical-theory/#central-limit-theorem">Central limit theorem</a>.</p>
 <p>Take <span class="arithmatex">\(n\)</span> coin-flip steps of size <span class="arithmatex">\(\pm 1/\sqrt{n}\)</span> in one unit of time. As <span class="arithmatex">\(n\)</span> grows, the
 position at time 1 approaches a standard normal, which is where Brownian motion
 sits at time 1. The number of up-steps is a <code>Binomial</code>, so with <span class="arithmatex">\(U\)</span> up-steps the position is
@@ -2497,6 +2538,7 @@ sits at time 1. The number of up-steps is a <code>Binomial</code>, so with <span
 </code></pre></div>
 <h3 id="why-sample-variance-divides-by-n-1">Why sample variance divides by <span class="arithmatex">\(n - 1\)</span></h3>
 <p>Reference: <a href="https://en.wikipedia.org/wiki/Bessel%27s_correction">Bessel's correction, Wikipedia</a></p>
+<p>Theory: <a href="../mathematical-theory/#variance-and-standard-deviation">Variance and standard deviation</a>, <a href="../mathematical-theory/#mean">Mean</a>.</p>
 <p>The sample variance of <span class="arithmatex">\(n\)</span> measurements is the sum of squared deviations from
 their average, divided by <span class="arithmatex">\(n - 1\)</span> rather than <span class="arithmatex">\(n\)</span>. The average is computed from
 the same measurements, so it sits closer to them than the true mean does, and
@@ -2528,6 +2570,7 @@ compare against. The averages below are sampled.</p>
 <h2 id="surprising-results">Surprising results</h2>
 <h3 id="fermi-estimate">Fermi estimate</h3>
 <p>Reference: <a href="https://en.wikipedia.org/wiki/Fermi_problem">Fermi problem, Wikipedia</a></p>
+<p>Theory: <a href="../mathematical-theory/#median-and-mode">Median and mode</a>, <a href="../mathematical-theory/#quantile-function">Quantile function</a>.</p>
 <p>Fermi's question "how many piano tuners work in Chicago?" is answered by
 multiplying and dividing rough guesses. Describing each guess as a <code>Lognormal</code>
 turns the single estimate into a range. Products and quotients of independent
@@ -2554,6 +2597,7 @@ the uncertainties multiply, and so does the long right tail.</p>
 </code></pre></div>
 <h3 id="jensens-inequality">Jensen's inequality</h3>
 <p>Reference: <a href="https://en.wikipedia.org/wiki/Jensen%27s_inequality">Jensen's inequality, Wikipedia</a></p>
+<p>Theory: <a href="../mathematical-theory/#expectation-of-a-function-and-linearity">Expectation of a function and linearity</a>.</p>
 <p>For a 60 km trip at an uncertain speed that averages 60 km/h, the average trip
 takes longer than an hour, because time is a convex function of speed
 (<span class="arithmatex">\(\text{time} \propto 1/\text{speed}\)</span>): slow
@@ -2583,6 +2627,7 @@ so the library samples. Either way the average trip is longer than an hour.</p>
 </code></pre></div>
 <h3 id="inspection-paradox">Inspection paradox</h3>
 <p>Reference: <a href="https://en.wikipedia.org/wiki/Inspection_paradox">Inspection paradox, Wikipedia</a></p>
+<p>Theory: <a href="../mathematical-theory/#mean">Mean</a>.</p>
 <p>Buses arrive at random, on average every 10 minutes. A rider who turns up at a
 random time waits 10 minutes on average, not 5, and the gap between the bus
 before and the bus after is 20 minutes on average, not 10. Long gaps cover more
@@ -2617,6 +2662,7 @@ but don't remove it. Only perfectly evenly spaced buses give the naive answer.</
 </code></pre></div>
 <h3 id="memorylessness">Memorylessness</h3>
 <p>Reference: <a href="https://en.wikipedia.org/wiki/Memorylessness">Memorylessness, Wikipedia</a></p>
+<p>Theory: <a href="../mathematical-theory/#survival-function">Survival function</a>, <a href="../mathematical-theory/#conditional-probability-and-independence">Conditional probability and independence</a>.</p>
 <p>You have already waited 15 minutes for a bus that comes on average every 10.
 Surely it is due any moment? Not if the arrivals are random: the remaining wait
 is exactly as long as if you had just arrived. <code>truncate</code> conditions the
@@ -2642,6 +2688,7 @@ as a fresh wait. All of the answers are exact.</p>
 </code></pre></div>
 <h3 id="volatility-drag">Volatility drag</h3>
 <p>Reference: <a href="https://en.wikipedia.org/wiki/Volatility_tax">Volatility tax, Wikipedia</a></p>
+<p>Theory: <a href="../mathematical-theory/#mean">Mean</a>, <a href="../mathematical-theory/#median-and-mode">Median and mode</a>.</p>
 <p>A bet that gains 50% or loses 40% on a coin flip has an arithmetic mean return
 of <span class="arithmatex">\(+5\%\)</span> per round, but wealth compounds, so what matters over many rounds is
 the geometric mean growth factor, <span class="arithmatex">\(\sqrt{1.5 \times 0.6} \approx 0.949\)</span>, a loss of
@@ -2690,6 +2737,7 @@ exact <span class="arithmatex">\(1.05^{20} \approx 2.65\)</span>.</p>
 </code></pre></div>
 <h3 id="base-rate-fallacy-with-uncertain-prevalence">Base-rate fallacy with uncertain prevalence</h3>
 <p>Reference: <a href="https://en.wikipedia.org/wiki/Base_rate_fallacy">Base rate fallacy, Wikipedia</a></p>
+<p>Theory: <a href="../mathematical-theory/#total-probability-and-bayes-theorem">Total probability and Bayes' theorem</a>.</p>
 <p>A test that catches 99% of cases and has a 5% false-positive rate sounds
 reliable, but when the condition is rare most positives are false. Here the
 prevalence itself is uncertain, about 1%, so it is a <code>Beta</code>. Bayes' rule uses
@@ -2789,6 +2837,7 @@ their joint behaviour.</p>
 </code></pre></div>
 <h3 id="ratio-of-normals-is-heavy-tailed">Ratio of Normals is heavy-tailed</h3>
 <p>Reference: <a href="https://en.wikipedia.org/wiki/Ratio_distribution">Ratio distribution, Wikipedia</a></p>
+<p>Theory: <a href="../mathematical-theory/#when-the-theorems-do-not-apply">When the theorems do not apply</a>.</p>
 <p>The ratio of two independent standard Normals is a Cauchy distribution, which
 has no mean at all: its tails are so heavy that the average of a sample never
 settles down. The library knows this ratio exactly. Its quantiles are well
@@ -2816,6 +2865,7 @@ there is none.</p>
 </code></pre></div>
 <h3 id="back-at-the-start-after-n-steps">Back at the start after <span class="arithmatex">\(n\)</span> steps</h3>
 <p>Reference: <a href="https://mathworld.wolfram.com/1-DimensionalRandomWalk.html">1-Dimensional Random Walk, Wolfram MathWorld</a></p>
+<p>Theory: <a href="../mathematical-theory/#probability-mass-function">Probability mass function</a>.</p>
 <p>A symmetric walk is back at 0 after <span class="arithmatex">\(2n\)</span> steps exactly when <span class="arithmatex">\(n\)</span> of them went
 up, so the chance is the <span class="arithmatex">\(\mathrm{Binomial}(2n, 1/2)\)</span> mass at <span class="arithmatex">\(n\)</span>,
 <span class="arithmatex">\(\binom{2n}{n} / 4^n\)</span>. It is exact, and for large <span class="arithmatex">\(n\)</span> it is close to
@@ -2843,6 +2893,7 @@ times (#97).</p>
 </code></pre></div>
 <h3 id="how-far-a-random-walk-gets">How far a random walk gets</h3>
 <p>Reference: <a href="https://mathworld.wolfram.com/RandomWalk1-Dimensional.html">Random Walk--1-Dimensional, Wolfram MathWorld</a></p>
+<p>Theory: <a href="../mathematical-theory/#central-limit-theorem">Central limit theorem</a>.</p>
 <p>A walker takes <span class="arithmatex">\(n\)</span> steps of <span class="arithmatex">\(\pm 1\)</span> with equal chance. On average they end
 where they started, yet their typical distance from the start grows like
 <span class="arithmatex">\(\sqrt{n}\)</span>, not <span class="arithmatex">\(n\)</span>. After <span class="arithmatex">\(n\)</span> steps with <span class="arithmatex">\(U\)</span> of them up, the position is
@@ -2869,6 +2920,7 @@ of a centred Normal is an exact truncated Normal, with mean <span class="arithma
 </code></pre></div>
 <h3 id="catastrophic-cancellation">Catastrophic cancellation</h3>
 <p>Reference: <a href="https://en.wikipedia.org/wiki/Algorithms_for_calculating_variance">Algorithms for calculating variance, Wikipedia</a></p>
+<p>Theory: <a href="../mathematical-theory/#variance-and-standard-deviation">Variance and standard deviation</a>.</p>
 <p>The textbook variance formula <span class="arithmatex">\(E[X^2] - E[X]^2\)</span> subtracts two huge, nearly equal
 numbers when the mean is large and the spread small, and the floating-point
 rounding swamps the answer. For a sample around one billion with variance 1 it
@@ -2897,6 +2949,7 @@ sampling at all.</p>
 </code></pre></div>
 <h3 id="rounding-errors-grow-like-sqrtn">Rounding errors grow like <span class="arithmatex">\(\sqrt{n}\)</span></h3>
 <p>Reference: <a href="https://en.wikipedia.org/wiki/Round-off_error">Round-off error, Wikipedia</a></p>
+<p>Theory: <a href="../mathematical-theory/#variance-and-standard-deviation">Variance and standard deviation</a>, <a href="../mathematical-theory/#distributions-of-functions-and-sums">Distributions of functions and sums</a>.</p>
 <p>Each floating-point addition rounds its result to the nearest representable
 number, an error of up to half a unit in the last place. After 100 additions
 the worst case is 50 units, but the errors are as likely to be positive as
@@ -2920,6 +2973,7 @@ total is sampled; its standard deviation is checked against the exact value.</p>
 <h2 id="coins">Coins</h2>
 <h3 id="is-this-coin-fair">Is this coin fair?</h3>
 <p>Reference: <a href="https://en.wikipedia.org/wiki/Checking_whether_a_coin_is_fair">Checking whether a coin is fair, Wikipedia</a></p>
+<p>Theory: <a href="../mathematical-theory/#law-of-large-numbers">Law of large numbers</a>.</p>
 <p>A coin lands heads 60 times in 100 flips. If it were fair, the number of heads
 would be <code>Binomial(n=100, p=0.5)</code>, and the two-sided p-value is the chance of a
 result at least as far from 50 as this one, in either direction. Both tails are
@@ -2944,6 +2998,7 @@ equal by symmetry, so it is twice the upper tail. The answer is exact.</p>
 </code></pre></div>
 <h3 id="fair-coin-from-a-biased-coin">Fair coin from a biased coin</h3>
 <p>Reference: <a href="https://en.wikipedia.org/wiki/Fair_coin">Fair coin, Wikipedia</a></p>
+<p>Theory: <a href="../mathematical-theory/#independent-random-variables">Independent random variables</a>.</p>
 <p>Von Neumann's trick: flip the biased coin twice, call heads-tails "heads" and
 tails-heads "tails", and start again on two of a kind. The difference of the two
 flips, as two separate <code>Binomial(n=1, p)</code> instances, is <span class="arithmatex">\(+1\)</span>, <span class="arithmatex">\(-1\)</span> or <span class="arithmatex">\(0\)</span>, and its
@@ -2983,6 +3038,7 @@ average <span class="arithmatex">\(2 / \bigl(2p(1-p)\bigr)\)</span>, exactly.</p
 </code></pre></div>
 <h3 id="kelly-criterion">Kelly criterion</h3>
 <p>Reference: <a href="https://en.wikipedia.org/wiki/Kelly_criterion">Kelly criterion, Wikipedia</a></p>
+<p>Theory: <a href="../mathematical-theory/#expectation-of-a-function-and-linearity">Expectation of a function and linearity</a>.</p>
 <p>You bet a fraction <span class="arithmatex">\(f\)</span> of your wealth on each flip of a coin that lands heads
 with probability <span class="arithmatex">\(p = 0.6\)</span>, at even odds. Over many rounds wealth grows at the
 mean of <span class="arithmatex">\(\log(1 + f \cdot (2H - 1))\)</span> per round, with <span class="arithmatex">\(H\)</span> a <code>Binomial(n=1, p)</code>
@@ -3022,6 +3078,7 @@ sampling does not change the winner.</p>
 <h2 id="dice">Dice</h2>
 <h3 id="highest-of-several-dice">Highest of several dice</h3>
 <p>Reference: <a href="https://mathworld.wolfram.com/Dice.html">Dice, Wolfram MathWorld</a></p>
+<p>Theory: <a href="../mathematical-theory/#distributions-of-functions-and-sums">Distributions of functions and sums</a>.</p>
 <p>Many tabletop games let you roll a 20-sided die twice and keep the higher result
 ("advantage") or the lower ("disadvantage"). A <code>Die(20)</code> lists its twenty faces, and
 <code>maximum</code> and <code>minimum</code> of two independent dice list all 400 pairs, so every
@@ -3047,6 +3104,7 @@ Passing the same variable twice would be one roll, as <code>maximum(X, X)</code>
 </code></pre></div>
 <h3 id="efrons-dice">Efron's dice</h3>
 <p>Reference: <a href="https://mathworld.wolfram.com/EfronsDice.html">Efron's Dice, Wolfram MathWorld</a></p>
+<p>Theory: <a href="../mathematical-theory/#probability-mass-function">Probability mass function</a>.</p>
 <p>Four dice, each with its own faces, form a loop in which every die beats the next
 one two times out of three: A beats B, B beats C, C beats D and D beats A. "Beats"
 is not transitive, so there is no best die. A face that appears several times is
@@ -3073,6 +3131,7 @@ having the higher average: A beats B although its mean is lower.</p>
 </code></pre></div>
 <h3 id="sicherman-dice">Sicherman dice</h3>
 <p>Reference: <a href="https://mathworld.wolfram.com/SichermanDice.html">Sicherman Dice, Wolfram MathWorld</a></p>
+<p>Theory: <a href="../mathematical-theory/#distributions-of-functions-and-sums">Distributions of functions and sums</a>.</p>
 <p>Two ordinary dice give each total from 2 to 12 with the familiar triangular
 probabilities. There is exactly one other pair of six-sided dice, with positive
 whole-number faces, that gives the same totals: one with faces 1, 2, 2, 3, 3, 4
@@ -3099,6 +3158,7 @@ of faces, so comparing the totals' probabilities, one by one, settles it exactly
 </code></pre></div>
 <h3 id="bertrands-box-paradox">Bertrand's box paradox</h3>
 <p>Reference: <a href="https://mathworld.wolfram.com/BertrandsBoxParadox.html">Bertrand's Box Paradox, Wolfram MathWorld</a></p>
+<p>Theory: <a href="../mathematical-theory/#conditional-probability-and-independence">Conditional probability and independence</a>, <a href="../mathematical-theory/#total-probability-and-bayes-theorem">Total probability and Bayes' theorem</a>.</p>
 <p>Three boxes each hold two coins: gold and gold, gold and silver, silver and silver.
 You pick a box at random, draw a coin without looking and it is gold. What is the
 chance that the other coin in the box is gold too? It feels like <span class="arithmatex">\(1/2\)</span>, but it is <span class="arithmatex">\(2/3\)</span>.
@@ -3141,7 +3201,7 @@ is 0 or 1.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 15, 2026 20:52:51 UTC">December 15, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 17, 2026 09:46:11 UTC">December 17, 2026</span>
   </span>
 
     
