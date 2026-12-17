@@ -15,6 +15,8 @@ known values.
 
 Reference: [Monty Hall Problem, Wolfram MathWorld](https://mathworld.wolfram.com/MontyHallProblem.html)
 
+Theory: [Conditional probability and independence](mathematical-theory.md#conditional-probability-and-independence), [Total probability and Bayes' theorem](mathematical-theory.md#total-probability-and-bayes-theorem).
+
 The library has no notion of doors or of a host who knows where the car is, so
 the one step of reasoning that makes the puzzle work is done by hand: the host
 always opens an empty door, so switching wins exactly when your first pick was
@@ -48,6 +50,8 @@ p_switch = switch_wins.mean     # About 0.667, sampled: switching doubles your c
 
 Reference: [de Méré's Problem, Wolfram MathWorld](https://mathworld.wolfram.com/deMeresProblem.html)
 
+Theory: [Probability space and events](mathematical-theory.md#probability-space-and-events), [Independent random variables](mathematical-theory.md#independent-random-variables).
+
 The Chevalier de Méré won money betting on at least one six in 4 rolls of a die
 and lost it betting on at least one double six in 24 rolls of two dice, though
 he reasoned the two bets were equal. Each bet counts successes over independent
@@ -80,6 +84,8 @@ p_second_bet = double_sixes.pdf(np.arange(1, 25)).sum()  # 0.4914: a losing bet.
 
 Reference: [Problem of points, Wikipedia](https://en.wikipedia.org/wiki/Problem_of_points)
 
+Theory: [Probability mass function](mathematical-theory.md#probability-mass-function).
+
 Two players stop a fair game early, when the first needs 2 more wins and the
 second needs 3. Fermat's trick is to imagine the game played out for the
 4 rounds that would settle it for certain. The first player takes the match if
@@ -111,6 +117,8 @@ share_b = 1 - share_a                                            # 5/16 = 0.3125
 ### Birthday problem
 
 Reference: [Birthday Problem, Wolfram MathWorld](https://mathworld.wolfram.com/BirthdayProblem.html)
+
+Theory: [Axioms and first consequences](mathematical-theory.md#axioms-and-first-consequences).
 
 This uses the classic Poisson approximation rather than the exact product
 formula. Among 23 people there are $\binom{23}{2} = 253$ pairs, and each pair shares a
@@ -146,6 +154,8 @@ p_match_exact = 1 - prod((365 - i) / 365 for i in range(people))  # 0.5073.
 ### Two-child paradox
 
 Reference: [Boy or girl paradox, Wikipedia](https://en.wikipedia.org/wiki/Boy_or_girl_paradox)
+
+Theory: [Conditional probability and independence](mathematical-theory.md#conditional-probability-and-independence).
 
 The answer depends on how you learned there is a boy. Model the two children as
 two coin flips, 1 for a boy. `given` conditions on what you learned. If you only
@@ -207,6 +217,8 @@ p_both_boys = P(both_boys, given=at_least_one_tuesday_boy)  # 13/27, not 1/3.
 
 Reference: [Buffon's Needle Problem, Wolfram MathWorld](https://mathworld.wolfram.com/BuffonsNeedleProblem.html)
 
+Theory: [Independent random variables](mathematical-theory.md#independent-random-variables), [Probability density function](mathematical-theory.md#probability-density-function).
+
 Drop a needle of length 1 on a floor ruled with lines 1 apart. Where it lands is
 two independent `Uniform` variables: the distance from the needle's center to
 the nearest line, and the angle between the needle and the lines. The needle
@@ -239,6 +251,8 @@ pi_estimate = 2 / p_cross  # About 3.14.
 ### Broken stick
 
 Reference: [Random Triangles, Random (Kyle Siegrist)](https://randomservices.org/random/buffon/Triangles.html)
+
+Theory: [Independent random variables](mathematical-theory.md#independent-random-variables), [Distributions of functions and sums](mathematical-theory.md#distributions-of-functions-and-sums).
 
 Break a stick of length 1 at two points chosen independently and uniformly
 along it. The three pieces form a triangle with probability $1/4$, and the
@@ -273,6 +287,8 @@ mean_longest = longest.mean  # About 0.611, sampled: exactly 11/18.
 
 Reference: [Line Line Picking, Wolfram MathWorld](https://mathworld.wolfram.com/LineLinePicking.html)
 
+Theory: [Distributions of functions and sums](mathematical-theory.md#distributions-of-functions-and-sums).
+
 Pick two points at random on a stick of length 1. How far apart are they on
 average? Each point sits at $1/2$ on average, but the gap between them is not
 $1/2$: it is $1/3$. The gap is `abs` of the difference of two independent
@@ -300,6 +316,8 @@ median = gap.median  # About 0.293: exactly 1 - 1/sqrt(2).
 ### Lighthouse problem
 
 Reference: [Radioactive lighthouse problem, Ohio State Physics 8820](https://furnstahl.github.io/Physics-8820/notebooks/Basics/radioactive_lighthouse_exercise.html)
+
+Theory: [When the theorems do not apply](mathematical-theory.md#when-the-theorems-do-not-apply), [Law of large numbers](mathematical-theory.md#law-of-large-numbers).
 
 A lighthouse stands 1 km off a straight coast and sends out flashes in random
 directions. Where a flash hits the coast is $\tan\theta$ km from the point
@@ -340,6 +358,8 @@ p_average_near = P(average > 2) - P(average > 4)  # Exactly 0.5 again.
 ### Coupon collector's problem
 
 Reference: [Coupon collector's problem, Wikipedia](https://en.wikipedia.org/wiki/Coupon_collector%27s_problem)
+
+Theory: [Mean](mathematical-theory.md#mean), [Expectation of a function and linearity](mathematical-theory.md#expectation-of-a-function-and-linearity).
 
 How many rolls of a fair die does it take to see every face? Split the wait
 into stages: with $k$ faces seen, the rolls wasted on old faces before a new
@@ -382,6 +402,8 @@ p_more_than_18 = P(rolls > 18)  # About 0.22, sampled.
 
 Reference: [Central Limit Theorem, Wolfram MathWorld](https://mathworld.wolfram.com/CentralLimitTheorem.html)
 
+Theory: [Central limit theorem](mathematical-theory.md#central-limit-theorem).
+
 Adding up many independent random numbers gives something close to a bell
 curve, whatever their own shape. The classic demonstration adds 12 uniform
 numbers on $[0, 1]$ and subtracts 6, which has mean 0 and variance
@@ -412,6 +434,8 @@ normal_upper = Normal(mean=0, var=1).quantile(0.975)  # ... as for a true Normal
 ### Brownian motion as the limit of small steps
 
 Reference: [Donsker's theorem, Wikipedia](https://en.wikipedia.org/wiki/Donsker%27s_theorem)
+
+Theory: [Modes of convergence](mathematical-theory.md#modes-of-convergence), [Central limit theorem](mathematical-theory.md#central-limit-theorem).
 
 Take $n$ coin-flip steps of size $\pm 1/\sqrt{n}$ in one unit of time. As $n$ grows, the
 position at time 1 approaches a standard normal, which is where Brownian motion
@@ -444,6 +468,8 @@ normal_upper = Normal(mean=0, var=1).quantile(0.975)  # ... as for Brownian moti
 ### Why sample variance divides by $n - 1$
 
 Reference: [Bessel's correction, Wikipedia](https://en.wikipedia.org/wiki/Bessel%27s_correction)
+
+Theory: [Variance and standard deviation](mathematical-theory.md#variance-and-standard-deviation), [Mean](mathematical-theory.md#mean).
 
 The sample variance of $n$ measurements is the sum of squared deviations from
 their average, divided by $n - 1$ rather than $n$. The average is computed from
@@ -482,6 +508,8 @@ chi_squared_upper = ChiSquared(df=n - 1).quantile(0.95)  # 9.49.
 
 Reference: [Fermi problem, Wikipedia](https://en.wikipedia.org/wiki/Fermi_problem)
 
+Theory: [Median and mode](mathematical-theory.md#median-and-mode), [Quantile function](mathematical-theory.md#quantile-function).
+
 Fermi's question "how many piano tuners work in Chicago?" is answered by
 multiplying and dividing rough guesses. Describing each guess as a `Lognormal`
 turns the single estimate into a range. Products and quotients of independent
@@ -512,6 +540,8 @@ low, high = tuners.ci(0.9)  # About 27 to 171: a 90% range.
 ### Jensen's inequality
 
 Reference: [Jensen's inequality, Wikipedia](https://en.wikipedia.org/wiki/Jensen%27s_inequality)
+
+Theory: [Expectation of a function and linearity](mathematical-theory.md#expectation-of-a-function-and-linearity).
 
 For a 60 km trip at an uncertain speed that averages 60 km/h, the average trip
 takes longer than an hour, because time is a convex function of speed
@@ -546,6 +576,8 @@ bounded_hours = (60 / bounded_speed).mean  # About 1.06 hours, sampled.
 ### Inspection paradox
 
 Reference: [Inspection paradox, Wikipedia](https://en.wikipedia.org/wiki/Inspection_paradox)
+
+Theory: [Mean](mathematical-theory.md#mean).
 
 Buses arrive at random, on average every 10 minutes. A rider who turns up at a
 random time waits 10 minutes on average, not 5, and the gap between the bus
@@ -586,6 +618,8 @@ regular_wait = regular_landed_gap / 2  # 6.25 minutes: still more than 5.
 
 Reference: [Memorylessness, Wikipedia](https://en.wikipedia.org/wiki/Memorylessness)
 
+Theory: [Survival function](mathematical-theory.md#survival-function), [Conditional probability and independence](mathematical-theory.md#conditional-probability-and-independence).
+
 You have already waited 15 minutes for a bus that comes on average every 10.
 Surely it is due any moment? Not if the arrivals are random: the remaining wait
 is exactly as long as if you had just arrived. `truncate` conditions the
@@ -615,6 +649,8 @@ p_long_fresh = 1 - wait.cdf(10)  # Also e^-1.
 ### Volatility drag
 
 Reference: [Volatility tax, Wikipedia](https://en.wikipedia.org/wiki/Volatility_tax)
+
+Theory: [Mean](mathematical-theory.md#mean), [Median and mode](mathematical-theory.md#median-and-mode).
 
 A bet that gains 50% or loses 40% on a coin flip has an arithmetic mean return
 of $+5\%$ per round, but wealth compounds, so what matters over many rounds is
@@ -668,6 +704,8 @@ typical_rate = typical ** (1 / rounds) - 1  # -0.051: the geometric mean return.
 ### Base-rate fallacy with uncertain prevalence
 
 Reference: [Base rate fallacy, Wikipedia](https://en.wikipedia.org/wiki/Base_rate_fallacy)
+
+Theory: [Total probability and Bayes' theorem](mathematical-theory.md#total-probability-and-bayes-theorem).
 
 A test that catches 99% of cases and has a 5% false-positive rate sounds
 reliable, but when the condition is rare most positives are false. Here the
@@ -788,6 +826,8 @@ after = correlation(admitted_talent, admitted_looks)
 
 Reference: [Ratio distribution, Wikipedia](https://en.wikipedia.org/wiki/Ratio_distribution)
 
+Theory: [When the theorems do not apply](mathematical-theory.md#when-the-theorems-do-not-apply).
+
 The ratio of two independent standard Normals is a Cauchy distribution, which
 has no mean at all: its tails are so heavy that the average of a sample never
 settles down. The library knows this ratio exactly. Its quantiles are well
@@ -819,6 +859,8 @@ average_upper_tail = average.quantile(0.95)  # Still about 6.3.
 ### Back at the start after $n$ steps
 
 Reference: [1-Dimensional Random Walk, Wolfram MathWorld](https://mathworld.wolfram.com/1-DimensionalRandomWalk.html)
+
+Theory: [Probability mass function](mathematical-theory.md#probability-mass-function).
 
 A symmetric walk is back at 0 after $2n$ steps exactly when $n$ of them went
 up, so the chance is the $\mathrm{Binomial}(2n, 1/2)$ mass at $n$,
@@ -852,6 +894,8 @@ approx = 1 / (pi * n) ** 0.5  # 0.0798.
 
 Reference: [Random Walk--1-Dimensional, Wolfram MathWorld](https://mathworld.wolfram.com/RandomWalk1-Dimensional.html)
 
+Theory: [Central limit theorem](mathematical-theory.md#central-limit-theorem).
+
 A walker takes $n$ steps of $\pm 1$ with equal chance. On average they end
 where they started, yet their typical distance from the start grows like
 $\sqrt{n}$, not $n$. After $n$ steps with $U$ of them up, the position is
@@ -882,6 +926,8 @@ limit = abs(Normal(mean=0, var=n)).mean  # 7.98, exact.
 ### Catastrophic cancellation
 
 Reference: [Algorithms for calculating variance, Wikipedia](https://en.wikipedia.org/wiki/Algorithms_for_calculating_variance)
+
+Theory: [Variance and standard deviation](mathematical-theory.md#variance-and-standard-deviation).
 
 The textbook variance formula $E[X^2] - E[X]^2$ subtracts two huge, nearly equal
 numbers when the mean is large and the spread small, and the floating-point
@@ -916,6 +962,8 @@ exact_var = reading.var  # 1, exact.
 
 Reference: [Round-off error, Wikipedia](https://en.wikipedia.org/wiki/Round-off_error)
 
+Theory: [Variance and standard deviation](mathematical-theory.md#variance-and-standard-deviation), [Distributions of functions and sums](mathematical-theory.md#distributions-of-functions-and-sums).
+
 Each floating-point addition rounds its result to the nearest representable
 number, an error of up to half a unit in the last place. After 100 additions
 the worst case is 50 units, but the errors are as likely to be positive as
@@ -945,6 +993,8 @@ exact_typical = sqrt(n * Uniform(low=-0.5, high=0.5).var)  # sqrt(100 / 12).
 
 Reference: [Checking whether a coin is fair, Wikipedia](https://en.wikipedia.org/wiki/Checking_whether_a_coin_is_fair)
 
+Theory: [Law of large numbers](mathematical-theory.md#law-of-large-numbers).
+
 A coin lands heads 60 times in 100 flips. If it were fair, the number of heads
 would be `Binomial(n=100, p=0.5)`, and the two-sided p-value is the chance of a
 result at least as far from 50 as this one, in either direction. Both tails are
@@ -973,6 +1023,8 @@ p_value = 2 * if_fair.pdf(np.arange(heads, flips + 1)).sum()  # 0.057, exact.
 ### Fair coin from a biased coin
 
 Reference: [Fair coin, Wikipedia](https://en.wikipedia.org/wiki/Fair_coin)
+
+Theory: [Independent random variables](mathematical-theory.md#independent-random-variables).
 
 Von Neumann's trick: flip the biased coin twice, call heads-tails "heads" and
 tails-heads "tails", and start again on two of a kind. The difference of the two
@@ -1017,6 +1069,8 @@ flips_per_bit = 2 * (wasted_pairs.mean + 1)  # 4.76 flips per fair bit, exact.
 ### Kelly criterion
 
 Reference: [Kelly criterion, Wikipedia](https://en.wikipedia.org/wiki/Kelly_criterion)
+
+Theory: [Expectation of a function and linearity](mathematical-theory.md#expectation-of-a-function-and-linearity).
 
 You bet a fraction $f$ of your wealth on each flip of a coin that lands heads
 with probability $p = 0.6$, at even odds. Over many rounds wealth grows at the
@@ -1063,6 +1117,8 @@ half_growth = growth(0.5)  # About -0.034 per round, sampled.
 
 Reference: [Dice, Wolfram MathWorld](https://mathworld.wolfram.com/Dice.html)
 
+Theory: [Distributions of functions and sums](mathematical-theory.md#distributions-of-functions-and-sums).
+
 Many tabletop games let you roll a 20-sided die twice and keep the higher result
 ("advantage") or the lower ("disadvantage"). A `Die(20)` lists its twenty faces, and
 `maximum` and `minimum` of two independent dice list all 400 pairs, so every
@@ -1092,6 +1148,8 @@ mean_disadvantage = disadvantage.mean  # 7.175.
 ### Efron's dice
 
 Reference: [Efron's Dice, Wolfram MathWorld](https://mathworld.wolfram.com/EfronsDice.html)
+
+Theory: [Probability mass function](mathematical-theory.md#probability-mass-function).
 
 Four dice, each with its own faces, form a loop in which every die beats the next
 one two times out of three: A beats B, B beats C, C beats D and D beats A. "Beats"
@@ -1124,6 +1182,8 @@ mean_gap = b.mean - a.mean  # 1/3.
 
 Reference: [Sicherman Dice, Wolfram MathWorld](https://mathworld.wolfram.com/SichermanDice.html)
 
+Theory: [Distributions of functions and sums](mathematical-theory.md#distributions-of-functions-and-sums).
+
 Two ordinary dice give each total from 2 to 12 with the familiar triangular
 probabilities. There is exactly one other pair of six-sided dice, with positive
 whole-number faces, that gives the same totals: one with faces 1, 2, 2, 3, 3, 4
@@ -1154,6 +1214,8 @@ mean_sicherman = sicherman.mean  # 7.0.
 ### Bertrand's box paradox
 
 Reference: [Bertrand's Box Paradox, Wolfram MathWorld](https://mathworld.wolfram.com/BertrandsBoxParadox.html)
+
+Theory: [Conditional probability and independence](mathematical-theory.md#conditional-probability-and-independence), [Total probability and Bayes' theorem](mathematical-theory.md#total-probability-and-bayes-theorem).
 
 Three boxes each hold two coins: gold and gold, gold and silver, silver and silver.
 You pick a box at random, draw a coin without looking and it is gold. What is the
