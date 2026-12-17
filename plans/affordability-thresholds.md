@@ -27,7 +27,7 @@ Questions to answer, for the City of Boston, Greater Boston and Massachusetts:
 
 | Input | Distribution | Source field |
 | --- | --- | --- |
-| Household income, per geography | `Lognormal`, fitted to the ACS income brackets or to two quantiles | ACS table B19001 (brackets), B19013 (median) |
+| Household income, per geography | `Gamma` (default) or `Lognormal`, fitted to the ACS income brackets | ACS table B19001 (brackets), B19013 (median) |
 | Gross rent, per geography | `Lognormal` | ACS B25063 (brackets), B25064 (median) |
 | Rent-to-income threshold | fixed number (0.30) | policy |
 | AMI cutoffs | fixed numbers | HUD income limits |
@@ -104,9 +104,9 @@ $40,000 against 26.7% observed).
 
 How the notebook handles it:
 
-- Income is fitted with every family that has `fit_brackets` (`Lognormal`,
-  `Gamma`, `Normal`) and the notebook uses the one with the smallest `ks`,
-  showing the others' `ks` too. Gamma wins on Boston.
+- Income is a `Gamma` by default, fitted with `Gamma.fit_brackets`. The notebook
+  also fits `Lognormal` and shows both `ks` values, so the reader sees how close
+  the choice is. Gamma has the smaller `ks` on Boston.
 - Fixed-rent questions, `P(income > 40 * rent)`, band shares and the rent that
   serves a chosen share are exact for any family, because they only need
   `cdf` and `quantile`.
