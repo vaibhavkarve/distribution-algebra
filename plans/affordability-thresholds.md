@@ -46,10 +46,11 @@ geography.
 
 What needs other issues:
 
-- **Fitting** ([#146](https://github.com/vaibhavkarve/distribution-algebra/issues/146)):
-  the library has no `fit`, so until it lands the Lognormal parameters are
-  computed outside the library from the quantiles or brackets and passed to
-  `Lognormal.from_normal_mean_var`.
+- **Fitting** (added in [#149](https://github.com/vaibhavkarve/distribution-algebra/pull/149),
+  closing [#146](https://github.com/vaibhavkarve/distribution-algebra/issues/146)):
+  `Lognormal.fit_brackets(edges, counts)` fits the ACS income brackets by maximum
+  likelihood, with the open "$200,000 or more" bracket as an infinite last edge,
+  and returns a `Fit` whose `ks` is the largest gap at a bracket edge.
 - **Mixtures** ([#87](https://github.com/vaibhavkarve/distribution-algebra/issues/87)):
   Greater Boston and the state are populations of towns or tracts, each with its
   own income distribution. Their income is a mixture weighted by household
@@ -57,7 +58,7 @@ What needs other issues:
   region's own ACS brackets.
 - **Heavy upper tail**: ACS tops out at the "$200,000 or more" bracket, and
   incomes are not exactly Lognormal. The fit should match the brackets below the
-  cap and the result should state how well it does, which belongs with #146.
+  cap and the result should state how well it does, through `Fit.ks`.
 
 ## Data sources
 
@@ -78,23 +79,24 @@ The five counties pooled (Suffolk, Middlesex, Norfolk, Essex, Plymouth) hold
 1,747,202 households and stand in for Greater Boston until a metro-area
 definition is chosen.
 
-Fitting one Lognormal to the 16 income brackets (B19001, least squares on the
-cumulative shares) gives:
+`Lognormal.fit_brackets` on the 16 income brackets (B19001, open top bracket)
+gives:
 
-| Geography | $\mu$ | $\sigma$ | Fitted median | ACS median | Largest CDF error at a bracket edge |
+| Geography | $\mu$ | $\sigma$ | Fitted median | ACS median | `ks` (largest CDF gap at a bracket edge) |
 | --- | --- | --- | --- | --- | --- |
-| Boston city | 11.386 | 1.334 | $88,047 | $94,755 | 5.2 points |
-| Massachusetts | 11.474 | 1.111 | $96,229 | $101,341 | 4.4 points |
-| Five counties pooled | 11.597 | 1.154 | $108,768 | | 4.6 points |
+| Boston city | 11.307 | 1.330 | $81,375 | $94,755 | 0.055 |
+| Massachusetts | 11.417 | 1.137 | $90,821 | $101,341 | 0.049 |
+| Five counties pooled | 11.536 | 1.186 | $102,285 | | 0.051 |
 
 The fit is usable but biased. The share of households with income of $100,000
-or more is 48.0% in the Boston brackets and 46.2% under the fitted Lognormal;
-at $75,000 it is 57.9% against 54.8%. For Massachusetts the pairs are 50.6%
-against 48.6% and 61.6% against 58.9%. A single Lognormal understates the upper
-half by two to three points and the fitted median is 5 to 7% too low. The
-notebook should show this error next to every answer, and a better family or a
-mixture ([#87](https://github.com/vaibhavkarve/distribution-algebra/issues/87))
-may be needed.
+or more is 48.0% in the Boston brackets and 43.8% under the fitted Lognormal;
+at $75,000 it is 57.9% against 52.4%. For Massachusetts the pairs are 50.6%
+against 46.6% and 61.6% against 56.7%. A single Lognormal understates the upper
+half by four to six points and the fitted median is 8 to 14% too low (matching
+the 22% of households in the top bracket pulls the body down). The notebook
+should show this error next to every answer, and a better family or a mixture
+([#87](https://github.com/vaibhavkarve/distribution-algebra/issues/87)) may be
+needed.
 
 Not retrieved: the HUD income limits. `huduser.gov` answers automated requests
 with a bot challenge, so they come from a manual download of the fiscal-year
@@ -124,7 +126,7 @@ each answer below updates as the reader moves a control.
    threshold (default 0.30), and a dropdown for the HUD band (30%, 50%, 80% of
    AMI).
 3. **Distributions.** Builds the income and rent Lognormals for the chosen
-   geography and shows the fit error against the ACS brackets.
+   geography with `fit_brackets` and shows `ks` against the ACS brackets.
 4. **Answers.** The share of households that can afford the chosen rent, the
    share under the chosen AMI band, and the rent that keeps a chosen share of
    households under the threshold. With an uncertain rent, the share comes from
@@ -153,10 +155,10 @@ shown code stays in sync with the controls.
    Massachusetts census tract (about 1,600 rows of 45 columns) would be roughly
    300 KB as CSV. It is committed to the repository; no external hosting is
    needed.
-2. **Fit.** Compute a Lognormal for income and rent per geography from the
-   bracket counts (least squares on the bracket cumulative shares, capped at the
-   top bracket). Replace this with `Lognormal.fit` when
-   [#146](https://github.com/vaibhavkarve/distribution-algebra/issues/146) lands.
+2. **Fit.** Call `Lognormal.fit_brackets` on the income brackets and the rent
+   brackets of each geography, and carry the returned `Fit` (distribution and
+   `ks`) into the notebook. The scripts in this step and the notebook need no
+   fitting code of their own.
 3. **Notebook.** Build `notebooks/affordability.py` with the cells above, in
    the file format of the
    [marimo-notebook skill](https://github.com/marimo-team/skills/tree/main/skills/marimo-notebook)
