@@ -211,8 +211,12 @@ shown code stays in sync with the controls.
    live in the package or in `scripts/`, and tests cover those functions at fixed
    inputs, so coverage stays at 100% and the notebook cannot drift from the
    library.
-5. **Publish.** Link the exported notebook from the docs, or host it as a marimo
-   WebAssembly app so readers need no install.
+5. **Publish.** Export the notebook with `marimo export html-wasm` and ship it
+   with the docs on GitHub Pages, linked from the docs site, so readers open it
+   in a browser with nothing to install; the widgets run in the browser through
+   Pyodide. This needs `distribution-algebra` and its dependencies to install in
+   Pyodide, which the `wasm-compatibility` check from step 3 confirms.
+   `just notebook` runs it locally with `marimo edit`.
 6. **Mixtures.** When [#87](https://github.com/vaibhavkarve/distribution-algebra/issues/87)
    lands, replace the single regional fit with a household-weighted mixture of
    tract or town fits.
