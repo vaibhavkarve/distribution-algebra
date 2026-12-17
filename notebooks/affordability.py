@@ -32,6 +32,23 @@ def _():
 
 @app.cell(hide_code=True)
 def _(mo):
+    # Phones: wrap long lines of shown code instead of scrolling sideways, and let
+    # wide outputs shrink to the screen.
+    mo.Html(
+        """
+        <style>
+        .cm-content { white-space: pre-wrap !important; word-break: break-word; }
+        .cm-line { word-break: break-word; }
+        .marimo-cell, .output-area, .output { max-width: 100%; }
+        .vega-embed { max-width: 100%; }
+        </style>
+        """
+    )
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
     mo.md(r"""
     # Who can afford the rent?
 
@@ -130,7 +147,7 @@ def _(GEOGRAPHIES, mo):
     share = mo.ui.slider(
         0.1, 0.95, step=0.01, value=0.5, label="Share of households", show_value=True
     )
-    mo.vstack([mo.hstack([geography, rent, threshold]), mo.hstack([persons, band, share])])
+    mo.hstack([geography, rent, threshold, persons, band, share], justify="start", wrap=True, gap=1)
     return band, geography, persons, rent, share, threshold
 
 
@@ -148,12 +165,12 @@ def _(Gamma, Lognormal, bracket_data, geography):
 @app.cell(hide_code=True)
 def _(geography, income_fit, lognormal_fit, medians, mo):
     _row = medians[medians.geography == geography.value]
-    _acs = f"${_row.income_median.iloc[0]:,.0f}" if len(_row) else "not published"
+    _acs = f"\\${_row.income_median.iloc[0]:,.0f}" if len(_row) else "not published"
     mo.md(f"""
     **Fit quality** (`ks` is the largest gap between the fitted and observed share
     of households at a bracket edge; 0 is a perfect match).
-    Gamma: `ks` = {income_fit.ks:.3f}, median ${income_fit.distribution.median:,.0f}.
-    Lognormal: `ks` = {lognormal_fit.ks:.3f}, median ${lognormal_fit.distribution.median:,.0f}.
+    Gamma: `ks` = {income_fit.ks:.3f}, median \\${income_fit.distribution.median:,.0f}.
+    Lognormal: `ks` = {lognormal_fit.ks:.3f}, median \\${lognormal_fit.distribution.median:,.0f}.
     Census median household income: {_acs}.
     """)
     return
@@ -172,8 +189,8 @@ def _(P, income, rent, threshold):
 @app.cell(hide_code=True)
 def _(can_afford, mo, needed_income, rent, threshold):
     mo.md(f"""
-    A rent of **${rent.value:,}** a month at a {threshold.value:.0%} threshold needs
-    an income of **${needed_income:,.0f}** a year.
+    A rent of **\\${rent.value:,}** a month at a {threshold.value:.0%} threshold needs
+    an income of **\\${needed_income:,.0f}** a year.
     **{can_afford:.1%}** of households earn that much.
     """)
     return
@@ -194,8 +211,8 @@ def _(band, hud, income, persons):
 def _(band, band_limit, hud, mo, persons, under_band):
     _ami = hud.median_income.iloc[0]
     mo.md(f"""
-    HUD's limit at {band.value}% of the area median income (${_ami:,}) for a
-    {persons.value}-person household is **${band_limit:,.0f}**. **{under_band:.1%}**
+    HUD's limit at {band.value}% of the area median income (\\${_ami:,}) for a
+    {persons.value}-person household is **\\${band_limit:,.0f}**. **{under_band:.1%}**
     of households are at or below it. The same limit is applied to every
     household here, whatever its size.
     """)
@@ -215,7 +232,7 @@ def _(income, share, threshold):
 def _(affordable_rent, mo, share, threshold):
     mo.md(f"""
     **{share.value:.0%}** of households can afford a rent up to
-    **${affordable_rent:,.0f}** a month at a {threshold.value:.0%} threshold.
+    **\\${affordable_rent:,.0f}** a month at a {threshold.value:.0%} threshold.
     """)
     return
 
@@ -260,7 +277,7 @@ def _(match_share, mo, rent_fit):
 @app.cell
 def _(income_fit, plot):
     # The fitted income density over the Census brackets.
-    income_chart = plot(income_fit)
+    income_chart = plot(income_fit, width="container")
     return (income_chart,)
 
 
@@ -271,7 +288,7 @@ def _(alt, income_chart, needed_income, pd):
         .mark_rule(color="#b2182b", strokeWidth=2)
         .encode(x="needed:Q")
     )
-    (income_chart + _rule).properties(title="Household income, with the income this rent needs")
+    (income_chart + _rule).properties(title="Income the rent needs")
     return
 
 
