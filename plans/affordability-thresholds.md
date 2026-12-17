@@ -129,8 +129,9 @@ each answer below updates as the reader moves a control.
    share under the chosen AMI band, and the rent that keeps a chosen share of
    households under the threshold. With an uncertain rent, the share comes from
    the income/rent ratio.
-5. **Plots.** The income density with the cutoff shaded, using the library's
-   plotting extra.
+5. **Plots.** The income density with the cutoff shaded, drawn with Altair
+   through `distribution_algebra.altair_plotting` (the `altair` extra). No
+   matplotlib.
 
 ## Implementation steps
 
@@ -138,13 +139,21 @@ each answer below updates as the reader moves a control.
    counts, plus B19013 and B25064 medians, for Boston city, the Greater Boston
    counties and Massachusetts, and HUD's income limits. It writes a small
    snapshot (CSV) under `notebooks/data/` with the vintage and retrieval date,
-   so the notebook runs offline and needs no API key.
+   so the notebook runs offline and needs no API key. The snapshot is a few
+   kilobytes: the seven geographies above come to under 5 KB, and even every
+   Massachusetts census tract (about 1,600 rows of 45 columns) would be roughly
+   300 KB as CSV. It is committed to the repository; no external hosting is
+   needed.
 2. **Fit.** Compute a Lognormal for income and rent per geography from the
    bracket counts (least squares on the bracket cumulative shares, capped at the
    top bracket). Replace this with `Lognormal.fit` when
    [#146](https://github.com/vaibhavkarve/distribution-algebra/issues/146) lands.
-3. **Notebook.** Build `notebooks/affordability.py` with the cells above.
-   `marimo` goes in the `dev` dependency group. `just notebook` runs
+3. **Notebook.** Build `notebooks/affordability.py` with the cells above, in
+   the file format of the
+   [marimo-notebook skill](https://github.com/marimo-team/skills/tree/main/skills/marimo-notebook)
+   (a PEP 723 dependency header, one function per `@app.cell`, UI elements always
+   shown). Check it with the skill repository's `wasm-compatibility` check
+   (`marimo check --select MW`). `marimo` goes in the `dev` dependency group. `just notebook` runs
    `marimo edit` on it, and `marimo export html` produces a static copy.
 4. **Checks.** The notebook is ordinary Python, so `just lint` and
    `just typecheck` cover it. Its calculation cells call plain functions that
