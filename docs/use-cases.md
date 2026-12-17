@@ -183,6 +183,42 @@ plot(x)
 plot(x + Normal(mean=3.0, var=4.0))
 ```
 
+## Fitting a distribution to data
+
+The examples above start from distributions whose parameters you already know.
+When you have observations instead, `fit` estimates the parameters by
+[maximum likelihood](mathematical-theory.md#likelihood-and-maximum-likelihood)
+and reports how well the result matches the data. Fit each family you are
+considering to the same data, compare them, and keep the one that matches best.
+
+```python
+from distribution_algebra import Gamma, Lognormal, P
+
+# Monthly rents ($) from a sample of listings.
+rents = [1450, 1620, 1700, 1850, 1900, 2100, 2200, 2350, 2600, 2900, 3300, 4100]
+
+# Fit each candidate family to the same data.
+lognormal = Lognormal.fit(rents)
+gamma = Gamma.fit(rents)
+
+# `ks` is the largest gap between the data's cumulative curve and the fitted one,
+# so the smaller it is, the closer the match.
+lognormal.ks  # About 0.126.
+gamma.ks      # About 0.132: a little further from the data.
+
+# The fitted distribution is an ordinary one, so everything above applies to it.
+rent = lognormal.distribution
+rent.median     # About 2,235.
+rent.ci(0.9)    # The range holding 90% of rents: about (1,376, 3,632).
+P(rent > 3_000)  # The share of rents above $3,000: about 0.16.
+```
+
+`fit` also takes weights, and there are ways to build a distribution from a mean
+and variance, from two quantiles, or from counts per bracket when there is no raw
+data. See [Fitting distributions to data](fitting-data.md), and the
+[goodness of fit](mathematical-theory.md#goodness-of-fit) entry for what `ks`
+measures.
+
 ## When not to use it
 
 Different variables are always

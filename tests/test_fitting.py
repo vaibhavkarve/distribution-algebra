@@ -24,6 +24,7 @@ from distribution_algebra import (
     Lognormal,
     NegativeBinomial,
     Normal,
+    P,
     Poisson,
     Uniform,
     UnivariateDistribution,
@@ -462,3 +463,16 @@ def test_every_code_block_on_the_fitting_page_runs() -> None:
     assert len(blocks) == 5
     for block in blocks:
         exec(block, {})  # noqa: S102 (the documented examples)
+
+
+def test_the_fitting_example_on_the_use_cases_page_runs() -> None:
+    page = (Path(__file__).resolve().parent.parent / "docs" / "use-cases.md").read_text()
+    section = page.split("## Fitting a distribution to data")[1].split("\n## ")[0]
+    (block,) = re.findall(r"```python\n(.*?)```", section, flags=re.DOTALL)
+    namespace: dict[str, Any] = {}
+    exec(block, namespace)  # noqa: S102 (the documented example)
+    assert isclose(namespace["lognormal"].ks, 0.126, abs_tol=5e-4)
+    assert isclose(namespace["gamma"].ks, 0.132, abs_tol=5e-4)
+    assert isclose(float(namespace["rent"].median), 2235, abs_tol=1)
+    assert isclose(float(namespace["rent"].ci(0.9)[0]), 1376, abs_tol=1)
+    assert isclose(float(P(namespace["rent"] > 3_000)), 0.16, abs_tol=0.005)
