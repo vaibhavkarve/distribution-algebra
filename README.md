@@ -99,6 +99,8 @@ A few common shapes of problem:
 For worked examples of each, see [Use cases](https://vaibhavkarve.github.io/distribution-algebra/use-cases/).
 For classic probability puzzles solved with the library, see
 [Puzzles and paradoxes](https://vaibhavkarve.github.io/distribution-algebra/puzzles-and-paradoxes/).
+For the definitions and results behind the library, see
+[Mathematical theory](https://vaibhavkarve.github.io/distribution-algebra/mathematical-theory/).
 
 ## Features
 

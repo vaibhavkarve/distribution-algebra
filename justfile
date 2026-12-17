@@ -79,3 +79,7 @@ brand:
 # Redraw the plots on the "Which distribution?" docs page.
 distribution-plots:
     uv run python scripts/make_distribution_plots.py
+
+# Redraw the figures on the "Mathematical theory" docs page.
+theory-plots:
+    uv run python scripts/make_theory_plots.py
