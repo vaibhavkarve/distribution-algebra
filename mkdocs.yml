@@ -66,6 +66,7 @@ nav:
     - Which distribution?: which-distribution.md
     - Fitting distributions to data: fitting-data.md
     - Puzzles and paradoxes: puzzles-and-paradoxes.md
+    - Who can afford the rent?: affordability.md
     - Mathematical theory: mathematical-theory.md
     - API Reference:
         - algebra: algebra.md

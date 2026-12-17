@@ -151,8 +151,8 @@ https://api.census.gov/data/2023/acs/acs5?get=NAME,B19013_001E,B25064_001E&for=p
 ```
 
 Boston is state 25, place 07000. The API needs a free key. Variables used:
-`B19001_002E` to `B19001_017E` (income brackets), `B25063_002E` to
-`B25063_027E` (gross rent brackets), `B19013_001E` and `B25064_001E` (medians).
+`B19001_002E` to `B19001_017E` (income brackets), `B25063_003E` to
+`B25063_026E` (gross rent brackets with cash rent), `B19013_001E` and `B25064_001E` (medians).
 
 ## The notebook
 
@@ -186,37 +186,33 @@ shown code stays in sync with the controls.
 
 ## Implementation steps
 
-1. **Pull data.** A script under `scripts/` requests B19001 and B25063 bracket
-   counts, plus B19013 and B25064 medians, for Boston city, the Greater Boston
-   counties and Massachusetts, and HUD's income limits. It writes a small
-   snapshot (CSV) under `notebooks/data/` with the vintage and retrieval date,
-   so the notebook runs offline and needs no API key. The snapshot is a few
-   kilobytes: the seven geographies above come to under 5 KB, and even every
-   Massachusetts census tract (about 1,600 rows of 45 columns) would be roughly
-   300 KB as CSV. It is committed to the repository; no external hosting is
-   needed.
-2. **Fit.** Call `Lognormal.fit_brackets` on the income brackets and the rent
-   brackets of each geography, and carry the returned `Fit` (distribution and
-   `ks`) into the notebook. The scripts in this step and the notebook need no
-   fitting code of their own.
-3. **Notebook.** Build `notebooks/affordability.py` with the cells above, in
-   the file format of the
-   [marimo-notebook skill](https://github.com/marimo-team/skills/tree/main/skills/marimo-notebook)
-   (a PEP 723 dependency header, one function per `@app.cell`, UI elements always
-   shown). Check it with the skill repository's `wasm-compatibility` check
-   (`marimo check --select MW`). `marimo` goes in the `dev` dependency group. `just notebook` runs
-   `marimo edit` on it, and `marimo export html` produces a static copy.
-4. **Checks.** The notebook is ordinary Python, so `just lint` and
-   `just typecheck` cover it. Its calculation cells call plain functions that
-   live in the package or in `scripts/`, and tests cover those functions at fixed
-   inputs, so coverage stays at 100% and the notebook cannot drift from the
-   library.
-5. **Publish.** Export the notebook with `marimo export html-wasm` and ship it
-   with the docs on GitHub Pages, linked from the docs site, so readers open it
-   in a browser with nothing to install; the widgets run in the browser through
-   Pyodide. This needs `distribution-algebra` and its dependencies to install in
-   Pyodide, which the `wasm-compatibility` check from step 3 confirms.
-   `just notebook` runs it locally with `marimo edit`.
+Steps 1 to 5 are implemented in this pull request.
+
+1. **Pull data.** `scripts/pull_affordability_data.py` (`just affordability-data`)
+   requests B19001 and B25063 bracket counts, B19013 and B25064 medians and
+   HUD's income limits, and writes four CSV files under `notebooks/public/`
+   with the vintage and retrieval date, so the notebook runs offline and needs
+   no key. The files total 15 KB for the seven geographies; every Massachusetts
+   census tract (about 1,600 rows of 45 columns) would be roughly 300 KB as
+   CSV. They are committed to the repository; no external hosting is needed.
+2. **Fit.** In the notebook, `Gamma.fit_brackets` and `Lognormal.fit_brackets`
+   fit the income brackets and the returned `Fit` carries `ks`. Rents are fitted
+   with the same two families and the one with the smaller `ks` is used. The
+   scripts and the notebook need no fitting code of their own.
+3. **Notebook.** `notebooks/affordability.py`, in the file format of the
+   [marimo-notebook skill](https://github.com/marimo-team/skills/tree/main/skills/marimo-notebook).
+   `marimo` is in the `dev` dependency group, `just notebook` runs
+   `marimo edit` on it, and `marimo check --select MW` (the
+   `wasm-compatibility` check) reports no issues.
+4. **Checks.** `just lint` and `just typecheck` cover the notebook and the
+   script. `tests/test_affordability_notebook.py` checks that the data files
+   are consistent (touching brackets, counts that add up to the Census total,
+   HUD limits that rise with size and share) and runs every notebook cell,
+   checking the answers.
+5. **Publish.** `just _write_notebook` exports the notebook with
+   `marimo export html-wasm` into `docs/notebooks/affordability/`, and the docs
+   build and the release workflow run it before deploying to GitHub Pages. The
+   docs page "Who can afford the rent?" links to it.
 6. **Mixtures.** When [#87](https://github.com/vaibhavkarve/distribution-algebra/issues/87)
    lands, replace the single regional fit with a household-weighted mixture of
    tract or town fits.
