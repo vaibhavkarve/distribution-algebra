@@ -3,9 +3,17 @@
 Each published version of `distribution-algebra` and what it added, newest first.
 Every merged pull request is released as a new patch version.
 
-## 0.1.70 (2026-12-16)
+## 0.1.72 (2026-12-17)
 
 - Reword the README's AI banner and add this changelog ([#143](https://github.com/vaibhavkarve/distribution-algebra/pull/143)).
+
+## 0.1.71 (2026-12-17)
+
+- Fix Beta quantiles by checking them against the cdf and bisecting when scipy's inverse is wrong ([#138](https://github.com/vaibhavkarve/distribution-algebra/pull/138)).
+
+## 0.1.70 (2026-12-17)
+
+- Add the Mathematical theory docs page ([#137](https://github.com/vaibhavkarve/distribution-algebra/pull/137)).
 
 ## 0.1.69 (2026-12-15)
 
