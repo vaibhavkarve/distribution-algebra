@@ -941,7 +941,7 @@ def _(
 
     - **The shape is assumed.** We assume incomes follow a Gamma distribution. The
       curve is chosen to match the brackets, but the true shape within a bracket,
-      and above the \$200,000 top bracket, is a guess. Estimates near the edges
+      and above the \\$200,000 top bracket, is a guess. Estimates near the edges
       of the data are the least certain.
     - **`ks` checks only the bracket edges.** It does not say how well the curve
       fits between them.
