@@ -3,6 +3,10 @@
 Each published version of `distribution-algebra` and what it added, newest first.
 Every merged pull request is released as a new patch version.
 
+## 0.1.77 (2026-12-17)
+
+- Turn the affordability notebook into a narrative with live charts ([#157](https://github.com/vaibhavkarve/distribution-algebra/pull/157)).
+
 ## 0.1.76 (2026-12-17)
 
 - Fix the affordability notebook's data read on GitHub Pages ([#156](https://github.com/vaibhavkarve/distribution-algebra/pull/156)).
