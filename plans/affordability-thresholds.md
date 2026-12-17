@@ -133,6 +133,15 @@ each answer below updates as the reader moves a control.
    through `distribution_algebra.altair_plotting` (the `altair` extra). No
    matplotlib.
 
+Code visibility. Only the code that shows how `distribution-algebra` is used
+appears on the page: building the income and rent distributions, the
+probability queries (`P(...)`, `cdf`, `quantile`) and the income/rent ratio.
+Every other cell is hidden with `@app.cell(hide_code=True)`: loading the
+snapshot, the widgets, the fit helper, the Altair chart construction and the
+layout. Each visible cell is one short, commented step that a reader can copy
+into their own session, and its inputs come from the widget values so the
+shown code stays in sync with the controls.
+
 ## Implementation steps
 
 1. **Pull data.** A script under `scripts/` requests B19001 and B25063 bracket
