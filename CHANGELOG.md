@@ -3,6 +3,10 @@
 Each published version of `distribution-algebra` and what it added, newest first.
 Every merged pull request is released as a new patch version.
 
+## 0.1.75 (2026-12-17)
+
+- Fix the affordability notebook's browser data read and check it in CI ([#155](https://github.com/vaibhavkarve/distribution-algebra/pull/155)).
+
 ## 0.1.74 (2026-12-17)
 
 - Add an affordability notebook for Boston and Massachusetts (#144) ([#147](https://github.com/vaibhavkarve/distribution-algebra/pull/147)).
