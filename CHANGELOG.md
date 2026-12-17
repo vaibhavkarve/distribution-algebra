@@ -3,6 +3,10 @@
 Each published version of `distribution-algebra` and what it added, newest first.
 Every merged pull request is released as a new patch version.
 
+## 0.1.79 (2026-12-17)
+
+- Add Mixture, a random variable that is one of several distributions chosen with given odds ([#159](https://github.com/vaibhavkarve/distribution-algebra/pull/159)).
+
 ## 0.1.78 (2026-12-17)
 
 - Rewrite the affordability notebook prose and chart every HUD limit and share at once ([#158](https://github.com/vaibhavkarve/distribution-algebra/pull/158)).
