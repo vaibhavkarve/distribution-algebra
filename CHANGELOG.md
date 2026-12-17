@@ -3,6 +3,10 @@
 Each published version of `distribution-algebra` and what it added, newest first.
 Every merged pull request is released as a new patch version.
 
+## 0.1.74 (2026-12-17)
+
+- Add an affordability notebook for Boston and Massachusetts (#144) ([#147](https://github.com/vaibhavkarve/distribution-algebra/pull/147)).
+
 ## 0.1.73 (2026-12-17)
 
 - Add fitting distributions to data (#146) ([#149](https://github.com/vaibhavkarve/distribution-algebra/pull/149)).
