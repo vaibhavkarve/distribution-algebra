@@ -1,0 +1,714 @@
+# Mathematical theory
+
+The definitions and results behind the library, in the order they build on one
+another. Each entry uses only ideas defined above it or in a first-year course,
+and links to a standard reference for the terms it relies on.
+
+## 1. Probability
+
+### Sigma-algebra
+
+Pick a set $\Omega$, the **sample space**: the collection of every outcome the
+experiment could have. A **sigma-algebra** on $\Omega$ is a collection
+$\mathcal{F}$ of subsets of $\Omega$ that contains $\Omega$, contains the
+complement $\Omega \setminus A$ of each member $A$, and contains the union
+$A_1 \cup A_2 \cup \cdots$ of any countable list of members. The pair
+$(\Omega, \mathcal{F})$ is called a **measurable space**.
+
+The members of $\mathcal{F}$ are the sets we are allowed to ask about. Closure
+under complements and countable unions means that if we can ask "does $A$
+happen?" and "does $B$ happen?", we can also ask "does $A$ fail?" and "does
+$A$ or $B$ (or a countable list of such) happen?". Taking $\mathcal{F}$ to be
+every subset works for a finite $\Omega$, but not for the real line $\mathbb{R}$, which is
+why the definition leaves room for something smaller.
+
+See [Sigma-algebra](https://en.wikipedia.org/wiki/Sigma-algebra) and
+[Sigma-Algebra, MathWorld](https://mathworld.wolfram.com/Sigma-Algebra.html).
+
+### Measure and probability measure
+
+A **measure** on a measurable space $(\Omega, \mathcal{F})$ is a function
+$\mu : \mathcal{F} \to [0, \infty]$ with $\mu(\varnothing) = 0$ that is
+**countably additive**: for any countable list of pairwise disjoint sets
+$A_1, A_2, \dots$ in $\mathcal{F}$,
+
+$$\mu\Big(\bigcup_i A_i\Big) = \sum_i \mu(A_i).$$
+
+A **probability measure** is a measure $P$ with $P(\Omega) = 1$.
+
+A measure assigns a size to each set you are allowed to ask about, and
+additivity says that sizes of non-overlapping pieces add up. Fixing the total
+size at $1$ turns "size" into "chance".
+
+See [Measure](https://en.wikipedia.org/wiki/Measure_(mathematics)) and
+[Probability measure](https://en.wikipedia.org/wiki/Probability_measure).
+
+### Probability space and events
+
+A **probability space** is a triple $(\Omega, \mathcal{F}, P)$ of a sample space,
+a sigma-algebra on it, and a probability measure on that sigma-algebra. A set
+$A \in \mathcal{F}$ is called an **event**, and $P(A)$ is the **probability** of
+that event.
+
+Everything else on this page lives on one probability space chosen at the
+start. A fair die, for example, has $\Omega = \lbrace 1, \dots, 6 \rbrace$, $\mathcal{F}$
+all subsets of $\Omega$, and $P(A) = |A|/6$.
+
+![A fair die: the event of an even roll is shaded, and its probability is the sum of its outcomes](assets/theory/probability-space.png)
+
+See [Probability space](https://en.wikipedia.org/wiki/Probability_space) and
+[Probability Space, MathWorld](https://mathworld.wolfram.com/ProbabilitySpace.html).
+
+Related pages: [Monty Hall problem](puzzles-and-paradoxes.md#monty-hall-problem), [de Méré's dice bets](puzzles-and-paradoxes.md#de-meres-dice-bets), [Birthday problem](puzzles-and-paradoxes.md#birthday-problem), [probability](probability.md) and [event](event.md).
+
+### Axioms and first consequences
+
+The definitions above say that probability satisfies three rules, the
+**Kolmogorov axioms**: $P(A) \ge 0$ for every event, $P(\Omega) = 1$, and
+$P$ is countably additive over disjoint events. A few facts follow at once.
+For every event $A$, $P(\Omega \setminus A) = 1 - P(A)$, because $A$ and its
+complement are disjoint and together make up $\Omega$. If $A \subseteq B$ then
+$P(A) \le P(B)$, because $B$ is the disjoint union of $A$ and $B \setminus A$.
+And for any events, $P(A \cup B) = P(A) + P(B) - P(A \cap B)$.
+
+Together these show every probability lies between $0$ and $1$ and that
+bigger events are never less likely.
+
+See [Probability axioms](https://en.wikipedia.org/wiki/Probability_axioms).
+
+Related pages: [Birthday problem](puzzles-and-paradoxes.md#birthday-problem).
+
+### Conditional probability and independence
+
+If $P(B) > 0$, the **conditional probability** of $A$ given $B$ is
+
+$$P(A \mid B) = \frac{P(A \cap B)}{P(B)}.$$
+
+Events $A$ and $B$ are **independent** if $P(A \cap B) = P(A) \cdot P(B)$. When
+$P(B) > 0$, this says exactly that $P(A \mid B) = P(A)$: learning that $B$
+happened does not change the chance of $A$.
+
+Conditioning on $B$ restricts attention to the outcomes in $B$ and rescales so
+that the new total is $1$. The result is again a probability measure, now on
+the same space with $B$ playing the role of the whole.
+
+See [Conditional probability](https://en.wikipedia.org/wiki/Conditional_probability)
+and [Independence](https://en.wikipedia.org/wiki/Independence_(probability_theory)).
+
+Related pages: [Two-child paradox](puzzles-and-paradoxes.md#two-child-paradox), [Bertrand's box paradox](puzzles-and-paradoxes.md#bertrands-box-paradox), [Monty Hall problem](puzzles-and-paradoxes.md#monty-hall-problem), [Conditioning on what you observe](use-cases.md#conditioning-on-what-you-observe), [Conditioning](index.md#conditioning).
+
+### Total probability and Bayes' theorem
+
+Suppose $B_1, B_2, \dots$ is a countable list of pairwise disjoint events with
+$P(B_i) > 0$ whose union is $\Omega$. Then for every event $A$, the **law of
+total probability** says
+
+$$P(A) = \sum_i P(A \mid B_i) \cdot P(B_i).$$
+
+**Bayes' theorem** reverses a conditional probability: if $P(A) > 0$ and
+$P(B) > 0$,
+
+$$P(B \mid A) = \frac{P(A \mid B) \cdot P(B)}{P(A)}.$$
+
+The first formula follows by writing $A$ as the disjoint union of the pieces
+$A \cap B_i$ and applying the definition of conditional probability to each.
+The second is the definition applied twice, since both $P(A \mid B) \cdot P(B)$ and
+$P(B \mid A) \cdot P(A)$ equal $P(A \cap B)$. Together they let you start from
+"how likely is the evidence if $B_i$ is true?" and arrive at "how likely is
+$B_i$ given the evidence?".
+
+See [Law of total probability](https://en.wikipedia.org/wiki/Law_of_total_probability)
+and [Bayes' theorem](https://en.wikipedia.org/wiki/Bayes'_theorem).
+
+Related pages: [Base-rate fallacy with uncertain prevalence](puzzles-and-paradoxes.md#base-rate-fallacy-with-uncertain-prevalence), [Bertrand's box paradox](puzzles-and-paradoxes.md#bertrands-box-paradox).
+
+## 2. Distributions
+
+### Borel sets
+
+The **Borel sigma-algebra** $\mathcal{B}$ on the real line $\mathbb{R}$ is the
+smallest sigma-algebra that contains every open interval. Its members are the
+**Borel sets**. Every interval, every countable set, and every set you can build
+from these by complements and countable unions is Borel.
+
+This is the sigma-algebra we use whenever we ask questions about real numbers in $\mathbb{R}$,
+such as "is the value between $2$ and $3$?". It is large enough for every
+question that comes up in practice, and small enough that probability can be
+defined on it consistently.
+
+See [Borel set](https://en.wikipedia.org/wiki/Borel_set).
+
+### Random variable
+
+A **random variable** on $(\Omega, \mathcal{F}, P)$ is a function
+$X : \Omega \to \mathbb{R}$ such that for every Borel set $B$, the set
+$\lbrace X \in B \rbrace = \lbrace \omega \in \Omega : X(\omega) \in B \rbrace$ belongs to $\mathcal{F}$.
+A function with this property is called **measurable**.
+
+A random variable is a number that depends on the outcome: the sum shown by two
+dice, the height of a randomly chosen person. The measurability condition is
+what makes "the chance that $X$ lies in $B$" a meaningful question, because it
+guarantees that $\lbrace X \in B \rbrace$ is an event.
+
+See [Random variable](https://en.wikipedia.org/wiki/Random_variable) and
+[Measurable function](https://en.wikipedia.org/wiki/Measurable_function).
+
+Related pages: [Which distribution?](which-distribution.md), [The pattern](use-cases.md#the-pattern).
+
+### Distribution
+
+The **distribution** (or **law**) of a random variable $X$ is the function
+$P_X$ on Borel sets defined by
+
+$$P_X(B) = P(X \in B).$$
+
+It is itself a probability measure, on the measurable space
+$(\mathbb{R}, \mathcal{B})$. We write $X \sim D$ to say that $X$ has
+distribution $D$, and two random variables with the same distribution are said
+to be **identically distributed**.
+
+The distribution forgets which outcome produced which value and keeps only the
+chances of the values. Two different experiments can give the same
+distribution, and everything on this page about a single variable depends on
+$X$ only through it. Constructing $P_X$ from $P$ and $X$ is called taking the
+[pushforward](https://en.wikipedia.org/wiki/Pushforward_measure) of $P$ along
+$X$.
+
+See [Probability distribution](https://en.wikipedia.org/wiki/Probability_distribution).
+
+Related pages: [Which distribution?](which-distribution.md), [distribution](distribution.md).
+
+### Cumulative distribution function
+
+The **cumulative distribution function** (cdf) of $X$ is
+
+$$F_X(x) = P(X \le x), \qquad x \in \mathbb{R}.$$
+
+It is non-decreasing, right-continuous, and satisfies
+$\lim_{x \to -\infty} F_X(x) = 0$ and $\lim_{x \to +\infty} F_X(x) = 1$.
+Moreover, $F_X$ determines the distribution of $X$: two random variables with
+the same cdf have the same distribution.
+
+The cdf is the one description that works for every random variable, whatever
+its shape. The chance that $X$ lands in an interval is read off from it:
+$P(a < X \le b) = F_X(b) - F_X(a)$.
+
+![The cdf of a discrete variable is a staircase, and of a continuous variable a smooth curve](assets/theory/cdf.png)
+
+See [Cumulative distribution function](https://en.wikipedia.org/wiki/Cumulative_distribution_function)
+and [Distribution Function, MathWorld](https://mathworld.wolfram.com/DistributionFunction.html).
+
+Related pages: [Memorylessness](puzzles-and-paradoxes.md#memorylessness), [distribution](distribution.md).
+
+### Survival function
+
+The **survival function** of $X$ is
+
+$$S_X(x) = P(X > x) = 1 - F_X(x).$$
+
+It is non-increasing, and it is the natural description when $X$ is a waiting
+time or a lifetime: $S_X(t)$ is the chance of still waiting after $t$.
+
+![The cdf and the survival function of an Exponential variable](assets/theory/survival.png)
+
+See [Survival function](https://en.wikipedia.org/wiki/Survival_function).
+
+Related pages: [Memorylessness](puzzles-and-paradoxes.md#memorylessness), [Exponential](which-distribution.md#exponential).
+
+### Probability mass function
+
+A random variable is **discrete** if there is a countable set $C$ with
+$P(X \in C) = 1$. Its **probability mass function** (pmf) is
+
+$$p_X(x) = P(X = x),$$
+
+and it satisfies $\sum_{x \in C} p_X(x) = 1$ and
+$P(X \in B) = \sum_{x \in B \cap C} p_X(x)$ for every Borel set $B$.
+
+The pmf lists the chance of each possible value. For a fair die it equals
+$1/6$ at each of $1, \dots, 6$. The cdf of a discrete variable is a staircase
+that jumps by $p_X(x)$ at each $x$.
+
+![A probability mass function, with the bars of one event shaded](assets/theory/pmf.png)
+
+See [Probability mass function](https://en.wikipedia.org/wiki/Probability_mass_function).
+
+Related pages: [Binomial](which-distribution.md#binomial), [Categorical](which-distribution.md#categorical), [Poisson](which-distribution.md#poisson), [Geometric](which-distribution.md#geometric), [NegativeBinomial](which-distribution.md#negativebinomial).
+
+### Probability density function
+
+A random variable is **continuous** (more precisely, absolutely continuous) if
+there is a function $f_X \ge 0$ with $\int_{-\infty}^{\infty} f_X(x) \mathrm{d}x = 1$
+and
+
+$$P(X \in B) = \int_B f_X(x) \mathrm{d}x$$
+
+for every Borel set $B$. The function $f_X$ is the **probability density
+function** (pdf) of $X$. The cdf is then $F_X(x) = \int_{-\infty}^x f_X(t) \mathrm{d}t$,
+and $f_X = F_X'$ wherever $F_X$ is differentiable.
+
+A density is not a probability: $P(X = x) = 0$ for every single $x$, and
+$f_X(x)$ can exceed $1$. It measures how tightly probability is packed near
+$x$, and probabilities come from integrating it over a set. The integral over
+Borel sets is a [Lebesgue integral](https://en.wikipedia.org/wiki/Lebesgue_integration);
+for intervals it is the ordinary integral.
+
+![A probability density function, with the area over an interval shaded](assets/theory/pdf.png)
+
+See [Probability density function](https://en.wikipedia.org/wiki/Probability_density_function)
+and [Probability Density Function, MathWorld](https://mathworld.wolfram.com/ProbabilityDensityFunction.html).
+
+Related pages: [Normal](which-distribution.md#normal), [Lognormal](which-distribution.md#lognormal), [Gamma](which-distribution.md#gamma), [Beta](which-distribution.md#beta), [Uniform](which-distribution.md#uniform).
+
+### Quantile function
+
+The **quantile function** (or **percent point function**, ppf) of $X$ is the
+generalised inverse of its cdf,
+
+$$F_X^{-1}(q) = \inf\lbrace x \in \mathbb{R} : F_X(x) \ge q \rbrace, \qquad 0 < q < 1.$$
+
+The number $F_X^{-1}(q)$ is the **$q$-quantile** of $X$: the smallest $x$ such
+that $X \le x$ with probability at least $q$. When $F_X$ is continuous and
+strictly increasing this is the ordinary inverse of $F_X$.
+
+The quantile function answers the reverse question to the cdf: instead of
+"what is the chance of staying below $x$?", it asks "what value does $X$ stay
+below with chance $q$?". It also gives a recipe for building any distribution
+from a uniform one. If $U$ is uniformly distributed on $(0, 1)$, meaning
+$F_U(u) = u$ there, then $F_X^{-1}(U)$ has the same distribution as $X$. This
+is called **inverse transform sampling**.
+
+![A quantile read off a cdf, and a Gamma variable built from uniform draws through its quantile function](assets/theory/quantile.png)
+
+See [Quantile function](https://en.wikipedia.org/wiki/Quantile_function).
+
+Related pages: [Summarize the result](use-cases.md#the-pattern), [Fermi estimate](puzzles-and-paradoxes.md#fermi-estimate), [Risk estimation](use-cases.md#risk-estimation).
+
+## 3. Moments
+
+### Mean
+
+The **expectation** or **mean** of a random variable $X$ is
+
+$$E[X] = \sum_x x p_X(x) \quad\text{or}\quad E[X] = \int_{-\infty}^{\infty} x f_X(x) \mathrm{d}x,$$
+
+for a discrete or a continuous variable respectively, provided the sum or
+integral converges absolutely. If it does not, $X$ has no mean.
+
+The mean is the probability-weighted average of the values, the balance point
+of the distribution. In general it is the integral of $X$ against $P$, and it
+depends on $X$ only through its distribution.
+
+See [Expected value](https://en.wikipedia.org/wiki/Expected_value) and
+[Expectation Value, MathWorld](https://mathworld.wolfram.com/ExpectedValue.html).
+
+Related pages: [Jensen's inequality](puzzles-and-paradoxes.md#jensens-inequality), [Volatility drag](puzzles-and-paradoxes.md#volatility-drag), [Inspection paradox](puzzles-and-paradoxes.md#inspection-paradox).
+
+### Expectation of a function and linearity
+
+For a function $g$ of $X$ (Borel measurable, as in the definition of a random
+variable),
+
+$$E[g(X)] = \sum_x g(x) p_X(x) \quad\text{or}\quad E[g(X)] = \int g(x) f_X(x) \mathrm{d}x,$$
+
+whenever it converges absolutely. You do not need the distribution of $g(X)$
+itself. Expectation is **linear**: for constants $a, b$ and random variables
+$X, Y$ with means,
+
+$$E[aX + bY] = a E[X] + b E[Y],$$
+
+with no assumption about how $X$ and $Y$ depend on each other.
+
+This rule is called the
+[law of the unconscious statistician](https://en.wikipedia.org/wiki/Law_of_the_unconscious_statistician).
+Every quantity below is the expectation of some function of one or two random
+variables.
+
+Related pages: [Jensen's inequality](puzzles-and-paradoxes.md#jensens-inequality).
+
+### Variance and standard deviation
+
+The **variance** of $X$ is the expected squared distance from the mean,
+
+$$\operatorname{Var}(X) = E\big[(X - E[X])^2\big] = E[X^2] - E[X]^2,$$
+
+and the **standard deviation** is $\sigma_X = \sqrt{\operatorname{Var}(X)}$.
+They exist when $E[X^2]$ is finite.
+
+Variance measures spread, and the standard deviation expresses it in the same
+units as $X$. Two facts used constantly: $\operatorname{Var}(aX + b) =
+a^2 \operatorname{Var}(X)$, so shifting does not change spread and scaling by
+$a$ scales the standard deviation by $|a|$; and $\operatorname{Var}(X) = 0$
+exactly when $X$ equals a constant with probability $1$.
+
+![Two bell curves with the same mean and standard deviations 1 and 2](assets/theory/variance.png)
+
+See [Variance](https://en.wikipedia.org/wiki/Variance) and
+[Standard deviation](https://en.wikipedia.org/wiki/Standard_deviation).
+
+Related pages: [Why sample variance divides by n - 1](puzzles-and-paradoxes.md#why-sample-variance-divides-by-n-1), [Catastrophic cancellation](puzzles-and-paradoxes.md#catastrophic-cancellation), [Rounding errors grow like the square root of n](puzzles-and-paradoxes.md#rounding-errors-grow-like-sqrtn).
+
+### Median and mode
+
+A **median** of $X$ is a number $m$ with $P(X \le m) \ge \tfrac12$ and
+$P(X \ge m) \ge \tfrac12$. The number
+$F_X^{-1}(\tfrac12)$, the $\tfrac12$-quantile, is always a median, and we call
+it *the* median when several numbers qualify. A **mode** is a maximiser of the pmf (for a
+discrete variable) or of the pdf (for a continuous one); it need not be unique.
+
+The median splits the probability in half, and unlike the mean it always
+exists and is not pulled around by rare extreme values. The mode is the single
+most likely value, or the point of highest density.
+
+![The mode, median and mean of a skewed density](assets/theory/mean-median-mode.png)
+
+See [Median](https://en.wikipedia.org/wiki/Median) and
+[Mode](https://en.wikipedia.org/wiki/Mode_(statistics)).
+
+Related pages: [Volatility drag](puzzles-and-paradoxes.md#volatility-drag), [Fermi estimate](puzzles-and-paradoxes.md#fermi-estimate), [Lognormal](which-distribution.md#lognormal).
+
+### Higher moments
+
+The **$k$-th moment** of $X$ is $E[X^k]$, and the **$k$-th central moment** is
+$E\big[(X - E[X])^k\big]$. The mean is the first moment and the variance is the
+second central moment. If the $k$-th moment exists then so does every moment of
+lower order.
+
+Higher moments describe shape. The third standardised central moment,
+$E[(X - E[X])^3]/\sigma_X^3$, measures lopsidedness, and the fourth measures how
+heavy the tails are.
+
+See [Moment](https://en.wikipedia.org/wiki/Moment_(mathematics)).
+
+## 4. Several variables
+
+### Joint distribution
+
+Random variables $X$ and $Y$ on the same probability space have a **joint
+distribution**, the probability measure
+
+$$P_{X,Y}(B) = P\big((X, Y) \in B\big)$$
+
+on the Borel sets of the plane $\mathbb{R}^2$ (the sigma-algebra generated by
+the [product](https://en.wikipedia.org/wiki/Product_measure) of the two
+copies of $\mathcal{B}$). The distributions of $X$ and $Y$ on their own are its
+**marginals**. When it exists, the **joint density** $f_{X,Y}$ satisfies
+$P((X, Y) \in B) = \iint_B f_{X,Y}$, and the marginal density of $X$ is
+$f_X(x) = \int f_{X,Y}(x, y) \mathrm{d}y$. In the discrete case the **joint pmf** is
+$p_{X,Y}(x, y) = P(X = x, Y = y)$ and $p_X(x) = \sum_y p_{X,Y}(x, y)$.
+
+The joint distribution holds strictly more information than the two marginals:
+it also records how the variables move together. This fact returns in
+section 5.
+
+![Pairs of correlated Normal variables, with each marginal distribution on the edges](assets/theory/joint.png)
+
+See [Joint probability distribution](https://en.wikipedia.org/wiki/Joint_probability_distribution).
+
+Related pages: [Distance between two random points](puzzles-and-paradoxes.md#distance-between-two-random-points), [Buffon's needle](puzzles-and-paradoxes.md#buffons-needle).
+
+### Independent random variables
+
+Random variables $X$ and $Y$ are **independent** if
+
+$$P(X \in A,\ Y \in B) = P(X \in A) \cdot P(Y \in B)$$
+
+for all Borel sets $A, B$. Equivalently, $F_{X,Y}(x, y) = F_X(x) \cdot F_Y(y)$ for all
+$x, y$, which in turn means the joint pmf or pdf is the product of the
+marginals. If $X$ and $Y$ are independent and have means, then
+$E[XY] = E[X] \cdot E[Y]$.
+
+This is the definition of independent events applied to every event that
+$X$ can describe together with every event that $Y$ can describe. A list
+$X_1, \dots, X_n$ is independent if the same product rule holds for all of them
+at once. Variables that are independent and identically distributed are called
+**i.i.d.**
+
+See [Independence](https://en.wikipedia.org/wiki/Independence_(probability_theory))
+and [i.i.d.](https://en.wikipedia.org/wiki/Independent_and_identically_distributed_random_variables).
+
+Related pages: [Broken stick](puzzles-and-paradoxes.md#broken-stick), [Highest of several dice](puzzles-and-paradoxes.md#highest-of-several-dice), [When not to use it](use-cases.md#when-not-to-use-it).
+
+### Conditional distribution
+
+For an event $B$ with $P(B) > 0$, the **conditional distribution** of $X$ given
+$B$ is $P(X \in A \mid B)$ for Borel sets $A$, which is again a distribution.
+When $Y$ is discrete and $p_Y(y) > 0$, the conditional pmf of $X$ given
+$Y = y$ is
+
+$$p_{X \mid Y}(x \mid y) = \frac{p_{X,Y}(x, y)}{p_Y(y)}.$$
+
+When $X$ and $Y$ have a joint density and $f_Y(y) > 0$, the conditional density
+is
+
+$$f_{X \mid Y}(x \mid y) = \frac{f_{X,Y}(x, y)}{f_Y(y)}.$$
+
+Bayes' theorem takes the form
+$f_{Y \mid X}(y \mid x) = f_{X \mid Y}(x \mid y) \cdot f_Y(y)/f_X(x)$, and likewise for
+pmfs.
+
+Conditioning on an event restricts the distribution to that event and rescales.
+Conditioning on $Y = y$ for a continuous $Y$ has probability zero, so it cannot
+use the formula for events directly; the density ratio above is taken as the
+definition. The mean of the conditional distribution is the **conditional
+expectation** $E[X \mid Y = y]$.
+
+![A Normal density, and the same density conditioned on the event that the variable exceeds 1](assets/theory/conditional.png)
+
+See [Conditional probability distribution](https://en.wikipedia.org/wiki/Conditional_probability_distribution).
+
+Related pages: [Conditioning on what you observe](use-cases.md#conditioning-on-what-you-observe), [truncation](truncation.md), [Conditioning](index.md#conditioning) and [conditioning](conditioning.md).
+
+### Covariance
+
+The **covariance** of $X$ and $Y$ is
+
+$$\operatorname{Cov}(X, Y) = E\big[(X - E[X])(Y - E[Y])\big] = E[XY] - E[X] \cdot E[Y],$$
+
+defined when both have finite variance. Then $\operatorname{Cov}(X, X) =
+\operatorname{Var}(X)$, and for all constants $a, b$,
+
+$$\operatorname{Var}(aX + bY) = a^2 \operatorname{Var}(X) + b^2 \operatorname{Var}(Y) + 2ab \operatorname{Cov}(X, Y).$$
+
+Covariance is positive when the variables tend to be above their means
+together, negative when one tends to be high while the other is low, and
+zero when neither tendency shows up. If $X$ and $Y$ are independent then
+$\operatorname{Cov}(X, Y) = 0$, because $E[XY] = E[X] \cdot E[Y]$.
+
+See [Covariance](https://en.wikipedia.org/wiki/Covariance) and
+[Covariance, MathWorld](https://mathworld.wolfram.com/Covariance.html).
+
+Related pages: [Conditioning](index.md#conditioning) and [conditioning](conditioning.md).
+
+### Correlation
+
+When $\sigma_X, \sigma_Y > 0$, the **correlation** (Pearson) of $X$ and $Y$ is
+
+$$\rho_{X,Y} = \frac{\operatorname{Cov}(X, Y)}{\sigma_X \cdot \sigma_Y}.$$
+
+It always satisfies $-1 \le \rho_{X,Y} \le 1$, and $|\rho_{X,Y}| = 1$ exactly
+when $Y = aX + b$ with probability $1$ for some constants $a \neq 0$ and $b$.
+
+Dividing by the standard deviations removes the units, so correlation measures
+only the strength of the linear relationship, on a fixed scale. The variables
+are called **uncorrelated** when $\rho_{X,Y} = 0$. Independent variables are
+uncorrelated, but the converse fails: if $X$ is uniform on $(-1, 1)$ and
+$Y = X^2$, then $\operatorname{Cov}(X, Y) = E[X^3] - E[X]E[X^2] = 0$ although
+$Y$ is determined by $X$.
+
+![Scatter plots of pairs with correlation 0.9, 0, -0.7, and a dependent pair with correlation near 0](assets/theory/correlation.png)
+
+See [Pearson correlation coefficient](https://en.wikipedia.org/wiki/Pearson_correlation_coefficient)
+and [Correlation Coefficient, MathWorld](https://mathworld.wolfram.com/CorrelationCoefficient.html).
+
+Related pages: [Conditioning](index.md#conditioning) and [conditioning](conditioning.md).
+
+## 5. The algebra of random variables
+
+### Operations on random variables
+
+Random variables are functions on the same sample space, so they can be added,
+multiplied and scaled point by point:
+
+$$(X + Y)(\omega) = X(\omega) + Y(\omega), \qquad (XY)(\omega) = X(\omega) \cdot Y(\omega),$$
+
+and $(cX)(\omega) = c X(\omega)$ for a constant $c$. If $g : \mathbb{R} \to \mathbb{R}$ is
+Borel measurable then $g(X)$ is a random variable too, and so is $X/Y$ when $Y$
+is never zero. In every case the result is measurable, so it is again a random
+variable on the same probability space.
+
+The key point is that the operations act on random variables, not on
+distributions. The variable $X + X$ is $2X$, whereas $X + X'$ for an
+independent copy $X'$ is a different random variable, even though $X$ and $X'$
+have the same distribution.
+
+Related pages: [algebra](algebra.md), [functions](functions.md), [The pattern](use-cases.md#the-pattern).
+
+### Algebra over $\mathbb{R}$
+
+An **algebra over $\mathbb{R}$** is a vector space over $\mathbb{R}$ that also has a
+multiplication, compatible with the vector-space operations. The set of random
+variables on a fixed probability space, with the operations above, is a
+**commutative algebra over $\mathbb{R}$** with identity: the constant variable
+$1$.
+
+This is the sense of "algebra" in distribution-algebra. It is unrelated to the
+sigma-algebra of section 1: a sigma-algebra is a collection of events closed
+under complements and countable unions, while this algebra is a collection of
+random variables closed under sums, products and scalings. The two meet in
+indicator variables, $\mathbf{1}_A(\omega) = 1$ if $\omega \in A$ and $0$
+otherwise: $\mathbf{1}_A \cdot \mathbf{1}_B = \mathbf{1}_{A \cap B}$, and
+$E[\mathbf{1}_A] = P(A)$.
+
+See [Algebra over a field](https://en.wikipedia.org/wiki/Algebra_over_a_field)
+and [Commutative algebra](https://en.wikipedia.org/wiki/Commutative_algebra).
+
+Related pages: [algebra](algebra.md).
+
+### Distributions of functions and sums
+
+The distribution of $g(X)$ is determined by the distribution of $X$ alone:
+$P(g(X) \in B) = P_X(g^{-1}(B))$. For a sum, however, you need both variables.
+If $X$ and $Y$ are independent, the distribution of $X + Y$ is the
+**convolution** of the two distributions. In the discrete case,
+
+$$p_{X+Y}(z) = \sum_x p_X(x) \cdot p_Y(z - x),$$
+
+and in the continuous case
+
+$$f_{X+Y}(z) = \int_{-\infty}^{\infty} f_X(x) \cdot f_Y(z - x) \mathrm{d}x.$$
+
+Convolution is commutative and associative, so sums of independent variables can be
+grouped in any order. Many named distributions are closed under it: the sum of
+two independent Normal variables is Normal, with the means and the variances
+added.
+
+![The distribution of one die and of the sum of two independent dice](assets/theory/convolution.png)
+
+See [Convolution of probability distributions](https://en.wikipedia.org/wiki/Convolution_of_probability_distributions).
+
+Related pages: [Sicherman dice](puzzles-and-paradoxes.md#sicherman-dice), [Highest of several dice](puzzles-and-paradoxes.md#highest-of-several-dice), [Counting events](use-cases.md#counting-events), [Growth and compounding](use-cases.md#growth-and-compounding).
+
+### Dependence changes the result
+
+The distribution of $X + Y$ is **not** determined by the distributions of $X$
+and $Y$ separately. Take $X$ with $P(X = 0) = P(X = 1) = \tfrac12$. For $X'$
+an independent copy, $X + X'$ equals $0$, $1$, $2$ with probabilities
+$\tfrac14, \tfrac12, \tfrac14$. But $X + X = 2X$ equals $0$ or $2$ with
+probability $\tfrac12$ each, and $X + (1 - X) = 1$ with probability $1$, even
+though $X$, $X'$ and $1 - X$ all have the same distribution.
+
+The mean of the sum does not depend on the dependence, since
+$E[X + Y] = E[X] + E[Y]$. The variance does, through the covariance term:
+$\operatorname{Var}(X + Y) = \operatorname{Var}(X) + \operatorname{Var}(Y) +
+2\operatorname{Cov}(X, Y)$. In the three examples above the covariances are
+$0$, $\tfrac14$ and $-\tfrac14$, giving variances $\tfrac12$, $1$ and $0$.
+
+![The sum of a coin and an independent copy, of a coin and itself, and of a coin and its opposite](assets/theory/dependence.png)
+
+Related pages: [When not to use it](use-cases.md#when-not-to-use-it), [Independence](index.md#independence).
+
+## 6. Limit theorems
+
+### The Normal distribution
+
+The **Normal distribution** with mean $\mu$ and variance $\sigma^2 > 0$,
+written $N(\mu, \sigma^2)$, is the continuous distribution with density
+
+$$f(x) = \frac{1}{\sigma\sqrt{2\pi}} \exp\Big(-\frac{(x - \mu)^2}{2\sigma^2}\Big).$$
+
+The case $N(0, 1)$ is the **standard Normal**, with cdf written $\Phi$.
+
+Its mean is $\mu$ and its variance is $\sigma^2$. If $X \sim N(\mu, \sigma^2)$,
+then $(X - \mu)/\sigma \sim N(0, 1)$, so every Normal is a shifted and scaled
+standard Normal. It is defined here because the central limit theorem needs
+it.
+
+See [Normal distribution](https://en.wikipedia.org/wiki/Normal_distribution) and
+[Normal Distribution, MathWorld](https://mathworld.wolfram.com/NormalDistribution.html).
+
+Related pages: [Normal](which-distribution.md#normal), [Ratio of Normals is heavy-tailed](puzzles-and-paradoxes.md#ratio-of-normals-is-heavy-tailed).
+
+### Modes of convergence
+
+Let $X_1, X_2, \dots$ and $X$ be random variables. We say $X_n \to X$
+
+* **in probability** if $P(|X_n - X| > \varepsilon) \to 0$ for every $\varepsilon > 0$;
+* **almost surely** if $P(X_n \to X) = 1$, that is, the sequence of numbers
+  $X_n(\omega)$ converges to $X(\omega)$ for all outcomes $\omega$ outside an
+  event of probability $0$;
+* **in distribution** if $F_{X_n}(x) \to F_X(x)$ at every $x$ where $F_X$ is
+  continuous.
+
+Almost sure convergence implies convergence in probability, which implies
+convergence in distribution. The reverse implications fail in general. The
+first two say that the variables themselves settle down; the last says only
+that their distributions do.
+
+See [Convergence of random variables](https://en.wikipedia.org/wiki/Convergence_of_random_variables).
+
+Related pages: [Brownian motion as the limit of small steps](puzzles-and-paradoxes.md#brownian-motion-as-the-limit-of-small-steps).
+
+### Markov and Chebyshev inequalities
+
+For a random variable $Y \ge 0$ with a mean and any $a > 0$, **Markov's
+inequality** states
+
+$$P(Y \ge a) \le \frac{E[Y]}{a}.$$
+
+For a random variable $X$ with mean $\mu$ and variance $\sigma^2$ and any
+$k > 0$, **Chebyshev's inequality** states
+
+$$P(|X - \mu| \ge k) \le \frac{\sigma^2}{k^2}.$$
+
+Markov's follows from $a \mathbf{1}_{\lbrace Y \ge a \rbrace} \le Y$ by taking expectations.
+Chebyshev's is Markov's applied to $Y = (X - \mu)^2$ with $a = k^2$. They say
+that a variable cannot be far from its mean unless its variance is large, which
+is the idea behind the law of large numbers.
+
+![Tail probabilities and the Markov and Chebyshev bounds above them](assets/theory/tail-bounds.png)
+
+See [Markov's inequality](https://en.wikipedia.org/wiki/Markov's_inequality) and
+[Chebyshev's inequality](https://en.wikipedia.org/wiki/Chebyshev's_inequality).
+
+### Law of large numbers
+
+Let $X_1, X_2, \dots$ be i.i.d. random variables with mean $\mu$, and let
+$\bar X_n = (X_1 + \cdots + X_n)/n$ be their **sample mean**. The **weak law of
+large numbers** says $\bar X_n \to \mu$ in probability. The **strong law of
+large numbers** says $\bar X_n \to \mu$ almost surely.
+
+The average of many independent repetitions settles on the mean, which is why
+probabilities can be read as long-run frequencies (apply the law to indicator
+variables). When the variance $\sigma^2$ is finite, the weak law follows from
+Chebyshev's inequality: $\operatorname{Var}(\bar X_n) = \sigma^2/n$, so
+$P(|\bar X_n - \mu| \ge \varepsilon) \le \sigma^2/(n\varepsilon^2) \to 0$. The
+laws themselves need only that the mean exists.
+
+![Running averages of Exponential draws settling on the mean](assets/theory/law-of-large-numbers.png)
+
+See [Law of large numbers](https://en.wikipedia.org/wiki/Law_of_large_numbers)
+and [Law of Large Numbers, MathWorld](https://mathworld.wolfram.com/LawofLargeNumbers.html).
+
+Related pages: [Monte Carlo simulation, minus the loops](use-cases.md#monte-carlo-simulation-minus-the-loops), [Is this coin fair?](puzzles-and-paradoxes.md#is-this-coin-fair).
+
+### Central limit theorem
+
+Let $X_1, X_2, \dots$ be i.i.d. with mean $\mu$ and finite variance
+$\sigma^2 > 0$. Then the standardised sample mean converges in distribution to
+the standard Normal:
+
+$$\frac{\bar X_n - \mu}{\sigma/\sqrt n} \longrightarrow N(0, 1) \quad\text{in distribution},$$
+
+that is, $P\big((\bar X_n - \mu)\sqrt n/\sigma \le x\big) \to \Phi(x)$ for every $x$.
+
+The law of large numbers says the sample mean approaches $\mu$; this theorem
+describes the size and shape of the remaining error. It is of order
+$\sigma/\sqrt n$, and it is close to a Normal bell curve whatever the shape
+of the distribution of the $X_i$. This is why sums and averages of many small
+independent contributions are so often approximately Normal.
+
+![Standardized averages of Exponential draws approaching the standard Normal curve](assets/theory/central-limit-theorem.png)
+
+See [Central limit theorem](https://en.wikipedia.org/wiki/Central_limit_theorem)
+and [Central Limit Theorem, MathWorld](https://mathworld.wolfram.com/CentralLimitTheorem.html).
+
+Related pages: [Central limit theorem](puzzles-and-paradoxes.md#central-limit-theorem), [Brownian motion as the limit of small steps](puzzles-and-paradoxes.md#brownian-motion-as-the-limit-of-small-steps), [Normal](which-distribution.md#normal).
+
+### When the theorems do not apply
+
+The **Cauchy distribution** has density $f(x) = \dfrac{1}{\pi(1 + x^2)}$. The
+integral defining its mean does not converge absolutely, so it has no mean and
+no variance. Neither theorem above applies to it. In fact the sample mean of
+$n$ i.i.d. Cauchy variables has the same distribution as a single one, however
+large $n$ is.
+
+Averaging does not tame a distribution whose tails are too heavy. The
+hypotheses of the theorems, a finite mean for the law of large numbers and a
+finite variance for the central limit theorem, cannot be dropped.
+
+![Running averages of Normal draws settle, while running averages of Cauchy draws keep jumping](assets/theory/cauchy-running-mean.png)
+
+See [Cauchy distribution](https://en.wikipedia.org/wiki/Cauchy_distribution).
+
+Related pages: [Cauchy](which-distribution.md#cauchy), [Ratio of Normals is heavy-tailed](puzzles-and-paradoxes.md#ratio-of-normals-is-heavy-tailed), [Lighthouse problem](puzzles-and-paradoxes.md#lighthouse-problem).

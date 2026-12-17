@@ -66,6 +66,7 @@ nav:
     - Which distribution?: which-distribution.md
     - Fitting distributions to data: fitting-data.md
     - Puzzles and paradoxes: puzzles-and-paradoxes.md
+    - Mathematical theory: mathematical-theory.md
     - API Reference:
         - algebra: algebra.md
         - altair_plotting: altair_plotting.md
@@ -93,6 +94,9 @@ nav:
         - truncation: truncation.md
         - uniform: uniform.md
 
+
+extra_css:
+  - stylesheets/math.css
 
 extra_javascript:
   - javascripts/mathjax.js

@@ -1,0 +1,19 @@
+/* Set mathematics apart from the surrounding prose. Both colors keep a
+   contrast ratio of at least 6.5:1 against the page background. */
+[data-md-color-scheme="default"] {
+  --math-color: #a61e3a;
+}
+
+[data-md-color-scheme="slate"] {
+  --math-color: #ff9fb0;
+}
+
+.md-typeset .arithmatex {
+  color: var(--math-color);
+}
+
+/* MathJax's font has a single weight, so thicken the strokes to match the
+   heavier look of the surrounding text. */
+.md-typeset .arithmatex mjx-container {
+  -webkit-text-stroke: 0.35px currentcolor;
+}
