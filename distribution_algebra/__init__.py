@@ -18,6 +18,7 @@ Comparisons give events, and `P` gives their probability:
 `exp`, `log`, `sin` and `cos` apply a function to a random variable:
 `exp(Normal(mean=0, var=1))` is a Lognormal. `minimum` and `maximum` give the
 smaller or larger of random variables: the minimum of Exponentials is Exponential.
+`Mixture` picks one of several distributions at random: `Mixture([X, Y], [0.3, 0.7])`.
 `given` conditions a variable on events about variables it depends on, `correlation`
 measures the dependence. `abs` works too: `abs(Normal(mean=0, var=1))` is that Normal truncated to `[0, inf)`.
 
@@ -46,6 +47,7 @@ from distribution_algebra.functions import cos, exp, log, maximum, minimum, sin
 from distribution_algebra.gamma import Gamma
 from distribution_algebra.geometric import Geometric
 from distribution_algebra.lognormal import Lognormal
+from distribution_algebra.mixture import Mixture
 from distribution_algebra.negative_binomial import NegativeBinomial
 from distribution_algebra.normal import Normal
 from distribution_algebra.poisson import Poisson
@@ -69,6 +71,7 @@ __all__ = [
     "Uniform",
     "Cauchy",
     "Categorical",
+    "Mixture",
     "Die",
     "Truncated",
     "truncate",

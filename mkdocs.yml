@@ -87,6 +87,7 @@ nav:
         - gamma: gamma.md
         - geometric: geometric.md
         - lognormal: lognormal.md
+        - mixture: mixture.md
         - negative_binomial: negative_binomial.md
         - normal: normal.md
         - plotting: plotting.md

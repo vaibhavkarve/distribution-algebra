@@ -131,8 +131,9 @@ def test_every_distribution_has_a_section() -> None:
         if isinstance(cls := getattr(distribution_algebra, name), type)
         and issubclass(cls, UnivariateDistribution)
         and cls is not UnivariateDistribution
-        # Truncated wraps another distribution rather than being one to choose.
+        # Truncated and Mixture build on other distributions rather than being one to choose.
         and cls is not distribution_algebra.Truncated
+        and cls is not distribution_algebra.Mixture
     }
     # Exponential and Geometric return a Gamma and a NegativeBinomial rather than
     # being classes, but readers still choose them by name.
