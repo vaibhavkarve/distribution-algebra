@@ -3,6 +3,10 @@
 Each published version of `distribution-algebra` and what it added, newest first.
 Every merged pull request is released as a new patch version.
 
+## 0.1.84 (2026-12-18)
+
+- Fit mixtures with a different family for each component ([#170](https://github.com/vaibhavkarve/distribution-algebra/pull/170)).
+
 ## 0.1.83 (2026-12-18)
 
 - Add fit_brackets to Beta, ChiSquared, Cauchy and Uniform ([#169](https://github.com/vaibhavkarve/distribution-algebra/pull/169)).
