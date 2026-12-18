@@ -110,8 +110,12 @@ them.
 In every geography the Gamma matches the data better than the Lognormal, so the
 rest of the page uses the Gamma. The bars are the Census counts, drawn as the
 share of households per \$10,000 of income so that brackets of different widths
-can be compared with the curves. The fitted Gamma medians are within about 4% of
-the Census medians.
+can be compared with the curves. The hatched area marks the top bracket,
+\$200,000 or more. The Census gives only one count for it: 21.8% of households
+in Boston city, 25.3% in Greater Boston and 21.1% in Massachusetts earn that
+much, and they are spread over incomes far beyond the edge of the plot. The
+curves continue through that area, and the Gamma decides how they are spread.
+The fitted Gamma medians are within about 4% of the Census medians.
 
 ## Question 1: who earns enough for this rent?
 
@@ -129,6 +133,12 @@ can_afford = P(income > needed_income)
 ```
 
 ![Share of households that can afford each monthly rent at a 30% threshold, for each geography](assets/affordability/share-by-rent.png)
+
+The top panel shows the share directly. The three curves are close, so the
+bottom panel shows each geography's gap to Massachusetts in percentage points.
+At \$2,100 a month, 3.7 points more households in Greater Boston can afford the
+rent than in Massachusetts, and 3.8 points fewer in Boston city. Boston city
+moves above Massachusetts only at rents beyond about \$4,250.
 
 | Monthly rent | Income needed | Boston city | Greater Boston | Massachusetts |
 | --- | --- | --- | --- | --- |
@@ -150,7 +160,15 @@ curve's cumulative share, which the library computes with `cdf`:
 share_below_limit = income.cdf(hud_limits)
 ```
 
-![Share of households at or below each HUD income limit, by household size, for each geography](assets/affordability/hud-limits.png)
+![Cumulative share of households by income for each geography, with HUD's income limits as shaded bands](assets/affordability/hud-limits.png)
+
+Each curve is a geography's cumulative share of households by income. The shaded
+bands show where HUD's limits fall: each band covers the limits for household
+sizes one to eight, with the limit for one person at its left edge and for eight
+persons at its right edge. The dots mark the four-person limits. Where a curve
+crosses a band, the height of the curve is the share of households at or below
+that limit. Because the limits rise with household size, a larger household
+falls further right within its band.
 
 HUD's area median income is \$160,900, so its four-person limits are \$49,600
 (30%), \$82,700 (50%) and \$132,300 (80%). The share of households at or below
@@ -162,9 +180,8 @@ them:
 | 50% of AMI, \$82,700 | 46.9% | 39.3% | 43.0% |
 | 80% of AMI, \$132,300 | 63.3% | 57.3% | 61.9% |
 
-Limits rise with household size, so every line rises. The Census income table
-is not split by household size, so every limit is compared with all households,
-whatever their size.
+The Census income table is not split by household size, so every limit is
+compared with all households, whatever their size.
 
 ## Question 3: what rent can a chosen share of households afford?
 
@@ -181,7 +198,7 @@ affordable_rent = income.quantile(1 - share) * max_rent_share / 12
 
 ![Highest monthly rent that each share of households can afford at a 30% threshold, for each geography](assets/affordability/rent-by-share.png)
 
-The more households we want to cover, the lower the rent.
+Each row of the chart is a share of households, and its dots are the three geographies' affordable rents. The rent axis is logarithmic, so that the low rents of the 90% row stay legible. The more households we want to cover, the lower the rent.
 
 | Share of households | Boston city | Greater Boston | Massachusetts |
 | --- | --- | --- | --- |
@@ -196,31 +213,98 @@ The 50% row is the rent that the median income supports at a 30% threshold.
 ## Extra: rents are uncertain too
 
 The questions above fix one rent. The Census also counts how many renter
-households pay each gross rent, and those brackets can be fitted the same way,
-keeping whichever of the Gamma and Lognormal curves fits better. A random
-household can then be paired with a random rental unit, to ask how often the
-household's income covers the unit's rent:
+households pay each gross rent, so rents can be fitted too. A single curve does
+not describe them well, though. Rents come in two clusters: a group of low rents
+(subsidized and other low-cost units), and the main market. A **mixture** of two
+Gamma distributions fits such data, with each component taking its own share of
+the units. The library fits it from the bracket counts with `Mixture.fit_brackets`:
+
+```python
+from distribution_algebra import Gamma, Mixture
+
+# Fit two Gamma clusters to the Census gross-rent brackets.
+rent_fit = Mixture.fit_brackets(rent_edges, rent_counts, Gamma, components=2)
+market_rent = rent_fit.distribution
+```
+
+![Census gross rent counts with one fitted Gamma and a mixture of two Gammas for each geography](assets/affordability/rent-fits.png)
+
+The solid line is the mixture and the shaded areas are its two components. The
+dashed line is the best single Gamma. The hatched area is the top bracket,
+\$3,500 or more, which holds 12.9% of renter households in Boston city, 8.9% in
+Greater Boston and 6.4% in Massachusetts. The mixture follows the bars where the
+single curve misses the cluster of low rents:
+
+| | Boston city | Greater Boston | Massachusetts |
+| --- | --- | --- | --- |
+| Renter households | 176,629 | 671,141 | 996,834 |
+| One Gamma, `ks` | 0.088 | 0.095 | 0.052 |
+| One Lognormal, `ks` | 0.129 | 0.136 | 0.089 |
+| Mixture of two Gammas, `ks` | 0.011 | 0.021 | 0.014 |
+| Lower cluster: share of units, median rent | 18.5%, \$414 | 53.6%, \$1,504 | 26.6%, \$680 |
+| Upper cluster: share of units, median rent | 81.5%, \$2,348 | 46.4%, \$2,204 | 73.4%, \$2,020 |
+| Median rent of the mixture | \$2,075 | \$1,985 | \$1,691 |
+
+The clusters differ by geography. In Boston city and Massachusetts the lower
+cluster sits at a few hundred dollars. In Greater Boston the two components are
+a broad group centered near \$1,500 and a market group near \$2,200, so the
+lower one is not a separate group of very cheap units.
+
+### Which units can a household afford?
+
+With the fitted rents we can turn Question 1 around: for a household with a
+given income, which share of rental units cost no more than 30% of that income?
+That is the rent distribution's cumulative share at $t \cdot \text{income} / 12$,
+which the library computes with `cdf`:
+
+```python
+# The share of rental units that a household with this income can afford.
+affordable_units = market_rent.cdf(income * max_rent_share / 12)
+```
+
+![Share of rental units a household can afford at each income, with HUD's four-person limits marked](assets/affordability/units-affordable.png)
+
+At HUD's four-person income limits, a household can afford this share of rental
+units:
+
+| Four-person limit | Boston city | Greater Boston | Massachusetts |
+| --- | --- | --- | --- |
+| 30% of AMI, \$49,600 (rent up to \$1,240) | 25.3% | 23.5% | 32.5% |
+| 50% of AMI, \$82,700 (rent up to \$2,068) | 49.7% | 53.6% | 64.3% |
+| 80% of AMI, \$132,300 (rent up to \$3,308) | 84.3% | 89.3% | 92.6% |
+
+Compare this with Question 2: in Boston city 31.9% of households are at or below
+the 30% limit, but only 25.3% of rental units cost no more than 30% of it. The
+same comparison for the 50% limit is 46.9% of households and 49.7% of units, and
+for the 80% limit 63.3% and 84.3%.
+
+### Pairing households with units
+
+Finally, pair a random household with a random rental unit and ask how often the
+household's income covers the unit's rent at the 30% threshold:
 
 ```python
 from distribution_algebra import config_context
 
 # Draw a household income and a rent at random and compare them. The answer is
 # sampled, so a seed makes it repeat.
-with config_context(rng=0, sample_size=200_000):
+with config_context(rng=0, sample_size=400_000):
     match_share = P(income / market_rent > 12 / max_rent_share)
 ```
 
-![Census gross rent counts with the fitted curve for each geography](assets/affordability/rent-fits.png)
+| Pairing | Boston city | Greater Boston | Massachusetts |
+| --- | --- | --- | --- |
+| Any household with any unit, rents from the mixture | 55.9% | 63.1% | 64.5% |
+| Any household with any unit, rents from one Gamma | 56.2% | 63.9% | 64.8% |
+| Any household with a unit in the lower cluster | 86.7% | 67.2% | 83.7% |
+| Any household with a unit in the upper cluster | 48.9% | 58.1% | 57.3% |
 
-The Gamma fits rents better than the Lognormal in all three geographies, with
-`ks` of 0.088 for Boston city, 0.095 for Greater Boston and 0.052 for
-Massachusetts. If both the household and the unit are drawn at random, 56.2% of
-pairings in Boston city, 63.8% in Greater Boston and 64.8% in Massachusetts are
-affordable at a 30% threshold. These answers are sampled, not exact.
-
-The fit leaves out part of the picture. The rent counts include a cluster of
-low, subsidized rents that one smooth curve does not capture, and the gap is
-widest in Boston city and Greater Boston.
+These answers are sampled, not exact, so the last digit can move with the seed.
+The overall pairing share barely changes whether one Gamma or the mixture
+describes rents, within a percentage point, but the split shows where the
+difficulty is: a random household can afford a random upper-cluster unit in 49%
+of pairings in Boston city and 58% in Greater Boston, against 87% and 67% for a
+lower-cluster unit.
 
 ## Findings
 
@@ -237,6 +321,9 @@ In this dataset, at a 30% threshold:
   median income supports.
 - The Gamma fit of incomes is within 1.6 percentage points of the Census counts
   at every bracket edge in all three geographies.
+- Rents are better described by two clusters than one curve in all three
+  geographies. A household at HUD's four-person 30% limit can afford 25% of
+  rental units in Boston city, 24% in Greater Boston and 33% in Massachusetts.
 
 These figures come from fitted curves, not from direct counts, so treat them as
 rough estimates, and read the assumptions below before relying on them.
@@ -265,8 +352,9 @@ simpler than reality.
   edges of the data are the least certain.
 - **`ks` checks only the bracket edges.** It does not say how well the curve
   fits between them.
-- **One smooth curve for rents.** It misses clusters such as low, subsidized
-  rents.
+- **Two clusters for rents.** The mixture fits the rent brackets closely, but
+  nothing says that its two components are subsidized and market-rate units. Its
+  low cluster is a statistical description, not a classification of units.
 
 **About the questions**
 
