@@ -101,15 +101,15 @@ whoever or whatever makes it.
 - Don't edit the version in its footer by hand. The release workflow redraws
   it on every release.
 
-## Notebook
+## Affordability page
 
-- `notebooks/affordability.py` runs in the browser (Pyodide) on the docs site, so
-  it can fail there when it passes in Python. The `Notebook` workflow exports it
-  and loads it in headless Chromium (`just notebook-check`). It runs only when
-  the notebook, its data, the check script or the `justfile` change, so run it
-  locally after such a change.
-- Refresh its Census and HUD data with `just affordability-data`. The keys come
-  from `CENSUS_API_KEY` and `HUD_API_TOKEN`; never write them to a file.
+- `docs/affordability.md` quotes numbers and figures computed from the Census
+  and HUD tables in `data/affordability/`. After changing the data or the
+  library's fitting, run `just affordability-plots` to redraw the figures and
+  `uv run python scripts/make_affordability_plots.py --numbers` to see the
+  figures to update in the text.
+- Refresh the data with `just affordability-data`. The keys come from
+  `CENSUS_API_KEY` and `HUD_API_TOKEN`; never write them to a file.
 
 ## Docs
 

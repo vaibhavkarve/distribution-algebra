@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Pull the Census and HUD tables behind the affordability notebook.
+"""Pull the Census and HUD tables behind the affordability page.
 
-Writes four small CSV files into `notebooks/public/`:
+Writes four small CSV files into `data/affordability/`:
 
 - `brackets.csv`: households per income bracket (ACS B19001) and per gross-rent
   bracket (ACS B25063), for each geography.
@@ -36,7 +36,7 @@ HUD_YEAR = 2025
 HUD_AREA = "METRO14460MM1120"
 """HUD entity id of the Boston-Cambridge-Quincy, MA-NH HUD Metro FMR Area."""
 
-OUT = Path(__file__).resolve().parent.parent / "notebooks" / "public"
+OUT = Path(__file__).resolve().parent.parent / "data" / "affordability"
 """Folder the CSV files are written to."""
 
 ACS = f"https://api.census.gov/data/{ACS_YEAR}/acs/acs5"
@@ -139,7 +139,7 @@ def pull_hud() -> None:
 
 
 def write(name: str, header: list[str], rows: list[list[Any]]) -> None:
-    """Write one CSV file into `notebooks/public/`."""
+    """Write one CSV file into `data/affordability/`."""
     OUT.mkdir(parents=True, exist_ok=True)
     with open(OUT / name, "w", newline="") as file:
         writer = csv.writer(file, lineterminator="\n")
