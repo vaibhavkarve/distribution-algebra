@@ -32,6 +32,7 @@ quantiles, `ci` and `P` to describe it.
 
 from __future__ import annotations
 
+from math import exp, log
 from typing import Any, Self, cast
 
 import numpy as np
@@ -44,7 +45,10 @@ from distribution_algebra.distribution import UnivariateDistribution, point_mass
 from distribution_algebra.fitting import (
     Fit,
     Quantile,
+    bracket_quantiles,
+    check_brackets,
     check_quantiles,
+    fit_grouped,
     maximize,
     prepare,
     summarize,
@@ -251,6 +255,28 @@ class Cauchy(UnivariateDistribution[np.float64]):
 
         loc, log_scale = maximize(neg_log_likelihood, [start.loc, float(np.log(start.scale))])
         return summarize(cls(loc=float(loc), scale=float(np.exp(log_scale))), x, w)
+
+    @classmethod
+    def fit_brackets(cls, edges: ArrayLike, counts: ArrayLike) -> Fit[Cauchy]:
+        """Fit a Cauchy to counts of observations in value ranges, by maximum likelihood.
+
+        Params:
+           edges: the range boundaries in increasing order, one more than `counts`.
+              The first may be `-inf` and the last `inf`.
+           counts: the number of observations between each pair of edges.
+
+        Raises:
+           ValueError: if the edges and counts are invalid, or the quartiles of the
+              counts coincide.
+        """
+        e, c = check_brackets(edges, counts)
+        start = cls.from_quantiles(*bracket_quantiles(e, c))
+
+        def make(theta: NDArray[np.float64]) -> Cauchy:
+            """Return the Cauchy with location `theta[0]` and scale `exp(theta[1])`."""
+            return cls(loc=float(theta[0]), scale=exp(float(theta[1])))
+
+        return fit_grouped(make, [start.loc, log(start.scale)], e, c)
 
     @classmethod
     def from_quantiles(cls, low: Quantile, high: Quantile) -> Self:

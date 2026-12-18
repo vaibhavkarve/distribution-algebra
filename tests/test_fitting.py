@@ -342,13 +342,17 @@ def test_from_quantiles_of_a_report() -> None:
 
 
 @given(
-    st.sampled_from(["Normal", "Lognormal", "Gamma"]),
+    st.sampled_from(["Normal", "Lognormal", "Gamma", "Beta", "ChiSquared", "Cauchy", "Uniform"]),
     st.floats(1.0, 20.0),
     st.floats(1.0, 20.0),
 )
 @example("Normal", 5.0, 3.0)
 @example("Lognormal", 5.0, 3.0)
 @example("Gamma", 5.0, 3.0)
+@example("Beta", 5.0, 3.0)
+@example("ChiSquared", 5.0, 3.0)
+@example("Cauchy", 5.0, 3.0)
+@example("Uniform", 5.0, 3.0)
 @settings(max_examples=max(10, settings().max_examples * 3 // 10))
 def test_fit_brackets_recovers_the_distribution_the_counts_came_from(
     name: str, a: float, b: float
@@ -357,10 +361,20 @@ def test_fit_brackets_recovers_the_distribution_the_counts_came_from(
         "Normal": Normal(mean=a, var=b),
         "Lognormal": Lognormal.from_normal_mean_var(a / 10, b / 10),
         "Gamma": Gamma(shape=a, scale=b),
+        "Beta": Beta(alpha=a, beta=b),
+        "ChiSquared": ChiSquared(df=a),
+        "Cauchy": Cauchy(loc=a, scale=b),
+        "Uniform": Uniform(low=a, high=a + b),
     }[name]
     probabilities = [0.05, 0.2, 0.4, 0.6, 0.8, 0.95]
     inner = [float(truth.quantile(p)) for p in probabilities]
-    edges = [-inf if name == "Normal" else 0.0, *inner, inf]
+    first, last = {
+        "Normal": (-inf, inf),
+        "Cauchy": (-inf, inf),
+        "Beta": (0.0, 1.0),
+        "Uniform": (a - 1.0, a + b + 1.0),
+    }.get(name, (0.0, inf))
+    edges = [first, *inner, last]
     # Expected counts out of a million households.
     cdf = np.concatenate([[0.0], [float(truth.cdf(e)) for e in inner], [1.0]])
     counts = 1e6 * np.diff(cdf)
@@ -456,6 +470,25 @@ def test_constructors_reject_bad_input_with_a_clear_message(
         call()
 
 
+def test_a_uniform_cannot_be_fitted_to_an_open_ended_bracket() -> None:
+    with pytest.raises(ValueError, match="finite edges"):
+        Uniform.fit_brackets([0, 1, 2, inf], [5, 5, 5])
+    with pytest.raises(ValueError, match="finite edges"):
+        Uniform.fit_brackets([-inf, 1, 2, 3], [5, 5, 5])
+
+
+def test_a_uniform_fitted_to_two_neighbouring_brackets_keeps_their_ratio() -> None:
+    fit = Uniform.fit_brackets([0, 1, 2, 3, 4], [0, 30, 10, 0])
+    low, high = fit.distribution.low, fit.distribution.high
+    assert 1 <= low < 2 < high <= 3
+    assert float(fit.distribution.cdf(2)) == pytest.approx(0.75, abs=1e-3)
+
+
+def test_a_beta_cannot_be_fitted_outside_zero_to_one() -> None:
+    with pytest.raises(ValueError, match=r"\[0.0, 1.0\]"):
+        Beta.fit_brackets([0, 0.5, 2], [5, 5])
+
+
 def test_fit_brackets_survives_a_search_that_overflows() -> None:
     # Nearly all households in the first bracket: the best Lognormal is absurdly wide,
     # and the search passes through variances too large for a float.
@@ -492,6 +525,7 @@ def test_the_fitting_example_on_the_use_cases_page_runs() -> None:
         Normal.fit,
         Lognormal.fit,
         Lognormal.fit_brackets,
+        Beta.fit_brackets,
         Gamma.fit,
         Beta.fit,
         Poisson.fit,

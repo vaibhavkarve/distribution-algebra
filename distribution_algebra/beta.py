@@ -34,7 +34,10 @@ from distribution_algebra.distribution import UnivariateDistribution
 from distribution_algebra.fitting import (
     Fit,
     Method,
+    bracket_quantiles,
+    check_brackets,
     check_moments,
+    fit_grouped,
     maximize,
     mean_var,
     prepare,
@@ -231,6 +234,43 @@ class Beta(UnivariateDistribution[np.float64]):
         require_range(x, low=0.0, high=1.0)
         alpha, beta = estimate_beta(x, w, method)
         return summarize(cls(alpha=alpha, beta=beta), x, w)
+
+    @classmethod
+    def fit_brackets(cls, edges: ArrayLike, counts: ArrayLike) -> Fit[Beta]:
+        """Fit a Beta to counts of observations in value ranges, by maximum likelihood.
+
+        Params:
+           edges: the range boundaries in increasing order, one more than `counts`,
+              all between 0 and 1. The first is usually 0 and the last 1.
+           counts: the number of observations between each pair of edges.
+
+        Raises:
+           ValueError: if the edges and counts are invalid, or an edge lies outside
+              `[0, 1]`.
+
+        Example:
+           ```python
+           from distribution_algebra import Beta, Fit
+
+           # Tracts by the share of households that are cost-burdened.
+           fit: Fit[Beta] = Beta.fit_brackets(
+               edges=[0, 0.2, 0.3, 0.4, 0.5, 1], counts=[10, 30, 40, 25, 15]
+           )
+           fit.distribution.mean  # About 0.34.
+           ```
+        """
+        e, c = check_brackets(edges, counts)
+        require_range(e, low=0.0, high=1.0, closed=True)
+        (_, x1), (_, x2) = bracket_quantiles(e, c)
+        middle = min(max((x1 + x2) / 2, 1e-3), 1 - 1e-3)
+        spread = min(max(((x2 - x1) / 1.35) ** 2, 1e-6), middle * (1 - middle) / 2)
+        start = cls.from_moments(middle, spread)
+
+        def make(theta: NDArray[np.float64]) -> Beta:
+            """Return the Beta with shapes `exp(theta)`."""
+            return cls(alpha=exp(float(theta[0])), beta=exp(float(theta[1])))
+
+        return fit_grouped(make, [log(start.alpha), log(start.beta)], e, c)
 
     @classmethod
     def from_moments(cls, mean: float, var: float) -> Self:

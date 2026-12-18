@@ -39,7 +39,9 @@ from distribution_algebra.distribution import UnivariateDistribution, point_mass
 from distribution_algebra.fitting import (
     Fit,
     Method,
+    check_brackets,
     check_moments,
+    fit_grouped,
     mean_var,
     prepare,
     summarize,
@@ -242,6 +244,43 @@ class Uniform(UnivariateDistribution[np.float64]):
         if method == "moments":
             return summarize(cls.from_moments(mean, var), x, w)
         return summarize(cls(low=float(x.min()), high=float(x.max())), x, w)
+
+    @classmethod
+    def fit_brackets(cls, edges: ArrayLike, counts: ArrayLike) -> Fit[Uniform]:
+        """Fit a Uniform to counts of observations in value ranges, by maximum likelihood.
+
+        The low end lies in the lowest range that holds observations and the high end
+        in the highest, so both of those ranges must have finite edges. When only two
+        neighbouring ranges hold observations, every width that keeps their ratio fits
+        equally well, and the result is one of them.
+
+        Params:
+           edges: the range boundaries in increasing order, one more than `counts`.
+           counts: the number of observations between each pair of edges.
+
+        Raises:
+           ValueError: if the edges and counts are invalid, or the lowest or highest
+              range holding observations is open-ended.
+        """
+        e, c = check_brackets(edges, counts)
+        used = np.flatnonzero(c)
+        first, last = int(used[0]), int(used[-1])
+        if not (np.isfinite(e[first]) and np.isfinite(e[last + 1])):
+            raise ValueError(
+                "A Uniform needs finite edges around the brackets that hold observations."
+            )
+        start_low, width_low = float(e[first]), float(e[first + 1] - e[first])
+        start_high, width_high = float(e[last]), float(e[last + 1] - e[last])
+
+        def make(theta: NDArray[np.float64]) -> Uniform:
+            """Return the Uniform whose ends sit a logistic share of the way through their ranges."""
+            share = 1 / (1 + np.exp(-theta))
+            return cls(
+                low=start_low + width_low * float(share[0]),
+                high=start_high + width_high * float(share[1]),
+            )
+
+        return fit_grouped(make, [0.0, 0.0], e, c)
 
     @classmethod
     def from_moments(cls, mean: float, var: float) -> Self:

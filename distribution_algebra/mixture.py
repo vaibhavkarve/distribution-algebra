@@ -47,9 +47,13 @@ from math import ceil, floor, log
 from typing import Any, cast
 
 import attr
+import attrs
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
 
+from distribution_algebra.beta import Beta
+from distribution_algebra.cauchy import Cauchy
+from distribution_algebra.chisquared import ChiSquared
 from distribution_algebra.config import RngLike, resolve_rng
 from distribution_algebra.distribution import (
     T_in,
@@ -68,7 +72,7 @@ from distribution_algebra.gamma import Gamma
 from distribution_algebra.lognormal import Lognormal
 from distribution_algebra.normal import Normal
 
-Family = type[Normal] | type[Lognormal] | type[Gamma]
+Family = type[Normal] | type[Lognormal] | type[Gamma] | type[Beta] | type[ChiSquared] | type[Cauchy]
 """The distributions a mixture can be fitted with."""
 
 _MAX_ITERATIONS = 200
@@ -336,11 +340,11 @@ class Mixture(UnivariateDistribution[T_in]):
 
         Params:
            data: the observed values, in the range `family` accepts.
-           family: `Normal`, `Lognormal` or `Gamma`.
+           family: `Normal`, `Lognormal`, `Gamma`, `Beta`, `ChiSquared` or `Cauchy`.
            components: how many components to fit. A `range` tries each count and
               keeps the one with the lowest Bayesian information criterion
-              $k \ln n - 2 \ln L$, where $k = 3c - 1$ is the number of parameters of
-              $c$ components.
+              $k \ln n - 2 \ln L$, where $k = (p + 1)c - 1$ is the number of parameters of
+              $c$ components with $p$ parameters each.
            weights: how much each value counts. Defaults to equal weights.
 
         Raises:
@@ -373,7 +377,7 @@ class Mixture(UnivariateDistribution[T_in]):
             )
             return summarize(mixture, x, w)
 
-        return _best(one, components, len(x))
+        return _best(one, components, len(x), _parameters(family))
 
     @classmethod
     def fit_brackets(
@@ -393,7 +397,7 @@ class Mixture(UnivariateDistribution[T_in]):
            edges: the range boundaries in increasing order, one more than `counts`.
               The last may be `inf`, for an open-ended top range.
            counts: the number of observations between each pair of edges.
-           family: `Normal`, `Lognormal` or `Gamma`.
+           family: `Normal`, `Lognormal`, `Gamma`, `Beta`, `ChiSquared` or `Cauchy`.
            components: how many components to fit, or a `range` of counts to choose
               from by the Bayesian information criterion, as in `fit`.
 
@@ -432,7 +436,7 @@ class Mixture(UnivariateDistribution[T_in]):
             )
             return bracket_summary(mixture, e, c)
 
-        return _best(one, components, int(round(float(c.sum()))))
+        return _best(one, components, int(round(float(c.sum()))), _parameters(family))
 
 
 def _initial_shares(before: NDArray[np.float64], after: NDArray[np.float64], count: int) -> NDArray[np.float64]:
@@ -486,8 +490,16 @@ def _expectation_maximization(
     return Mixture(parts, odds)
 
 
+def _parameters(family: Family) -> int:
+    """Return how many parameters one component of `family` has."""
+    return len(attrs.fields(family))
+
+
 def _best(
-    one: Callable[[int], Fit[Mixture[np.float64]]], components: int | range, n: int
+    one: Callable[[int], Fit[Mixture[np.float64]]],
+    components: int | range,
+    n: int,
+    parameters: int,
 ) -> Fit[Mixture[np.float64]]:
     """Return the fit with the lowest Bayesian information criterion among `components`.
 
@@ -495,8 +507,9 @@ def _best(
        one: the fit for a given number of components.
        components: a number of components, or a range of numbers to compare.
        n: the number of observations.
+       parameters: the number of parameters of one component.
     """
     counts = [components] if isinstance(components, int) else list(components)
     fits = [one(count) for count in counts]
-    scores = [(3 * c - 1) * log(n) - 2 * fit.log_likelihood for c, fit in zip(counts, fits, strict=True)]
+    scores = [((parameters + 1) * c - 1) * log(n) - 2 * fit.log_likelihood for c, fit in zip(counts, fits, strict=True)]
     return fits[int(np.argmin(scores))]
