@@ -19,7 +19,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from distribution_algebra import Gamma, Lognormal, Mixture, P, config_context
+from distribution_algebra import Gamma, Lognormal, Mixture, Normal, P, config_context
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data" / "affordability"
@@ -27,6 +27,12 @@ OUT = ROOT / "docs" / "assets" / "affordability"
 
 FIVE_COUNTIES = ["Suffolk County", "Middlesex County", "Norfolk County", "Essex County", "Plymouth County"]
 GEOGRAPHIES = ["Boston city", "Greater Boston", "Massachusetts"]
+# The two families that fit each geography's rents best, one for each cluster.
+RENT_FAMILIES = {
+    "Boston city": [Lognormal, Lognormal],
+    "Greater Boston": [Gamma, Lognormal],
+    "Massachusetts": [Normal, Gamma],
+}
 THRESHOLD = 0.30
 RENT = 2100
 
@@ -85,8 +91,8 @@ def save(fig: plt.Figure, name: str) -> None:
 def fits() -> dict[str, dict]:
     """Fit each geography's income and rent brackets.
 
-    Incomes get a Gamma and a Lognormal. Rents get a single Gamma, the better of
-    a Gamma and a Lognormal, and a two-component Gamma mixture.
+    Incomes get a Gamma and a Lognormal. Rents get a single Gamma, a single
+    Lognormal, and a two-component mixture with a family for each cluster.
     """
     result = {}
     for geo in GEOGRAPHIES:
@@ -101,7 +107,7 @@ def fits() -> dict[str, dict]:
             "lognormal": Lognormal.fit_brackets(ie, ic),
             "rent_gamma": Gamma.fit_brackets(re_, rc),
             "rent_lognormal": Lognormal.fit_brackets(re_, rc),
-            "rent_mixture": Mixture.fit_brackets(re_, rc, Gamma, components=2),
+            "rent_mixture": Mixture.fit_brackets(re_, rc, RENT_FAMILIES[geo]),
         }
     return result
 
@@ -259,7 +265,7 @@ def draw_rent_fits(data: dict[str, dict]) -> None:
         for weight, part in zip(mixture.weights, mixture.components, strict=True):
             ax.fill_between(grid, 0, float(weight) * part.pdf(grid) * unit, color=COLORS[geo], alpha=0.15, linewidth=0)
         ax.plot(grid, d["rent_gamma"].distribution.pdf(grid) * unit, color=LOGNORMAL, lw=1.6, ls="--", label="One Gamma")
-        ax.plot(grid, mixture.pdf(grid) * unit, color=COLORS[geo], lw=2.2, label="Mixture of two Gammas")
+        ax.plot(grid, mixture.pdf(grid) * unit, color=COLORS[geo], lw=2.2, label="Mixture of two clusters")
         mark_top_bracket(ax, d["rent_edges"], d["rent_counts"], xmax, "renter households")
         ax.set_title(geo, fontsize=10, loc="left")
         ax.set_xlim(0, xmax)
@@ -320,6 +326,7 @@ def numbers(data: dict[str, dict]) -> None:
             print(f"  share {s:.0%}: rent {float(income.quantile(1 - s)) * THRESHOLD / 12:,.0f}")
         rg, rl, rm = d["rent_gamma"], d["rent_lognormal"], d["rent_mixture"]
         mix = rm.distribution
+        print(f"rent mixture families {[type(c).__name__ for c in mix.components]}; log-likelihood {rm.log_likelihood:,.0f}")
         print(f"rent ks: gamma {rg.ks:.3f} lognormal {rl.ks:.3f} mixture {rm.ks:.3f}")
         for w, part in zip(mix.weights, mix.components, strict=True):
             print(f"  component weight {float(w):.1%} median {part.median:,.0f} mean {part.mean:,.0f}")

@@ -216,18 +216,20 @@ The questions above fix one rent. The Census also counts how many renter
 households pay each gross rent, so rents can be fitted too. A single curve does
 not describe them well, though. Rents come in two clusters: a group of low rents
 (subsidized and other low-cost units), and the main market. A **mixture** of two
-Gamma distributions fits such data, with each component taking its own share of
-the units. The library fits it from the bracket counts with `Mixture.fit_brackets`:
+distributions fits such data, with each component taking its own share of
+the units, and each cluster may be of a different kind. The library fits it from
+the bracket counts with `Mixture.fit_brackets`, given one family per cluster:
 
 ```python
-from distribution_algebra import Gamma, Mixture
+from distribution_algebra import Gamma, Lognormal, Mixture
 
-# Fit two Gamma clusters to the Census gross-rent brackets.
-rent_fit = Mixture.fit_brackets(rent_edges, rent_counts, Gamma, components=2)
+# Fit a Gamma cluster and a Lognormal cluster to the Census gross-rent brackets
+# (these are the families that fit Greater Boston best).
+rent_fit = Mixture.fit_brackets(rent_edges, rent_counts, [Gamma, Lognormal])
 market_rent = rent_fit.distribution
 ```
 
-![Census gross rent counts with one fitted Gamma and a mixture of two Gammas for each geography](assets/affordability/rent-fits.png)
+![Census gross rent counts with one fitted Gamma and a two-cluster mixture for each geography](assets/affordability/rent-fits.png)
 
 The solid line is the mixture and the shaded areas are its two components. The
 dashed line is the best single Gamma. The hatched area is the top bracket,
@@ -240,15 +242,15 @@ single curve misses the cluster of low rents:
 | Renter households | 176,629 | 671,141 | 996,834 |
 | One Gamma, `ks` | 0.088 | 0.095 | 0.052 |
 | One Lognormal, `ks` | 0.129 | 0.136 | 0.089 |
-| Mixture of two Gammas, `ks` | 0.011 | 0.021 | 0.014 |
-| Lower cluster: share of units, median rent | 18.5%, \$414 | 53.6%, \$1,504 | 26.6%, \$680 |
-| Upper cluster: share of units, median rent | 81.5%, \$2,348 | 46.4%, \$2,204 | 73.4%, \$2,020 |
-| Median rent of the mixture | \$2,075 | \$1,985 | \$1,691 |
+| Families of the two clusters | Lognormal, Lognormal | Gamma, Lognormal | Normal, Gamma |
+| Mixture, `ks` | 0.009 | 0.007 | 0.007 |
+| Lower cluster: share of units, median rent | 25.2%, \$528 | 16.8%, \$461 | 10.1%, \$344 |
+| Upper cluster: share of units, median rent | 74.8%, \$2,428 | 83.2%, \$2,165 | 89.9%, \$1,795 |
+| Median rent of the mixture | \$2,076 | \$1,963 | \$1,670 |
 
-The clusters differ by geography. In Boston city and Massachusetts the lower
-cluster sits at a few hundred dollars. In Greater Boston the two components are
-a broad group centered near \$1,500 and a market group near \$2,200, so the
-lower one is not a separate group of very cheap units.
+In all three geographies the lower cluster sits at a few hundred dollars and
+holds a minority of the units, from 10% in Massachusetts to 25% in Boston city.
+The rest is a market group centered between \$1,800 and \$2,400.
 
 ### Which units can a household afford?
 
@@ -269,9 +271,9 @@ units:
 
 | Four-person limit | Boston city | Greater Boston | Massachusetts |
 | --- | --- | --- | --- |
-| 30% of AMI, \$49,600 (rent up to \$1,240) | 25.3% | 23.5% | 32.5% |
-| 50% of AMI, \$82,700 (rent up to \$2,068) | 49.7% | 53.6% | 64.3% |
-| 80% of AMI, \$132,300 (rent up to \$3,308) | 84.3% | 89.3% | 92.6% |
+| 30% of AMI, \$49,600 (rent up to \$1,240) | 25.3% | 22.7% | 32.0% |
+| 50% of AMI, \$82,700 (rent up to \$2,068) | 49.7% | 54.4% | 65.3% |
+| 80% of AMI, \$132,300 (rent up to \$3,308) | 84.3% | 88.8% | 92.1% |
 
 Compare this with Question 2: in Boston city 31.9% of households are at or below
 the 30% limit, but only 25.3% of rental units cost no more than 30% of it. The
@@ -294,16 +296,16 @@ with config_context(rng=0, sample_size=400_000):
 
 | Pairing | Boston city | Greater Boston | Massachusetts |
 | --- | --- | --- | --- |
-| Any household with any unit, rents from the mixture | 55.9% | 63.1% | 64.5% |
+| Any household with any unit, rents from the mixture | 55.9% | 63.4% | 64.4% |
 | Any household with any unit, rents from one Gamma | 56.2% | 63.9% | 64.8% |
-| Any household with a unit in the lower cluster | 86.7% | 67.2% | 83.7% |
-| Any household with a unit in the upper cluster | 48.9% | 58.1% | 57.3% |
+| Any household with a unit in the lower cluster | 81.8% | 90.7% | 93.3% |
+| Any household with a unit in the upper cluster | 47.3% | 57.9% | 61.2% |
 
 These answers are sampled, not exact, so the last digit can move with the seed.
 The overall pairing share barely changes whether one Gamma or the mixture
 describes rents, within a percentage point, but the split shows where the
-difficulty is: a random household can afford a random upper-cluster unit in 49%
-of pairings in Boston city and 58% in Greater Boston, against 87% and 67% for a
+difficulty is: a random household can afford a random upper-cluster unit in 47%
+of pairings in Boston city and 58% in Greater Boston, against 82% and 91% for a
 lower-cluster unit.
 
 ## Findings
@@ -323,7 +325,7 @@ In this dataset, at a 30% threshold:
   at every bracket edge in all three geographies.
 - Rents are better described by two clusters than one curve in all three
   geographies. A household at HUD's four-person 30% limit can afford 25% of
-  rental units in Boston city, 24% in Greater Boston and 33% in Massachusetts.
+  rental units in Boston city, 23% in Greater Boston and 32% in Massachusetts.
 
 These figures come from fitted curves, not from direct counts, so treat them as
 rough estimates, and read the assumptions below before relying on them.
