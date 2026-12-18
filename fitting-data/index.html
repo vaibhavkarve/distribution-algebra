@@ -1614,7 +1614,7 @@ that distribution matches the data:</p>
 </tr>
 <tr>
 <td><code>Mixture</code></td>
-<td><code>Mixture.fit(data, family, components=2)</code></td>
+<td><code>Mixture.fit(data, family, components=2)</code>, or <code>Mixture.fit(data, [family1, family2])</code></td>
 <td>expectation-maximization, for <code>Normal</code>, <code>Lognormal</code>, <code>Gamma</code>, <code>Beta</code>, <code>ChiSquared</code> or <code>Cauchy</code> components; see below</td>
 </tr>
 </tbody>
@@ -1826,9 +1826,24 @@ family:</p>
 </code></pre></div>
 <p>Pass a range, such as <code>components=range(1, 4)</code>, to let the data choose the
 number of components. The choice minimizes the Bayesian information criterion
-<span class="arithmatex">\(k \ln n - 2 \ln L\)</span>, where <span class="arithmatex">\(k = 3c - 1\)</span> is the number of parameters of <span class="arithmatex">\(c\)</span>
-components, so an extra component has to improve the likelihood enough to pay for
-its three parameters.</p>
+<span class="arithmatex">\(k \ln n - 2 \ln L\)</span>, where <span class="arithmatex">\(k = c - 1 + \sum_i p_i\)</span> counts the weights and the <span class="arithmatex">\(p_i\)</span>
+parameters of each of the <span class="arithmatex">\(c\)</span> components, so an extra component has to improve the
+likelihood enough to pay for its parameters.</p>
+<p>The clusters need not be of one kind. Pass one family per component, such as a
+<code>Lognormal</code> bulk and a <code>Gamma</code> tail:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">inf</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Gamma</span><span class="p">,</span> <span class="n">Lognormal</span><span class="p">,</span> <span class="n">Mixture</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="n">edges</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1_000</span><span class="p">,</span> <span class="mi">1_500</span><span class="p">,</span> <span class="mi">2_000</span><span class="p">,</span> <span class="mi">3_000</span><span class="p">,</span> <span class="mi">4_000</span><span class="p">,</span> <span class="n">inf</span><span class="p">]</span>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="n">counts</span> <span class="o">=</span> <span class="p">[</span><span class="mi">80</span><span class="p">,</span> <span class="mi">60</span><span class="p">,</span> <span class="mi">120</span><span class="p">,</span> <span class="mi">400</span><span class="p">,</span> <span class="mi">250</span><span class="p">,</span> <span class="mi">90</span><span class="p">]</span>
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="n">mixed</span> <span class="o">=</span> <span class="n">Mixture</span><span class="o">.</span><span class="n">fit_brackets</span><span class="p">(</span><span class="n">edges</span><span class="p">,</span> <span class="n">counts</span><span class="p">,</span> <span class="p">[</span><span class="n">Lognormal</span><span class="p">,</span> <span class="n">Gamma</span><span class="p">])</span>
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="n">mixed</span><span class="o">.</span><span class="n">distribution</span><span class="o">.</span><span class="n">components</span>  <span class="c1"># A Lognormal and a Gamma.</span>
+</code></pre></div>
+<p>The list sets the number of components, so leave <code>components</code> out. The library tries
+every assignment of the listed families to the clusters and keeps the one with the
+highest log-likelihood, so the order of the list does not matter. To compare
+combinations of families, fit each and compare <code>log_likelihood</code>.</p>
 <p>The fitted mixture keeps exact arithmetic where its components do: shifting or
 scaling it, or adding an independent distribution, gives another mixture.</p>
 <h2 id="looking-at-a-fit">Looking at a fit</h2>
@@ -1859,7 +1874,7 @@ invalid.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 18, 2026 14:28:35 UTC">December 18, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 18, 2026 14:55:25 UTC">December 18, 2026</span>
   </span>
 
     
