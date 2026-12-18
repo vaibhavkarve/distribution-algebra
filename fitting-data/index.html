@@ -1615,7 +1615,7 @@ that distribution matches the data:</p>
 <tr>
 <td><code>Mixture</code></td>
 <td><code>Mixture.fit(data, family, components=2)</code></td>
-<td>expectation-maximization, for <code>Normal</code>, <code>Lognormal</code> or <code>Gamma</code> components; see below</td>
+<td>expectation-maximization, for <code>Normal</code>, <code>Lognormal</code>, <code>Gamma</code>, <code>Beta</code>, <code>ChiSquared</code> or <code>Cauchy</code> components; see below</td>
 </tr>
 </tbody>
 </table>
@@ -1708,13 +1708,19 @@ it fits new data to that family and does not re-estimate the combination.</p>
 <td><code>Beta</code></td>
 <td>yes</td>
 <td>no</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>ChiSquared</code></td>
+<td>no, use the constructor</td>
 <td>no</td>
+<td>yes</td>
 </tr>
 <tr>
 <td><code>Uniform</code></td>
 <td>yes</td>
 <td>no</td>
-<td>no</td>
+<td>yes</td>
 </tr>
 <tr>
 <td><code>NegativeBinomial</code></td>
@@ -1726,7 +1732,7 @@ it fits new data to that family and does not re-estimate the combination.</p>
 <td><code>Cauchy</code></td>
 <td>no, it has no moments</td>
 <td>yes</td>
-<td>no</td>
+<td>yes</td>
 </tr>
 <tr>
 <td><code>Mixture</code></td>
@@ -1780,8 +1786,8 @@ distribution lies, for the classes marked in the table above:</p>
 <h2 id="counts-per-bracket">Counts per bracket</h2>
 <p>Published tables often give the number of observations in each range, not the
 observations themselves, such as households per income bracket. <code>fit_brackets</code>
-fits <code>Normal</code>, <code>Lognormal</code> and <code>Gamma</code> to such counts by maximum likelihood; no
-other class has it.
+fits <code>Normal</code>, <code>Lognormal</code>, <code>Gamma</code>, <code>Beta</code>, <code>ChiSquared</code>, <code>Cauchy</code> and <code>Uniform</code>
+to such counts by maximum likelihood; no other class has it.
 <code>edges</code> has one more entry than <code>counts</code>, and the last edge can be <code>inf</code> for an
 open-ended bracket like "$200,000 or more":</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">inf</span>
@@ -1802,7 +1808,7 @@ cumulative share and the fitted cumulative distribution at a bracket edge.</p>
 <h2 id="data-with-two-clusters">Data with two clusters</h2>
 <p>When a quantity has two humps, such as rents that mix subsidized and market-rate
 units, no single named distribution fits it. <code>Mixture.fit</code> fits a mixture of
-<code>Normal</code>, <code>Lognormal</code> or <code>Gamma</code> components to raw values, and
+<code>Normal</code>, <code>Lognormal</code>, <code>Gamma</code>, <code>Beta</code>, <code>ChiSquared</code> or <code>Cauchy</code> components to raw values, and
 <code>Mixture.fit_brackets</code> to counts per bracket, by expectation-maximization. The
 result is an ordinary <code>Fit</code>, so <code>ks</code> and <code>log_likelihood</code> read as for any other
 family:</p>
@@ -1853,7 +1859,7 @@ invalid.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 18, 2026 01:41:46 UTC">December 18, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 18, 2026 14:28:35 UTC">December 18, 2026</span>
   </span>
 
     
