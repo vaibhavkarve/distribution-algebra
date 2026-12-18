@@ -148,7 +148,8 @@ For the definitions and results behind the library, see
   quantiles, mean and variance are exact (weighted sums, and the law of total variance).
   Shifting, scaling or negating it, and adding an independent distribution, apply to every
   component. `Mixture.fit(data, Lognormal, components=2)` and `Mixture.fit_brackets` fit two
-  clusters by expectation-maximization; `components=range(1, 4)` lets the data choose.
+  clusters by expectation-maximization; `components=range(1, 4)` lets the data choose, and
+  `Mixture.fit(data, [Normal, Cauchy])` gives each cluster its own family.
 - **Truncation:** `truncate(X, low, high)` is X given that it lies in `[low, high]`,
   with an exact pdf, cdf, quantiles, mean and variance (closed form for a truncated
   Normal).

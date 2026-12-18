@@ -184,3 +184,33 @@ def test_a_variable_added_to_a_mixture_that_contains_it_stays_dependent() -> Non
     total = Mixture([low, high], [0.5, 0.5]) + low
     assert total.mean == pytest.approx(0.5 * 0 + 0.5 * 100)
     assert total.var == pytest.approx(0.5 * 4 + 0.5 * (1 + 1) + 0.25 * 100**2, rel=0.05)
+
+
+@pytest.mark.parametrize("order", [[Normal, Cauchy], [Cauchy, Normal]])
+def test_each_cluster_gets_its_own_family(order: list[Family]) -> None:
+    """A Normal bulk with a heavy-tailed cluster is fitted whatever the order of the list."""
+    rng = np.random.default_rng(SEED)
+    data = np.concatenate([rng.normal(100.0, 5.0, 600), 100.0 + 5.0 * rng.standard_cauchy(200)])
+    fit = Mixture.fit(data, order)
+    assert sorted(type(c).__name__ for c in fit.distribution.components) == ["Cauchy", "Normal"]
+    assert fit.log_likelihood > Mixture.fit(data, Normal).log_likelihood
+
+
+def test_bracketed_data_is_fitted_with_a_family_per_cluster() -> None:
+    """Counts per range are fitted with the listed families, in the order that fits best."""
+    fit = Mixture.fit_brackets(EDGES, COUNTS, [Lognormal, Gamma])
+    assert sorted(type(c).__name__ for c in fit.distribution.components) == ["Gamma", "Lognormal"]
+    assert fit.n == sum(COUNTS)
+    assert fit.ks < 0.05
+
+
+def test_a_list_of_families_with_a_component_count_is_rejected() -> None:
+    """The list already says how many components there are."""
+    with pytest.raises(ValueError, match="leave `components` out"):
+        Mixture.fit([1.0, 2.0, 5.0, 6.0], [Normal, Normal], components=2)
+
+
+def test_an_empty_list_of_families_is_rejected() -> None:
+    """A mixture needs at least one family."""
+    with pytest.raises(ValueError, match="at least one family"):
+        Mixture.fit([1.0, 2.0, 5.0, 6.0], [])
