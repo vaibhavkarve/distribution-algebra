@@ -3,6 +3,10 @@
 Each published version of `distribution-algebra` and what it added, newest first.
 Every merged pull request is released as a new patch version.
 
+## 0.1.82 (2026-12-18)
+
+- Replace the affordability notebook with a docs page covering Boston, Greater Boston and Massachusetts ([#168](https://github.com/vaibhavkarve/distribution-algebra/pull/168)).
+
 ## 0.1.81 (2026-12-18)
 
 - Add Mixture.fit and fit_brackets for bimodal data, and exact shifting, scaling and sums of mixtures ([#160](https://github.com/vaibhavkarve/distribution-algebra/pull/160)).
