@@ -45,7 +45,7 @@ These classes have a `fit` classmethod:
 | `Binomial` | `Binomial.fit(data, n)` | maximum likelihood, for a known number of tries `n` |
 | `NegativeBinomial` | `NegativeBinomial.fit(data)` | `"mle"`, `"moments"` |
 | `Categorical` | `Categorical.fit(data)` | the weighted frequency of each value |
-| `Mixture` | `Mixture.fit(data, family, components=2)` | expectation-maximization, for `Normal`, `Lognormal` or `Gamma` components; see below |
+| `Mixture` | `Mixture.fit(data, family, components=2)` | expectation-maximization, for `Normal`, `Lognormal`, `Gamma`, `Beta`, `ChiSquared` or `Cauchy` components; see below |
 
 ## What cannot be fitted
 
@@ -85,10 +85,11 @@ Which of the other ways to build a distribution each class has:
 | `Normal` | no, use the constructor | yes | yes |
 | `Lognormal` | no, use the constructor | yes | yes |
 | `Gamma` | yes | yes | yes |
-| `Beta` | yes | no | no |
-| `Uniform` | yes | no | no |
+| `Beta` | yes | no | yes |
+| `ChiSquared` | no, use the constructor | no | yes |
+| `Uniform` | yes | no | yes |
 | `NegativeBinomial` | yes | no | no |
-| `Cauchy` | no, it has no moments | yes | no |
+| `Cauchy` | no, it has no moments | yes | yes |
 | `Mixture` | no | no | yes, `Mixture.fit_brackets(edges, counts, family)` |
 | every other class | no | no | no |
 
@@ -144,8 +145,8 @@ income.median  # About 89,443.
 
 Published tables often give the number of observations in each range, not the
 observations themselves, such as households per income bracket. `fit_brackets`
-fits `Normal`, `Lognormal` and `Gamma` to such counts by maximum likelihood; no
-other class has it.
+fits `Normal`, `Lognormal`, `Gamma`, `Beta`, `ChiSquared`, `Cauchy` and `Uniform`
+to such counts by maximum likelihood; no other class has it.
 `edges` has one more entry than `counts`, and the last edge can be `inf` for an
 open-ended bracket like "$200,000 or more":
 
@@ -171,7 +172,7 @@ cumulative share and the fitted cumulative distribution at a bracket edge.
 
 When a quantity has two humps, such as rents that mix subsidized and market-rate
 units, no single named distribution fits it. `Mixture.fit` fits a mixture of
-`Normal`, `Lognormal` or `Gamma` components to raw values, and
+`Normal`, `Lognormal`, `Gamma`, `Beta`, `ChiSquared` or `Cauchy` components to raw values, and
 `Mixture.fit_brackets` to counts per bracket, by expectation-maximization. The
 result is an ordinary `Fit`, so `ks` and `log_likelihood` read as for any other
 family:

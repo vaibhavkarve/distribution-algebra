@@ -27,7 +27,7 @@ Every other operation falls back to Monte Carlo sampling.
 
 from __future__ import annotations
 
-from math import log
+from math import exp, log
 from typing import Any, cast
 
 import numpy as np
@@ -42,6 +42,9 @@ from distribution_algebra.distribution import UnivariateDistribution, point_mass
 from distribution_algebra.fitting import (
     Fit,
     Method,
+    bracket_quantiles,
+    check_brackets,
+    fit_grouped,
     prepare,
     require_range,
     solve,
@@ -211,3 +214,24 @@ class ChiSquared(UnivariateDistribution[np.float64]):
             return float(scipy.special.digamma(k / 2)) - target
 
         return summarize(cls(df=solve(df_equation, 1e-10, 1e12, "degrees of freedom")), x, w)
+
+    @classmethod
+    def fit_brackets(cls, edges: ArrayLike, counts: ArrayLike) -> Fit[ChiSquared]:
+        """Fit a Chi-squared to counts of observations in value ranges, by maximum likelihood.
+
+        Params:
+           edges: the range boundaries in increasing order, one more than `counts`.
+              The first should be 0 and the last may be `inf`.
+           counts: the number of observations between each pair of edges.
+
+        Raises:
+           ValueError: if the edges and counts are invalid.
+        """
+        e, c = check_brackets(edges, counts)
+        (_, x1), (_, x2) = bracket_quantiles(e, c)
+
+        def make(theta: NDArray[np.float64]) -> ChiSquared:
+            """Return the Chi-squared with `exp(theta[0])` degrees of freedom."""
+            return cls(df=exp(float(theta[0])))
+
+        return fit_grouped(make, [log(max((x1 + x2) / 2, 1e-3))], e, c)

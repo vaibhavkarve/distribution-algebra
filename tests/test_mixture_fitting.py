@@ -9,7 +9,16 @@ import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-from distribution_algebra import Gamma, Lognormal, Mixture, Normal, VectorizedDistribution
+from distribution_algebra import (
+    Beta,
+    Cauchy,
+    ChiSquared,
+    Gamma,
+    Lognormal,
+    Mixture,
+    Normal,
+    VectorizedDistribution,
+)
 from distribution_algebra.config import config_context
 from distribution_algebra.mixture import Family
 
@@ -104,6 +113,17 @@ def test_bracketed_data_chooses_the_number_of_components() -> None:
     """A range of component counts is compared on bracketed data too."""
     fit = Mixture.fit_brackets(EDGES, COUNTS, Gamma, components=range(1, 3))
     assert len(fit.distribution.components) in (1, 2)
+
+
+@pytest.mark.parametrize("family", [Beta, ChiSquared, Cauchy])
+def test_bracketed_data_is_fitted_with_every_family(family: Family) -> None:
+    """Every family with `fit_brackets` can be a mixture's component."""
+    edges = [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1] if family is Beta else EDGES
+    counts = [5, 30, 60, 30, 5, 5, 30, 60, 30, 5] if family is Beta else COUNTS
+    fit = Mixture.fit_brackets(edges, counts, family, components=2)
+    assert len(fit.distribution.components) == 2
+    assert all(type(c) is family for c in fit.distribution.components)
+    assert np.isfinite(fit.log_likelihood)
 
 
 @SLOW

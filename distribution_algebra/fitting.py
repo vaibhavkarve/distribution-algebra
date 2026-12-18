@@ -21,7 +21,8 @@ raw data, a distribution can be built from summary information instead:
 * `from_quantiles(low=(p, x), high=(p, x))` matches two quantiles, such as the 10th
   and 90th percentile of a report (`Normal`, `Lognormal`, `Gamma`, `Cauchy`).
 * `fit_brackets(edges, counts)` fits counts of observations in value ranges, such
-  as household counts per income bracket (`Normal`, `Lognormal`, `Gamma`). The
+  as household counts per income bracket (`Normal`, `Lognormal`, `Gamma`, `Beta`,
+  `ChiSquared`, `Cauchy`, `Uniform`). The
   last range may be open-ended.
 
 Most classes estimate by maximum likelihood. Where a method of moments exists, pass
