@@ -3,6 +3,10 @@
 Each published version of `distribution-algebra` and what it added, newest first.
 Every merged pull request is released as a new patch version.
 
+## 0.1.81 (2026-12-18)
+
+- Add Mixture.fit and fit_brackets for bimodal data, and exact shifting, scaling and sums of mixtures ([#160](https://github.com/vaibhavkarve/distribution-algebra/pull/160)).
+
 ## 0.1.80 (2026-12-18)
 
 - Show fitting to data in the infographic ([#161](https://github.com/vaibhavkarve/distribution-algebra/pull/161)).
