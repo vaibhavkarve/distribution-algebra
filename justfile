@@ -31,7 +31,6 @@ lint flags="":
 # Create website docs and serve on localhost.
 docs:
     just _write_md
-    just _write_notebook
     uv install
     uv run mkdocs serve
 
@@ -40,26 +39,15 @@ docs:
 publish:
     # Run `just docs` if you need to debug this command.
     just _write_md
-    just _write_notebook
     uv run mkdocs gh-deploy --force
 
-# Export the affordability notebook as a static WebAssembly page into the docs.
-_write_notebook:
-    uv run marimo export html-wasm notebooks/affordability.py -o docs/notebooks/affordability --mode run --force
-    rm -f docs/notebooks/affordability/CLAUDE.md
-
-# Load the exported notebook in headless Chromium and check that it runs. Needs network access.
-notebook-check:
-    just _write_notebook
-    uv run python scripts/check_notebook_wasm.py
-
-# Open the affordability notebook for editing in the browser.
-notebook:
-    uv run marimo edit notebooks/affordability.py
-
-# Refresh the Census and HUD data behind the notebook. Needs CENSUS_API_KEY and HUD_API_TOKEN.
+# Refresh the Census and HUD data behind the affordability page. Needs CENSUS_API_KEY and HUD_API_TOKEN.
 affordability-data:
     uv run python scripts/pull_affordability_data.py
+
+# Redraw the figures on the "Who can afford the rent?" docs page.
+affordability-plots:
+    uv run python scripts/make_affordability_plots.py
 
 # Write the markdown files.
 _write_md:
