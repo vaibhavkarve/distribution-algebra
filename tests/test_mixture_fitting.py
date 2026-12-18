@@ -1,0 +1,166 @@
+#!/usr/bin/env python3
+"""Tests for fitting a `Mixture` to data and for exact arithmetic with mixtures."""
+
+from collections.abc import Iterator
+from math import inf
+
+import numpy as np
+import pytest
+from hypothesis import given, settings
+from hypothesis import strategies as st
+
+from distribution_algebra import Gamma, Lognormal, Mixture, Normal, VectorizedDistribution
+from distribution_algebra.config import config_context
+from distribution_algebra.mixture import Family
+
+SEED = 20261218
+FAMILIES = [Normal, Lognormal, Gamma]
+# Counts per bracket of two clusters: a low one near 1,500 and a main one near 2,900.
+EDGES = [0, 1_000, 1_500, 2_000, 3_000, 4_000, inf]
+COUNTS = [80, 60, 120, 400, 250, 90]
+SLOW = settings(max_examples=max(5, settings().max_examples * 3 // 10), deadline=None)
+
+
+@pytest.fixture(autouse=True)
+def seeded_rng() -> Iterator[None]:
+    """Seed the library's generator for every test."""
+    with config_context(rng=SEED):
+        yield
+
+
+def clusters(low: float, high: float, share: float, n: int = 400) -> np.ndarray:
+    """Return `n` Normal draws, a `share` of them around `low` and the rest around `high`."""
+    rng = np.random.default_rng(SEED)
+    first = int(n * share)
+    return np.concatenate([rng.normal(low, 1.0, first), rng.normal(high, 1.0, n - first)])
+
+
+@SLOW
+@given(
+    low=st.floats(5.0, 10.0),
+    gap=st.floats(8.0, 20.0),
+    share=st.floats(0.2, 0.8),
+)
+def test_separated_clusters_are_recovered(low: float, gap: float, share: float) -> None:
+    """Two well-separated Normal clusters are found, with their weights."""
+    fit = Mixture.fit(clusters(low, low + gap, share), Normal, components=2)
+    first, second = fit.distribution.components
+    assert abs(first.median - low) < 0.3
+    assert abs(second.median - (low + gap)) < 0.3
+    assert abs(fit.distribution.weights[0] - share) < 0.02
+    assert fit.ks < 0.05
+
+
+@SLOW
+@given(family=st.sampled_from(FAMILIES), gap=st.floats(8.0, 20.0))
+def test_two_components_fit_at_least_as_well_as_one(family: Family, gap: float) -> None:
+    """The extra component never lowers the likelihood, and ks improves for bimodal data."""
+    data = clusters(10.0, 10.0 + gap, 0.5)
+    one = Mixture.fit(data, family, components=1)
+    two = Mixture.fit(data, family, components=2)
+    assert two.log_likelihood >= one.log_likelihood - 1e-6
+    assert two.ks <= one.ks
+    assert sum(two.distribution.weights) == pytest.approx(1.0)
+
+
+def test_one_component_matches_the_family_fit() -> None:
+    """A one-component mixture is the family's own fit."""
+    data = clusters(10.0, 25.0, 0.5)
+    mixture = Mixture.fit(data, Gamma, components=1).distribution
+    single = Gamma.fit(data).distribution
+    assert mixture.components[0].median == pytest.approx(single.median)
+    assert mixture.weights == pytest.approx((1.0,))
+
+
+def test_the_number_of_components_is_chosen_from_the_data() -> None:
+    """The information criterion picks two for two clusters and one for a single cluster."""
+    two = Mixture.fit(clusters(10.0, 30.0, 0.5), Normal, components=range(1, 4))
+    one = Mixture.fit(clusters(10.0, 10.0, 1.0), Normal, components=range(1, 4))
+    assert len(two.distribution.components) == 2
+    assert len(one.distribution.components) == 1
+
+
+def test_weighted_observations() -> None:
+    """Weights count observations: heavier values pull the matching cluster's share."""
+    data = np.array([1.0, 1.2, 0.8, 1.1, 9.0, 9.2, 8.8, 9.1])
+    heavy = np.array([3.0, 3.0, 3.0, 3.0, 1.0, 1.0, 1.0, 1.0])
+    fit = Mixture.fit(data, Normal, components=2, weights=heavy)
+    assert fit.distribution.weights[0] == pytest.approx(0.75, abs=0.01)
+
+
+def test_bracketed_data_finds_the_two_clusters() -> None:
+    """Counts per range are fitted with a low and a main cluster."""
+    fit = Mixture.fit_brackets(EDGES, COUNTS, Lognormal, components=2)
+    low, main = fit.distribution.components
+    assert low.median < 2_000 < main.median
+    assert fit.n == sum(COUNTS)
+    assert fit.ks < 0.02
+    single = Mixture.fit_brackets(EDGES, COUNTS, Lognormal, components=1)
+    assert fit.log_likelihood > single.log_likelihood
+    assert fit.ks < single.ks
+
+
+def test_bracketed_data_chooses_the_number_of_components() -> None:
+    """A range of component counts is compared on bracketed data too."""
+    fit = Mixture.fit_brackets(EDGES, COUNTS, Gamma, components=range(1, 3))
+    assert len(fit.distribution.components) in (1, 2)
+
+
+@SLOW
+@given(
+    shift=st.floats(-50.0, 50.0),
+    scale=st.floats(0.1, 10.0),
+    x=st.floats(-100.0, 100.0),
+)
+def test_shifting_and_scaling_a_mixture_is_exact(shift: float, scale: float, x: float) -> None:
+    """`(m * a + b)` is a mixture whose cdf is the original's at `(x - b) / a`."""
+    base = Mixture([Normal(mean=-2, var=1), Normal(mean=3, var=4)], [0.3, 0.7])
+    moved = base * scale + shift
+    assert isinstance(moved, Mixture)
+    assert moved.weights == base.weights
+    assert float(moved.cdf(x)) == pytest.approx(float(base.cdf((x - shift) / scale)), abs=1e-9)
+    assert float((base - shift).cdf(x)) == pytest.approx(float(base.cdf(x + shift)), abs=1e-9)
+    assert float((base / scale).cdf(x)) == pytest.approx(float(base.cdf(x * scale)), abs=1e-9)
+    assert float((-base).cdf(x)) == pytest.approx(1 - float(base.cdf(-x)), abs=1e-9)
+
+
+def test_sum_with_an_independent_distribution_is_exact() -> None:
+    """Each component is added to the independent term, with the weights kept."""
+    base = Mixture([Normal(mean=0, var=1), Normal(mean=10, var=1)], [0.4, 0.6])
+    total = base + Normal(mean=5, var=4)
+    assert isinstance(total, Mixture)
+    assert total.mean == pytest.approx(base.mean + 5)
+    assert total.var == pytest.approx(base.var + 4)
+    difference = base - Normal(mean=5, var=4)
+    assert isinstance(difference, Mixture)
+    assert difference.mean == pytest.approx(base.mean - 5)
+
+
+def test_sum_of_two_mixtures_has_a_component_per_pair() -> None:
+    """Two independent mixtures add pair by pair, with the products of the weights."""
+    first = Mixture([Normal(mean=0, var=1), Normal(mean=10, var=1)], [0.4, 0.6])
+    second = Mixture([Normal(mean=0, var=1), Normal(mean=100, var=1)], [0.5, 0.5])
+    total = first + second
+    assert isinstance(total, Mixture)
+    assert len(total.components) == 4
+    assert sorted(total.weights) == pytest.approx([0.2, 0.2, 0.3, 0.3])
+    assert total.mean == pytest.approx(first.mean + second.mean)
+
+
+def test_arithmetic_that_leaves_the_components_closed_forms_is_sampled() -> None:
+    """When a component has no closed form for the operation, the result is a sample."""
+    base = Mixture([Gamma(shape=2, scale=1), Gamma(shape=5, scale=2)], [0.5, 0.5])
+    assert isinstance(-base, VectorizedDistribution)
+    assert isinstance(base + Normal(mean=0, var=1), VectorizedDistribution)
+    assert isinstance(base + Mixture([Normal(mean=0, var=1)], [1.0]), VectorizedDistribution)
+    assert isinstance(base * Normal(mean=1, var=1), VectorizedDistribution)
+    assert isinstance(base * 2, Mixture)
+
+
+def test_a_variable_added_to_a_mixture_that_contains_it_stays_dependent() -> None:
+    """Adding a component to the mixture it belongs to doubles it when it is chosen."""
+    low = Normal(mean=0, var=1)
+    high = Normal(mean=100, var=1)
+    total = Mixture([low, high], [0.5, 0.5]) + low
+    assert total.mean == pytest.approx(0.5 * 0 + 0.5 * 100)
+    assert total.var == pytest.approx(0.5 * 4 + 0.5 * (1 + 1) + 0.25 * 100**2, rel=0.05)

@@ -292,6 +292,46 @@ def bracket_quantiles(
     )
 
 
+def bracket_probabilities(dist: UnivariateDistribution[Any], edges: NDArray[np.float64]) -> NDArray[np.float64]:
+    """Return the probability `dist` gives each bracket between consecutive `edges`.
+
+    The first edge may be `-inf` and the last `inf`.
+    """
+    cdf = np.zeros_like(edges)
+    inner = np.isfinite(edges)
+    cdf[inner] = dist.cdf(edges[inner])
+    cdf[edges == np.inf] = 1.0
+    return np.diff(cdf)
+
+
+def bracket_summary(
+    dist: D, edges: NDArray[np.float64], counts: NDArray[np.float64]
+) -> Fit[D]:
+    """Return the `Fit` of `dist` to counts of observations per bracket.
+
+    Params:
+       dist: the fitted distribution.
+       edges: the bracket edges, increasing. The first may be `-inf` and the last
+          `inf`.
+       counts: the number of observations in each bracket.
+    """
+    total = float(counts.sum())
+    with np.errstate(all="ignore"):
+        probabilities = bracket_probabilities(dist, edges)
+        log_likelihood = float(np.sum(counts * np.log(np.maximum(probabilities, 1e-300))))
+    shares = np.cumsum(counts)[:-1] / total
+    interior = np.isfinite(edges[1:-1])
+    ks = float(np.abs(shares[interior] - dist.cdf(edges[1:-1][interior])).max())
+    return Fit(
+        distribution=dist,
+        n=int(round(total)),
+        log_likelihood=log_likelihood,
+        ks=ks,
+        edges=edges,
+        counts=counts,
+    )
+
+
 def fit_grouped(
     make: Callable[[NDArray[np.float64]], D],
     start: Sequence[float],
@@ -308,19 +348,11 @@ def fit_grouped(
        counts: the number of observations in each bracket.
     """
 
-    def bracket_probabilities(dist: D) -> NDArray[np.float64]:
-        """Return the probability the distribution gives each bracket."""
-        cdf = np.zeros_like(edges)
-        inner = np.isfinite(edges)
-        cdf[inner] = dist.cdf(edges[inner])
-        cdf[edges == np.inf] = 1.0
-        return np.diff(cdf)
-
     def neg_log_likelihood(theta: NDArray[np.float64]) -> float:
         """Return minus the log-likelihood of the bracket counts."""
         with np.errstate(all="ignore"):
             try:
-                probabilities = bracket_probabilities(make(theta))
+                probabilities = bracket_probabilities(make(theta), edges)
             except (ValueError, OverflowError):
                 return np.inf
             return float(-np.sum(counts * np.log(np.maximum(probabilities, 1e-300))))
@@ -332,15 +364,4 @@ def fit_grouped(
         return neg_log_likelihood(theta) / total
 
     theta = maximize(average, start)
-    best = make(theta)
-    shares = np.cumsum(counts)[:-1] / total
-    interior = np.isfinite(edges[1:-1])
-    ks = float(np.abs(shares[interior] - best.cdf(edges[1:-1][interior])).max())
-    return Fit(
-        distribution=best,
-        n=int(round(total)),
-        log_likelihood=-neg_log_likelihood(theta),
-        ks=ks,
-        edges=edges,
-        counts=counts,
-    )
+    return bracket_summary(make(theta), edges, counts)
