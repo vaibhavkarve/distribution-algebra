@@ -20,21 +20,60 @@ $\sum_i w_i \mu_i$ and, by the law of total variance, the variance is
 $\sum_i w_i \left(\sigma_i^2 + (\mu_i - \mu)^2\right)$. The quantiles invert the
 cdf exactly. All components are continuous or all are discrete.
 
-Arithmetic with a mixture, such as `duration + 1`, is sampled.
+Arithmetic stays exact where each component's does. Shifting, scaling or negating a
+mixture by a number, and adding or subtracting an independent distribution, applies the
+operation to every component and keeps the weights. Anything else, such as multiplying
+two distributions, is sampled.
+
+To fit a mixture to data with two clusters, use `Mixture.fit` for raw observations or
+`Mixture.fit_brackets` for counts in value ranges:
+
+```python
+from distribution_algebra import Lognormal, Mixture
+
+rents = [900, 1_000, 1_100, 2_400, 2_600, 2_800, 3_000]
+fit = Mixture.fit(rents, Lognormal, components=2)
+fit.distribution.components  # Two Lognormals, one per cluster.
+```
+
+Pass `components=range(1, 4)` to let the data choose the number of components by the
+Bayesian information criterion.
 """
 
 from __future__ import annotations
 
 from collections.abc import Callable, Sequence
-from math import ceil, floor
+from math import ceil, floor, log
 from typing import Any, cast
 
 import attr
 import numpy as np
-from numpy.typing import NDArray
+from numpy.typing import ArrayLike, NDArray
 
 from distribution_algebra.config import RngLike, resolve_rng
-from distribution_algebra.distribution import T_in, UnivariateDistribution
+from distribution_algebra.distribution import (
+    T_in,
+    UnivariateDistribution,
+    VectorizedDistribution,
+)
+from distribution_algebra.fitting import (
+    Fit,
+    bracket_probabilities,
+    bracket_summary,
+    check_brackets,
+    prepare,
+    summarize,
+)
+from distribution_algebra.gamma import Gamma
+from distribution_algebra.lognormal import Lognormal
+from distribution_algebra.normal import Normal
+
+Family = type[Normal] | type[Lognormal] | type[Gamma]
+"""The distributions a mixture can be fitted with."""
+
+_MAX_ITERATIONS = 200
+# Expectation-maximization stops when the log-likelihood per observation gains less.
+_TOLERANCE = 1e-6
 
 _FLOAT_MAX = float(np.finfo(np.float64).max)
 # The mode is looked for on this many points between the lowest and highest
@@ -225,3 +264,239 @@ class Mixture(UnivariateDistribution[T_in]):
         return self._search(
             lambda x: float(self._sf(x)) <= q, min(quantiles), max(quantiles)
         )
+
+    def _map(self, apply: Callable[[UnivariateDistribution[Any]], Any]) -> Any:
+        """Return the mixture of `apply(component)`, or `None` if any of them is sampled.
+
+        Params:
+           apply: the operation to carry out on each component.
+        """
+        results = [apply(c) for c in self.components]
+        if any(isinstance(r, VectorizedDistribution) for r in results):
+            return None
+        return Mixture(results, self.weights)
+
+    def _exact_with(self, other: Any, op_name: str) -> Any:
+        """Return `self op other` as a mixture when every component stays exact, else `None`.
+
+        Params:
+           other: a number, an independent distribution, or an independent mixture.
+           op_name: `"__add__"` or `"__sub__"`.
+        """
+        if isinstance(other, Mixture):
+            pairs = [
+                getattr(a, op_name)(b) for a in self.components for b in other.components
+            ]
+            if any(isinstance(r, VectorizedDistribution) for r in pairs):
+                return None
+            weights = [u * v for u in self.weights for v in other.weights]
+            return Mixture(pairs, weights)
+        return self._map(lambda c: getattr(c, op_name)(other))
+
+    def __add__(self, other: Any) -> Any:
+        """Return `self + other`, exact when `other` is a number or independent and the components stay exact."""
+        exact = self._exact_with(other, "__add__")
+        return super().__add__(other) if exact is None else exact
+
+    def __sub__(self, other: Any) -> Any:
+        """Return `self - other`, exact when `other` is a number or independent and the components stay exact."""
+        exact = self._exact_with(other, "__sub__")
+        return super().__sub__(other) if exact is None else exact
+
+    def __mul__(self, other: Any) -> Any:
+        """Return `self * other`, exact when `other` is a number and the components stay exact."""
+        exact = self._map(lambda c: c * other) if isinstance(other, int | float) else None
+        return super().__mul__(other) if exact is None else exact
+
+    def __truediv__(self, other: Any) -> Any:
+        """Return `self / other`, exact when `other` is a number and the components stay exact."""
+        exact = self._map(lambda c: c / other) if isinstance(other, int | float) else None
+        return super().__truediv__(other) if exact is None else exact
+
+    def __neg__(self) -> Any:
+        """Return `-self`, exact when the components stay exact."""
+        exact = self._map(lambda c: -c)
+        return super().__neg__() if exact is None else exact
+
+    @classmethod
+    def fit(
+        cls,
+        data: ArrayLike,
+        family: Family,
+        *,
+        components: int | range = 2,
+        weights: ArrayLike | None = None,
+    ) -> Fit[Mixture[np.float64]]:
+        r"""Fit a mixture of `family` distributions to `data`, by expectation-maximization.
+
+        Each round gives every observation a share in each component according to how
+        likely that component made it, then refits every component to its shares. The
+        rounds repeat until the log-likelihood stops improving. The search starts from
+        a split of the sorted data into equal parts, so the result is deterministic.
+
+        Params:
+           data: the observed values, in the range `family` accepts.
+           family: `Normal`, `Lognormal` or `Gamma`.
+           components: how many components to fit. A `range` tries each count and
+              keeps the one with the lowest Bayesian information criterion
+              $k \ln n - 2 \ln L$, where $k = 3c - 1$ is the number of parameters of
+              $c$ components.
+           weights: how much each value counts. Defaults to equal weights.
+
+        Raises:
+           ValueError: if the data is invalid for `family`, or a component has too
+              little data to fit.
+
+        Example:
+           ```python
+           from distribution_algebra import Lognormal, Mixture
+
+           rents = [900, 1_000, 1_100, 2_400, 2_600, 2_800, 3_000]
+           fit = Mixture.fit(rents, Lognormal, components=2)
+           fit.ks  # The gap between the data and the fitted mixture.
+           ```
+        """
+        x, w = prepare(data, weights)
+        order = np.argsort(x, kind="stable")
+        x, w = x[order], w[order]
+        after = np.cumsum(w)
+
+        def one(count: int) -> Fit[Mixture[np.float64]]:
+            """Return the fit with `count` components."""
+            mixture = _expectation_maximization(
+                family,
+                count,
+                w,
+                _initial_shares(after - w, after, count),
+                lambda dist: np.asarray(dist.pdf(x), dtype=np.float64),
+                lambda shares: family.fit(x, weights=shares).distribution,
+            )
+            return summarize(mixture, x, w)
+
+        return _best(one, components, len(x))
+
+    @classmethod
+    def fit_brackets(
+        cls,
+        edges: ArrayLike,
+        counts: ArrayLike,
+        family: Family,
+        *,
+        components: int | range = 2,
+    ) -> Fit[Mixture[np.float64]]:
+        """Fit a mixture of `family` distributions to counts of observations in value ranges.
+
+        This is expectation-maximization as in `fit`, with each bracket standing for
+        all the observations inside it.
+
+        Params:
+           edges: the range boundaries in increasing order, one more than `counts`.
+              The last may be `inf`, for an open-ended top range.
+           counts: the number of observations between each pair of edges.
+           family: `Normal`, `Lognormal` or `Gamma`.
+           components: how many components to fit, or a `range` of counts to choose
+              from by the Bayesian information criterion, as in `fit`.
+
+        Raises:
+           ValueError: if the edges and counts are invalid, or a component has too
+              little data to fit.
+
+        Example:
+           ```python
+           from math import inf
+
+           from distribution_algebra import Lognormal, Mixture
+
+           fit = Mixture.fit_brackets(
+               edges=[0, 1_000, 1_500, 2_000, 3_000, 4_000, inf],
+               counts=[80, 60, 120, 400, 250, 90],
+               family=Lognormal,
+               components=2,
+           )
+           fit.distribution.median
+           ```
+        """
+        e, c = check_brackets(edges, counts)
+        mass = c / c.sum()
+        after = np.cumsum(mass)
+
+        def one(count: int) -> Fit[Mixture[np.float64]]:
+            """Return the fit with `count` components."""
+            mixture = _expectation_maximization(
+                family,
+                count,
+                mass,
+                _initial_shares(after - mass, after, count),
+                lambda dist: bracket_probabilities(dist, e),
+                lambda shares: family.fit_brackets(e, c * shares).distribution,
+            )
+            return bracket_summary(mixture, e, c)
+
+        return _best(one, components, int(round(float(c.sum()))))
+
+
+def _initial_shares(before: NDArray[np.float64], after: NDArray[np.float64], count: int) -> NDArray[np.float64]:
+    """Return each observation's starting share in each of `count` components.
+
+    Observations occupy consecutive stretches `[before, after]` of the cumulative
+    weight, in order. Component `k` starts with whatever part of its own stretch
+    `[k / count, (k + 1) / count]` they overlap.
+
+    Returns:
+       An array with one row per observation and one column per component. Each row
+       adds up to 1.
+    """
+    edges = np.linspace(0.0, 1.0, count + 1)
+    overlap = np.clip(
+        np.minimum(after[:, None], edges[None, 1:]) - np.maximum(before[:, None], edges[None, :-1]),
+        0.0,
+        None,
+    )
+    return overlap / overlap.sum(axis=1, keepdims=True)
+
+
+def _expectation_maximization(
+    family: Family,
+    count: int,
+    mass: NDArray[np.float64],
+    shares: NDArray[np.float64],
+    likelihood: Callable[[UnivariateDistribution[np.float64]], NDArray[np.float64]],
+    refit: Callable[[NDArray[np.float64]], UnivariateDistribution[np.float64]],
+) -> Mixture[np.float64]:
+    """Return the mixture that expectation-maximization converges to.
+
+    Params:
+       family: the kind of component. Unused except for typing the result.
+       count: the number of components.
+       mass: how much each observation counts, adding up to 1.
+       shares: each observation's starting share in each component.
+       likelihood: the probability (or density) a component gives each observation.
+       refit: the component fitted to observations weighted by the given shares.
+    """
+    gain, rounds = np.inf, 0
+    previous = -np.inf
+    while gain >= _TOLERANCE and rounds < _MAX_ITERATIONS:
+        parts = [refit(shares[:, k]) for k in range(count)]
+        odds = mass @ shares
+        joint = odds * np.stack([likelihood(part) for part in parts], axis=1)
+        total = np.maximum(joint.sum(axis=1), 1e-300)
+        shares = joint / total[:, None]
+        score = float(np.sum(mass * np.log(total)))
+        gain, previous, rounds = score - previous, score, rounds + 1
+    return Mixture(parts, odds)
+
+
+def _best(
+    one: Callable[[int], Fit[Mixture[np.float64]]], components: int | range, n: int
+) -> Fit[Mixture[np.float64]]:
+    """Return the fit with the lowest Bayesian information criterion among `components`.
+
+    Params:
+       one: the fit for a given number of components.
+       components: a number of components, or a range of numbers to compare.
+       n: the number of observations.
+    """
+    counts = [components] if isinstance(components, int) else list(components)
+    fits = [one(count) for count in counts]
+    scores = [(3 * c - 1) * log(n) - 2 * fit.log_likelihood for c, fit in zip(counts, fits, strict=True)]
+    return fits[int(np.argmin(scores))]

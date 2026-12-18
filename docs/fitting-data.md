@@ -45,6 +45,7 @@ These classes have a `fit` classmethod:
 | `Binomial` | `Binomial.fit(data, n)` | maximum likelihood, for a known number of tries `n` |
 | `NegativeBinomial` | `NegativeBinomial.fit(data)` | `"mle"`, `"moments"` |
 | `Categorical` | `Categorical.fit(data)` | the weighted frequency of each value |
+| `Mixture` | `Mixture.fit(data, family, components=2)` | expectation-maximization, for `Normal`, `Lognormal` or `Gamma` components; see below |
 
 ## What cannot be fitted
 
@@ -58,7 +59,6 @@ raises an `AttributeError`. Use the alternative in the right-hand column.
 | `Die` | a constructor that returns a `Categorical`, not a class | `Categorical.fit(data)` |
 | `truncate(...)` results | a truncated distribution is its base distribution restricted to a range | fit the base distribution to data that has not been cut, then truncate it |
 | Sampled results of combining distributions, such as `Normal * Gamma`, `given`, `minimum`, `maximum`, `exp` and `log` | the result is a set of draws derived from its inputs, with no parameters of its own | fit each input, then combine the fits |
-| Mixtures of distributions | the library has no mixture distribution yet ([#87](https://github.com/vaibhavkarve/distribution-algebra/issues/87)) | fit each part to its own data |
 
 A combination that comes out as a named distribution, such as the sum of two
 `Normal`s, is an ordinary instance of that class. Its `fit` is the class's, so
@@ -89,6 +89,7 @@ Which of the other ways to build a distribution each class has:
 | `Uniform` | yes | no | no |
 | `NegativeBinomial` | yes | no | no |
 | `Cauchy` | no, it has no moments | yes | no |
+| `Mixture` | no | no | yes, `Mixture.fit_brackets(edges, counts, family)` |
 | every other class | no | no | no |
 
 Maximum likelihood is the default, `method="mle"`. Pass `method="moments"` to
@@ -165,6 +166,38 @@ share_above_150k: float = 1 - float(fit.distribution.cdf(150_000))  # About 0.22
 For bracketed data, `n` is the total count, `log_likelihood` is the
 log-likelihood of the counts per bracket, and `ks` is the largest gap between the
 cumulative share and the fitted cumulative distribution at a bracket edge.
+
+## Data with two clusters
+
+When a quantity has two humps, such as rents that mix subsidized and market-rate
+units, no single named distribution fits it. `Mixture.fit` fits a mixture of
+`Normal`, `Lognormal` or `Gamma` components to raw values, and
+`Mixture.fit_brackets` to counts per bracket, by expectation-maximization. The
+result is an ordinary `Fit`, so `ks` and `log_likelihood` read as for any other
+family:
+
+```python
+from math import inf
+
+from distribution_algebra import Fit, Lognormal, Mixture
+
+edges = [0, 1_000, 1_500, 2_000, 3_000, 4_000, inf]
+counts = [80, 60, 120, 400, 250, 90]
+one: Fit[Mixture] = Mixture.fit_brackets(edges, counts, Lognormal, components=1)
+two: Fit[Mixture] = Mixture.fit_brackets(edges, counts, Lognormal, components=2)
+one.ks  # About 0.087.
+two.ks  # About 0.004: a low cluster near 1,300 and a main one near 2,800.
+two.distribution.weights  # About (0.22, 0.78).
+```
+
+Pass a range, such as `components=range(1, 4)`, to let the data choose the
+number of components. The choice minimizes the Bayesian information criterion
+$k \ln n - 2 \ln L$, where $k = 3c - 1$ is the number of parameters of $c$
+components, so an extra component has to improve the likelihood enough to pay for
+its three parameters.
+
+The fitted mixture keeps exact arithmetic where its components do: shifting or
+scaling it, or adding an independent distribution, gives another mixture.
 
 ## Looking at a fit
 

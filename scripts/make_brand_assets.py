@@ -900,19 +900,23 @@ QUERIES = [
 ]
 
 
-def mixture(ax, a, b, y, h, c):
-    """A half-and-half mixture of N(-1.2, 0.8) and N(1.4, 0.8): two humps of equal height."""
-    curve(
+def mixture_of(first, second, sd, lo=-4, hi=4):
+    """Return a key-drawing function for a half-and-half mixture of two Normals with deviation `sd`."""
+    return lambda ax, a, b, y, h, c: curve(
         ax,
         a,
         b,
         y,
         h,
         c,
-        lambda t: 0.5 * stats.norm.pdf(t, -1.2, 0.8) + 0.5 * stats.norm.pdf(t, 1.4, 0.8),
-        -4,
-        4,
+        lambda t: 0.5 * stats.norm.pdf(t, first, sd) + 0.5 * stats.norm.pdf(t, second, sd),
+        lo,
+        hi,
     )
+
+
+# A half-and-half mixture of N(-1.2, 0.8) and N(1.4, 0.8): two humps of equal height.
+mixture = mixture_of(-1.2, 1.4, 0.8)
 
 
 # Choosing one of two distributions at random, with given odds.
@@ -924,6 +928,16 @@ MIXTURES = [
         MIXTURE,
         (NORMAL, normal(1.4, 0.8), LABEL["N"]),
         (MIXTURE, mixture, LABEL["Mix"]),
+    ),
+    # Adding an independent Normal adds it to every component: the means shift by 1
+    # and the variances grow by 0.6^2.
+    (
+        "op",
+        (MIXTURE, mixture, LABEL["Mix"]),
+        r"$+$",
+        OP_ADD,
+        (NORMAL, normal(1.0, 0.6), LABEL["N"]),
+        (MIXTURE, mixture_of(-0.2, 2.4, 1.0, -4, 5), LABEL["Mix"]),
     ),
 ]
 fit_rng = np.random.default_rng(7)
