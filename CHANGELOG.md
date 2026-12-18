@@ -3,6 +3,10 @@
 Each published version of `distribution-algebra` and what it added, newest first.
 Every merged pull request is released as a new patch version.
 
+## 0.1.80 (2026-12-18)
+
+- Show fitting to data in the infographic ([#161](https://github.com/vaibhavkarve/distribution-algebra/pull/161)).
+
 ## 0.1.79 (2026-12-17)
 
 - Add Mixture, a random variable that is one of several distributions chosen with given odds ([#159](https://github.com/vaibhavkarve/distribution-algebra/pull/159)).

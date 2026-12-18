@@ -940,6 +940,72 @@ MIXTURES = [
         (MIXTURE, mixture_of(-0.2, 2.4, 1.0, -4, 5), LABEL["Mix"]),
     ),
 ]
+fit_rng = np.random.default_rng(7)
+
+
+def data_hist(shape):
+    """Return a key-drawing function that shows a sample from a Lognormal(`shape`) as a histogram."""
+
+    def draw(ax, a, b, y, h, c):
+        """Draw the histogram of observed values."""
+        s = stats.lognorm.rvs(shape, size=40000, random_state=fit_rng)
+        hist(ax, a, b, y, h, c, s[s < 3.5], nbins=22)
+
+    return draw
+
+
+def brackets(ax, a, b, y, h, c):
+    """Draw counts in value ranges, as wide bars with no gaps and an open last range."""
+    edges = np.array([0.0, 0.5, 1.0, 1.5, 2.0, 3.0, 4.0])
+    mass = np.diff(stats.gamma.cdf(edges, 2.2, scale=0.7))
+    dens = mass / np.diff(edges)
+    dens = dens / dens.max()
+    span = edges[-1]
+    for lo_, hi_, d in zip(edges[:-1], edges[1:], dens, strict=True):
+        ax.add_patch(
+            plt.Rectangle(
+                (a + lo_ / span * (b - a) + 2, y),
+                (hi_ - lo_) / span * (b - a) - 4,
+                d * h,
+                fc=c,
+                ec="none",
+                zorder=3,
+            )
+        )
+
+
+def two_quantiles(ax, a, b, y, h, c):
+    """Draw a Normal with dashed lines at its 10th and 90th percentiles."""
+    normal()(ax, a, b, y, h, c)
+    for q in stats.norm.ppf([0.1, 0.9]):
+        xq = a + (q + 4) / 8 * (b - a)
+        ax.plot([xq, xq], [y, y + h * 0.85], color=INK, lw=1.6, ls=(0, (3, 3)), zorder=5)
+
+
+# Fitting a named distribution to observations.
+FITTING = [
+    (
+        "fn",
+        r"$\mathrm{fit}$",
+        (SAMPLES, data_hist(0.5), r"$\mathrm{data}$"),
+        (LOGNORMAL, lognorm(0.5), LABEL["L"]),
+        FN_QUERY,
+    ),
+    (
+        "fn",
+        r"$\mathrm{fit\_brackets}$",
+        (SAMPLES, brackets, r"$\mathrm{counts}$"),
+        (GAMMA, gamma(2.2, 0.7), LABEL["Ga"]),
+        FN_QUERY,
+    ),
+    (
+        "fn",
+        r"$\mathrm{from\_quantiles}$",
+        (SAMPLES, two_quantiles, r"$p_{10},\,p_{90}$"),
+        (NORMAL, normal(), LABEL["N"]),
+        FN_QUERY,
+    ),
+]
 FALLBACK = [
     (
         "op",
@@ -963,6 +1029,7 @@ COLUMNS = [
         ("Functions", FUNCTIONS),
         ("Conditioning and probabilities", QUERIES),
         ("Mixtures", MIXTURES),
+        ("Fitting to data", FITTING),
         ("Everything else", FALLBACK),
     ],
 ]
