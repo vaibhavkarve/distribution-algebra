@@ -43,6 +43,7 @@ Bayesian information criterion.
 from __future__ import annotations
 
 from collections.abc import Callable, Sequence
+from itertools import permutations
 from math import ceil, floor, log
 from typing import Any, cast
 
@@ -326,9 +327,9 @@ class Mixture(UnivariateDistribution[T_in]):
     def fit(
         cls,
         data: ArrayLike,
-        family: Family,
+        family: Family | Sequence[Family],
         *,
-        components: int | range = 2,
+        components: int | range | None = None,
         weights: ArrayLike | None = None,
     ) -> Fit[Mixture[np.float64]]:
         r"""Fit a mixture of `family` distributions to `data`, by expectation-maximization.
@@ -340,24 +341,31 @@ class Mixture(UnivariateDistribution[T_in]):
 
         Params:
            data: the observed values, in the range `family` accepts.
-           family: `Normal`, `Lognormal`, `Gamma`, `Beta`, `ChiSquared` or `Cauchy`.
-           components: how many components to fit. A `range` tries each count and
-              keeps the one with the lowest Bayesian information criterion
-              $k \ln n - 2 \ln L$, where $k = (p + 1)c - 1$ is the number of parameters of
-              $c$ components with $p$ parameters each.
+           family: `Normal`, `Lognormal`, `Gamma`, `Beta`, `ChiSquared` or `Cauchy`
+              for every component, or a list of them with one family per component,
+              such as `[Normal, Cauchy]`. A list sets the number of components, so
+              leave `components` out. Every assignment of the families to the
+              clusters is tried and the one with the highest log-likelihood is kept.
+           components: how many components to fit, 2 by default. A `range` tries each
+              count and keeps the one with the lowest Bayesian information criterion
+              $k \ln n - 2 \ln L$, where $k = c - 1 + \sum_i p_i$ counts the weights
+              and the $p_i$ parameters of each of the $c$ components.
            weights: how much each value counts. Defaults to equal weights.
 
         Raises:
-           ValueError: if the data is invalid for `family`, or a component has too
-              little data to fit.
+           ValueError: if the data is invalid for a family, a component has too
+              little data to fit, or `family` is a list that is empty or comes with
+              `components`.
 
         Example:
            ```python
-           from distribution_algebra import Lognormal, Mixture
+           from distribution_algebra import Gamma, Lognormal, Mixture
 
            rents = [900, 1_000, 1_100, 2_400, 2_600, 2_800, 3_000]
            fit = Mixture.fit(rents, Lognormal, components=2)
            fit.ks  # The gap between the data and the fitted mixture.
+
+           mixed = Mixture.fit(rents, [Lognormal, Gamma])  # One family per cluster.
            ```
         """
         x, w = prepare(data, weights)
@@ -365,28 +373,27 @@ class Mixture(UnivariateDistribution[T_in]):
         x, w = x[order], w[order]
         after = np.cumsum(w)
 
-        def one(count: int) -> Fit[Mixture[np.float64]]:
-            """Return the fit with `count` components."""
+        def one(layout: tuple[Family, ...]) -> Fit[Mixture[np.float64]]:
+            """Return the fit whose component `k` is of family `layout[k]`."""
             mixture = _expectation_maximization(
-                family,
-                count,
+                len(layout),
                 w,
-                _initial_shares(after - w, after, count),
+                _initial_shares(after - w, after, len(layout)),
                 lambda dist: np.asarray(dist.pdf(x), dtype=np.float64),
-                lambda shares: family.fit(x, weights=shares).distribution,
+                lambda k, shares: layout[k].fit(x, weights=shares).distribution,
             )
             return summarize(mixture, x, w)
 
-        return _best(one, components, len(x), _parameters(family))
+        return _best(one, _layouts(family, components), len(x))
 
     @classmethod
     def fit_brackets(
         cls,
         edges: ArrayLike,
         counts: ArrayLike,
-        family: Family,
+        family: Family | Sequence[Family],
         *,
-        components: int | range = 2,
+        components: int | range | None = None,
     ) -> Fit[Mixture[np.float64]]:
         """Fit a mixture of `family` distributions to counts of observations in value ranges.
 
@@ -397,13 +404,15 @@ class Mixture(UnivariateDistribution[T_in]):
            edges: the range boundaries in increasing order, one more than `counts`.
               The last may be `inf`, for an open-ended top range.
            counts: the number of observations between each pair of edges.
-           family: `Normal`, `Lognormal`, `Gamma`, `Beta`, `ChiSquared` or `Cauchy`.
-           components: how many components to fit, or a `range` of counts to choose
-              from by the Bayesian information criterion, as in `fit`.
+           family: one family for every component, or a list with one family per
+              component, as in `fit`.
+           components: how many components to fit, 2 by default, or a `range` of
+              counts to choose from by the Bayesian information criterion, as in `fit`.
 
         Raises:
-           ValueError: if the edges and counts are invalid, or a component has too
-              little data to fit.
+           ValueError: if the edges and counts are invalid, a component has too
+              little data to fit, or `family` is a list that is empty or comes with
+              `components`.
 
         Example:
            ```python
@@ -424,19 +433,18 @@ class Mixture(UnivariateDistribution[T_in]):
         mass = c / c.sum()
         after = np.cumsum(mass)
 
-        def one(count: int) -> Fit[Mixture[np.float64]]:
-            """Return the fit with `count` components."""
+        def one(layout: tuple[Family, ...]) -> Fit[Mixture[np.float64]]:
+            """Return the fit whose component `k` is of family `layout[k]`."""
             mixture = _expectation_maximization(
-                family,
-                count,
+                len(layout),
                 mass,
-                _initial_shares(after - mass, after, count),
+                _initial_shares(after - mass, after, len(layout)),
                 lambda dist: bracket_probabilities(dist, e),
-                lambda shares: family.fit_brackets(e, c * shares).distribution,
+                lambda k, shares: layout[k].fit_brackets(e, c * shares).distribution,
             )
             return bracket_summary(mixture, e, c)
 
-        return _best(one, components, int(round(float(c.sum()))), _parameters(family))
+        return _best(one, _layouts(family, components), int(round(float(c.sum()))))
 
 
 def _initial_shares(before: NDArray[np.float64], after: NDArray[np.float64], count: int) -> NDArray[np.float64]:
@@ -460,27 +468,25 @@ def _initial_shares(before: NDArray[np.float64], after: NDArray[np.float64], cou
 
 
 def _expectation_maximization(
-    family: Family,
     count: int,
     mass: NDArray[np.float64],
     shares: NDArray[np.float64],
     likelihood: Callable[[UnivariateDistribution[np.float64]], NDArray[np.float64]],
-    refit: Callable[[NDArray[np.float64]], UnivariateDistribution[np.float64]],
+    refit: Callable[[int, NDArray[np.float64]], UnivariateDistribution[np.float64]],
 ) -> Mixture[np.float64]:
     """Return the mixture that expectation-maximization converges to.
 
     Params:
-       family: the kind of component. Unused except for typing the result.
        count: the number of components.
        mass: how much each observation counts, adding up to 1.
        shares: each observation's starting share in each component.
        likelihood: the probability (or density) a component gives each observation.
-       refit: the component fitted to observations weighted by the given shares.
+       refit: the component `k` fitted to observations weighted by the given shares.
     """
     gain, rounds = np.inf, 0
     previous = -np.inf
     while gain >= _TOLERANCE and rounds < _MAX_ITERATIONS:
-        parts = [refit(shares[:, k]) for k in range(count)]
+        parts = [refit(k, shares[:, k]) for k in range(count)]
         odds = mass @ shares
         joint = odds * np.stack([likelihood(part) for part in parts], axis=1)
         total = np.maximum(joint.sum(axis=1), 1e-300)
@@ -495,21 +501,46 @@ def _parameters(family: Family) -> int:
     return len(attrs.fields(family))
 
 
+def _layouts(
+    family: Family | Sequence[Family], components: int | range | None
+) -> list[list[tuple[Family, ...]]]:
+    """Return, for each number of components to try, the assignments of families to try.
+
+    A single family fills every component. A list of families fixes the number of
+    components, and every distinct order of the list is an assignment.
+
+    Raises:
+       ValueError: if `family` is an empty list, or a list that comes with `components`.
+    """
+    if isinstance(family, Sequence):
+        if not family:
+            raise ValueError("Give at least one family.")
+        if components is not None:
+            raise ValueError("A list of families sets the number of components; leave `components` out.")
+        return [[*dict.fromkeys(permutations(family))]]
+    counts = [2] if components is None else [components] if isinstance(components, int) else list(components)
+    return [[(family,) * count] for count in counts]
+
+
 def _best(
-    one: Callable[[int], Fit[Mixture[np.float64]]],
-    components: int | range,
+    one: Callable[[tuple[Family, ...]], Fit[Mixture[np.float64]]],
+    candidates: list[list[tuple[Family, ...]]],
     n: int,
-    parameters: int,
 ) -> Fit[Mixture[np.float64]]:
-    """Return the fit with the lowest Bayesian information criterion among `components`.
+    """Return the fit with the lowest Bayesian information criterion among `candidates`.
+
+    For each number of components, the assignment with the highest log-likelihood
+    stands for it. All assignments of a number of components have the same number
+    of parameters.
 
     Params:
-       one: the fit for a given number of components.
-       components: a number of components, or a range of numbers to compare.
+       one: the fit for an assignment of a family to each component.
+       candidates: for each number of components, the assignments to try.
        n: the number of observations.
-       parameters: the number of parameters of one component.
     """
-    counts = [components] if isinstance(components, int) else list(components)
-    fits = [one(count) for count in counts]
-    scores = [((parameters + 1) * c - 1) * log(n) - 2 * fit.log_likelihood for c, fit in zip(counts, fits, strict=True)]
+    fits = [max((one(layout) for layout in layouts), key=lambda fit: fit.log_likelihood) for layouts in candidates]
+    scores = [
+        (len(layouts[0]) - 1 + sum(_parameters(f) for f in layouts[0])) * log(n) - 2 * fit.log_likelihood
+        for layouts, fit in zip(candidates, fits, strict=True)
+    ]
     return fits[int(np.argmin(scores))]

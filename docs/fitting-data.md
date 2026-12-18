@@ -45,7 +45,7 @@ These classes have a `fit` classmethod:
 | `Binomial` | `Binomial.fit(data, n)` | maximum likelihood, for a known number of tries `n` |
 | `NegativeBinomial` | `NegativeBinomial.fit(data)` | `"mle"`, `"moments"` |
 | `Categorical` | `Categorical.fit(data)` | the weighted frequency of each value |
-| `Mixture` | `Mixture.fit(data, family, components=2)` | expectation-maximization, for `Normal`, `Lognormal`, `Gamma`, `Beta`, `ChiSquared` or `Cauchy` components; see below |
+| `Mixture` | `Mixture.fit(data, family, components=2)`, or `Mixture.fit(data, [family1, family2])` | expectation-maximization, for `Normal`, `Lognormal`, `Gamma`, `Beta`, `ChiSquared` or `Cauchy` components; see below |
 
 ## What cannot be fitted
 
@@ -193,9 +193,28 @@ two.distribution.weights  # About (0.22, 0.78).
 
 Pass a range, such as `components=range(1, 4)`, to let the data choose the
 number of components. The choice minimizes the Bayesian information criterion
-$k \ln n - 2 \ln L$, where $k = 3c - 1$ is the number of parameters of $c$
-components, so an extra component has to improve the likelihood enough to pay for
-its three parameters.
+$k \ln n - 2 \ln L$, where $k = c - 1 + \sum_i p_i$ counts the weights and the $p_i$
+parameters of each of the $c$ components, so an extra component has to improve the
+likelihood enough to pay for its parameters.
+
+The clusters need not be of one kind. Pass one family per component, such as a
+`Lognormal` bulk and a `Gamma` tail:
+
+```python
+from math import inf
+
+from distribution_algebra import Gamma, Lognormal, Mixture
+
+edges = [0, 1_000, 1_500, 2_000, 3_000, 4_000, inf]
+counts = [80, 60, 120, 400, 250, 90]
+mixed = Mixture.fit_brackets(edges, counts, [Lognormal, Gamma])
+mixed.distribution.components  # A Lognormal and a Gamma.
+```
+
+The list sets the number of components, so leave `components` out. The library tries
+every assignment of the listed families to the clusters and keeps the one with the
+highest log-likelihood, so the order of the list does not matter. To compare
+combinations of families, fit each and compare `log_likelihood`.
 
 The fitted mixture keeps exact arithmetic where its components do: shifting or
 scaling it, or adding an independent distribution, gives another mixture.
