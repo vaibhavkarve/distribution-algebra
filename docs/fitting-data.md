@@ -201,6 +201,12 @@ The clusters need not be of one kind. Pass one family per component, such as a
 `Lognormal` bulk and a `Gamma` tail:
 
 ```python
+from math import inf
+
+from distribution_algebra import Gamma, Lognormal, Mixture
+
+edges = [0, 1_000, 1_500, 2_000, 3_000, 4_000, inf]
+counts = [80, 60, 120, 400, 250, 90]
 mixed = Mixture.fit_brackets(edges, counts, [Lognormal, Gamma])
 mixed.distribution.components  # A Lognormal and a Gamma.
 ```
