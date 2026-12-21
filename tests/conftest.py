@@ -23,6 +23,7 @@ from distribution_algebra import (
     NegativeBinomial,
     Normal,
     Poisson,
+    PoissonBinomial,
     Uniform,
     UnivariateDistribution,
 )
@@ -152,6 +153,11 @@ categoricals = st.dictionaries(
 ).map(lambda weights: Categorical({k: w / sum(weights.values()) for k, w in weights.items()}))
 
 
+# Success probabilities of the trials of a Poisson-binomial. Below 1e-3 a tiny mass is
+# lost to scipy's reference, which differences cdfs, so the draws stay above it.
+trial_probabilities = st.one_of(st.just(0.0), st.just(1.0), st.floats(min_value=1e-3, max_value=1.0))
+
+
 @st.composite
 def named_distributions(draw: st.DrawFn) -> tuple[UnivariateDistribution[Any], Any]:
     """Draw a named distribution and the matching frozen scipy distribution."""
@@ -171,6 +177,7 @@ def named_distributions(draw: st.DrawFn) -> tuple[UnivariateDistribution[Any], A
                 "NegativeBinomial",
                 "Geometric",
                 "Poisson",
+                "PoissonBinomial",
                 "Categorical",
             ]
         )
@@ -226,6 +233,10 @@ def named_distributions(draw: st.DrawFn) -> tuple[UnivariateDistribution[Any], A
         case "Geometric":
             p = draw(success_probabilities)
             return Geometric(p=p), scipy.stats.nbinom(1, p)
+        case "PoissonBinomial":
+            trials = PoissonBinomial(draw(st.lists(trial_probabilities, min_size=1, max_size=30)))
+            counts = np.arange(len(trials.probabilities) + 1)
+            return trials, scipy.stats.rv_discrete(values=(counts, trials.pdf(counts))).freeze()
         case "Categorical":
             categorical = draw(categoricals)
             return categorical, scipy.stats.rv_discrete(
@@ -249,6 +260,7 @@ def rounding(dist: Any, x: float) -> float:
 # Each property also runs on all of these, so that every distribution's methods are
 # exercised (and covered) on every run, whatever Hypothesis happens to draw.
 _EXAMPLE_LOGNORMAL = Lognormal(mean=2.0, var=3.0)
+_EXAMPLE_PB = PoissonBinomial([0.1, 0.5, 0.5, 0.9])
 EVERY_NAMED: list[tuple[UnivariateDistribution[Any], Any]] = [
     (Normal(mean=1.0, var=4.0), scipy.stats.norm(loc=1.0, scale=2.0)),
     (
@@ -271,6 +283,10 @@ EVERY_NAMED: list[tuple[UnivariateDistribution[Any], Any]] = [
     (NegativeBinomial(r=3.5, p=0.4), scipy.stats.nbinom(3.5, 0.4)),
     (Geometric(p=0.25), scipy.stats.nbinom(1, 0.25)),
     (Poisson(lam=4.5), scipy.stats.poisson(4.5)),
+    (
+        _EXAMPLE_PB,
+        scipy.stats.rv_discrete(values=(range(5), _EXAMPLE_PB.pdf(np.arange(5)))).freeze(),
+    ),
     (
         Categorical({-2: 0.1, 0: 0.4, 3: 0.2, 7: 0.3}),
         scipy.stats.rv_discrete(values=([-2, 0, 3, 7], [0.1, 0.4, 0.2, 0.3])).freeze(),

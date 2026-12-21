@@ -26,11 +26,11 @@ DATA = ROOT / "data" / "affordability"
 OUT = ROOT / "docs" / "assets" / "affordability"
 
 FIVE_COUNTIES = ["Suffolk County", "Middlesex County", "Norfolk County", "Essex County", "Plymouth County"]
-GEOGRAPHIES = ["Boston city", "Greater Boston", "Massachusetts"]
+GEOGRAPHIES = ["Boston city", "Five-county region", "Massachusetts"]
 # The two families that fit each geography's rents best, one for each cluster.
 RENT_FAMILIES = {
     "Boston city": [Lognormal, Lognormal],
-    "Greater Boston": [Gamma, Lognormal],
+    "Five-county region": [Gamma, Lognormal],
     "Massachusetts": [Normal, Gamma],
 }
 THRESHOLD = 0.30
@@ -41,7 +41,7 @@ INK = "#1d2433"
 PAPER = "#fbfaf6"
 MUTED = "#5b6170"
 HAIRLINE = "#e4e1d8"
-COLORS = {"Boston city": "#0072b2", "Greater Boston": "#d55e00", "Massachusetts": "#009e73"}
+COLORS = {"Boston city": "#0072b2", "Five-county region": "#d55e00", "Massachusetts": "#009e73"}
 LOGNORMAL = "#6a3d9a"
 BARS = "#b8bdc9"
 
@@ -65,8 +65,8 @@ hud = pd.read_csv(DATA / "hud_limits.csv")
 
 
 def bracket_data(geography: str, kind: str) -> tuple[list[float], list[float]]:
-    """Return the bracket edges and household counts of a geography (Greater Boston is five counties)."""
-    names = FIVE_COUNTIES if geography == "Greater Boston" else [geography]
+    """Return the bracket edges and household counts of a geography (the five-county region is the sum of five counties)."""
+    names = FIVE_COUNTIES if geography == "Five-county region" else [geography]
     rows = brackets[brackets.geography.isin(names) & (brackets.kind == kind)]
     rows = rows.groupby(["lower", "upper"], dropna=False, as_index=False).households.sum().sort_values("lower")
     return [0.0, *rows.upper.fillna(inf).tolist()], rows.households.tolist()

@@ -482,7 +482,9 @@ average. The sum of squared deviations, divided by the true variance, is a
 compare against. The averages below are sampled.
 
 ```python
-from distribution_algebra import ChiSquared, Normal
+from distribution_algebra import ChiSquared, Normal, seed
+
+seed(0)
 
 # Five measurements, each Normal with true variance 9 (a separate instance each).
 n = 5
@@ -975,7 +977,9 @@ total is sampled; its standard deviation is checked against the exact value.
 ```python
 from math import sqrt
 
-from distribution_algebra import Uniform
+from distribution_algebra import Uniform, seed
+
+seed(0)
 
 # Each rounding error is between -0.5 and 0.5 units in the last place, equally
 # likely anywhere in that range. A separate instance for each of 100 additions.

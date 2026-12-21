@@ -51,6 +51,7 @@ from distribution_algebra.mixture import Mixture
 from distribution_algebra.negative_binomial import NegativeBinomial
 from distribution_algebra.normal import Normal
 from distribution_algebra.poisson import Poisson
+from distribution_algebra.poisson_binomial import PoissonBinomial
 from distribution_algebra.probability import P
 from distribution_algebra.truncation import Truncated, truncate
 from distribution_algebra.uniform import Uniform
@@ -62,6 +63,7 @@ __all__ = [
     "Beta",
     "Beta4",
     "Poisson",
+    "PoissonBinomial",
     "Binomial",
     "NegativeBinomial",
     "Geometric",

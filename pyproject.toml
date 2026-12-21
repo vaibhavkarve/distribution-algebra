@@ -1,6 +1,6 @@
 [project]
 name = "distribution_algebra"
-version = "0.1.84"
+version = "0.1.90"
 description = "A calculator for random variables: add, multiply and combine probability distributions like numbers, exactly where possible and by Monte Carlo otherwise."
 authors = [{ name = "Vaibhav Karve", email = "vkarve@protonmail.com" }]
 requires-python = ">=3.11"
@@ -80,7 +80,7 @@ module-name = "distribution_algebra"
 module-root = ""
 
 [build-system]
-requires = ["uv_build>=0.9.0,<0.10.0"]
+requires = ["uv_build>=0.14.0,<0.15.0"]
 build-backend = "uv_build"
 
 [tool.ty.environment]

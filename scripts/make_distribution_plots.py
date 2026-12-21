@@ -32,6 +32,7 @@ from distribution_algebra import (
     NegativeBinomial,
     Normal,
     Poisson,
+    PoissonBinomial,
     Uniform,
     config_context,
     seed,
@@ -153,6 +154,19 @@ PLOTS: dict[str, Callable[[], None]] = {
             (r"$\mathrm{Binomial}(20, 0.15)$", Binomial(n=20, p=0.15)),
         ],
         xlim=(-0.5, 12.5),
+        discrete=True,
+    ),
+    "poisson_binomial": lambda: draw(
+        "poisson_binomial",
+        BINOMIAL,
+        [
+            (r"$\mathrm{PoissonBinomial}([0.1, 0.5, 0.9])$", PoissonBinomial([0.1, 0.5, 0.9])),
+            (
+                r"$\mathrm{PoissonBinomial}([0.2]\times 4 + [0.8]\times 4)$",
+                PoissonBinomial([0.2] * 4 + [0.8] * 4),
+            ),
+        ],
+        xlim=(-0.5, 8.5),
         discrete=True,
     ),
     "poisson": lambda: draw(

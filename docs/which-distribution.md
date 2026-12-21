@@ -11,6 +11,7 @@ it.
 | A measurement that varies symmetrically around a typical value | [Normal](#normal) | any real number |
 | A symmetric quantity with extreme outliers, such as a ratio of two noisy readings | [Cauchy](#cauchy) | any real number |
 | The number of successes out of a fixed number of tries | [Binomial](#binomial) | $0, 1, \dots, n$ |
+| The number of successes out of tries that each have their own probability | [PoissonBinomial](#poissonbinomial) | $0, 1, \dots, n$ |
 | A whole number from a short list with known odds, such as a die roll or a survey answer | [Categorical](#categorical) | the listed whole numbers |
 | The number of events in a stretch of time or space, with no fixed cap | [Poisson](#poisson) | $0, 1, 2, \dots$ |
 | The number of failed tries before the first success | [Geometric](#geometric) | $0, 1, 2, \dots$ |
@@ -150,6 +151,47 @@ defects = Binomial(n=20, p=0.15)
 # The batch is rejected with 6 or more defects: add up the probability of
 # 6, 7, ..., 20 defects. Exact, no sampling.
 p_reject = defects.pdf(np.arange(6, 21)).sum()  # About 0.067.
+```
+
+## PoissonBinomial
+
+![Three tries with probabilities 0.1, 0.5 and 0.9, and eight tries with probabilities 0.2 and 0.8](assets/distributions/poisson_binomial.png)
+
+`PoissonBinomial(probabilities)`: the number of successes in independent tries
+where each try has its own success probability $p_i$. It is what a Binomial
+becomes when the tries are not alike.
+
+**Typical quantities.** Parcels that each have their own chance of being
+redeveloped, loans of different grades that may default, machines of different
+ages that may fail, bets with different odds that may win.
+
+**Theory.** [Probability mass function](mathematical-theory.md#probability-mass-function), [Distributions of functions and sums](mathematical-theory.md#distributions-of-functions-and-sums).
+
+**Keep in mind.**
+
+* Discrete: whole numbers from $0$ to the number of tries.
+* Assumes the tries are independent. Shared causes, such as one recession that
+  hits every loan, make the real spread wider.
+* Its variance, $\sum_i p_i(1 - p_i)$, is never above the Binomial variance with
+  the same mean. Replacing the $p_i$ by their average overstates the spread.
+* Exact rule: Binomials with different $p$ add up to a PoissonBinomial, one
+  try for each of their tries. So does a Binomial plus a PoissonBinomial, or two
+  PoissonBinomials, as long as the total stays at or below 10,000 tries.
+
+```python
+from distribution_algebra import Binomial
+
+# Parcels that may be redeveloped, in three groups with different odds.
+rundown = Binomial(n=10, p=0.05)
+mixed = Binomial(n=8, p=0.2)
+prime = Binomial(n=5, p=0.5)
+
+# Different probabilities, so the total is a PoissonBinomial, computed exactly.
+redeveloped = rundown + mixed + prime
+
+# The expected number redeveloped, and the chance that at least 8 are.
+average = redeveloped.mean  # 4.6 parcels.
+at_least_eight = 1 - redeveloped.cdf(7)
 ```
 
 ## Categorical

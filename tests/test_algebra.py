@@ -16,6 +16,7 @@ from distribution_algebra.distribution import UnivariateDistribution, Vectorized
 from distribution_algebra.lognormal import Lognormal
 from distribution_algebra.normal import Normal
 from distribution_algebra.poisson import Poisson
+from distribution_algebra.poisson_binomial import PoissonBinomial
 
 
 def randomly_chosen_distributions() -> (
@@ -154,6 +155,12 @@ def test_all_pairwise_combinations(
             assert isinstance(multiplication, Lognormal)
             assert isinstance(subtraction, VectorizedDistribution)
             assert isinstance(division, Lognormal)
+            assert isinstance(power, VectorizedDistribution)
+        case Binomial(), Binomial():
+            assert isinstance(addition, PoissonBinomial)  # Different p.
+            assert isinstance(multiplication, VectorizedDistribution)
+            assert isinstance(subtraction, VectorizedDistribution)
+            assert isinstance(division, VectorizedDistribution)
             assert isinstance(power, VectorizedDistribution)
         case Poisson(), Poisson():
             assert isinstance(addition, Poisson)

@@ -1,15 +1,19 @@
 # Who can afford the rent?
 
+> **Draft.** This page is a draft analysis and a work in progress. Its numbers
+> and conclusions may change.
+
 How many households can afford a given rent? This page answers that for the
-City of Boston, Greater Boston and Massachusetts, side by side, from the Census
+City of Boston, the five-county region around it and Massachusetts, side by side, from the Census
 Bureau's American Community Survey (ACS) and HUD's income limits. The Census
 reports incomes only as counts of households in income brackets, so each
 geography's incomes are first fitted with a smooth curve, and the curve then
 answers questions about any rent. It is a small exploration of one dataset, not
 a housing study.
 
-Greater Boston here means Suffolk, Middlesex, Norfolk, Essex and Plymouth
-counties together.
+The five-county region here means Suffolk, Middlesex, Norfolk, Essex and
+Plymouth counties together. It is the sum of those five counties, not an official
+Census or HUD area.
 
 ## The data
 
@@ -24,7 +28,7 @@ monthly gross rent (rent plus utilities).
 | Households by income bracket and by gross-rent bracket, median income and rent | ACS 2019-2023 5-year estimates, tables B19001, B25063, B19013 and B25064 |
 | Income limits at 30%, 50% and 80% of the area median income | HUD User, fiscal year 2025, Boston-Cambridge-Quincy, MA-NH HUD Metro FMR Area |
 
-| | Boston city | Greater Boston | Massachusetts |
+| | Boston city | Five-county region | Massachusetts |
 | --- | --- | --- | --- |
 | Households | 279,216 | 1,747,202 | 2,762,070 |
 | Median household income reported by the Census | \$94,755 | none for the five counties together | \$101,341 |
@@ -95,7 +99,7 @@ perfect match, and 0.016 means the curve is within 1.6 percentage points of the
 data at every edge. It checks only the bracket edges, not the shape between
 them.
 
-| | Boston city | Greater Boston | Massachusetts |
+| | Boston city | Five-county region | Massachusetts |
 | --- | --- | --- | --- |
 | Gamma shape $k$ | 0.97 | 1.22 | 1.25 |
 | Gamma scale $\theta$ | \$137,560 | \$121,703 | \$105,413 |
@@ -112,7 +116,7 @@ rest of the page uses the Gamma. The bars are the Census counts, drawn as the
 share of households per \$10,000 of income so that brackets of different widths
 can be compared with the curves. The hatched area marks the top bracket,
 \$200,000 or more. The Census gives only one count for it: 21.8% of households
-in Boston city, 25.3% in Greater Boston and 21.1% in Massachusetts earn that
+in Boston city, 25.3% in the five-county region and 21.1% in Massachusetts earn that
 much, and they are spread over incomes far beyond the edge of the plot. The
 curves continue through that area, and the Gamma decides how they are spread.
 The fitted Gamma medians are within about 4% of the Census medians.
@@ -136,11 +140,11 @@ can_afford = P(income > needed_income)
 
 The top panel shows the share directly. The three curves are close, so the
 bottom panel shows each geography's gap to Massachusetts in percentage points.
-At \$2,100 a month, 3.7 points more households in Greater Boston can afford the
+At \$2,100 a month, 3.7 points more households in the five-county region can afford the
 rent than in Massachusetts, and 3.8 points fewer in Boston city. Boston city
 moves above Massachusetts only at rents beyond about \$4,250.
 
-| Monthly rent | Income needed | Boston city | Greater Boston | Massachusetts |
+| Monthly rent | Income needed | Boston city | Five-county region | Massachusetts |
 | --- | --- | --- | --- | --- |
 | \$1,500 | \$60,000 | 63.0% | 70.8% | 68.0% |
 | \$2,100 | \$84,000 | 52.6% | 60.1% | 56.4% |
@@ -174,7 +178,7 @@ HUD's area median income is \$160,900, so its four-person limits are \$49,600
 (30%), \$82,700 (50%) and \$132,300 (80%). The share of households at or below
 them:
 
-| Four-person limit | Boston city | Greater Boston | Massachusetts |
+| Four-person limit | Boston city | Five-county region | Massachusetts |
 | --- | --- | --- | --- |
 | 30% of AMI, \$49,600 | 31.9% | 24.2% | 26.6% |
 | 50% of AMI, \$82,700 | 46.9% | 39.3% | 43.0% |
@@ -200,7 +204,7 @@ affordable_rent = income.quantile(1 - share) * max_rent_share / 12
 
 Each row of the chart is a share of households, and its dots are the three geographies' affordable rents. The rent axis is logarithmic, so that the low rents of the 90% row stay legible. The more households we want to cover, the lower the rent.
 
-| Share of households | Boston city | Greater Boston | Massachusetts |
+| Share of households | Boston city | Five-county region | Massachusetts |
 | --- | --- | --- | --- |
 | 10% | \$7,717 | \$8,132 | \$7,195 |
 | 25% | \$4,608 | \$5,122 | \$4,560 |
@@ -224,7 +228,7 @@ the bracket counts with `Mixture.fit_brackets`, given one family per cluster:
 from distribution_algebra import Gamma, Lognormal, Mixture
 
 # Fit a Gamma cluster and a Lognormal cluster to the Census gross-rent brackets
-# (these are the families that fit Greater Boston best).
+# (these are the families that fit the five-county region best).
 rent_fit = Mixture.fit_brackets(rent_edges, rent_counts, [Gamma, Lognormal])
 market_rent = rent_fit.distribution
 ```
@@ -234,10 +238,10 @@ market_rent = rent_fit.distribution
 The solid line is the mixture and the shaded areas are its two components. The
 dashed line is the best single Gamma. The hatched area is the top bracket,
 \$3,500 or more, which holds 12.9% of renter households in Boston city, 8.9% in
-Greater Boston and 6.4% in Massachusetts. The mixture follows the bars where the
+the five-county region and 6.4% in Massachusetts. The mixture follows the bars where the
 single curve misses the cluster of low rents:
 
-| | Boston city | Greater Boston | Massachusetts |
+| | Boston city | Five-county region | Massachusetts |
 | --- | --- | --- | --- |
 | Renter households | 176,629 | 671,141 | 996,834 |
 | One Gamma, `ks` | 0.088 | 0.095 | 0.052 |
@@ -269,7 +273,7 @@ affordable_units = market_rent.cdf(income * max_rent_share / 12)
 At HUD's four-person income limits, a household can afford this share of rental
 units:
 
-| Four-person limit | Boston city | Greater Boston | Massachusetts |
+| Four-person limit | Boston city | Five-county region | Massachusetts |
 | --- | --- | --- | --- |
 | 30% of AMI, \$49,600 (rent up to \$1,240) | 25.3% | 22.7% | 32.0% |
 | 50% of AMI, \$82,700 (rent up to \$2,068) | 49.7% | 54.4% | 65.3% |
@@ -294,7 +298,7 @@ with config_context(rng=0, sample_size=400_000):
     match_share = P(income / market_rent > 12 / max_rent_share)
 ```
 
-| Pairing | Boston city | Greater Boston | Massachusetts |
+| Pairing | Boston city | Five-county region | Massachusetts |
 | --- | --- | --- | --- |
 | Any household with any unit, rents from the mixture | 55.9% | 63.4% | 64.4% |
 | Any household with any unit, rents from one Gamma | 56.2% | 63.9% | 64.8% |
@@ -305,7 +309,7 @@ These answers are sampled, not exact, so the last digit can move with the seed.
 The overall pairing share barely changes whether one Gamma or the mixture
 describes rents, within a percentage point, but the split shows where the
 difficulty is: a random household can afford a random upper-cluster unit in 47%
-of pairings in Boston city and 58% in Greater Boston, against 82% and 91% for a
+of pairings in Boston city and 58% in the five-county region, against 82% and 91% for a
 lower-cluster unit.
 
 ## Findings
@@ -313,19 +317,19 @@ lower-cluster unit.
 In this dataset, at a 30% threshold:
 
 - A rent of \$2,100 a month needs a yearly income of \$84,000. About 53% of
-  households in Boston city, 60% in Greater Boston and 56% in Massachusetts earn
+  households in Boston city, 60% in the five-county region and 56% in Massachusetts earn
   that much.
 - Under HUD's limits for a four-person household, 32%, 47% and 63% of Boston
   city's households are at or below the 30%, 50% and 80% limits. The shares are
-  lower in Greater Boston (24%, 39%, 57%) and Massachusetts (27%, 43%, 62%).
+  lower in the five-county region (24%, 39%, 57%) and Massachusetts (27%, 43%, 62%).
 - Half of households can afford a monthly rent of about \$2,272 in Boston city,
-  \$2,758 in Greater Boston and \$2,479 in Massachusetts, the rents that the
+  \$2,758 in the five-county region and \$2,479 in Massachusetts, the rents that the
   median income supports.
 - The Gamma fit of incomes is within 1.6 percentage points of the Census counts
   at every bracket edge in all three geographies.
 - Rents are better described by two clusters than one curve in all three
   geographies. A household at HUD's four-person 30% limit can afford 25% of
-  rental units in Boston city, 23% in Greater Boston and 32% in Massachusetts.
+  rental units in Boston city, 23% in the five-county region and 32% in Massachusetts.
 
 These figures come from fitted curves, not from direct counts, so treat them as
 rough estimates, and read the assumptions below before relying on them.
