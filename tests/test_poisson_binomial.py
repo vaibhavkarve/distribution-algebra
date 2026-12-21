@@ -59,7 +59,7 @@ def test_equal_probabilities_are_binomial(n: int, p: float) -> None:
     k = np.arange(-1, n + 3)
     assert np.allclose(dist.pdf(k), binomial.pmf(k), rtol=1e-9, atol=1e-15)
     assert np.allclose(dist.cdf(k), binomial.cdf(k), rtol=1e-9, atol=1e-15)
-    assert tuple(dist.support) == (0, n)
+    assert tuple(dist.support) == (0, n if p > 0 else 0)
 
 
 @given(trials, trials)
@@ -165,3 +165,14 @@ def test_mixture_quantiles_are_exact(q: float) -> None:
     assert k in range(6)
     assert mixture.cdf(k) >= q or isclose(float(mixture.cdf(k)), q, rel_tol=1e-12)
     assert k == 0 or mixture.cdf(k - 1) < q
+
+
+@given(st.lists(st.sampled_from([0.0, 0.3, 0.75, 1.0]), max_size=8), st.integers(0, 3))
+def test_certain_failures_do_not_extend_the_support(probabilities: list[float], extra: int) -> None:
+    """Trials that never succeed add nothing: the support, cdf and tail stop where the mass does."""
+    dist = PoissonBinomial([*probabilities, *([0.0] * extra)])
+    top = int(dist.support[1])
+    assert top == sum(p > 0 for p in probabilities)
+    assert float(dist.cdf(top)) == 1.0
+    assert float(dist.pdf(np.array([top]))[0]) > 0 or top == 0
+    assert float(dist.quantile(1.0)) == top
