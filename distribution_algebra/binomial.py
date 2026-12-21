@@ -14,7 +14,8 @@ distribution.
 Exact rules, for independent operands:
 
 * $\mathrm{Bin}(n_1, p) + \mathrm{Bin}(n_2, p) = \mathrm{Bin}(n_1 + n_2, p)$ when both
-  have the same $p$.
+  have the same $p$. With different probabilities the sum is a
+  `PoissonBinomial`.
 
 Every other operation falls back to Monte Carlo sampling.
 """
@@ -164,11 +165,15 @@ class Binomial(UnivariateDistribution[np.int_]):
 
         Two independent Binomials with the same success probability add exactly,
         $\mathrm{Bin}(n_1, p) + \mathrm{Bin}(n_2, p) = \mathrm{Bin}(n_1 + n_2, p)$. Anything
-        else, including Binomials with different $p$, falls back to sampling.
+        else falls back to sampling. With different $p$ the sum is a `PoissonBinomial`.
         """
+        from distribution_algebra.poisson_binomial import PoissonBinomial  # noqa: PLC0415
+
         match other:
             case Binomial(n=n2, p=p2) if self.p == p2:
                 return Binomial(n=self.n + n2, p=self.p)
+            case Binomial() | PoissonBinomial():
+                return PoissonBinomial((self.p,) * self.n) + other
             case _:
                 return super().__add__(other)
 

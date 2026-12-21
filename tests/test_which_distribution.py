@@ -14,6 +14,7 @@ from math import exp, log, sqrt
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 import pytest
 from scipy import stats
 
@@ -50,6 +51,12 @@ _RATE = stats.beta(13, 189)
 _TRIP = stats.uniform(loc=25, scale=12)
 _SPOT = stats.cauchy(loc=0, scale=2)
 
+# The number redeveloped: the three groups' Binomial pmfs, convolved.
+_REDEVELOPED = np.convolve(
+    np.convolve(stats.binom(10, 0.05).pmf(range(11)), stats.binom(8, 0.2).pmf(range(9))),
+    stats.binom(5, 0.5).pmf(range(6)),
+)
+
 EXPECTED: dict[str, dict[str, tuple[float, float]]] = {
     "Normal": {
         "low": (_AVERAGE.ppf(0.025), EXACT),
@@ -63,6 +70,11 @@ EXPECTED: dict[str, dict[str, tuple[float, float]]] = {
         "average == Cauchy(loc=0, scale=2)": (1, EXACT),
     },
     "Binomial": {"p_reject": (stats.binom(20, 0.15).sf(5), EXACT)},
+    "PoissonBinomial": {
+        "average": (4.6, EXACT),
+        "at_least_eight": (_REDEVELOPED[8:].sum(), EXACT),
+        "type(redeveloped).__name__ == 'PoissonBinomial'": (1, EXACT),
+    },
     "Categorical": {"p_far": (1 / 6, EXACT), "average_roll": (4.5, EXACT)},
     "Poisson": {"staffing": (stats.poisson(6).ppf(0.9), EXACT)},
     "Geometric": {

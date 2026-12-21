@@ -94,6 +94,28 @@ whoever or whatever makes it.
   operation or a distribution updates it in the same pull request: edit the rows
   in `scripts/make_brand_assets.py`, run `just brand`, and update the image's
   alt text in `README.md`.
+- Check the infographic against the code whenever a PR touches an exact rule.
+  The source of truth is the "Exact rules" list in each module's docstring (and
+  `functions._exact_extremum` for `minimum` and `maximum`). In the same PR:
+  - Go through every bullet of the "Exact rules" list of each module you
+    changed, and every module whose rules your change can reach (for example a
+    new sum rule for `Binomial` is also a rule of the new distribution). Each
+    bullet needs a row, or must be shown by a more general row. Rows come in
+    groups: sums, products, special cases, with a constant, functions,
+    minimum and maximum, conditioning, mixtures.
+  - Label rows with the general rule, not one example: `Bin(m,p) + Bin(n,p) =
+    Bin(m+n,p)`, never `Bin(5,p)`. The picture may use specific numbers.
+  - Put every condition the rule needs in the label: same `p` or same scale
+    appears as the same symbol on both sides, `c > 0` goes in the pill, and a
+    different parameter (`p ≠ q`) is stated.
+  - Draw the most general rule the code supports. If the code handles `Beta`
+    with one shape equal to 1, the row is the Beta rule, and `Uniform` is a
+    special case of it.
+  - Update the image's alt text in `README.md` so it lists the same rules.
+  - View the redrawn `docs/assets/algebra.png` before committing, and check that
+    no label is cut off and no bars overflow their frame.
+  - Before opening the PR, list in the PR description which rows you added,
+    changed or removed (or that no exact rule changed).
 - Show a special case of another distribution (such as `Exponential`, a
   `Gamma` with shape 1) once under "Special cases", not as repeated rules.
 - Keep the style: Okabe-Ito-derived colors at least 3:1 on white, text at
