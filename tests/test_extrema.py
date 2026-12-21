@@ -20,6 +20,7 @@ from distribution_algebra import (
     NegativeBinomial,
     Normal,
     P,
+    PoissonBinomial,
     Uniform,
     VectorizedDistribution,
     maximum,
@@ -31,6 +32,7 @@ from tests.conftest import (
     named_distributions,
     scales,
     shapes,
+    trial_probabilities,
     with_every_named_distribution,
 )
 
@@ -198,6 +200,29 @@ def test_power_law_examples(function: Any, x: Any, y: Any, expected: Any) -> Non
 )
 def test_other_pairs_are_sampled(function: Any, x: Any, y: Any) -> None:
     assert isinstance(function(x, y), VectorizedDistribution)
+
+
+trial_lists = st.lists(trial_probabilities, min_size=1, max_size=12)
+counts = st.one_of(
+    trial_lists.map(PoissonBinomial),
+    st.builds(Binomial, n=st.integers(0, 12), p=trial_probabilities),
+)
+
+
+@given(counts, counts)
+@example(PoissonBinomial([0.2, 0.5]), PoissonBinomial([0.9]))
+@example(PoissonBinomial([0.2, 0.5]), Binomial(n=3, p=0.4))
+@example(Binomial(n=3, p=0.4), PoissonBinomial([0.2, 0.5]))
+@example(Binomial(n=3, p=0.4), Binomial(n=2, p=0.5))
+def test_extrema_of_poisson_binomials_are_exact(x: Any, y: Any) -> None:
+    # Two Binomials are outside this rule, so one of them is a PoissonBinomial.
+    if isinstance(x, Binomial) and isinstance(y, Binomial):
+        x = PoissonBinomial([x.p] * x.n)
+    low, high = minimum(x, y), maximum(x, y)
+    for t in range(14):
+        assert isclose(float(low.cdf(t)), min_cdf(x, y, t), rel_tol=1e-9, abs_tol=1e-12)
+        assert isclose(float(high.cdf(t)), max_cdf(x, y, t), rel_tol=1e-9, abs_tol=1e-12)
+    assert isclose(low.mean + high.mean, x.mean + y.mean, rel_tol=1e-9, abs_tol=1e-12)
 
 
 # Sampled results.

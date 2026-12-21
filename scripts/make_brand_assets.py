@@ -368,6 +368,17 @@ def poisson_binomial(probabilities, ref=None):
     )
 
 
+def count_extremum(kind):
+    """Return a key-drawing function for the minimum or maximum of a PoisBin and a Bin."""
+    from distribution_algebra import Binomial, PoissonBinomial, maximum, minimum
+
+    pick = minimum if kind == "minimum" else maximum
+    dist = pick(PoissonBinomial([0.3, 0.6, 0.6]), Binomial(n=2, p=0.5))
+    return lambda ax, a, b, y, h, c: bars(
+        ax, a, b, y, h, c, dist.pdf, np.arange(0, 13), ref=0.7
+    )
+
+
 def nbinom(r, p, ref=None):
     """Return a key-drawing function for a Negative Binomial mass function."""
     return lambda ax, a, b, y, h, c: bars(
@@ -705,6 +716,22 @@ EXTREMA = [
         OP_SUB,
         (BETA, beta_key(2, 1), r"$\mathrm{Beta}(\alpha_2,1)$"),
         (BETA, beta_key(3.5, 1), r"$\mathrm{Beta}(\alpha_1\!+\!\alpha_2,1)$"),
+    ),
+    (
+        "op",
+        (BINOMIAL, poisson_binomial([0.3, 0.6, 0.6], 0.7), r"$\mathrm{PoisBin}$"),
+        r"$\min$",
+        OP_ADD,
+        (BINOMIAL, binom(2, 0.5, 0.7), r"$\mathrm{Bin}(n,p)$"),
+        (CATEGORICAL, count_extremum('minimum'), LABEL["Cat"]),
+    ),
+    (
+        "op",
+        (BINOMIAL, poisson_binomial([0.3, 0.6, 0.6], 0.7), r"$\mathrm{PoisBin}$"),
+        r"$\max$",
+        OP_SUB,
+        (BINOMIAL, binom(2, 0.5, 0.7), r"$\mathrm{Bin}(n,p)$"),
+        (CATEGORICAL, count_extremum('maximum'), LABEL["Cat"]),
     ),
     (
         "op",
