@@ -301,7 +301,7 @@ def banner(path: Path) -> None:
 
 
 rng = np.random.default_rng(3)
-KEY_W, KEY_H = 190, 150
+KEY_W, KEY_H = 250, 150
 OP_R = 30
 
 
@@ -314,10 +314,7 @@ def key(ax, x, y, color, draw, text):
     rounded(ax, x, y - 8, KEY_W, KEY_H, 26, fc=HAIRLINE, ec="none", zorder=1)
     rounded(ax, x, y, KEY_W, KEY_H, 26, fc="white", ec=HAIRLINE, lw=1.2, zorder=2)
     draw(ax, x + 22, x + KEY_W - 22, y + 46, KEY_H - 66, color)
-    # A caption wider than the tile shrinks until it fits.
-    width = TextPath((0, 0), text, size=20 * 100 / 72).get_extents().width
-    size = 20 * min(1.0, (KEY_W - 14) / width)
-    label(ax, x + KEY_W / 2, y + 24, text, INK, size, 0.8, zorder=6)
+    label(ax, x + KEY_W / 2, y + 24, text, INK, 20, 0.8, zorder=6)
 
 
 def op(ax, x, y, symbol, color):
