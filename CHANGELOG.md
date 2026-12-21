@@ -3,6 +3,11 @@
 Each published version of `distribution-algebra` and what it added, newest first.
 Every merged pull request is released as a new patch version.
 
+## 0.1.94 (2026-12-21)
+
+- Require an effort label on every issue ([#190](https://github.com/vaibhavkarve/distribution-algebra/pull/190)).
+- Fix Beta tail quantile accuracy ([#189](https://github.com/vaibhavkarve/distribution-algebra/pull/189)).
+
 ## 0.1.93 (2026-12-21)
 
 - Choose the best-fitting family with best_fit and best_fit_brackets ([#186](https://github.com/vaibhavkarve/distribution-algebra/pull/186)).
