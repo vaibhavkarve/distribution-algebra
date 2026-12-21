@@ -83,6 +83,12 @@ class Cauchy(UnivariateDistribution[np.float64]):
     loc: float
     scale: float = field(validator=validators.gt(0.0))
 
+    _scipy = scipy.stats.cauchy
+
+    def _scipy_params(self) -> dict[str, float]:
+        """Return scipy's `cauchy` keyword arguments for these parameters."""
+        return {"loc": self.loc, "scale": self.scale}
+
     def draw(self, size: int, rng: RngLike = None) -> NDArray[np.float64]:
         """Draw `size` independent values from this Cauchy distribution."""
         return self.loc + self.scale * resolve_rng(rng).standard_cauchy(size=size)
@@ -93,35 +99,6 @@ class Cauchy(UnivariateDistribution[np.float64]):
             NDArray[np.float64],
             scipy.stats.cauchy.pdf(linspace, loc=self.loc, scale=self.scale),
         )
-
-    def cdf(self, x: Any) -> NDArray[np.float64]:
-        r"""Return scipy's exact cumulative distribution function $P(X \le x)$ at each point of `x`."""
-        return np.asarray(
-            scipy.stats.cauchy.cdf(x, loc=self.loc, scale=self.scale), dtype=np.float64
-        )
-
-    def _sf(self, x: Any) -> NDArray[np.float64]:
-        """Return scipy's exact survival function $P(X > x)$, accurate far into the upper tail."""
-        return np.asarray(
-            scipy.stats.cauchy.sf(x, loc=self.loc, scale=self.scale), dtype=np.float64
-        )
-
-    def _ppf(self, q: float) -> float:
-        """Return scipy's exact inverse CDF at `q`.
-
-        Far enough in a tail (`q` below about `1e-308`) it overflows to an infinity,
-        which `quantile` clips to the support.
-        """
-        with np.errstate(over="ignore"):
-            return float(scipy.stats.cauchy.ppf(q, loc=self.loc, scale=self.scale))
-
-    def _isf(self, q: float) -> float:
-        """Return scipy's exact inverse survival function at `q`, accurate for tiny `q`.
-
-        Like `_ppf`, it overflows to infinity for `q` below about `1e-308`.
-        """
-        with np.errstate(over="ignore"):
-            return float(scipy.stats.cauchy.isf(q, loc=self.loc, scale=self.scale))
 
     @property
     def mean(self) -> float:

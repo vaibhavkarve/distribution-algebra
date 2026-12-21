@@ -98,19 +98,43 @@ def plot_vectorized_distribution(
         frequency = np.array([sample_counter[v] for v in sorted(sample_counter)]) / len(
             vdist.sample
         )
-        data = alt.Data(values=_rows(x=x, frequency=frequency))
-        return (
-            alt.Chart(data, mark=alt.MarkDef("bar", opacity=0.5, color=SAMPLE_COLOR, size=8))
-            .encode(
-                x=alt.X("x:Q", title="x"),
-                y=alt.Y("frequency:Q", title="probability"),
-                tooltip=["x:Q", "frequency:Q"],
-            )
-            .properties(**properties)
-        )
+        return _frequency_bars(x, frequency).properties(**properties)
 
     density, edges = np.histogram(vdist.sample, bins=BINS, density=True)
     return _histogram_chart(density, edges, properties)
+
+
+def _frequency_bars(x: NDArray[Any], frequency: NDArray[Any]) -> alt.Chart:
+    """Return a bar chart of the relative frequency `frequency` of each whole number `x`."""
+    data = alt.Data(values=_rows(x=x, frequency=frequency))
+    return alt.Chart(
+        data, mark=alt.MarkDef("bar", opacity=0.5, color=SAMPLE_COLOR, size=8)
+    ).encode(
+        x=alt.X("x:Q", title="x"),
+        y=alt.Y("frequency:Q", title="probability"),
+        tooltip=["x:Q", "frequency:Q"],
+    )
+
+
+def _pdf_chart(dist: UnivariateDistribution[Any], lower: float, upper: float) -> alt.Chart:
+    """Return the pdf line (continuous) or pmf points (discrete) of `dist` from `lower` to `upper`."""
+    if dist.is_continuous:
+        grid: NDArray[np.float64] = np.linspace(lower, upper, num=1_000)
+        # Vega-Lite JSON cannot hold inf or nan, so drop such points (e.g. a pdf
+        # that diverges at the edge of its support) instead of warning about them.
+        with np.errstate(divide="ignore", invalid="ignore", over="ignore"):
+            pdf = dist.pdf(grid)
+        finite = np.isfinite(pdf)
+        data = alt.Data(values=_rows(x=grid[finite], pdf=pdf[finite]))
+        return alt.Chart(data, mark=alt.MarkDef("line", color=PDF_COLOR)).encode(
+            x="x:Q", y=alt.Y("pdf:Q", title="density"), tooltip=["x:Q", "pdf:Q"]
+        )
+    # `arange` excludes `stop`, so add 1 to include the support's maximum.
+    points: NDArray[np.int_] = np.arange(int(lower), int(upper) + 1)
+    data = alt.Data(values=_rows(x=points, pmf=dist.pdf(points)))
+    return alt.Chart(
+        data, mark=alt.MarkDef("point", color=PDF_COLOR, filled=True, size=40)
+    ).encode(x="x:Q", y=alt.Y("pmf:Q", title="probability"), tooltip=["x:Q", "pmf:Q"])
 
 
 def _histogram_chart(
@@ -145,26 +169,7 @@ def plot_univariate_distribution(
     )
     lower = float(max(udist.support[0], Config.support_min))
     upper = float(min(udist.support[1], Config.support_max))
-
-    if udist.is_continuous:
-        linspace: NDArray[np.float64] = np.linspace(lower, upper, num=1_000)
-        # Vega-Lite JSON cannot hold inf or nan, so drop such points (e.g. a pdf
-        # that diverges at the edge of its support) instead of warning about them.
-        with np.errstate(divide="ignore", invalid="ignore", over="ignore"):
-            pdf = udist.pdf(linspace)
-        finite = np.isfinite(pdf)
-        data = alt.Data(values=_rows(x=linspace[finite], pdf=pdf[finite]))
-        pdf_chart = alt.Chart(data, mark=alt.MarkDef("line", color=PDF_COLOR)).encode(
-            x="x:Q", y=alt.Y("pdf:Q", title="density"), tooltip=["x:Q", "pdf:Q"]
-        )
-    else:
-        # `arange` excludes `stop`, so add 1 to include the support's maximum.
-        arange: NDArray[np.int_] = np.arange(int(lower), int(upper) + 1)
-        data = alt.Data(values=_rows(x=arange, pmf=udist.pdf(arange)))
-        pdf_chart = alt.Chart(
-            data, mark=alt.MarkDef("point", color=PDF_COLOR, filled=True, size=40)
-        ).encode(x="x:Q", y=alt.Y("pmf:Q", title="probability"), tooltip=["x:Q", "pmf:Q"])
-
+    pdf_chart = _pdf_chart(udist, lower, upper)
     properties: dict[str, Any] = {"title": title or str(udist), **kwargs}
     return alt.LayerChart(layer=[sample_chart, pdf_chart], **properties)
 
@@ -192,32 +197,10 @@ def plot_fit(fit: Fit[Any], title: str | None = None, **kwargs: Any) -> alt.Laye
         assert fit.sample is not None
         values, inverse = np.unique(fit.sample, return_inverse=True)
         frequency = np.bincount(inverse.ravel(), weights=fit.weights)
-        data = alt.Data(values=_rows(x=values, frequency=frequency))
-        data_chart = alt.Chart(
-            data, mark=alt.MarkDef("bar", opacity=0.5, color=SAMPLE_COLOR, size=8)
-        ).encode(
-            x=alt.X("x:Q", title="x"),
-            y=alt.Y("frequency:Q", title="probability"),
-            tooltip=["x:Q", "frequency:Q"],
-        )
+        data_chart = _frequency_bars(values, frequency)
         lower, upper = float(values.min()), float(values.max())
 
-    if dist.is_continuous:
-        grid: NDArray[np.float64] = np.linspace(lower, upper, num=1_000)
-        with np.errstate(divide="ignore", invalid="ignore", over="ignore"):
-            pdf = dist.pdf(grid)
-        finite_pdf = np.isfinite(pdf)
-        data = alt.Data(values=_rows(x=grid[finite_pdf], pdf=pdf[finite_pdf]))
-        fit_chart = alt.Chart(data, mark=alt.MarkDef("line", color=PDF_COLOR)).encode(
-            x="x:Q", y=alt.Y("pdf:Q", title="density"), tooltip=["x:Q", "pdf:Q"]
-        )
-    else:
-        points = np.arange(int(lower), int(upper) + 1)
-        data = alt.Data(values=_rows(x=points, pmf=dist.pdf(points)))
-        fit_chart = alt.Chart(
-            data, mark=alt.MarkDef("point", color=PDF_COLOR, filled=True, size=40)
-        ).encode(x="x:Q", y=alt.Y("pmf:Q", title="probability"), tooltip=["x:Q", "pmf:Q"])
-
+    fit_chart = _pdf_chart(dist, lower, upper)
     properties: dict[str, Any] = {"title": title or str(dist), **kwargs}
     return alt.LayerChart(layer=[data_chart, fit_chart], **properties)
 
@@ -225,12 +208,12 @@ def plot_fit(fit: Fit[Any], title: str | None = None, **kwargs: Any) -> alt.Laye
 def plot_all_distributions() -> alt.VConcatChart:
     """Return a grid of charts, one for each named distribution."""
     distributions: list[UnivariateDistribution[Any]] = [
-        Normal(mean=1.0, var=4.0),  # pyright: ignore
-        Lognormal(mean=10, var=10.0),  # pyright: ignore
-        Beta(alpha=9, beta=3),  # pyright: ignore
-        Poisson(lam=4),  # pyright: ignore
-        Beta4(alpha=9, beta=3, minimum=5, maximum=8),  # pyright: ignore
-        Binomial(n=16, p=0.5),  # pyright: ignore
+        Normal(mean=1.0, var=4.0),
+        Lognormal(mean=10, var=10.0),
+        Beta(alpha=9, beta=3),
+        Poisson(lam=4),
+        Beta4(alpha=9, beta=3, minimum=5, maximum=8),
+        Binomial(n=16, p=0.5),
     ]
     charts = [
         plot(dist, title=type(dist).__name__, width=260, height=180) for dist in distributions

@@ -86,6 +86,12 @@ class Gamma(UnivariateDistribution[np.float64]):
     shape: float = field(validator=validators.gt(0.0))
     scale: float = field(validator=validators.gt(0.0))
 
+    _scipy = scipy.stats.gamma
+
+    def _scipy_params(self) -> dict[str, float]:
+        """Return scipy's `gamma` keyword arguments for these parameters."""
+        return {"a": self.shape, "scale": self.scale}
+
     def draw(self, size: int, rng: RngLike = None) -> NDArray[np.float64]:
         """Draw `size` independent values from this Gamma distribution."""
         return resolve_rng(rng).gamma(shape=self.shape, scale=self.scale, size=size)
@@ -96,30 +102,6 @@ class Gamma(UnivariateDistribution[np.float64]):
             NDArray[np.float64],
             scipy.stats.gamma.pdf(linspace, a=self.shape, scale=self.scale),
         )
-
-    def cdf(self, x: Any) -> NDArray[np.float64]:
-        r"""Return scipy's exact cumulative distribution function $P(X \le x)$ at each point of `x`."""
-        return np.asarray(
-            scipy.stats.gamma.cdf(x, a=self.shape, scale=self.scale),
-            dtype=np.float64,
-        )
-
-    def _sf(self, x: Any) -> NDArray[np.float64]:
-        """Return scipy's exact survival function $P(X > x)$, accurate far into the upper tail."""
-        return np.asarray(
-            scipy.stats.gamma.sf(x, a=self.shape, scale=self.scale),
-            dtype=np.float64,
-        )
-
-    def _isf(self, q: float) -> float:
-        """Return scipy's exact inverse survival function at `q`."""
-        return float(
-            scipy.stats.gamma.isf(q, a=self.shape, scale=self.scale)
-        )
-
-    def _ppf(self, q: float) -> float:
-        """Return scipy's exact inverse CDF at `q`."""
-        return float(scipy.stats.gamma.ppf(q, a=self.shape, scale=self.scale))
 
     @property
     def mean(self) -> float:

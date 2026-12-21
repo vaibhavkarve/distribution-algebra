@@ -76,6 +76,12 @@ class Normal(UnivariateDistribution[np.float64]):
     mean: float
     var: float = field(validator=validators.gt(0.0))
 
+    _scipy = scipy.stats.norm
+
+    def _scipy_params(self) -> dict[str, float]:
+        """Return scipy's `norm` keyword arguments for these parameters."""
+        return {"loc": self.mean, "scale": sqrt(self.var)}
+
     def draw(self, size: int, rng: RngLike = None) -> NDArray[np.float64]:
         """Draw `size` independent values from this Normal distribution."""
         return resolve_rng(rng).normal(loc=self.mean, scale=sqrt(self.var), size=size)
@@ -88,24 +94,6 @@ class Normal(UnivariateDistribution[np.float64]):
                 linspace, loc=self.mean, scale=sqrt(self.var)
             ),
         )
-
-    def cdf(self, x: Any) -> NDArray[np.float64]:
-        r"""Return scipy's exact cumulative distribution function $P(X \le x)$ at each point of `x`."""
-        return np.asarray(
-            scipy.stats.norm.cdf(x, loc=self.mean, scale=sqrt(self.var)),
-            dtype=np.float64,
-        )
-
-    def _sf(self, x: Any) -> NDArray[np.float64]:
-        """Return scipy's exact survival function $P(X > x)$, accurate far into the upper tail."""
-        return np.asarray(
-            scipy.stats.norm.sf(x, loc=self.mean, scale=sqrt(self.var)),
-            dtype=np.float64,
-        )
-
-    def _ppf(self, q: float) -> float:
-        """Return scipy's exact inverse CDF at `q`."""
-        return float(scipy.stats.norm.ppf(q, loc=self.mean, scale=sqrt(self.var)))
 
     def __add__(self, other: Any) -> Any:
         """Return `self + other`.

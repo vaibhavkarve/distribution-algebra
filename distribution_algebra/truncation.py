@@ -173,21 +173,13 @@ class Truncated(UnivariateDistribution[T_in]):
 
     # ---- Closed form for the truncated Normal ---------------------------------
 
-    def _truncnorm_ends(self) -> tuple[float, float] | None:
-        """Return the standardized ends of a truncated Normal, or None for other bases."""
-        if not isinstance(self.base, Normal):
-            return None
-        std = sqrt(self.base.var)
-        return (self.low - self.base.mean) / std, (self.high - self.base.mean) / std
-
     def _truncnorm(self) -> Any:
         """Return scipy's frozen truncated Normal, or None for other bases."""
-        ends = self._truncnorm_ends()
-        if ends is None:
+        if not isinstance(self.base, Normal):
             return None
-        assert isinstance(self.base, Normal)
+        mean, std = self.base.mean, sqrt(self.base.var)
         return scipy.stats.truncnorm(
-            ends[0], ends[1], loc=self.base.mean, scale=sqrt(self.base.var)
+            (self.low - mean) / std, (self.high - mean) / std, loc=mean, scale=std
         )
 
     # ---- Discrete helpers ------------------------------------------------------
@@ -411,7 +403,7 @@ class Truncated(UnivariateDistribution[T_in]):
             *(float(self.quantile(q)) for q in probabilities[1:-1]),
             _as_infinite(float(high)),
         ]
-        exact_ppf = type(self.base)._ppf is not UnivariateDistribution._ppf
+        exact_ppf = type(self.base)._has_exact_ppf()
         inverse = self._inverse_cdf_from_base()
         mass = self.mass
 

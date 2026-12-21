@@ -125,6 +125,12 @@ class Lognormal(UnivariateDistribution[np.float64]):
             )
         return cls(mean=exp(μ + σ̂2 / 2), var=var)
 
+    _scipy = scipy.stats.lognorm
+
+    def _scipy_params(self) -> dict[str, float]:
+        """Return scipy's `lognorm` keyword arguments for these parameters."""
+        return {"s": sqrt(self.normal_var), "scale": exp(self.normal_mean)}
+
     def draw(self, size: int, rng: RngLike = None) -> NDArray[np.float64]:
         """Draw `size` independent values, as exponentials of Normal draws."""
         return resolve_rng(rng).lognormal(
@@ -149,28 +155,6 @@ class Lognormal(UnivariateDistribution[np.float64]):
             - (log_x - self.normal_mean) ** 2 / (2 * self.normal_var)
         )
         return np.where(positive, np.exp(log_pdf), 0.0)
-
-    def cdf(self, x: Any) -> NDArray[np.float64]:
-        r"""Return scipy's exact cumulative distribution function $P(X \le x)$ at each point of `x`."""
-        return np.asarray(
-            scipy.stats.lognorm.cdf(
-                x, s=sqrt(self.normal_var), scale=exp(self.normal_mean)
-            ),
-            dtype=np.float64,
-        )
-
-    def _sf(self, x: Any) -> NDArray[np.float64]:
-        """Return scipy's exact survival function $P(X > x)$, accurate far into the upper tail."""
-        return np.asarray(
-            scipy.stats.lognorm.sf(x, s=sqrt(self.normal_var), scale=exp(self.normal_mean)),
-            dtype=np.float64,
-        )
-
-    def _isf(self, q: float) -> float:
-        """Return scipy's exact inverse survival function at `q`."""
-        return float(
-            scipy.stats.lognorm.isf(q, s=sqrt(self.normal_var), scale=exp(self.normal_mean))
-        )
 
     def _ppf(self, q: float) -> float:
         """Return the exact inverse CDF at `q`, the exponential of the Normal quantile."""
