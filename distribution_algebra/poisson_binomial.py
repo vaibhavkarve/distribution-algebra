@@ -102,6 +102,11 @@ class PoissonBinomial(UnivariateDistribution[np.int_]):
         r"""The probability of each count $0, \dots, n$, as a read-only array."""
         return _mass(self.probabilities)
 
+    @property
+    def _most(self) -> int:
+        """The most successes possible, the number of trials with a positive probability."""
+        return sum(p > 0 for p in self.probabilities)
+
     def draw(self, size: int, rng: RngLike = None) -> NDArray[np.int_]:
         """Draw `size` independent success counts."""
         return resolve_rng(rng).choice(len(self._pmf), size=size, p=self._pmf)
@@ -128,8 +133,8 @@ class PoissonBinomial(UnivariateDistribution[np.int_]):
 
     @property
     def support(self) -> tuple[np.int_, np.int_]:
-        """The whole numbers from 0 to the number of trials."""
-        return np.int_(0), np.int_(len(self.probabilities))
+        """The whole numbers from 0 to the number of trials that can succeed."""
+        return np.int_(0), np.int_(self._most)
 
     def pdf(self, arange: NDArray[np.int_]) -> NDArray[np.float64]:  # ty: ignore[lost-keyword-for-regular-parameter]
         """Return the probability mass $P(X = k)$ at each whole number $k$ in `arange`."""
@@ -140,7 +145,7 @@ class PoissonBinomial(UnivariateDistribution[np.int_]):
     def cdf(self, x: Any) -> NDArray[np.float64]:
         r"""Return the exact cumulative distribution function $P(X \le x)$ at each point of `x`."""
         cumulative = np.append(0.0, np.cumsum(self._pmf))
-        cumulative[-1] = 1.0
+        cumulative[self._most + 1 :] = 1.0  # Rounding must not leave it below 1.
         return np.asarray(cumulative[self._count_at_most(x)])
 
     def _sf(self, x: Any) -> NDArray[np.float64]:
@@ -157,7 +162,7 @@ class PoissonBinomial(UnivariateDistribution[np.int_]):
     def _ppf(self, q: float) -> float:
         """Return the smallest count whose cdf is at least `q`."""
         if q >= 1:
-            return float(len(self.probabilities))
+            return float(self._most)
         cumulative = np.cumsum(self._pmf)
         # Rounding can leave the last cumulative sum a hair below a q that is below 1.
         return float(min(int(np.searchsorted(cumulative, q, side="left")), len(cumulative) - 1))
