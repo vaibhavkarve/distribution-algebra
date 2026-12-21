@@ -633,6 +633,13 @@ PRODUCTS = [
         (CAUCHY, cauchy(), LABEL["Ca"]),
     ),
 ]
+def beta_key(a_, b_):
+    """Return a key-drawing function for a Beta(`a_`, `b_`) density on one shared scale."""
+    return lambda ax, a, b, y, h, c: curve(
+        ax, a, b, y, h, c, lambda t: stats.beta.pdf(t, a_, b_), -0.15, 1.15, ref=3.5
+    )
+
+
 def unit(pdf):
     """Return a key-drawing function for a density on [0, 1], with room on either side.
 
@@ -685,19 +692,19 @@ EXTREMA = [
     ),
     (
         "op",
-        (UNIFORM, unit(stats.uniform.pdf), r"$\mathrm{Unif}(a,b)$"),
+        (BETA, beta_key(1, 1.5), r"$\mathrm{Beta}(1,\beta_1)$"),
         r"$\min$",
         OP_ADD,
-        (UNIFORM, unit(stats.uniform.pdf), r"$\mathrm{Unif}(a,b)$"),
-        (BETA, unit(lambda t: stats.beta.pdf(t, 1, 2)), r"$\mathrm{Beta}_4(1,2,a,b)$"),
+        (BETA, beta_key(1, 2), r"$\mathrm{Beta}(1,\beta_2)$"),
+        (BETA, beta_key(1, 3.5), r"$\mathrm{Beta}(1,\beta_1\!+\!\beta_2)$"),
     ),
     (
         "op",
-        (UNIFORM, unit(stats.uniform.pdf), r"$\mathrm{Unif}(a,b)$"),
+        (BETA, beta_key(1.5, 1), r"$\mathrm{Beta}(\alpha_1,1)$"),
         r"$\max$",
         OP_SUB,
-        (UNIFORM, unit(stats.uniform.pdf), r"$\mathrm{Unif}(a,b)$"),
-        (BETA, unit(lambda t: stats.beta.pdf(t, 2, 1)), r"$\mathrm{Beta}_4(2,1,a,b)$"),
+        (BETA, beta_key(2, 1), r"$\mathrm{Beta}(\alpha_2,1)$"),
+        (BETA, beta_key(3.5, 1), r"$\mathrm{Beta}(\alpha_1\!+\!\alpha_2,1)$"),
     ),
     (
         "op",
@@ -734,6 +741,12 @@ SPECIAL = [
         None,
         (NEGBIN, nbinom(1, 0.4), r"$\mathrm{Geom}$"),
         (NEGBIN, nbinom(1, 0.4), r"$\mathrm{NegBin}(1,p)$"),
+    ),
+    (
+        "fn",
+        None,
+        (UNIFORM, unit(stats.uniform.pdf), LABEL["U"]),
+        (BETA, unit(lambda t: stats.beta.pdf(t, 1, 1)), r"$\mathrm{Beta}(1,1)$"),
     ),
     (
         "fn",
