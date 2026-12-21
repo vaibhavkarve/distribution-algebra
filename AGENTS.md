@@ -133,6 +133,18 @@ whoever or whatever makes it.
 - Images use plain Markdown, with no `{ width=... }` attributes or raw `<img>`
   tags.
 
+## Issues
+
+Every issue you open gets exactly one effort label, set when you open it:
+
+- `effort: S`: under about an hour.
+- `effort: M`: a few hours to a day.
+- `effort: L`: several days.
+- `effort: XL`: a week or more, or needs design first.
+
+Judge it from the scope of the issue, and match how older issues were
+labelled.
+
 ## Contributions
 
 Outside contributions come as issues only. See [CONTRIBUTING.md](CONTRIBUTING.md).
