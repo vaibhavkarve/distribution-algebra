@@ -26,6 +26,7 @@ PAGE = Path(__file__).resolve().parent.parent / "docs" / "puzzles-and-paradoxes.
 # standard errors. Exact answers get a float tolerance.
 EXACT = 1e-9
 SAMPLED = 0.01
+EXACT_ISH = 1e-6  # Tolerances above this belong to sampled answers.
 
 
 
@@ -258,6 +259,15 @@ def test_problem_follows_page_format(heading: str) -> None:
         f"{heading!r} should start with a 'Reference: [title](https://...)' line."
     )
     assert len(_code_blocks(body)) == 1, f"{heading!r} should have one python code block."
+
+
+@pytest.mark.parametrize("heading", sorted(EXPECTED))
+def test_sampled_problem_seeds_its_code(heading: str) -> None:
+    """A block with a sampled answer must seed, so the page's numbers don't flake."""
+    if all(tolerance <= EXACT_ISH for _, tolerance in EXPECTED[heading].values()):
+        return
+    (code,) = _code_blocks(PROBLEMS[heading])
+    assert "seed(" in code, f"{heading!r} has sampled answers but never calls seed."
 
 
 @pytest.mark.parametrize("heading", sorted(EXPECTED))
