@@ -358,6 +358,16 @@ def binom(n, p, ref=None):
     )
 
 
+def poisson_binomial(probabilities, ref=None):
+    """Return a key-drawing function for a Poisson-binomial mass function."""
+    from distribution_algebra import PoissonBinomial
+
+    dist = PoissonBinomial(probabilities)
+    return lambda ax, a, b, y, h, c: bars(
+        ax, a, b, y, h, c, dist.pdf, np.arange(0, 13), ref=ref
+    )
+
+
 def nbinom(r, p, ref=None):
     """Return a key-drawing function for a Negative Binomial mass function."""
     return lambda ax, a, b, y, h, c: bars(
@@ -555,6 +565,14 @@ SUMS = [
         OP_ADD,
         (BINOMIAL, binom(7, 0.5, BREF), LABEL["B"]),
         (BINOMIAL, binom(12, 0.5, BREF), LABEL["B"]),
+    ),
+    (
+        "op",
+        (BINOMIAL, binom(1, 0.3, 0.7), r"$\mathrm{Bin}(1,p)$"),
+        r"$+$",
+        OP_ADD,
+        (BINOMIAL, binom(2, 0.6, 0.7), r"$\mathrm{Bin}(2,q)$"),
+        (BINOMIAL, poisson_binomial([0.3, 0.6, 0.6], 0.7), r"$\mathrm{PoisBin}$"),
     ),
     (
         "op",
