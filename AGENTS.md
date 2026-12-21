@@ -126,16 +126,6 @@ whoever or whatever makes it.
 - Don't edit the version in its footer by hand. The release workflow redraws
   it on every release.
 
-## Affordability page
-
-- `docs/affordability.md` quotes numbers and figures computed from the Census
-  and HUD tables in `data/affordability/`. After changing the data or the
-  library's fitting, run `just affordability-plots` to redraw the figures and
-  `uv run python scripts/make_affordability_plots.py --numbers` to see the
-  figures to update in the text.
-- Refresh the data with `just affordability-data`. The keys come from
-  `CENSUS_API_KEY` and `HUD_API_TOKEN`; never write them to a file.
-
 ## Docs
 
 - Pages speak only to the reader. Never describe how a page was built,

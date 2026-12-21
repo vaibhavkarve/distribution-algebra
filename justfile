@@ -40,14 +40,6 @@ publish:
     just _write_md
     uv run mkdocs gh-deploy --force
 
-# Refresh the Census and HUD data behind the affordability page. Needs CENSUS_API_KEY and HUD_API_TOKEN.
-affordability-data:
-    uv run python scripts/pull_affordability_data.py
-
-# Redraw the figures on the "Who can afford the rent?" docs page.
-affordability-plots:
-    uv run python scripts/make_affordability_plots.py
-
 # Write the markdown files.
 _write_md:
     #!/usr/bin/env bash
