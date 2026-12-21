@@ -45,14 +45,32 @@ from distribution_algebra.fitting import (
     summarize,
 )
 
-# Natural log of 1e-20. Below this, Beta quantiles are given by a closed form.
-_LOG_TINY = log(1e-20)
+# Where $(\beta + 1) x$ is at most this, the cdf is computed from its power series in $x$.
+# Scipy's `betainc` loses accuracy there once the cdf is tiny (a relative error of
+# 4e-4 at cdf 1e-294 for shapes (19, 19)), and the series does not.
+_SERIES_LIMIT = 0.1
+
+# Terms of the power series. Each is at most `_SERIES_LIMIT` times the one before.
+_SERIES_TERMS = 20
 
 # Natural log of the smallest normal float: the bottom of the bisection in `Beta._ppf`.
 _LOG_FLOAT_MIN = log(float(np.finfo(np.float64).tiny))
 
 # A `betaincinv` answer is trusted when its cdf is within this relative error of `q`.
 _PPF_TOLERANCE = 1e-9
+
+
+def _series(alpha: float, beta: float, x: Any) -> Any:
+    r"""Return $S(x)$, where the Beta cdf is $x^\alpha S(x) / (\alpha B(\alpha, \beta))$.
+
+    $S$ is the hypergeometric series ${}_2F_1(\alpha, 1 - \beta; \alpha + 1; x)$,
+    summed over `_SERIES_TERMS` terms. Needs $(\beta + 1) x \le$ `_SERIES_LIMIT`.
+    """
+    total = term = np.ones_like(x)
+    for k in range(_SERIES_TERMS):
+        term = term * ((alpha + k) / (alpha + k + 1)) * ((k + 1 - beta) / (k + 1)) * x
+        total = total + term
+    return total
 
 
 @frozen(kw_only=True)
@@ -158,11 +176,15 @@ class Beta(UnivariateDistribution[np.float64]):
         bisection on the cdf instead.
         """
         if q > 0:
-            log_x = log(q) + log(self.alpha) + scipy.special.betaln(self.alpha, self.beta)
-            if log_x < self.alpha * _LOG_TINY:
-                return exp(log_x / self.alpha)
+            log_c = log(q) + log(self.alpha) + scipy.special.betaln(self.alpha, self.beta)
+            x = exp(log_c / self.alpha)
+            if x * (self.beta + 1) <= _SERIES_LIMIT:
+                # Solve x^alpha S(x) = q alpha B by fixed-point iteration from the leading term.
+                for _ in range(_SERIES_TERMS):
+                    x = exp((log_c - log(_series(self.alpha, self.beta, x))) / self.alpha)
+                return x
         x = float(scipy.special.betaincinv(self.alpha, self.beta, q))
-        if abs(scipy.special.betainc(self.alpha, self.beta, x) - q) <= _PPF_TOLERANCE * q:
+        if abs(float(self.cdf(x)) - q) <= _PPF_TOLERANCE * q:
             return x
         # Bisect on log x, between the smallest normal float and 1, where cdf(1) = 1 >= q.
         low, high = _LOG_FLOAT_MIN, 0.0
@@ -170,10 +192,33 @@ class Beta(UnivariateDistribution[np.float64]):
             middle = (low + high) / 2
             if middle in (low, high):
                 return exp(high)
-            if scipy.special.betainc(self.alpha, self.beta, exp(middle)) >= q:
+            if self.cdf(exp(middle)) >= q:
                 high = middle
             else:
                 low = middle
+
+    def cdf(self, x: Any) -> NDArray[np.float64]:
+        r"""Return the cumulative distribution function $P(X \le x)$ at each point of `x`.
+
+        Near 0 this is computed from its power series, $x^\alpha S(x) / (\alpha
+        B(\alpha, \beta))$, which stays accurate where scipy's `betainc` does not.
+        Elsewhere it is scipy's.
+
+        Params:
+           x: a number or an array of points.
+        """
+        points = np.asarray(x, dtype=np.float64)
+        near_zero = (points > 0) & (points * (self.beta + 1) <= _SERIES_LIMIT)
+        safe = np.where(near_zero, points, 1.0)
+        log_cdf = (
+            self.alpha * np.log(safe)
+            - log(self.alpha)
+            - scipy.special.betaln(self.alpha, self.beta)
+        )
+        series = np.exp(np.where(near_zero, log_cdf, -np.inf)) * _series(
+            self.alpha, self.beta, np.where(near_zero, points, 0.0)
+        )
+        return np.where(near_zero, series, super().cdf(points))
 
     def __rsub__(self, other: Any) -> Any:
         r"""Return `other - self`.
