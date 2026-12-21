@@ -10,6 +10,7 @@ import pytest
 from distribution_algebra import (
     Beta,
     Binomial,
+    Cauchy,
     ChiSquared,
     Exponential,
     Gamma,
@@ -21,7 +22,7 @@ from distribution_algebra import (
     seed,
 )
 from distribution_algebra.beta4 import Beta4
-from distribution_algebra.config import Config
+from distribution_algebra.config import Config, config_context
 from distribution_algebra.distribution import UnivariateDistribution
 
 DISTS: list[UnivariateDistribution[Any]] = [
@@ -33,6 +34,7 @@ DISTS: list[UnivariateDistribution[Any]] = [
     Exponential(rate=0.5),
     ChiSquared(df=3.0),
     Uniform(low=-1.0, high=3.0),
+    Cauchy(loc=1.0, scale=2.0),
     Poisson(lam=3.0),
     Binomial(n=10, p=0.3),
 ]
@@ -44,10 +46,9 @@ def dist_id(dist: UnivariateDistribution[Any]) -> str:
 
 @pytest.fixture(autouse=True)
 def restore_global_rng() -> Iterator[None]:
-    """Keep these tests from changing the generator or sample size others see."""
-    rng, size = Config.rng, Config.sample_size
-    yield
-    Config.rng, Config.sample_size = rng, size
+    """Keep these tests from changing the generator others see."""
+    with config_context():
+        yield
 
 
 @pytest.mark.parametrize("dist", DISTS, ids=dist_id)

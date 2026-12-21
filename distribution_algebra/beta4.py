@@ -6,11 +6,18 @@ from typing import Any
 
 import numpy as np
 from attr import Attribute, field, frozen, validators
-from numpy.typing import NDArray
+from numpy.typing import ArrayLike, NDArray
 
-from distribution_algebra.beta import Beta
+from distribution_algebra.beta import Beta, estimate_beta
 from distribution_algebra.config import RngLike
 from distribution_algebra.distribution import UnivariateDistribution
+from distribution_algebra.fitting import (
+    Fit,
+    Method,
+    prepare,
+    require_range,
+    summarize,
+)
 
 
 @frozen(kw_only=True)
@@ -131,3 +138,34 @@ class Beta4(UnivariateDistribution[np.float64]):
     def support(self) -> tuple[np.float64, np.float64]:
         """The closed interval [`minimum`, `maximum`]."""
         return np.float64(self.minimum), np.float64(self.maximum)
+
+    @classmethod
+    def fit(
+        cls,
+        data: ArrayLike,
+        minimum: float,
+        maximum: float,
+        *,
+        weights: ArrayLike | None = None,
+        method: Method = "mle",
+    ) -> Fit[Beta4]:
+        """Fit a Beta4 with known end points to `data` strictly between them.
+
+        The data are rescaled to $[0, 1]$ and fitted as in `Beta.fit`. The end points
+        stay fixed, because a Beta4 fitted with free end points is not identified.
+
+        Params:
+           data: the observed values, all strictly between `minimum` and `maximum`.
+           minimum: the known lower end of the range.
+           maximum: the known upper end of the range.
+           weights: how much each value counts. Defaults to equal weights.
+           method: `"mle"` or `"moments"`.
+
+        Raises:
+           ValueError: as `Beta.fit`, or if a value is not strictly between `minimum`
+              and `maximum`.
+        """
+        x, w = prepare(data, weights)
+        require_range(x, low=minimum, high=maximum)
+        alpha, beta = estimate_beta((x - minimum) / (maximum - minimum), w, method)
+        return summarize(cls(alpha=alpha, beta=beta, minimum=minimum, maximum=maximum), x, w)

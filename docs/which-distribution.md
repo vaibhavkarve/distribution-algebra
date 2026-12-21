@@ -9,8 +9,13 @@ it.
 | Your quantity is… | Reach for | Values |
 | --- | --- | --- |
 | A measurement that varies symmetrically around a typical value | [Normal](#normal) | any real number |
+| A symmetric quantity with extreme outliers, such as a ratio of two noisy readings | [Cauchy](#cauchy) | any real number |
 | The number of successes out of a fixed number of tries | [Binomial](#binomial) | $0, 1, \dots, n$ |
+| The number of successes out of tries that each have their own probability | [PoissonBinomial](#poissonbinomial) | $0, 1, \dots, n$ |
+| A whole number from a short list with known odds, such as a die roll or a survey answer | [Categorical](#categorical) | the listed whole numbers |
 | The number of events in a stretch of time or space, with no fixed cap | [Poisson](#poisson) | $0, 1, 2, \dots$ |
+| The number of failed tries before the first success | [Geometric](#geometric) | $0, 1, 2, \dots$ |
+| The number of failed tries before the $r$-th success, or a count more spread out than Poisson | [NegativeBinomial](#negativebinomial) | $0, 1, 2, \dots$ |
 | A positive amount with a long right tail, built up by multiplying factors | [Lognormal](#lognormal) | $x > 0$ |
 | The waiting time until the next random event | [Exponential](#exponential) | $x \ge 0$ |
 | A total of several waiting times, or a skewed positive amount | [Gamma](#gamma) | $x > 0$ |
@@ -29,7 +34,10 @@ $\sigma^2$.
 **Typical quantities.** Measurement errors, heights and weights in a population,
 test scores, the daily change in a temperature or a price, manufacturing
 tolerances, and any total or average of many small independent effects (the
-central limit theorem is why it shows up so often).
+[central limit theorem](mathematical-theory.md#central-limit-theorem) is why it
+shows up so often).
+
+**Theory.** [The Normal distribution](mathematical-theory.md#the-normal-distribution), [Central limit theorem](mathematical-theory.md#central-limit-theorem), [Distributions of functions and sums](mathematical-theory.md#distributions-of-functions-and-sums).
 
 **Keep in mind.**
 
@@ -59,6 +67,55 @@ average = (Normal(mean=70, var=0.25) + Normal(mean=70, var=0.25)) / 2
 low, high = average.ci(0.95)  # About 69.31 to 70.69 kg.
 ```
 
+## Cauchy
+
+![Cauchy(0, 1) and Cauchy(2, 0.5)](assets/distributions/cauchy.png)
+
+`Cauchy(loc, scale)`: a bell-shaped curve centred on $x_0$ (`loc`), half of
+whose probability lies within $\gamma$ (`scale`) of the centre, but with tails
+so heavy that it has no mean and no variance.
+
+**Typical quantities.** The ratio of two independent measurement errors
+centred on zero, the point where a beam from a randomly turned lamp hits a
+wall, the shape of a spectral line (where physicists call it a Lorentzian),
+and noise with occasional huge outliers, used to stress-test methods that
+assume a Normal.
+
+**Theory.** [When the theorems do not apply](mathematical-theory.md#when-the-theorems-do-not-apply), [Probability density function](mathematical-theory.md#probability-density-function).
+
+**Keep in mind.**
+
+* No mean and no variance: `mean` and `var` are `nan`. The average of a sample
+  never settles down, however large the sample, because one enormous value
+  can always swamp the rest. Describe it with the median, quantiles and `ci`
+  instead.
+* Averaging doesn't help: the average of $n$ independent
+  $\mathrm{Cauchy}(x_0, \gamma)$ variables is $\mathrm{Cauchy}(x_0, \gamma)$ again,
+  as spread out as one of them.
+* Far heavier tails than a Normal: a value more than 10 scales from the centre
+  has probability about $6\%$, against essentially none for a Normal with the
+  same middle 50%.
+* Exact rules: sums and differences of independent Cauchys, adding or
+  multiplying by a number, and dividing a number by a Cauchy all give a Cauchy
+  again. The ratio of two independent centred Normals is Cauchy,
+  $\mathcal{N}(0, \sigma_1^2) / \mathcal{N}(0, \sigma_2^2) = \mathrm{Cauchy}(0, \sigma_1 / \sigma_2)$.
+
+```python
+from distribution_algebra import Cauchy, P
+
+# A lamp 2 m from a long wall is turned to a random angle facing the wall. Where
+# its beam hits, measured from the point nearest the lamp, is Cauchy(0, 2) in m.
+spot = Cauchy(loc=0, scale=2)
+
+# Half the spots land within 2 m of the centre. Exact, no sampling.
+middle = spot.ci(0.5)  # From -2 to 2 m.
+
+# Average 10 independent spots: exactly Cauchy(0, 2) again, no narrower.
+average = sum(Cauchy(loc=0, scale=2) for _ in range(10)) / 10
+
+far = P(average > 20)  # About 3%, the same as for a single spot.
+```
+
 ## Binomial
 
 ![Binomial(10, 0.5) and Binomial(20, 0.15)](assets/distributions/binomial.png)
@@ -69,6 +126,8 @@ succeed with probability $p$.
 **Typical quantities.** Heads in $n$ coin flips, defective items in a batch,
 patients who respond to a treatment, customers who convert out of $n$ visitors,
 votes for a candidate in a poll, servers that are up out of a cluster.
+
+**Theory.** [Probability mass function](mathematical-theory.md#probability-mass-function), [Distributions of functions and sums](mathematical-theory.md#distributions-of-functions-and-sums).
 
 **Keep in mind.**
 
@@ -94,6 +153,89 @@ defects = Binomial(n=20, p=0.15)
 p_reject = defects.pdf(np.arange(6, 21)).sum()  # About 0.067.
 ```
 
+## PoissonBinomial
+
+![Three tries with probabilities 0.1, 0.5 and 0.9, and eight tries with probabilities 0.2 and 0.8](assets/distributions/poisson_binomial.png)
+
+`PoissonBinomial(probabilities)`: the number of successes in independent tries
+where each try has its own success probability $p_i$. It is what a Binomial
+becomes when the tries are not alike.
+
+**Typical quantities.** Parcels that each have their own chance of being
+redeveloped, loans of different grades that may default, machines of different
+ages that may fail, bets with different odds that may win.
+
+**Theory.** [Probability mass function](mathematical-theory.md#probability-mass-function), [Distributions of functions and sums](mathematical-theory.md#distributions-of-functions-and-sums).
+
+**Keep in mind.**
+
+* Discrete: whole numbers from $0$ to the number of tries.
+* Assumes the tries are independent. Shared causes, such as one recession that
+  hits every loan, make the real spread wider.
+* Its variance, $\sum_i p_i(1 - p_i)$, is never above the Binomial variance with
+  the same mean. Replacing the $p_i$ by their average overstates the spread.
+* Exact rule: Binomials with different $p$ add up to a PoissonBinomial, one
+  try for each of their tries. So does a Binomial plus a PoissonBinomial, or two
+  PoissonBinomials, as long as the total stays at or below 10,000 tries.
+
+```python
+from distribution_algebra import Binomial
+
+# Parcels that may be redeveloped, in three groups with different odds.
+rundown = Binomial(n=10, p=0.05)
+mixed = Binomial(n=8, p=0.2)
+prime = Binomial(n=5, p=0.5)
+
+# Different probabilities, so the total is a PoissonBinomial, computed exactly.
+redeveloped = rundown + mixed + prime
+
+# The expected number redeveloped, and the chance that at least 8 are.
+average = redeveloped.mean  # 4.6 parcels.
+at_least_eight = 1 - redeveloped.cdf(7)
+```
+
+## Categorical
+
+![Die(6) and Die(6) + Die(6)](assets/distributions/categorical.png)
+
+`Categorical({value: probability, ...})`: a whole number from a finite list, each
+value with its own probability. `Die(sides)` is the fair die with faces
+$1, \dots, \text{sides}$.
+
+**Typical quantities.** A die roll or a spin of a wheel, a card's rank, a
+survey answer coded as a number, the number of items in an order when you know
+the odds of each size, the payoff of a game with a few outcomes.
+
+**Theory.** [Probability mass function](mathematical-theory.md#probability-mass-function), [Distributions of functions and sums](mathematical-theory.md#distributions-of-functions-and-sums).
+
+**Keep in mind.**
+
+* Discrete, and whole numbers only. Probabilities must be non-negative and add up
+  to 1. Values with probability $0$ are dropped.
+* Every face is listed, so it suits short lists. For a count with no fixed cap,
+  use [Poisson](#poisson) or [NegativeBinomial](#negativebinomial).
+* Everything is exact, including the quantiles. A face that appears several
+  times on a die is one value with a larger probability.
+* Exact rules: the sum, difference and product of independent Categoricals, their
+  `minimum` and `maximum`, and adding, subtracting or multiplying by a whole
+  number. Each lists every pair of outcomes, so two dice add up to the triangular
+  pmf on $2, \dots, 12$. Non-whole numbers fall back to sampling.
+
+```python
+from distribution_algebra import Categorical, Die, P
+
+# A board game moves your piece by the sum of two fair dice. Adding the two
+# dice lists all 36 pairs of faces, so the pmf is exact.
+move = Die(6) + Die(6)
+
+# The chance of moving 10 or more: 4 + 5 + 6 pairs out of 36. Exact, no sampling.
+p_far = P(move >= 10)  # 6/36 = 0.1667.
+
+# A loaded die that shows 6 half the time, and the other faces equally often.
+loaded = Categorical({1: 0.1, 2: 0.1, 3: 0.1, 4: 0.1, 5: 0.1, 6: 0.5})
+average_roll = loaded.mean  # 4.5, against 3.5 for a fair die.
+```
+
 ## Poisson
 
 ![Poisson(1.5) and Poisson(6)](assets/distributions/poisson.png)
@@ -104,6 +246,8 @@ independently at an average rate of $\lambda$ per window.
 **Typical quantities.** Calls to a support line per hour, website requests per
 second, insurance claims or security incidents per year, typos per page,
 radioactive decays per second, goals in a football match.
+
+**Theory.** [Probability mass function](mathematical-theory.md#probability-mass-function), [Distributions of functions and sums](mathematical-theory.md#distributions-of-functions-and-sums).
 
 **Keep in mind.**
 
@@ -130,6 +274,89 @@ calls = phone + chat
 staffing = calls.quantile(0.9)  # 9 calls.
 ```
 
+## Geometric
+
+![Geometric(0.5) and Geometric(0.2)](assets/distributions/geometric.png)
+
+`Geometric(p)`: the number of failed tries before the first success, when each
+try succeeds with probability $p$, independently. Its mean is $(1 - p) / p$.
+It is the Negative Binomial with $r = 1$, and `Geometric(p)` gives you exactly
+that `NegativeBinomial(r=1, p=p)`, so every Negative Binomial rule applies.
+
+**Typical quantities.** Failed login attempts before one gets through, sales
+calls before the first sale, retries before a flaky request succeeds, rolls of
+a die before the first six, months before a part fails when each month carries
+the same risk.
+
+**Theory.** [Probability mass function](mathematical-theory.md#probability-mass-function).
+
+**Keep in mind.**
+
+* Discrete: $0, 1, 2, \dots$ with no upper limit, and the most likely value is
+  $0$. It counts failures, not tries: the number of tries including the
+  success is one more, `Geometric(p) + 1`, with mean $1 / p$.
+* Memoryless: after 10 failures, the number still to come has the same
+  distribution as at the start. That is right for independent tries with a
+  fixed $p$, and wrong when each try teaches you something or wears something
+  out.
+* Exact rule: independent Geometrics with the same $p$ add up to a Negative
+  Binomial, $\mathrm{Geometric}(p) + \mathrm{Geometric}(p) = \mathrm{NegativeBinomial}(2, p)$.
+  The first success of several independent Geometrics, `minimum(X, Y)`, is
+  Geometric again, $\mathrm{Geometric}\bigl(1 - (1 - p_1)(1 - p_2)\bigr)$.
+
+```python
+from distribution_algebra import Geometric
+
+# A flaky request succeeds 80% of the time. Failed tries before it gets through:
+failures = Geometric(p=0.8)
+
+average = failures.mean  # 0.25 failures.
+
+# How many retries to allow so that 99.9% of requests get through in the end:
+# the 99.9th percentile of the number of failures. Exact, no sampling.
+retries = failures.quantile(0.999)  # 4 retries.
+```
+
+## NegativeBinomial
+
+![NegativeBinomial(3, 0.5) and NegativeBinomial(5, 0.4)](assets/distributions/negative_binomial.png)
+
+`NegativeBinomial(r, p)`: the number of failed tries before the $r$-th success,
+when each try succeeds with probability $p$, independently. Its mean is
+$r(1 - p) / p$ and its variance $r(1 - p) / p^2$, always more than the mean.
+
+**Typical quantities.** Sales calls missed before closing $r$ deals, games
+lost before a team's $r$-th win, defective parts made before $r$ good ones. With
+a shape $r$ that need not be a whole number, it is the usual model for counts
+that are more spread out than a Poisson: insurance claims per policy, accidents
+per driver, hospital visits per patient, bug reports per module.
+
+**Theory.** [Probability mass function](mathematical-theory.md#probability-mass-function).
+
+**Keep in mind.**
+
+* Discrete: $0, 1, 2, \dots$ with no upper limit. It counts failures, not
+  tries: the number of tries including the $r$-th success is $X + r$.
+* The variance is the mean times $1 / p$, so a small $p$ gives a long right
+  tail. As $r$ grows with the mean held fixed, it gets closer to a Poisson.
+* Exact rule: independent Negative Binomials with the same $p$ add up,
+  $\mathrm{NegativeBinomial}(r_1, p) + \mathrm{NegativeBinomial}(r_2, p) = \mathrm{NegativeBinomial}(r_1 + r_2, p)$.
+
+```python
+from distribution_algebra import NegativeBinomial
+
+# A sales rep closes each call with probability 0.2. Calls missed before the
+# 3rd sale this week, and before 2 more sales next week:
+this_week = NegativeBinomial(r=3, p=0.2)
+next_week = NegativeBinomial(r=2, p=0.2)
+
+# Same p, so the total is exactly NegativeBinomial(5, 0.2).
+missed = this_week + next_week
+
+average = missed.mean          # 20 missed calls.
+bad_case = missed.quantile(0.95)  # 39: a slow fortnight.
+```
+
 ## Lognormal
 
 ![Two Lognormals with mean 1](assets/distributions/lognormal.png)
@@ -142,6 +369,8 @@ logarithm (use `Lognormal.from_normal_mean_var` for those).
 claim, project and repair durations, file sizes, city populations, the size of
 particles, and stock prices over time. Anything that grows by multiplying many
 small independent factors.
+
+**Theory.** [Probability density function](mathematical-theory.md#probability-density-function), [Median and mode](mathematical-theory.md#median-and-mode).
 
 **Keep in mind.**
 
@@ -187,6 +416,8 @@ rather than by wearing out. It is the waiting-time side of the Poisson
 distribution: if counts per hour are $\mathrm{Poisson}(\lambda)$, the gaps
 between events are $\mathrm{Exponential}(\lambda)$.
 
+**Theory.** [Survival function](mathematical-theory.md#survival-function), [Probability density function](mathematical-theory.md#probability-density-function).
+
 **Keep in mind.**
 
 * Non-negative values only, and the most likely value is $0$: short waits are
@@ -229,6 +460,8 @@ events,
 service and repair times, rainfall totals, insurance claim sizes, and the
 lifetime of a part. In Bayesian work it is the standard prior for a positive
 rate, such as a Poisson's $\lambda$.
+
+**Theory.** [Probability density function](mathematical-theory.md#probability-density-function), [Distributions of functions and sums](mathematical-theory.md#distributions-of-functions-and-sums).
 
 **Keep in mind.**
 
@@ -278,6 +511,8 @@ sample variance $s^2$ and true variance $\sigma^2$, $(n - 1)s^2 / \sigma^2$ is
 $\chi^2(n - 1)$. Test statistics such as Pearson's goodness-of-fit statistic,
 and the power of Normal noise in a signal.
 
+**Theory.** [Probability density function](mathematical-theory.md#probability-density-function).
+
 **Keep in mind.**
 
 * Non-negative values only. Below $2$ degrees of freedom the density goes to
@@ -324,6 +559,8 @@ average. Also fractions and proportions, such as the share of a budget spent or
 the fraction of a task completed. It is the standard prior for a Binomial's
 $p$.
 
+**Theory.** [Probability density function](mathematical-theory.md#probability-density-function).
+
 **Keep in mind.**
 
 * Bounded: values lie between $0$ and $1$ only.
@@ -357,6 +594,8 @@ timetable when you arrive at a random moment, the position of a break along a
 cable, the rounding error of a measurement (between $-0.5$ and $0.5$ of the
 last digit), the phase of a wave, a random arrival time within a time slot. It
 is also the honest choice when all you know is a range.
+
+**Theory.** [Probability density function](mathematical-theory.md#probability-density-function).
 
 **Keep in mind.**
 
@@ -397,6 +636,8 @@ any interval $[a, b]$.
 most": task durations in a project plan (as in PERT), costs with a contractual
 ceiling, the time a trip takes on a known route, a percentage that has
 practical floor and ceiling values.
+
+**Theory.** [Probability density function](mathematical-theory.md#probability-density-function).
 
 **Keep in mind.**
 

@@ -22,13 +22,19 @@ from distribution_algebra import (
     Beta,
     Beta4,
     Binomial,
+    Cauchy,
     ChiSquared,
+    Die,
     Exponential,
     Gamma,
+    Geometric,
     Lognormal,
+    NegativeBinomial,
     Normal,
     Poisson,
+    PoissonBinomial,
     Uniform,
+    config_context,
     seed,
 )
 from distribution_algebra.distribution import UnivariateDistribution
@@ -50,6 +56,9 @@ GAMMA = "#2c7fb8"
 EXPON = "#007a7a"
 CHI2 = "#b2182b"
 UNIFORM = "#857f00"
+CAUCHY = "#6a3d9a"
+NEGBIN = "#8c564b"
+CATEGORICAL = "#3a4a8a"
 
 STYLES = ["-", "--", ":"]
 MARKERS = ["o", "s", "^"]
@@ -112,6 +121,20 @@ def draw(
     plt.close(fig)
 
 
+def draw_cauchy() -> None:
+    """Plot two Cauchys, binned only over the visible range: their tails reach far out."""
+    with config_context(support_min=-8, support_max=8):
+        draw(
+            "cauchy",
+            CAUCHY,
+            [
+                (r"$\mathrm{Cauchy}(0, 1)$", Cauchy(loc=0, scale=1)),
+                (r"$\mathrm{Cauchy}(2, 0.5)$", Cauchy(loc=2, scale=0.5)),
+            ],
+            xlim=(-8, 8),
+        )
+
+
 PLOTS: dict[str, Callable[[], None]] = {
     "normal": lambda: draw(
         "normal",
@@ -122,6 +145,7 @@ PLOTS: dict[str, Callable[[], None]] = {
         ],
         xlim=(-5, 9),
     ),
+    "cauchy": lambda: draw_cauchy(),
     "binomial": lambda: draw(
         "binomial",
         BINOMIAL,
@@ -132,6 +156,19 @@ PLOTS: dict[str, Callable[[], None]] = {
         xlim=(-0.5, 12.5),
         discrete=True,
     ),
+    "poisson_binomial": lambda: draw(
+        "poisson_binomial",
+        BINOMIAL,
+        [
+            (r"$\mathrm{PoissonBinomial}([0.1, 0.5, 0.9])$", PoissonBinomial([0.1, 0.5, 0.9])),
+            (
+                r"$\mathrm{PoissonBinomial}([0.2]\times 4 + [0.8]\times 4)$",
+                PoissonBinomial([0.2] * 4 + [0.8] * 4),
+            ),
+        ],
+        xlim=(-0.5, 8.5),
+        discrete=True,
+    ),
     "poisson": lambda: draw(
         "poisson",
         POISSON,
@@ -140,6 +177,36 @@ PLOTS: dict[str, Callable[[], None]] = {
             (r"$\mathrm{Poisson}(6)$", Poisson(lam=6)),
         ],
         xlim=(-0.5, 14.5),
+        discrete=True,
+    ),
+    "geometric": lambda: draw(
+        "geometric",
+        NEGBIN,
+        [
+            (r"$\mathrm{Geometric}(0.5)$", Geometric(p=0.5)),
+            (r"$\mathrm{Geometric}(0.2)$", Geometric(p=0.2)),
+        ],
+        xlim=(-0.5, 14.5),
+        discrete=True,
+    ),
+    "negative_binomial": lambda: draw(
+        "negative_binomial",
+        NEGBIN,
+        [
+            (r"$\mathrm{NegativeBinomial}(3, 0.5)$", NegativeBinomial(r=3, p=0.5)),
+            (r"$\mathrm{NegativeBinomial}(5, 0.4)$", NegativeBinomial(r=5, p=0.4)),
+        ],
+        xlim=(-0.5, 14.5),
+        discrete=True,
+    ),
+    "categorical": lambda: draw(
+        "categorical",
+        CATEGORICAL,
+        [
+            (r"$\mathrm{Die}(6)$", Die(6)),
+            (r"$\mathrm{Die}(6) + \mathrm{Die}(6)$", Die(6) + Die(6)),
+        ],
+        xlim=(0.5, 12.5),
         discrete=True,
     ),
     "lognormal": lambda: draw(

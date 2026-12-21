@@ -14,11 +14,12 @@ from math import exp, log, sqrt
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 import pytest
 from scipy import stats
 
 import distribution_algebra
-from distribution_algebra.config import Config
+from distribution_algebra.config import config_context
 from distribution_algebra.distribution import UnivariateDistribution
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -48,14 +49,44 @@ _GAMMA = stats.gamma(a=3, scale=2)
 _SQUARED_DISTANCE = stats.chi2(df=3)
 _RATE = stats.beta(13, 189)
 _TRIP = stats.uniform(loc=25, scale=12)
+_SPOT = stats.cauchy(loc=0, scale=2)
+
+# The number redeveloped: the three groups' Binomial pmfs, convolved.
+_REDEVELOPED = np.convolve(
+    np.convolve(stats.binom(10, 0.05).pmf(range(11)), stats.binom(8, 0.2).pmf(range(9))),
+    stats.binom(5, 0.5).pmf(range(6)),
+)
 
 EXPECTED: dict[str, dict[str, tuple[float, float]]] = {
     "Normal": {
         "low": (_AVERAGE.ppf(0.025), EXACT),
         "high": (_AVERAGE.ppf(0.975), EXACT),
     },
+    "Cauchy": {
+        "middle[0]": (_SPOT.ppf(0.25), EXACT),
+        "middle[1]": (_SPOT.ppf(0.75), EXACT),
+        "far": (_SPOT.sf(20), EXACT),
+        # Exact, not sampled: the average is the same Cauchy as one spot.
+        "average == Cauchy(loc=0, scale=2)": (1, EXACT),
+    },
     "Binomial": {"p_reject": (stats.binom(20, 0.15).sf(5), EXACT)},
+    "PoissonBinomial": {
+        "average": (4.6, EXACT),
+        "at_least_eight": (_REDEVELOPED[8:].sum(), EXACT),
+        "type(redeveloped).__name__ == 'PoissonBinomial'": (1, EXACT),
+    },
+    "Categorical": {"p_far": (1 / 6, EXACT), "average_roll": (4.5, EXACT)},
     "Poisson": {"staffing": (stats.poisson(6).ppf(0.9), EXACT)},
+    "Geometric": {
+        "average": (0.25, EXACT),
+        "retries": (stats.nbinom(1, 0.8).ppf(0.999), EXACT),
+    },
+    "NegativeBinomial": {
+        "average": (20, EXACT),
+        "bad_case": (stats.nbinom(5, 0.2).ppf(0.95), EXACT),
+        # Exact, not sampled: same p, so the sum stays Negative Binomial.
+        "type(missed).__name__ == 'NegativeBinomial'": (1, EXACT),
+    },
     "Lognormal": {
         "typical": (_REPAIR.median(), 1e-6),
         "average": (_REPAIR.mean(), 1e-6),
@@ -112,12 +143,13 @@ def test_every_distribution_has_a_section() -> None:
         if isinstance(cls := getattr(distribution_algebra, name), type)
         and issubclass(cls, UnivariateDistribution)
         and cls is not UnivariateDistribution
-        # Truncated wraps another distribution rather than being one to choose.
+        # Truncated and Mixture build on other distributions rather than being one to choose.
         and cls is not distribution_algebra.Truncated
+        and cls is not distribution_algebra.Mixture
     }
-    # Exponential returns a Gamma rather than being a class, but readers still
-    # choose it by name.
-    assert exported | {"Exponential"} == set(SECTIONS)
+    # Exponential and Geometric return a Gamma and a NegativeBinomial rather than
+    # being classes, but readers still choose them by name.
+    assert exported | {"Exponential", "Geometric"} == set(SECTIONS)
 
 
 def test_every_section_is_checked() -> None:
@@ -136,9 +168,8 @@ def test_section_follows_page_format(heading: str) -> None:
 
 
 @pytest.mark.parametrize("heading", sorted(EXPECTED))
-def test_section_code_gives_known_answer(heading: str, monkeypatch: pytest.MonkeyPatch) -> None:
-    # Run with the default sample size a reader gets, whatever other tests set.
-    monkeypatch.setattr(Config, "sample_size", 100_000)
+@config_context()  # The page's code calls `seed`; keep that from reaching other tests.
+def test_section_code_gives_known_answer(heading: str) -> None:
     (code,) = _code_blocks(SECTIONS[heading])
     namespace: dict[str, Any] = {}
     exec(compile(code, f"{PAGE.name}: {heading}", "exec"), namespace)  # noqa: S102

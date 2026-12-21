@@ -64,27 +64,42 @@ nav:
     - Home: index.md
     - Use cases: use-cases.md
     - Which distribution?: which-distribution.md
+    - Fitting distributions to data: fitting-data.md
     - Puzzles and paradoxes: puzzles-and-paradoxes.md
+    - Who can afford the rent?: affordability.md
+    - Mathematical theory: mathematical-theory.md
     - API Reference:
         - algebra: algebra.md
         - altair_plotting: altair_plotting.md
         - beta4: beta4.md
         - beta: beta.md
         - binomial: binomial.md
+        - categorical: categorical.md
+        - cauchy: cauchy.md
         - chisquared: chisquared.md
+        - conditioning: conditioning.md
         - config: config.md
         - distribution: distribution.md
         - event: event.md
         - exponential: exponential.md
+        - fitting: fitting.md
+        - functions: functions.md
         - gamma: gamma.md
+        - geometric: geometric.md
         - lognormal: lognormal.md
+        - mixture: mixture.md
+        - negative_binomial: negative_binomial.md
         - normal: normal.md
         - plotting: plotting.md
         - poisson: poisson.md
+        - poisson_binomial: poisson_binomial.md
         - probability: probability.md
         - truncation: truncation.md
         - uniform: uniform.md
 
+
+extra_css:
+  - stylesheets/math.css
 
 extra_javascript:
   - javascripts/mathjax.js

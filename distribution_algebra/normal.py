@@ -14,24 +14,40 @@ Exact rules, for independent operands and numbers $a \ne 0$, $b$:
 * $a \cdot \mathcal{N}(\mu, \sigma^2) + b = \mathcal{N}(a\mu + b,\ a^2\sigma^2)$, and
   likewise for division by $a$ and subtraction of $b$.
 * $\mathcal{N}(0, \sigma^2)^2 = \sigma^2 \chi^2(1)$.
-* $c^{\mathcal{N}(\mu, \sigma^2)}$ is Lognormal for a positive base $c \ne 1$.
+* $|\mathcal{N}(0, \sigma^2)|$ is $\mathcal{N}(0, \sigma^2)$ truncated to $[0, \infty)$,
+  exactly (see `distribution_algebra.truncate`).
+* $\mathcal{N}(0, \sigma_1^2) / \mathcal{N}(0, \sigma_2^2) = \mathrm{Cauchy}(0, \sigma_1 / \sigma_2)$.
+* $c^{\mathcal{N}(\mu, \sigma^2)}$ is Lognormal for a positive base $c \ne 1$, and
+  so is $\exp\bigl(\mathcal{N}(\mu, \sigma^2)\bigr)$ (see `distribution_algebra.exp`).
 
 Every other operation falls back to Monte Carlo sampling.
 """
 
 from __future__ import annotations
 
-from math import log, sqrt
+from math import exp, log, sqrt
 from typing import Any, Self, cast
 
 import numpy as np
 import scipy
 from attr import field, frozen, validators
-from numpy.typing import NDArray
+from numpy.typing import ArrayLike, NDArray
 
+from distribution_algebra.cauchy import Cauchy
 from distribution_algebra.chisquared import ChiSquared
 from distribution_algebra.config import RngLike, resolve_rng
 from distribution_algebra.distribution import UnivariateDistribution, point_mass
+from distribution_algebra.fitting import (
+    Fit,
+    Quantile,
+    bracket_quantiles,
+    check_brackets,
+    check_quantiles,
+    fit_grouped,
+    mean_var,
+    prepare,
+    summarize,
+)
 from distribution_algebra.gamma import Gamma
 from distribution_algebra.lognormal import Lognormal
 
@@ -144,10 +160,15 @@ class Normal(UnivariateDistribution[np.float64]):
     def __truediv__(self, other: Any) -> Any:
         r"""Return `self / other`.
 
-        Dividing by a number $c$ gives $\mathcal{N}(\mu / c, \sigma^2 / c^2)$. Anything
-        else, including the ratio of two Normals, falls back to sampling.
+        Dividing by a number $c$ gives $\mathcal{N}(\mu / c, \sigma^2 / c^2)$. The ratio
+        of two independent centred Normals is Cauchy,
+        $\mathcal{N}(0, \sigma_1^2) / \mathcal{N}(0, \sigma_2^2) = \mathrm{Cauchy}(0, \sigma_1 / \sigma_2)$.
+        Anything else, including the ratio of Normals with nonzero means, falls back
+        to sampling.
         """
         match other:
+            case Normal() if self.mean == 0 and other.mean == 0:
+                return Cauchy(loc=0.0, scale=sqrt(self.var) / sqrt(other.var))
             case int() | float():
                 return Normal(
                     mean=self.mean / other, var=self.var / other**2
@@ -193,9 +214,34 @@ class Normal(UnivariateDistribution[np.float64]):
             case _:
                 return super().__rpow__(other)
 
+    def _exp(self) -> Any:
+        r"""Return $\exp\bigl(\mathcal{N}(\mu, \sigma^2)\bigr)$, the Lognormal with these $\mu$ and $\sigma^2$.
+
+        Falls back to sampling when the Lognormal's mean or variance is too large
+        or too small for a float.
+        """
+        try:
+            return Lognormal.from_normal_mean_var(self.mean, self.var)
+        except (OverflowError, ValueError):
+            return super()._exp()
+
     def __neg__(self) -> Normal:
         r"""Return $-\mathcal{N}(\mu, \sigma^2) = \mathcal{N}(-\mu, \sigma^2)$."""
         return Normal(mean=-self.mean, var=self.var)
+
+    def __abs__(self) -> Any:
+        r"""Return `abs(self)`.
+
+        A centred Normal folds onto its upper half, so
+        $|\mathcal{N}(0, \sigma^2)|$ is $\mathcal{N}(0, \sigma^2)$ truncated to
+        $[0, \infty)$, an exact `Truncated`. A Normal with a nonzero mean falls back
+        to sampling.
+        """
+        if self.mean == 0:
+            from distribution_algebra.truncation import truncate
+
+            return truncate(self, low=0.0)
+        return super().__abs__()
 
     @property
     def median(self) -> float:
@@ -225,3 +271,71 @@ class Normal(UnivariateDistribution[np.float64]):
         sample_length: int = len(sample)
         unbiased_variance = sample_length * sample_variance / (sample_length - 1)
         return cls(mean=sample_mean, var=unbiased_variance)
+
+    @classmethod
+    def fit(cls, data: ArrayLike, *, weights: ArrayLike | None = None) -> Fit[Normal]:
+        r"""Fit a Normal to `data` by maximum likelihood.
+
+        The estimates are the sample mean and the sample variance with divisor $n$
+        (not $n - 1$), which are also the method of moments estimates.
+
+        Params:
+           data: the observed values.
+           weights: how much each value counts. Defaults to equal weights.
+
+        Raises:
+           ValueError: if there is no data, a value is not finite, the weights are
+              invalid, or the values are all equal.
+
+        Example:
+           ```python
+           from distribution_algebra import Fit, Normal
+
+           readings: list[float] = [4.9, 5.1, 5.4, 4.7, 5.0]
+           fit: Fit[Normal] = Normal.fit(readings)
+           fit.distribution  # Normal(mean=5.02, var=0.0536)
+           ```
+        """
+        x, w = prepare(data, weights)
+        mean, var = mean_var(x, w)
+        return summarize(cls(mean=mean, var=var), x, w)
+
+    @classmethod
+    def from_quantiles(cls, low: Quantile, high: Quantile) -> Self:
+        """Return the Normal with the given two quantiles.
+
+        Params:
+           low: a probability and the value below which that share lies, such as
+              `(0.1, 40.0)` for a 10th percentile of 40.
+           high: the same for a larger probability and value.
+
+        Raises:
+           ValueError: if the probabilities are not increasing inside (0, 1) or the
+              values are not increasing.
+        """
+        check_quantiles(low, high)
+        (p1, x1), (p2, x2) = low, high
+        z1, z2 = scipy.stats.norm.ppf([p1, p2])
+        sd = (x2 - x1) / (z2 - z1)
+        return cls(mean=x1 - sd * z1, var=sd**2)
+
+    @classmethod
+    def fit_brackets(cls, edges: ArrayLike, counts: ArrayLike) -> Fit[Normal]:
+        """Fit a Normal to counts of observations in value ranges, by maximum likelihood.
+
+        Params:
+           edges: the range boundaries in increasing order, one more than `counts`.
+              The first may be `-inf` and the last `inf`.
+           counts: the number of observations between each pair of edges.
+
+        Raises:
+           ValueError: if the edges and counts are invalid.
+        """
+        e, c = check_brackets(edges, counts)
+        start = cls.from_quantiles(*bracket_quantiles(e, c))
+
+        def make(theta: NDArray[np.float64]) -> Normal:
+            """Return the Normal with mean `theta[0]` and variance `exp(theta[1])`."""
+            return cls(mean=float(theta[0]), var=exp(float(theta[1])))
+
+        return fit_grouped(make, [start.mean, log(start.var)], e, c)

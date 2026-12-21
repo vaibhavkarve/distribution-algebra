@@ -8,9 +8,9 @@ name: Release
 #
 # A release:
 #   1. If the version in pyproject.toml is already tagged, bump the patch
-#      version, redraw the README infographic (its footer shows the version)
-#      and push a "Release X.Y.Z" commit to main. If it isn't tagged
-#      (someone bumped minor/major in their PR, or an earlier release failed
+#      version, redraw the README infographic (its footer shows the version),
+#      add the version's section to CHANGELOG.md and push a "Release X.Y.Z"
+#      commit to main. If it isn't tagged (someone bumped minor/major in their PR, or an earlier release failed
 #      after bumping), release that version as is.
 #   2. Test and build that commit.
 #   3. Publish to PyPI with Trusted Publishing (OIDC, no token stored).
@@ -57,7 +57,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           ref: main
-          fetch-depth: 0  # Diff against the previous main to see what changed.
+          fetch-depth: 0  # Diff against the previous main; git-cliff reads the commits since the last tag.
           ssh-key: ${{ secrets.RELEASE_DEPLOY_KEY }}
       - uses: astral-sh/setup-uv@v7
       - id: decide
@@ -104,7 +104,14 @@ jobs:
               version="$(uv version --short)"
               # Redraw the README infographic, whose footer shows the version.
               uv run --locked python scripts/make_brand_assets.py
-              git add pyproject.toml uv.lock docs/assets/algebra.png docs/assets/algebra.svg
+              # Add the new version's section to CHANGELOG.md, below its intro.
+              uvx git-cliff --unreleased --tag "$version" --output "$RUNNER_TEMP/section.md"
+              sed -i '/./,$!d' "$RUNNER_TEMP/section.md"  # Drop leading blank lines.
+              if [ -s "$RUNNER_TEMP/section.md" ]; then
+                printf '\n' >> "$RUNNER_TEMP/section.md"
+                sed -i "5r $RUNNER_TEMP/section.md" CHANGELOG.md
+              fi
+              git add pyproject.toml uv.lock CHANGELOG.md docs/assets/algebra.png docs/assets/algebra.svg
               git commit -m "Release $version [skip ci]"
               git push origin HEAD:main
             fi

@@ -17,6 +17,8 @@ Exact rules:
   $a \ne 0$ and $b$. When $a < 0$ the endpoints swap, so
   $-\mathrm{Uniform}(l, h) = \mathrm{Uniform}(-h, -l)$. Division by a nonzero number and
   subtraction of or from a number are covered too.
+* $|\mathrm{Uniform}(-h, h)| = \mathrm{Uniform}(0, h)$, and the absolute value of
+  a Uniform on one side of 0 is itself or its negation.
 
 Sums of independent Uniforms are not Uniform (two of them give a triangular
 distribution), so they fall back to Monte Carlo sampling, like every other operation.
@@ -24,15 +26,26 @@ distribution), so they fall back to Monte Carlo sampling, like every other opera
 
 from __future__ import annotations
 
-from typing import Any, cast
+from math import sqrt
+from typing import Any, Self, cast
 
 import numpy as np
 import scipy
 from attr import Attribute, field, frozen
-from numpy.typing import NDArray
+from numpy.typing import ArrayLike, NDArray
 
 from distribution_algebra.config import RngLike, resolve_rng
 from distribution_algebra.distribution import UnivariateDistribution, point_mass
+from distribution_algebra.fitting import (
+    Fit,
+    Method,
+    check_brackets,
+    check_moments,
+    fit_grouped,
+    mean_var,
+    prepare,
+    summarize,
+)
 
 
 @frozen(kw_only=True)
@@ -195,3 +208,87 @@ class Uniform(UnivariateDistribution[np.float64]):
     def __neg__(self) -> Uniform:
         r"""Return $-\mathrm{Uniform}(l, h) = \mathrm{Uniform}(-h, -l)$."""
         return self._affine(-1.0, 0.0)
+
+    def __abs__(self) -> Any:
+        r"""Return `abs(self)`.
+
+        An interval centred on 0 folds onto its upper half,
+        $|\mathrm{Uniform}(-h, h)| = \mathrm{Uniform}(0, h)$. An interval on one side
+        of 0 gives `self` or `-self`. Any other interval falls back to sampling.
+        """
+        if self.low == -self.high:
+            return Uniform(low=0.0, high=self.high)
+        return super().__abs__()
+
+    @classmethod
+    def fit(
+        cls, data: ArrayLike, *, weights: ArrayLike | None = None, method: Method = "mle"
+    ) -> Fit[Uniform]:
+        """Fit a Uniform to `data`.
+
+        Maximum likelihood takes the smallest and largest value as the ends, so the
+        fitted interval never contains the whole range of a new sample. The method of
+        moments matches the mean and variance.
+
+        Params:
+           data: the observed values.
+           weights: how much each value counts. Defaults to equal weights.
+           method: `"mle"` or `"moments"`.
+
+        Raises:
+           ValueError: if there is no data, a value is not finite, the weights are
+              invalid, or the values are all equal.
+        """
+        x, w = prepare(data, weights)
+        mean, var = mean_var(x, w)
+        if method == "moments":
+            return summarize(cls.from_moments(mean, var), x, w)
+        return summarize(cls(low=float(x.min()), high=float(x.max())), x, w)
+
+    @classmethod
+    def fit_brackets(cls, edges: ArrayLike, counts: ArrayLike) -> Fit[Uniform]:
+        """Fit a Uniform to counts of observations in value ranges, by maximum likelihood.
+
+        The low end lies in the lowest range that holds observations and the high end
+        in the highest, so both of those ranges must have finite edges. When only two
+        neighbouring ranges hold observations, every width that keeps their ratio fits
+        equally well, and the result is one of them.
+
+        Params:
+           edges: the range boundaries in increasing order, one more than `counts`.
+           counts: the number of observations between each pair of edges.
+
+        Raises:
+           ValueError: if the edges and counts are invalid, or the lowest or highest
+              range holding observations is open-ended.
+        """
+        e, c = check_brackets(edges, counts)
+        used = np.flatnonzero(c)
+        first, last = int(used[0]), int(used[-1])
+        if not (np.isfinite(e[first]) and np.isfinite(e[last + 1])):
+            raise ValueError(
+                "A Uniform needs finite edges around the brackets that hold observations."
+            )
+        start_low, width_low = float(e[first]), float(e[first + 1] - e[first])
+        start_high, width_high = float(e[last]), float(e[last + 1] - e[last])
+
+        def make(theta: NDArray[np.float64]) -> Uniform:
+            """Return the Uniform whose ends sit a logistic share of the way through their ranges."""
+            share = 1 / (1 + np.exp(-theta))
+            return cls(
+                low=start_low + width_low * float(share[0]),
+                high=start_high + width_high * float(share[1]),
+            )
+
+        return fit_grouped(make, [0.0, 0.0], e, c)
+
+    @classmethod
+    def from_moments(cls, mean: float, var: float) -> Self:
+        """Return the Uniform with the given mean and variance.
+
+        Raises:
+           ValueError: if the variance is not positive.
+        """
+        check_moments(mean, var)
+        half_width = sqrt(3 * var)
+        return cls(low=mean - half_width, high=mean + half_width)

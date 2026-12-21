@@ -8,11 +8,15 @@ import pytest
 from distribution_algebra.beta import Beta
 from distribution_algebra.beta4 import Beta4
 from distribution_algebra.binomial import Binomial
+from distribution_algebra.categorical import Categorical
+from distribution_algebra.cauchy import Cauchy
 from distribution_algebra.chisquared import ChiSquared
 from distribution_algebra.distribution import VectorizedDistribution
 from distribution_algebra.exponential import Exponential
 from distribution_algebra.gamma import Gamma
+from distribution_algebra.geometric import Geometric
 from distribution_algebra.lognormal import Lognormal
+from distribution_algebra.negative_binomial import NegativeBinomial
 from distribution_algebra.normal import Normal
 from distribution_algebra.poisson import Poisson
 from distribution_algebra.uniform import Uniform
@@ -37,9 +41,19 @@ from distribution_algebra.uniform import Uniform
         lambda: ChiSquared(df=-1.0),
         lambda: Uniform(low=1.0, high=1.0),
         lambda: Uniform(low=2.0, high=1.0),
+        lambda: Cauchy(loc=0.0, scale=0.0),
+        lambda: Cauchy(loc=0.0, scale=-1.0),
         lambda: Poisson(lam=0.0),
+        lambda: Categorical({}),
+        lambda: Categorical({1: 0.5, 2: 0.6}),
+        lambda: Categorical({1: 1.5, 2: -0.5}),
         lambda: Binomial(n=-1, p=0.5),
         lambda: Binomial(n=1, p=1.5),
+        lambda: NegativeBinomial(r=0.0, p=0.5),
+        lambda: NegativeBinomial(r=1.0, p=0.0),
+        lambda: NegativeBinomial(r=1.0, p=1.5),
+        lambda: Geometric(p=0.0),
+        lambda: Geometric(p=1.5),
         lambda: VectorizedDistribution(sample=np.array([1, 2]), is_continuous=True),
         lambda: VectorizedDistribution(sample=np.array([1.0, 2.0]), is_continuous=False),
     ],

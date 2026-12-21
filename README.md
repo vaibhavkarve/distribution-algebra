@@ -13,8 +13,6 @@
   <a href="https://vaibhavkarve.github.io/distribution-algebra/"><img src="https://img.shields.io/badge/docs-mkdocs-3a7bd5" alt="Documentation"></a>
   <a href="https://github.com/vaibhavkarve/distribution-algebra/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-BSD--3--Clause-6c5ce7" alt="License: BSD-3-Clause"></a>
   <br>
-  <a href="https://pypistats.org/packages/distribution-algebra"><img src="https://img.shields.io/pypi/dm/distribution-algebra?color=e9b949" alt="Monthly downloads"></a>
-  <a href="https://pepy.tech/projects/distribution-algebra"><img src="https://static.pepy.tech/badge/distribution-algebra" alt="Total downloads"></a>
   <a href="https://peps.python.org/pep-0561/"><img src="https://img.shields.io/badge/types-typed-2a9d8f" alt="Typed (PEP 561)"></a>
   <a href="https://github.com/astral-sh/ty"><img src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ty/main/assets/badge/v0.json" alt="Checked with ty"></a>
   <a href="https://github.com/astral-sh/ruff"><img src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json" alt="Linted with Ruff"></a>
@@ -29,9 +27,9 @@
       <a href="https://0rwx.com/"><img src="https://github.com/vaibhavkarve/distribution-algebra/raw/main/docs/assets/ai-w.png" width="80" height="80" alt="AI:W, AI collaboration"></a>
     </td>
     <td>
-      <b>Written by AI, directed and reviewed by a human.</b><br>
-      Every feature and idea in this library is chosen and shaped by a person.<br>
-      AI writes the code, and a person reviews every line before it is merged.
+      <b>Written by a human, now maintained with AI.</b><br>
+      The original library was written by hand. Every new feature and idea is still chosen and shaped by a person.<br>
+      AI now writes most new code, and a person reviews every line before it is merged.
     </td>
   </tr>
 </table>
@@ -56,7 +54,7 @@ z.mean, z.quantile(0.95)
 
 <p align="center">
   <img src="https://github.com/vaibhavkarve/distribution-algebra/raw/main/docs/assets/algebra.png"
-       alt="Every exact rule: Normal plus or minus Normal is Normal; Poisson plus Poisson is Poisson; Binomial plus Binomial with the same p is Binomial; Gamma plus Gamma with the same scale is Gamma; Lognormal times or divided by Lognormal is Lognormal; an Exponential is a Gamma with shape 1, and a Chi-squared with k degrees of freedom is a Gamma with shape k/2 and scale 2, so every Gamma rule applies to both; aX+b of a Normal is Normal; c to the power of a Normal is Lognormal; cX, c/X and X to the c of a Lognormal are Lognormal; cX of a Gamma is Gamma; the square of a standard Normal is Chi-squared; aX+b of a Uniform is Uniform; 1 minus a Beta is a Beta; 0 times anything is 0; adding the same variable n times gives nX, and X-X is 0; anything else becomes Monte Carlo samples; truncating any distribution to an interval is exact; and the probability P(X > c) is an exact number"
+       alt="Every exact rule: Normal plus or minus Normal is Normal; Poisson plus Poisson is Poisson; Binomial plus Binomial with the same p is Binomial, and with different p it is Poisson-binomial; Gamma plus Gamma with the same scale is Gamma; Negative Binomial plus Negative Binomial with the same p is Negative Binomial; the sum, difference or product of Categoricals is a Categorical; a mixture of distributions has an exact pdf, cdf, mean and variance, and stays a mixture when shifted, scaled or added to an independent variable; Cauchy plus Cauchy is Cauchy; Lognormal times or divided by Lognormal is Lognormal; an Exponential is a Gamma with shape 1, and a Chi-squared with k degrees of freedom is a Gamma with shape k/2 and scale 2, so every Gamma rule applies to both; a Geometric is a Negative Binomial with r = 1, so every Negative Binomial rule applies to it; a Binomial with n trials is a Poisson-binomial whose n probabilities are all p; aX+b of a Normal is Normal; c to the power of a Normal is Lognormal; cX, c/X and X to the c of a Lognormal are Lognormal; cX of a Gamma is Gamma; the square of a standard Normal is Chi-squared; a centred Normal divided by a centred Normal is Cauchy; aX+b and c/X of a Cauchy are Cauchy; aX+b of a Uniform is Uniform; aX+b of a Categorical with whole numbers a and b is a Categorical; 1 minus a Beta is a Beta; 0 times anything is 0; adding the same variable n times gives nX, and X-X is 0; a Normal added to a Normal built from it is Normal; exp of a Normal is Lognormal, and log of a Lognormal is Normal; the minimum of Exponentials is Exponential, the minimum of Geometrics is Geometric, the minimum or maximum of Bernoullis is a Bernoulli, the minimum of Betas with first shape 1 is a Beta whose second shapes add, the maximum of Betas with second shape 1 is a Beta whose first shapes add, a Uniform is a Beta with both shapes 1, the minimum or maximum of Categoricals is a Categorical, and so is the minimum or maximum of a Poisson-binomial and a Binomial or Poisson-binomial; the absolute value of a centred Normal is that Normal truncated to non-negative values, and the absolute value of a Uniform on (-h, h) is a Uniform on (0, h); anything else becomes Monte Carlo samples; truncating any distribution to an interval is exact; a Normal given an observed value of a Normal built from it is Normal; a whole-number variable given an event about variables with finitely many values is a Categorical; and the probability P(X > c) is an exact number; and a distribution can be fitted to data: fit to observed values, fit_brackets to counts in value ranges, and from_quantiles to two quantiles"
        width="760">
 </p>
 
@@ -88,8 +86,8 @@ A few common shapes of problem:
   demand by unit cost, and get a distribution of outcomes instead of a single
   guess.
 - **Counting things.** Arrivals, failures, defects or support tickets per day are
-  often Poisson or Binomial. Their sums stay in the same family, so totals across
-  teams, machines or days come out exact.
+  often Poisson, Binomial or Negative Binomial. Their sums stay in the same
+  family, so totals across teams, machines or days come out exact.
 - **Growth and compounding.** Quantities that multiply, such as returns, growth
   rates and scaling factors, are naturally Lognormal, and products of Lognormals
   stay Lognormal.
@@ -99,16 +97,27 @@ A few common shapes of problem:
 For worked examples of each, see [Use cases](https://vaibhavkarve.github.io/distribution-algebra/use-cases/).
 For classic probability puzzles solved with the library, see
 [Puzzles and paradoxes](https://vaibhavkarve.github.io/distribution-algebra/puzzles-and-paradoxes/).
+For the definitions and results behind the library, see
+[Mathematical theory](https://vaibhavkarve.github.io/distribution-algebra/mathematical-theory/).
 
 ## Features
 
-- **Distributions:** `Normal`, `Lognormal`, `Gamma`, `Exponential`, `ChiSquared`, `Uniform`, `Beta`, `Beta4` (a Beta stretched onto any
-  interval), `Poisson` and `Binomial`, as well as user-defined univariate distributions and sample-based `Vectorized`
+- **Distributions:** `Normal`, `Lognormal`, `Gamma`, `Exponential`, `ChiSquared`, `Uniform`, `Cauchy`, `Beta`, `Beta4` (a Beta stretched onto any
+  interval), `Poisson`, `Binomial`, `PoissonBinomial` (successes among trials with different probabilities), `NegativeBinomial`, `Geometric` and `Categorical` (a whole number from a list with given
+  probabilities; `Die(6)` is a fair die), as well as user-defined univariate distributions and sample-based `Vectorized`
   distributions.
 - **Exact algebra where it exists:**
   - Normal ± Normal is Normal, and so is any affine transform `a * X + b`.
   - Poisson + Poisson is Poisson.
-  - Binomial + Binomial with the same success probability `p` is Binomial.
+  - Binomial + Binomial with the same success probability `p` is Binomial. With different
+    probabilities the sum is a `PoissonBinomial`, exact too.
+  - NegativeBinomial + NegativeBinomial with the same `p` is NegativeBinomial. It
+    counts the failures before the `r`-th success, and `Geometric(p)` is
+    `NegativeBinomial(1, p)`, so Geometric + Geometric with the same `p` is
+    `NegativeBinomial(2, p)`.
+  - Categorical ± Categorical and Categorical × Categorical list every pair of outcomes, so
+    two dice add up to the triangular pmf on 2..12, exactly. The same goes for
+    adding, subtracting or multiplying by a whole number.
   - Gamma + Gamma with the same scale is Gamma, and so is `c * Gamma` for `c > 0`.
   - `Exponential(rate)` is `Gamma(1, 1 / rate)`, so it follows the Gamma rules:
     Exponential + Exponential with the same rate is Gamma, and `c * Exponential` is
@@ -118,9 +127,37 @@ For classic probability puzzles solved with the library, see
   - `a * Uniform + b` is Uniform for any number `a ≠ 0` (the ends swap when `a < 0`).
   - Lognormal × Lognormal and Lognormal ÷ Lognormal are Lognormal, as are
     `Lognormal ** c` and `c ** Normal`.
+  - Cauchy ± Cauchy is Cauchy, and so are `a * Cauchy + b` and `c / Cauchy` for
+    numbers `a, c ≠ 0`. The ratio of two centred Normals is Cauchy. A Cauchy has no
+    mean or variance (both are `nan`), so describe it with quantiles.
+- **Functions of a variable:** `exp`, `log`, `sin`, `cos` and `abs`. `exp(Normal)` is
+  Lognormal and `log(Lognormal)` is Normal, exactly; the rest are sampled. `log`
+  refuses a variable that can be zero or negative. `abs` of a centred Normal is
+  a truncated Normal (`truncate(X, low=0)`), `abs(Uniform(-h, h))` is `Uniform(0, h)`, and `abs(X)` of a variable
+  that is never negative is `X` itself.
+- **Minimum and maximum:** `minimum(X, Y, ...)` and `maximum(X, Y, ...)`, also
+  against numbers. The minimum of independent Exponentials is Exponential, the
+  minimum of independent Geometrics is Geometric, the minimum or maximum of
+  Bernoullis (`Binomial(1, p)`) is a Bernoulli, and the minimum or maximum of
+  independent Uniforms on one interval is a Beta4 (a Beta on `[0, 1]`), and the
+  minimum or maximum of Categoricals (dice) is a Categorical; the rest
+  are sampled.
+- **Mixtures:** `Mixture([X, Y], [0.3, 0.7])` is X with probability 0.3 and Y otherwise, for
+  any number of components of one kind (all continuous or all discrete). Its pdf, cdf,
+  quantiles, mean and variance are exact (weighted sums, and the law of total variance).
+  Shifting, scaling or negating it, and adding an independent distribution, apply to every
+  component. `Mixture.fit(data, Lognormal, components=2)` and `Mixture.fit_brackets` fit two
+  clusters by expectation-maximization; `components=range(1, 4)` lets the data choose, and
+  `Mixture.fit(data, [Normal, Cauchy])` gives each cluster its own family.
 - **Truncation:** `truncate(X, low, high)` is X given that it lies in `[low, high]`,
   with an exact pdf, cdf, quantiles, mean and variance (closed form for a truncated
   Normal).
+- **Conditioning:** `given(X, X + Y > c)` is X given an event about other variables
+  that it depends on, and `given(skill, score == 90)` is X given an observed
+  value. Both are exact for variables with finitely many values (dice, coins) and
+  for observed Normals, and sampled otherwise. `P(A, given=B)` is a conditional
+  probability, and `correlation` and `covariance` measure dependence (see
+  [Conditioning](#conditioning)).
 - **Probabilities of events:** `P(X > 3)`, `P(X <= Y)` and so on, exact from the cdf
   for named distributions and for differences with a closed form (see
   [Probabilities](#probabilities)).
@@ -208,6 +245,16 @@ print(z.quantile(0.9))  # 90th percentile.
 print(z.ci(0.95))       # Central interval holding 95% of the sample.
 ```
 
+To change a setting such as the sample size for one block of code only, use
+`config_context`. Every setting is restored when the block ends:
+
+```python
+from distribution_algebra import Normal, Poisson, config_context
+
+with config_context(sample_size=1_000_000, rng=0):
+    precise = (Normal(mean=0.0, var=1.0) * Poisson(lam=2.0)).var
+```
+
 Named distributions have the same `quantile` and `ci` methods, computed
 exactly instead of from a sample:
 
@@ -237,7 +284,32 @@ A comparison against a number is exact for every named distribution. A
 comparison between two distributions is `P(x - y > 0)`, so it is exact when
 `x - y` has a closed form and estimated from a sample otherwise. An event is
 not a `bool`, so `if x > 0:` raises an error instead of quietly picking a
-branch. `==` still compares parameters.
+branch. Comparing with `==` against a number is an event too (`P(Poisson(lam=2.0) == 3)`
+is the probability of exactly 3, and `given(X, Y == 3)` observes `Y = 3`), while `==`
+between two distributions still compares their parameters.
+
+## Conditioning
+
+Variables that were built from each other, or from a common variable, depend on
+each other, and `given` conditions on that dependence:
+
+```python
+from distribution_algebra import Die, Normal, P, correlation, given
+
+skill = Normal(mean=100, var=225)
+score = skill + Normal(mean=0, var=100)   # score shares skill's draw.
+given(skill, score == 130)               # Normal(mean=120.8, var=69.2), exact.
+correlation(skill, score)                 # 0.83..., exact.
+
+first, second = Die(6), Die(6)
+P(first >= 5, given=first + second >= 10) # 0.833, exact: every outcome is listed.
+given(first, first + second >= 10)        # A Categorical on 4, 5, 6.
+```
+
+Sums of Normals that share a variable stay Normal, with the right covariance.
+`given((X, Y), event)` conditions several variables together and keeps their
+pairing, so `correlation` shows how selection makes independent variables
+negatively correlated (Berkson's paradox).
 
 ## Development
 

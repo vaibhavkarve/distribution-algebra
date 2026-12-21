@@ -14,10 +14,13 @@ distribution.
 Exact rules, for independent operands:
 
 * $\mathrm{Bin}(n_1, p) + \mathrm{Bin}(n_2, p) = \mathrm{Bin}(n_1 + n_2, p)$ when both
-  have the same $p$.
+  have the same $p$. With different probabilities the sum is a
+  `PoissonBinomial`.
 
 Every other operation falls back to Monte Carlo sampling.
 """
+
+from __future__ import annotations
 
 import warnings
 from math import floor
@@ -26,10 +29,16 @@ from typing import Any
 import attr
 import numpy as np
 import scipy
-from numpy.typing import NDArray
+from numpy.typing import ArrayLike, NDArray
 
 from distribution_algebra.config import RngLike, resolve_rng
 from distribution_algebra.distribution import UnivariateDistribution
+from distribution_algebra.fitting import (
+    Fit,
+    prepare,
+    require_whole,
+    summarize,
+)
 
 
 @attr.frozen(kw_only=True)
@@ -156,10 +165,39 @@ class Binomial(UnivariateDistribution[np.int_]):
 
         Two independent Binomials with the same success probability add exactly,
         $\mathrm{Bin}(n_1, p) + \mathrm{Bin}(n_2, p) = \mathrm{Bin}(n_1 + n_2, p)$. Anything
-        else, including Binomials with different $p$, falls back to sampling.
+        else falls back to sampling. With different $p$ the sum is a `PoissonBinomial`.
         """
+        from distribution_algebra.poisson_binomial import PoissonBinomial  # noqa: PLC0415
+
         match other:
             case Binomial(n=n2, p=p2) if self.p == p2:
                 return Binomial(n=self.n + n2, p=self.p)
+            case Binomial() | PoissonBinomial():
+                return PoissonBinomial((self.p,) * self.n) + other
             case _:
                 return super().__add__(other)
+
+    @classmethod
+    def fit(
+        cls, data: ArrayLike, n: int, *, weights: ArrayLike | None = None
+    ) -> Fit[Binomial]:
+        """Fit a Binomial with a known number of tries `n` by maximum likelihood.
+
+        The estimate of `p` is the mean number of successes divided by `n`, which is
+        also the method of moments estimate. The number of tries is not estimated,
+        because it is nearly always known.
+
+        Params:
+           data: the observed numbers of successes, whole numbers from 0 to `n`.
+           n: the number of tries behind each observation, at least 1.
+           weights: how much each observation counts. Defaults to equal weights.
+
+        Raises:
+           ValueError: if there is no data, a value is not a whole number from 0 to
+              `n`, the weights are invalid, or `n` is less than 1.
+        """
+        if n < 1:
+            raise ValueError(f"The number of tries must be at least 1, got {n}.")
+        x, w = prepare(data, weights)
+        require_whole(x, high=n)
+        return summarize(cls(n=n, p=float(np.sum(w * x)) / n), x, w, discrete=True)

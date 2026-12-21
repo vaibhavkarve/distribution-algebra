@@ -24,6 +24,10 @@ whoever or whatever makes it.
   `distribution_algebra/`, `pyproject.toml`, `README.md` or `LICENSE`.
   Docs-, test- and CI-only merges don't release. Put `[skip release]` in the
   PR title to skip a release anyway.
+- `CHANGELOG.md` is written by the release workflow (git-cliff, `cliff.toml`):
+  each merged PR's squash-commit title becomes a line, linked to its PR, in the
+  new version's section. Write PR titles as changelog lines and don't edit the
+  changelog by hand.
 
 ## Code
 
@@ -58,8 +62,12 @@ whoever or whatever makes it.
   fixed number. A fixed number would also cap the thorough profile.
 - Search harder with `uv run pytest tests --no-cov --hypothesis-profile=thorough`
   (5,000 examples per property).
-- Tests that sample need a fixture that sets `Config.sample_size` and
-  `Config.rng`, because other tests leave the sample size small.
+- No monkeypatching (`pytest.MonkeyPatch`, `unittest.mock.patch`, or
+  assigning to `Config` attributes). To change a setting for a test, use
+  `config_context` as a `with` block, a decorator or a fixture
+  (`with config_context(rng=SEED): yield`). It restores every setting on exit,
+  so no test leaks a setting into another. Seed tests whose answers depend on
+  the draws with `config_context(rng=SEED)`.
 
 ## Adding a named distribution
 
@@ -89,12 +97,44 @@ whoever or whatever makes it.
   operation or a distribution updates it in the same pull request: edit the rows
   in `scripts/make_brand_assets.py`, run `just brand`, and update the image's
   alt text in `README.md`.
+- Check the infographic against the code whenever a PR touches an exact rule.
+  The source of truth is the "Exact rules" list in each module's docstring (and
+  `functions._exact_extremum` for `minimum` and `maximum`). In the same PR:
+  - Go through every bullet of the "Exact rules" list of each module you
+    changed, and every module whose rules your change can reach (for example a
+    new sum rule for `Binomial` is also a rule of the new distribution). Each
+    bullet needs a row, or must be shown by a more general row. Rows come in
+    groups: sums, products, special cases, with a constant, functions,
+    minimum and maximum, conditioning, mixtures.
+  - Label rows with the general rule, not one example: `Bin(m,p) + Bin(n,p) =
+    Bin(m+n,p)`, never `Bin(5,p)`. The picture may use specific numbers.
+  - Put every condition the rule needs in the label: same `p` or same scale
+    appears as the same symbol on both sides, `c > 0` goes in the pill, and a
+    different parameter (`p ≠ q`) is stated.
+  - Draw the most general rule the code supports. If the code handles `Beta`
+    with one shape equal to 1, the row is the Beta rule, and `Uniform` is a
+    special case of it.
+  - Update the image's alt text in `README.md` so it lists the same rules.
+  - View the redrawn `docs/assets/algebra.png` before committing, and check that
+    no label is cut off and no bars overflow their frame.
+  - Before opening the PR, list in the PR description which rows you added,
+    changed or removed (or that no exact rule changed).
 - Show a special case of another distribution (such as `Exponential`, a
   `Gamma` with shape 1) once under "Special cases", not as repeated rules.
 - Keep the style: Okabe-Ito-derived colors at least 3:1 on white, text at
   least 4.5:1, and TeX-style math labels.
 - Don't edit the version in its footer by hand. The release workflow redraws
   it on every release.
+
+## Affordability page
+
+- `docs/affordability.md` quotes numbers and figures computed from the Census
+  and HUD tables in `data/affordability/`. After changing the data or the
+  library's fitting, run `just affordability-plots` to redraw the figures and
+  `uv run python scripts/make_affordability_plots.py --numbers` to see the
+  figures to update in the text.
+- Refresh the data with `just affordability-data`. The keys come from
+  `CENSUS_API_KEY` and `HUD_API_TOKEN`; never write them to a file.
 
 ## Docs
 

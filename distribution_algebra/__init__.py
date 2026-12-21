@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """A calculator for random variables.
 
-Named distributions (`Normal`, `Gamma`, `Binomial`, ...) combine with `+`, `-`,
+Named distributions (`Normal`, `Gamma`, `Cauchy`, `Binomial`, ...) combine with `+`, `-`,
 `*`, `/` and `**` like numbers. Combinations with a known closed form return
 another named distribution; everything else falls back to a Monte Carlo
 `VectorizedDistribution`.
@@ -15,7 +15,18 @@ total = Normal(mean=10, var=4) + Normal(mean=5, var=1)  # Normal(mean=15, var=5)
 Comparisons give events, and `P` gives their probability:
 `P(Normal(mean=0, var=1) > 1.96)` is about 0.025.
 
-Call `seed` to make sampled results reproducible.
+`exp`, `log`, `sin` and `cos` apply a function to a random variable:
+`exp(Normal(mean=0, var=1))` is a Lognormal. `minimum` and `maximum` give the
+smaller or larger of random variables: the minimum of Exponentials is Exponential.
+`Mixture` picks one of several distributions at random: `Mixture([X, Y], [0.3, 0.7])`.
+`given` conditions a variable on events about variables it depends on, `correlation`
+measures the dependence. `abs` works too: `abs(Normal(mean=0, var=1))` is that Normal truncated to `[0, inf)`.
+
+Call `fit` on a class, such as `Lognormal.fit(data)`, to estimate its parameters from
+observations; it returns a `Fit` that also reports how well the distribution matches.
+
+Call `seed` to make sampled results reproducible, and `config_context` to change
+settings such as the sample size for one block of code.
 """
 
 import logging
@@ -23,15 +34,24 @@ import logging
 from distribution_algebra.beta import Beta
 from distribution_algebra.beta4 import Beta4
 from distribution_algebra.binomial import Binomial
+from distribution_algebra.categorical import Categorical, Die
+from distribution_algebra.cauchy import Cauchy
 from distribution_algebra.chisquared import ChiSquared
-from distribution_algebra.config import seed
+from distribution_algebra.conditioning import correlation, covariance, given
+from distribution_algebra.config import config_context, seed
 from distribution_algebra.distribution import UnivariateDistribution, VectorizedDistribution
 from distribution_algebra.event import Event
 from distribution_algebra.exponential import Exponential
+from distribution_algebra.fitting import Fit
+from distribution_algebra.functions import cos, exp, log, maximum, minimum, sin
 from distribution_algebra.gamma import Gamma
+from distribution_algebra.geometric import Geometric
 from distribution_algebra.lognormal import Lognormal
+from distribution_algebra.mixture import Mixture
+from distribution_algebra.negative_binomial import NegativeBinomial
 from distribution_algebra.normal import Normal
 from distribution_algebra.poisson import Poisson
+from distribution_algebra.poisson_binomial import PoissonBinomial
 from distribution_algebra.probability import P
 from distribution_algebra.truncation import Truncated, truncate
 from distribution_algebra.uniform import Uniform
@@ -43,18 +63,36 @@ __all__ = [
     "Beta",
     "Beta4",
     "Poisson",
+    "PoissonBinomial",
     "Binomial",
+    "NegativeBinomial",
+    "Geometric",
     "Gamma",
     "Exponential",
     "ChiSquared",
     "Uniform",
+    "Cauchy",
+    "Categorical",
+    "Mixture",
+    "Die",
     "Truncated",
     "truncate",
     "UnivariateDistribution",
     "VectorizedDistribution",
     "seed",
+    "config_context",
     "P",
+    "given",
+    "correlation",
+    "covariance",
     "Event",
+    "Fit",
+    "exp",
+    "log",
+    "sin",
+    "cos",
+    "minimum",
+    "maximum",
 ]
 
 logging.getLogger("matplotlib").setLevel(logging.ERROR)

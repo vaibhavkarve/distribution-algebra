@@ -13,12 +13,17 @@ from distribution_algebra import (
     Beta,
     Beta4,
     Binomial,
+    Categorical,
+    Cauchy,
     ChiSquared,
     Exponential,
     Gamma,
+    Geometric,
     Lognormal,
+    NegativeBinomial,
     Normal,
     Poisson,
+    PoissonBinomial,
     Uniform,
     UnivariateDistribution,
 )
@@ -126,6 +131,32 @@ inner_probabilities = st.one_of(
     tail_probabilities.filter(lambda q: q < 1.0),
 )
 
+# Success probabilities of Negative Binomial and Geometric. Below 1e-3 the counts
+# spread over so many values (about 35 / p before the tail is negligible) that an
+# exact truncated mean, summed over a table of at most a million values, falls back
+# to sampling. Poisson rates stop at 1e3 for the same reason.
+success_probabilities = st.one_of(
+    st.just(1.0),
+    st.floats(min_value=1e-3, max_value=1.0, exclude_max=True),
+    st.floats(min_value=-3.0, max_value=0.0).map(lambda e: 10.0**e),
+)
+
+
+# Whole-number outcomes with random weights. A weight can be tiny next to the others, but
+# not below 1e-5: scipy's reference computes a truncated cdf as a difference of
+# cdfs, which loses about 1e-16 / weight of relative accuracy.
+categoricals = st.dictionaries(
+    st.integers(min_value=-50, max_value=50),
+    st.one_of(st.floats(min_value=1e-3, max_value=1.0), st.floats(-5.0, 0.0).map(lambda e: 10.0**e)),
+    min_size=1,
+    max_size=12,
+).map(lambda weights: Categorical({k: w / sum(weights.values()) for k, w in weights.items()}))
+
+
+# Success probabilities of the trials of a Poisson-binomial. Below 1e-3 a tiny mass is
+# lost to scipy's reference, which differences cdfs, so the draws stay above it.
+trial_probabilities = st.one_of(st.just(0.0), st.just(1.0), st.floats(min_value=1e-3, max_value=1.0))
+
 
 @st.composite
 def named_distributions(draw: st.DrawFn) -> tuple[UnivariateDistribution[Any], Any]:
@@ -141,8 +172,13 @@ def named_distributions(draw: st.DrawFn) -> tuple[UnivariateDistribution[Any], A
                 "Exponential",
                 "ChiSquared",
                 "Uniform",
+                "Cauchy",
                 "Binomial",
+                "NegativeBinomial",
+                "Geometric",
                 "Poisson",
+                "PoissonBinomial",
+                "Categorical",
             ]
         )
     )
@@ -182,12 +218,30 @@ def named_distributions(draw: st.DrawFn) -> tuple[UnivariateDistribution[Any], A
         case "Uniform":
             low, width = draw(locations), draw(widths)
             return Uniform(low=low, high=low + width), scipy.stats.uniform(low, width)
+        case "Cauchy":
+            loc, scale = draw(locations), draw(scales)
+            return Cauchy(loc=loc, scale=scale), scipy.stats.cauchy(loc, scale)
         case "Binomial":
             # For a tiny p > 0, scipy's Binomial pmf overflows (p < 1e-307) and its
             # inverse cdf fails to bracket a root near q = 1 (p around 1e-15).
             p = draw(st.one_of(st.just(0.0), st.floats(min_value=1e-9, max_value=1.0)))
             n = draw(st.integers(min_value=0, max_value=10_000))
             return Binomial(n=n, p=p), scipy.stats.binom(n, p)
+        case "NegativeBinomial":
+            r, p = draw(shapes), draw(success_probabilities)
+            return NegativeBinomial(r=r, p=p), scipy.stats.nbinom(r, p)
+        case "Geometric":
+            p = draw(success_probabilities)
+            return Geometric(p=p), scipy.stats.nbinom(1, p)
+        case "PoissonBinomial":
+            trials = PoissonBinomial(draw(st.lists(trial_probabilities, min_size=1, max_size=30)))
+            counts = np.arange(len(trials.probabilities) + 1)
+            return trials, scipy.stats.rv_discrete(values=(counts, trials.pdf(counts))).freeze()
+        case "Categorical":
+            categorical = draw(categoricals)
+            return categorical, scipy.stats.rv_discrete(
+                values=(categorical.values, categorical.probabilities)
+            ).freeze()
         case _:
             lam = draw(st.floats(min_value=0.01, max_value=1e3))
             return Poisson(lam=lam), scipy.stats.poisson(lam)
@@ -206,6 +260,7 @@ def rounding(dist: Any, x: float) -> float:
 # Each property also runs on all of these, so that every distribution's methods are
 # exercised (and covered) on every run, whatever Hypothesis happens to draw.
 _EXAMPLE_LOGNORMAL = Lognormal(mean=2.0, var=3.0)
+_EXAMPLE_PB = PoissonBinomial([0.1, 0.5, 0.5, 0.9])
 EVERY_NAMED: list[tuple[UnivariateDistribution[Any], Any]] = [
     (Normal(mean=1.0, var=4.0), scipy.stats.norm(loc=1.0, scale=2.0)),
     (
@@ -223,8 +278,19 @@ EVERY_NAMED: list[tuple[UnivariateDistribution[Any], Any]] = [
     (ChiSquared(df=3), scipy.stats.chi2(3)),
     (Exponential(rate=0.5), scipy.stats.expon(scale=2.0)),
     (Uniform(low=-1.0, high=3.0), scipy.stats.uniform(loc=-1.0, scale=4.0)),
+    (Cauchy(loc=1.0, scale=2.0), scipy.stats.cauchy(loc=1.0, scale=2.0)),
     (Binomial(n=20, p=0.3), scipy.stats.binom(20, 0.3)),
+    (NegativeBinomial(r=3.5, p=0.4), scipy.stats.nbinom(3.5, 0.4)),
+    (Geometric(p=0.25), scipy.stats.nbinom(1, 0.25)),
     (Poisson(lam=4.5), scipy.stats.poisson(4.5)),
+    (
+        _EXAMPLE_PB,
+        scipy.stats.rv_discrete(values=(range(5), _EXAMPLE_PB.pdf(np.arange(5)))).freeze(),
+    ),
+    (
+        Categorical({-2: 0.1, 0: 0.4, 3: 0.2, 7: 0.3}),
+        scipy.stats.rv_discrete(values=([-2, 0, 3, 7], [0.1, 0.4, 0.2, 0.3])).freeze(),
+    ),
 ]
 
 

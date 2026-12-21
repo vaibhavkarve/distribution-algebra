@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Check `truncate`, the `Truncated` distribution and every `cdf`."""
 
-from math import exp, inf, isclose, sqrt
+from collections.abc import Iterator
+from math import exp, inf, isclose, isnan, sqrt
 from typing import Any
 
 import numpy as np
@@ -26,7 +27,7 @@ from distribution_algebra import (
     VectorizedDistribution,
     truncate,
 )
-from distribution_algebra.config import Config
+from distribution_algebra.config import config_context
 from tests.conftest import (
     inner_probabilities,
     named_distributions,
@@ -42,10 +43,9 @@ slow_property = settings(max_examples=max(10, settings().max_examples * 3 // 10)
 
 
 @pytest.fixture(autouse=True)
-def large_sample_size(monkeypatch: pytest.MonkeyPatch) -> None:
-    # Other tests shrink the library-wide sample size; these checks need a real one.
-    monkeypatch.setattr(Config, "sample_size", 100_000)
-    monkeypatch.setattr(Config, "rng", np.random.default_rng(SEED))
+def seeded_rng() -> Iterator[None]:
+    with config_context(rng=SEED):
+        yield
 
 @given(named_distributions(), inner_probabilities)
 @with_every_named_distribution(q=0.3)
@@ -91,6 +91,10 @@ def test_truncating_to_the_whole_support_changes_nothing(named: tuple[Any, Any])
     dist, _ = named
     whole = truncate(dist)
     assert isclose(whole.mass, 1.0, rel_tol=1e-12)
+    if isnan(dist.mean):  # A Cauchy has neither a mean nor a variance, truncated or not.
+        assert isnan(whole.mean)
+        assert isnan(whole.var)
+        return
     std = sqrt(dist.var)
     assert abs(whole.mean - dist.mean) <= 1e-5 * std
     assert isclose(whole.var, dist.var, rel_tol=1e-6)
@@ -110,6 +114,9 @@ def test_truncated_summaries_stay_in_the_interval(
     # Leave out intervals only a few thousand floats wide, where the inverse cdf is a
     # staircase that numerical integration cannot resolve.
     assume(high - low > 1e-6 * max(abs(low), abs(high), 1.0))
+    # A Cauchy's quantiles reach 1e300 far in its tails. Numerical integration of
+    # its moments copes with ends up to about 1e30, not with ends beyond 1e60.
+    assume(max(abs(low), abs(high)) < 1e20)
     try:
         t = truncate(dist, low, high)
     except ValueError:  # A discrete distribution may have no value in [low, high].

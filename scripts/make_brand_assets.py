@@ -52,6 +52,10 @@ GAMMA = "#2c7fb8"  # Sky blue, darkened.
 EXPON = "#007a7a"  # Teal.
 CHI2 = "#b2182b"  # Crimson: vermillion shifted toward red and darkened.
 UNIFORM = "#857f00"  # Yellow, darkened to olive.
+CAUCHY = "#6a3d9a"  # Purple.
+NEGBIN = "#8c564b"  # Brown: orange darkened toward red.
+CATEGORICAL = "#3a4a8a"  # Indigo.
+MIXTURE = "#c2185b"  # Deep pink.
 SAMPLES = "#4b5563"  # Slate: no family, just a sample.
 
 # Operator and function keys carry white glyphs, so each has at least 5:1
@@ -63,6 +67,7 @@ OP_DIV = "#005a8c"
 FN_CONSTANT = OP_SUB
 FN_SAME = OP_MUL
 FN_QUERY = INK
+FN_FUNCTION = OP_DIV
 
 
 def rounded(ax, x, y, w, h, r, **kw):
@@ -296,7 +301,7 @@ def banner(path: Path) -> None:
 
 
 rng = np.random.default_rng(3)
-KEY_W, KEY_H = 190, 150
+KEY_W, KEY_H = 250, 150
 OP_R = 30
 
 
@@ -313,7 +318,14 @@ def key(ax, x, y, color, draw, text):
 
 
 def op(ax, x, y, symbol, color):
-    """Draw an operator button: a colored disc with a white `symbol` glyph."""
+    """Draw an operator button: a colored disc with a white `symbol` glyph.
+
+    A named operator such as `min`, which has no glyph, is a pill with its name.
+    """
+    if symbol not in GLYPH_KIND:
+        rounded(ax, x - 37, y - 24, 74, 48, 24, fc=color, ec="none", zorder=2)
+        label(ax, x, y - 1, symbol, "white", 20, 1.0, zorder=3)
+        return
     ax.add_patch(plt.Circle((x, y), OP_R, fc=color, ec="none", zorder=2))
     glyph(ax, x, y, GLYPH_KIND[symbol], 13, "white", 3.6)
 
@@ -344,6 +356,59 @@ def binom(n, p, ref=None):
     return lambda ax, a, b, y, h, c: bars(
         ax, a, b, y, h, c, lambda k: stats.binom.pmf(k, n, p), np.arange(0, 13), ref=ref
     )
+
+
+def poisson_binomial(probabilities, ref=None):
+    """Return a key-drawing function for a Poisson-binomial mass function."""
+    from distribution_algebra import PoissonBinomial
+
+    dist = PoissonBinomial(probabilities)
+    return lambda ax, a, b, y, h, c: bars(
+        ax, a, b, y, h, c, dist.pdf, np.arange(0, 13), ref=ref
+    )
+
+
+def count_extremum(kind):
+    """Return a key-drawing function for the minimum or maximum of a PoisBin and a Bin."""
+    from distribution_algebra import Binomial, PoissonBinomial, maximum, minimum
+
+    pick = minimum if kind == "minimum" else maximum
+    dist = pick(PoissonBinomial([0.3, 0.6, 0.6]), Binomial(n=2, p=0.5))
+    return lambda ax, a, b, y, h, c: bars(
+        ax, a, b, y, h, c, dist.pdf, np.arange(0, 13), ref=0.7
+    )
+
+
+def nbinom(r, p, ref=None):
+    """Return a key-drawing function for a Negative Binomial mass function."""
+    return lambda ax, a, b, y, h, c: bars(
+        ax, a, b, y, h, c, lambda k: stats.nbinom.pmf(k, r, p), np.arange(0, 13), ref=ref
+    )
+
+
+def dice(pmf, ref):
+    """Return a key-drawing function for a Categorical with the given `pmf` on 0..12."""
+    return lambda ax, a, b, y, h, c: bars(ax, a, b, y, h, c, pmf, np.arange(0, 13), ref=ref)
+
+
+def _die(k):
+    """Return the mass function of one fair six-sided die."""
+    return ((k >= 1) & (k <= 6)) / 6
+
+
+def _two_dice(k):
+    """Return the mass function of the sum of two fair dice."""
+    return np.clip(6 - np.abs(k - 7), 0, None) * ((k >= 2) & (k <= 12)) / 36
+
+
+def _die_given_sum_at_least_eight(k):
+    """Return the mass function of one fair die X, given that X plus a second die is at least 8."""
+    return (k - 1) * ((k >= 2) & (k <= 6)) / 15
+
+
+def _higher_die(k):
+    """Return the mass function of the larger of two fair dice."""
+    return (2 * k - 1) * ((k >= 1) & (k <= 6)) / 36
 
 
 def beta(a_, b_):
@@ -387,6 +452,13 @@ def chi2(k, ref=None, hi=12, cap=None):
     )
 
 
+def cauchy(loc=0.0, scale=1.0, ref=None):
+    """Return a key-drawing function for a Cauchy density over [-4.5, 4.5]."""
+    return lambda ax, a, b, y, h, c: curve(
+        ax, a, b, y, h, c, lambda t: stats.cauchy.pdf(t, loc, scale), -4.5, 4.5, ref=ref
+    )
+
+
 def uniform(lo_, hi_, ref=None):
     """Return a key-drawing function for a Uniform density on [`lo_`, `hi_`]."""
     return lambda ax, a, b, y, h, c: curve(
@@ -408,8 +480,10 @@ def samples(ax, a, b, y, h, c):
 NREF = stats.norm.pdf(0, 0, 0.8)
 PREF = stats.poisson.pmf(1, 2)
 BREF = stats.binom.pmf(2, 5, 0.5)
+NBREF = stats.nbinom.pmf(1, 2, 0.5)
 GREF = stats.gamma.pdf(0.8, 2, scale=0.8)
 UREF = stats.uniform.pdf(0.5, 0, 2)
+CREF = stats.cauchy.pdf(0, 0, 0.6)
 LREF = stats.lognorm.pdf(np.linspace(0.01, 3, 2000), 0.4).max()
 
 
@@ -432,11 +506,12 @@ def scaled_lognorm(s_, scale):
     )
 
 
-def fn_key(ax, cx, cy, text, color, w=124):
+def fn_key(ax, cx, cy, text, color, w=124, note=None):
     """A calculator function key (such as `cX` or `1 - X`), shown as a pill.
 
     The pill is `w` wide and centered on `cx`, or wider if `text` needs the
     room, in which case it grows to the left so it keeps clear of the next key.
+    A `note`, such as the condition `c > 0`, is written below the pill, outside it.
     """
     need = TextPath((0, 0), text, size=22 * 100 / 72).get_extents().width + 44
     if need > w:
@@ -444,6 +519,8 @@ def fn_key(ax, cx, cy, text, color, w=124):
         w = need
     rounded(ax, cx - w / 2, cy - 28, w, 56, 28, fc=color, ec="none", zorder=2)
     label(ax, cx, cy - 1, text, "white", 22, 1.0, zorder=3)
+    if note:
+        label(ax, cx, cy - 56, note, INK, 17, 0.5)
 
 
 def _n(mu, sd):
@@ -461,6 +538,10 @@ LABEL = {
     "E": r"$\mathrm{Exp}$",
     "C": r"$\chi^2$",
     "U": r"$\mathrm{Unif}$",
+    "Ca": r"$\mathrm{Cauchy}$",
+    "NB": r"$\mathrm{NegBin}$",
+    "Cat": r"$\mathrm{Cat}$",
+    "Mix": r"$\mathrm{Mix}$",
 }
 
 # Rows are ("op", left key, operator, operator color, right key, result key) for
@@ -493,19 +574,51 @@ SUMS = [
     ),
     (
         "op",
-        (BINOMIAL, binom(5, 0.5, BREF), LABEL["B"]),
+        (BINOMIAL, binom(5, 0.5, BREF), r"$\mathrm{Bin}(m,p)$"),
         r"$+$",
         OP_ADD,
-        (BINOMIAL, binom(7, 0.5, BREF), LABEL["B"]),
-        (BINOMIAL, binom(12, 0.5, BREF), LABEL["B"]),
+        (BINOMIAL, binom(7, 0.5, BREF), r"$\mathrm{Bin}(n,p)$"),
+        (BINOMIAL, binom(12, 0.5, BREF), r"$\mathrm{Bin}(m\!+\!n,p)$"),
     ),
     (
         "op",
-        (GAMMA, gamma(2, 0.8, GREF), LABEL["Ga"]),
+        (BINOMIAL, binom(1, 0.3, 0.7), r"$\mathrm{Bin}(m,p)$"),
         r"$+$",
         OP_ADD,
-        (GAMMA, gamma(3, 0.8, GREF), LABEL["Ga"]),
-        (GAMMA, gamma(5, 0.8, GREF), LABEL["Ga"]),
+        (BINOMIAL, binom(2, 0.6, 0.7), r"$\mathrm{Bin}(n,q)$"),
+        (BINOMIAL, poisson_binomial([0.3, 0.6, 0.6], 0.7), r"$\mathrm{PoisBin}\ (p\neq q)$"),
+    ),
+    (
+        "op",
+        (GAMMA, gamma(2, 0.8, GREF), r"$\mathrm{Gamma}(k_1,\theta)$"),
+        r"$+$",
+        OP_ADD,
+        (GAMMA, gamma(3, 0.8, GREF), r"$\mathrm{Gamma}(k_2,\theta)$"),
+        (GAMMA, gamma(5, 0.8, GREF), r"$\mathrm{Gamma}(k_1\!+\!k_2,\theta)$"),
+    ),
+    (
+        "op",
+        (CAUCHY, cauchy(-1.2, 0.6, CREF), LABEL["Ca"]),
+        r"$+$",
+        OP_ADD,
+        (CAUCHY, cauchy(1.6, 0.8, CREF), LABEL["Ca"]),
+        (CAUCHY, cauchy(0.4, 1.4, CREF), LABEL["Ca"]),
+    ),
+    (
+        "op",
+        (NEGBIN, nbinom(2, 0.5, NBREF), r"$\mathrm{NegBin}(r_1,p)$"),
+        r"$+$",
+        OP_ADD,
+        (NEGBIN, nbinom(3, 0.5, NBREF), r"$\mathrm{NegBin}(r_2,p)$"),
+        (NEGBIN, nbinom(5, 0.5, NBREF), r"$\mathrm{NegBin}(r_1\!+\!r_2,p)$"),
+    ),
+    (
+        "op",
+        (CATEGORICAL, dice(_die, 11 / 36), LABEL["Cat"]),
+        r"$+$",
+        OP_ADD,
+        (CATEGORICAL, dice(_die, 11 / 36), LABEL["Cat"]),
+        (CATEGORICAL, dice(_two_dice, 11 / 36), LABEL["Cat"]),
     ),
 ]
 PRODUCTS = [
@@ -524,6 +637,112 @@ PRODUCTS = [
         OP_DIV,
         (LOGNORMAL, lognorm(0.4, LREF), LABEL["L"]),
         (LOGNORMAL, lognorm(0.64, LREF), LABEL["L"]),
+    ),
+    (
+        "op",
+        (NORMAL, normal(), r"$\mathcal{N}(0,\sigma^2)$"),
+        r"$\div$",
+        OP_DIV,
+        (NORMAL, normal(), r"$\mathcal{N}(0,\sigma^2)$"),
+        (CAUCHY, cauchy(), LABEL["Ca"]),
+    ),
+]
+def beta_key(a_, b_):
+    """Return a key-drawing function for a Beta(`a_`, `b_`) density on one shared scale."""
+    return lambda ax, a, b, y, h, c: curve(
+        ax, a, b, y, h, c, lambda t: stats.beta.pdf(t, a_, b_), -0.15, 1.15, ref=3.5
+    )
+
+
+def unit(pdf):
+    """Return a key-drawing function for a density on [0, 1], with room on either side.
+
+    Every such key shares one vertical scale, so a Uniform and the Betas it
+    turns into can be compared.
+    """
+    return lambda ax, a, b, y, h, c: curve(ax, a, b, y, h, c, pdf, -0.15, 1.15, ref=2.0)
+
+
+def bernoulli(p):
+    """Return a key-drawing function for a Bernoulli mass function, as two bars."""
+    return lambda ax, a, b, y, h, c: bars(
+        ax, a, b, y, h, c, lambda k: stats.binom.pmf(k, 1, p), np.arange(0, 2), ref=1.0
+    )
+
+
+# The minimum or maximum of two independent variables.
+EXTREMA = [
+    (
+        "op",
+        (EXPON, expon(1.0, ref=1.5), LABEL["E"]),
+        r"$\min$",
+        OP_ADD,
+        (EXPON, expon(2.0, ref=1.5), LABEL["E"]),
+        (EXPON, expon(2 / 3, ref=1.5), LABEL["E"]),
+    ),
+    (
+        "op",
+        (NEGBIN, nbinom(1, 0.3, 0.64), r"$\mathrm{Geom}(p)$"),
+        r"$\min$",
+        OP_ADD,
+        (NEGBIN, nbinom(1, 0.4, 0.64), r"$\mathrm{Geom}(q)$"),
+        (NEGBIN, nbinom(1, 0.58, 0.64), r"$\mathrm{Geom}(p\!+\!q\!-\!pq)$"),
+    ),
+    (
+        "op",
+        (BINOMIAL, bernoulli(0.7), r"$\mathrm{Bin}(1,p)$"),
+        r"$\min$",
+        OP_ADD,
+        (BINOMIAL, bernoulli(0.6), r"$\mathrm{Bin}(1,q)$"),
+        (BINOMIAL, bernoulli(0.42), r"$\mathrm{Bin}(1,pq)$"),
+    ),
+    (
+        "op",
+        (BINOMIAL, bernoulli(0.3), r"$\mathrm{Bin}(1,p)$"),
+        r"$\max$",
+        OP_SUB,
+        (BINOMIAL, bernoulli(0.4), r"$\mathrm{Bin}(1,q)$"),
+        (BINOMIAL, bernoulli(0.58), r"$\mathrm{Bin}(1,p\!+\!q\!-\!pq)$"),
+    ),
+    (
+        "op",
+        (BETA, beta_key(1, 1.5), r"$\mathrm{Beta}(1,\beta_1)$"),
+        r"$\min$",
+        OP_ADD,
+        (BETA, beta_key(1, 2), r"$\mathrm{Beta}(1,\beta_2)$"),
+        (BETA, beta_key(1, 3.5), r"$\mathrm{Beta}(1,\beta_1\!+\!\beta_2)$"),
+    ),
+    (
+        "op",
+        (BETA, beta_key(1.5, 1), r"$\mathrm{Beta}(\alpha_1,1)$"),
+        r"$\max$",
+        OP_SUB,
+        (BETA, beta_key(2, 1), r"$\mathrm{Beta}(\alpha_2,1)$"),
+        (BETA, beta_key(3.5, 1), r"$\mathrm{Beta}(\alpha_1\!+\!\alpha_2,1)$"),
+    ),
+    (
+        "op",
+        (BINOMIAL, poisson_binomial([0.3, 0.6, 0.6], 0.7), r"$\mathrm{PoisBin}$"),
+        r"$\min$",
+        OP_ADD,
+        (BINOMIAL, binom(2, 0.5, 0.7), r"$\mathrm{Bin}(n,p)$"),
+        (CATEGORICAL, count_extremum('minimum'), LABEL["Cat"]),
+    ),
+    (
+        "op",
+        (BINOMIAL, poisson_binomial([0.3, 0.6, 0.6], 0.7), r"$\mathrm{PoisBin}$"),
+        r"$\max$",
+        OP_SUB,
+        (BINOMIAL, binom(2, 0.5, 0.7), r"$\mathrm{Bin}(n,p)$"),
+        (CATEGORICAL, count_extremum('maximum'), LABEL["Cat"]),
+    ),
+    (
+        "op",
+        (CATEGORICAL, dice(_die, 11 / 36), LABEL["Cat"]),
+        r"$\max$",
+        OP_SUB,
+        (CATEGORICAL, dice(_die, 11 / 36), LABEL["Cat"]),
+        (CATEGORICAL, dice(_higher_die, 11 / 36), LABEL["Cat"]),
     ),
 ]
 # A "fn" row whose function key is None states that two distributions are the
@@ -547,6 +766,28 @@ SPECIAL = [
             r"$\mathrm{Gamma}(\frac{k}{2},2)$",
         ),
     ),
+    (
+        "fn",
+        None,
+        (NEGBIN, nbinom(1, 0.4), r"$\mathrm{Geom}$"),
+        (NEGBIN, nbinom(1, 0.4), r"$\mathrm{NegBin}(1,p)$"),
+    ),
+    (
+        "fn",
+        None,
+        (UNIFORM, unit(stats.uniform.pdf), LABEL["U"]),
+        (BETA, unit(lambda t: stats.beta.pdf(t, 1, 1)), r"$\mathrm{Beta}(1,1)$"),
+    ),
+    (
+        "fn",
+        None,
+        (BINOMIAL, binom(5, 0.5, BREF), r"$\mathrm{Bin}(n,p)$"),
+        (
+            BINOMIAL,
+            poisson_binomial([0.5] * 5, BREF),
+            r"$\mathrm{PoisBin}(p,\ldots,p)$",
+        ),
+    ),
 ]
 SAME = [
     (
@@ -557,19 +798,25 @@ SAME = [
         FN_SAME,
     ),
     ("fn", r"$X\!-\!X$", (NORMAL, _n(0, 0.8), r"$X$"), (INK, point, r"$0$")),
+    (
+        "fn",
+        r"$X\!+\!(aX\!+\!Y)$",
+        (NORMAL, _n(0, 0.8), r"$X$"),
+        (NORMAL, _n(0, 2.0), LABEL["N"]),
+    ),
 ]
 CONSTANT = [
     ("fn", r"$aX\!+\!b$", (NORMAL, _n(-1, 0.8), LABEL["N"]), (NORMAL, _n(1.2, 1.3), LABEL["N"])),
-    ("fn", r"$c^{X}$", (NORMAL, normal(), LABEL["N"]), (LOGNORMAL, lognorm(0.6), LABEL["L"])),
+    ("fn", (r"$c^{X}$", r"$c > 0$"), (NORMAL, normal(), LABEL["N"]), (LOGNORMAL, lognorm(0.6), LABEL["L"])),
     (
         "fn",
-        r"$cX$",
+        (r"$cX$", r"$c > 0$"),
         (LOGNORMAL, scaled_lognorm(0.5, 0.8), LABEL["L"]),
         (LOGNORMAL, scaled_lognorm(0.5, 1.6), LABEL["L"]),
     ),
     (
         "fn",
-        r"$c\,/X$",
+        (r"$c\,/X$", r"$c > 0$"),
         (LOGNORMAL, scaled_lognorm(0.5, 1.4), LABEL["L"]),
         (LOGNORMAL, scaled_lognorm(0.5, 0.7), LABEL["L"]),
     ),
@@ -581,7 +828,7 @@ CONSTANT = [
     ),
     (
         "fn",
-        r"$cX$",
+        (r"$cX$", r"$c > 0$"),
         (GAMMA, gamma(2, 0.8), LABEL["Ga"]),
         (GAMMA, gamma(2, 1.6, GREF), LABEL["Ga"]),
     ),
@@ -597,8 +844,82 @@ CONSTANT = [
         (UNIFORM, uniform(0, 2, UREF), LABEL["U"]),
         (UNIFORM, uniform(1, 4, UREF), LABEL["U"]),
     ),
+    (
+        "fn",
+        r"$aX\!+\!b$",
+        (CAUCHY, cauchy(-1, 0.6, CREF), LABEL["Ca"]),
+        (CAUCHY, cauchy(1.2, 1.0, CREF), LABEL["Ca"]),
+    ),
+    (
+        "fn",
+        r"$c\,/X$",
+        (CAUCHY, cauchy(0, 0.6, CREF), LABEL["Ca"]),
+        (CAUCHY, cauchy(0, 1.6, CREF), LABEL["Ca"]),
+    ),
     ("fn", r"$1\!-\!X$", (BETA, beta(2, 5), LABEL["G"]), (BETA, beta(5, 2), LABEL["G"])),
     ("fn", r"$0\cdot X$", (NORMAL, normal(), r"$X$"), (INK, point, r"$0$")),
+    (
+        "fn",
+        (r"$aX\!+\!b$", r"$a, b \in \mathbb{Z}$"),
+        (CATEGORICAL, dice(_die, 11 / 36), LABEL["Cat"]),
+        (CATEGORICAL, dice(lambda k: _die(k / 2) * (k % 2 == 0), 11 / 36), LABEL["Cat"]),
+    ),
+]
+# |N(0, 1)| folds the bell onto x >= 0, doubling its height there. Both keys share
+# the folded peak as their scale, so the fold visibly doubles the curve.
+HREF = 2 * stats.norm.pdf(0)
+
+
+def folded_normal(ax, a, b, y, h, c):
+    """A standard Normal truncated to x >= 0, on the same window and scale as `normal(ref=HREF)`."""
+    curve(
+        ax, a, b, y, h, c, lambda t: np.where(t >= 0, 2 * stats.norm.pdf(t), 0.0), -4, 4, ref=HREF
+    )
+
+
+# Functions of one variable: exp and log undo each other, and |X| folds a
+# centred Normal onto its truncation to x >= 0.
+FUNCTIONS = [
+    (
+        "fn",
+        r"$\exp X$",
+        (NORMAL, normal(), LABEL["N"]),
+        (LOGNORMAL, lognorm(0.6), LABEL["L"]),
+        FN_FUNCTION,
+    ),
+    (
+        "fn",
+        r"$\log X$",
+        (LOGNORMAL, lognorm(0.6), LABEL["L"]),
+        (NORMAL, normal(), LABEL["N"]),
+        FN_FUNCTION,
+    ),
+    (
+        "fn",
+        r"$|X|$",
+        (NORMAL, normal(ref=HREF), r"$\mathcal{N}(0,\sigma^2)$"),
+        (NORMAL, folded_normal, r"$\mathrm{Trunc}\,\mathcal{N}$"),
+        FN_FUNCTION,
+    ),
+    (
+        "fn",
+        r"$|X|$",
+        (
+            UNIFORM,
+            lambda ax, a, b, y, h, c: curve(
+                ax, a, b, y, h, c, lambda t: stats.uniform.pdf(t, -1, 2), -1.3, 1.3, ref=1.0
+            ),
+            r"$\mathrm{Unif}(-h,h)$",
+        ),
+        (
+            UNIFORM,
+            lambda ax, a, b, y, h, c: curve(
+                ax, a, b, y, h, c, lambda t: stats.uniform.pdf(t, 0, 1), -0.3, 1.3, ref=1.0
+            ),
+            r"$\mathrm{Unif}(0,h)$",
+        ),
+        FN_FUNCTION,
+    ),
 ]
 # Truncating a standard Normal to [-1, 1.5]: drawn on the scale of the truncated
 # peak, so the untruncated curve is visibly lower.
@@ -658,6 +979,128 @@ QUERIES = [
         (INK, probability(stats.norm.sf(TAIL_C)), r"$\mathrm{probability}$"),
         FN_QUERY,
     ),
+    (
+        "fn",
+        r"$X\,|\,Y\!=\!y$",
+        (NORMAL, normal(), LABEL["N"]),
+        (NORMAL, normal(0.8, 0.6), LABEL["N"]),
+        FN_QUERY,
+    ),
+    (
+        "fn",
+        r"$X\,|\,Y\!>\!c$",
+        (CATEGORICAL, dice(_die, 11 / 36), LABEL["Cat"]),
+        (CATEGORICAL, dice(_die_given_sum_at_least_eight, 11 / 36), LABEL["Cat"]),
+        FN_QUERY,
+    ),
+]
+
+
+def mixture_of(first, second, sd, lo=-4, hi=4):
+    """Return a key-drawing function for a half-and-half mixture of two Normals with deviation `sd`."""
+    return lambda ax, a, b, y, h, c: curve(
+        ax,
+        a,
+        b,
+        y,
+        h,
+        c,
+        lambda t: 0.5 * stats.norm.pdf(t, first, sd) + 0.5 * stats.norm.pdf(t, second, sd),
+        lo,
+        hi,
+    )
+
+
+# A half-and-half mixture of N(-1.2, 0.8) and N(1.4, 0.8): two humps of equal height.
+mixture = mixture_of(-1.2, 1.4, 0.8)
+
+
+# Choosing one of two distributions at random, with given odds.
+MIXTURES = [
+    (
+        "op",
+        (NORMAL, normal(-1.2, 0.8), LABEL["N"]),
+        r"$\mathrm{mix}$",
+        MIXTURE,
+        (NORMAL, normal(1.4, 0.8), LABEL["N"]),
+        (MIXTURE, mixture, LABEL["Mix"]),
+    ),
+    # Adding an independent Normal adds it to every component: the means shift by 1
+    # and the variances grow by 0.6^2.
+    (
+        "op",
+        (MIXTURE, mixture, LABEL["Mix"]),
+        r"$+$",
+        OP_ADD,
+        (NORMAL, normal(1.0, 0.6), LABEL["N"]),
+        (MIXTURE, mixture_of(-0.2, 2.4, 1.0, -4, 5), LABEL["Mix"]),
+    ),
+]
+fit_rng = np.random.default_rng(7)
+
+
+def data_hist(shape):
+    """Return a key-drawing function that shows a sample from a Lognormal(`shape`) as a histogram."""
+
+    def draw(ax, a, b, y, h, c):
+        """Draw the histogram of observed values."""
+        s = stats.lognorm.rvs(shape, size=40000, random_state=fit_rng)
+        hist(ax, a, b, y, h, c, s[s < 3.5], nbins=22)
+
+    return draw
+
+
+def brackets(ax, a, b, y, h, c):
+    """Draw counts in value ranges, as wide bars with no gaps and an open last range."""
+    edges = np.array([0.0, 0.5, 1.0, 1.5, 2.0, 3.0, 4.0])
+    mass = np.diff(stats.gamma.cdf(edges, 2.2, scale=0.7))
+    dens = mass / np.diff(edges)
+    dens = dens / dens.max()
+    span = edges[-1]
+    for lo_, hi_, d in zip(edges[:-1], edges[1:], dens, strict=True):
+        ax.add_patch(
+            plt.Rectangle(
+                (a + lo_ / span * (b - a) + 2, y),
+                (hi_ - lo_) / span * (b - a) - 4,
+                d * h,
+                fc=c,
+                ec="none",
+                zorder=3,
+            )
+        )
+
+
+def two_quantiles(ax, a, b, y, h, c):
+    """Draw a Normal with dashed lines at its 10th and 90th percentiles."""
+    normal()(ax, a, b, y, h, c)
+    for q in stats.norm.ppf([0.1, 0.9]):
+        xq = a + (q + 4) / 8 * (b - a)
+        ax.plot([xq, xq], [y, y + h * 0.85], color=INK, lw=1.6, ls=(0, (3, 3)), zorder=5)
+
+
+# Fitting a named distribution to observations.
+FITTING = [
+    (
+        "fn",
+        r"$\mathrm{fit}$",
+        (SAMPLES, data_hist(0.5), r"$\mathrm{data}$"),
+        (LOGNORMAL, lognorm(0.5), LABEL["L"]),
+        FN_QUERY,
+    ),
+    (
+        "fn",
+        r"$\mathrm{fit\_brackets}$",
+        (SAMPLES, brackets, r"$\mathrm{counts}$"),
+        (GAMMA, gamma(2.2, 0.7), LABEL["Ga"]),
+        FN_QUERY,
+    ),
+    (
+        "fn",
+        r"$\mathrm{from\_quantiles}$",
+        (SAMPLES, two_quantiles, r"$p_{10},\,p_{90}$"),
+        (NORMAL, normal(), LABEL["N"]),
+        FN_QUERY,
+    ),
 ]
 FALLBACK = [
     (
@@ -675,10 +1118,14 @@ COLUMNS = [
         ("Products and quotients", PRODUCTS),
         ("Special cases", SPECIAL),
         ("The same variable, reused", SAME),
+        ("Minimum and maximum", EXTREMA),
     ],
     [
         ("With a constant", CONSTANT),
-        ("Truncation and probabilities", QUERIES),
+        ("Functions", FUNCTIONS),
+        ("Conditioning and probabilities", QUERIES),
+        ("Mixtures", MIXTURES),
+        ("Fitting to data", FITTING),
         ("Everything else", FALLBACK),
     ],
 ]
@@ -733,9 +1180,17 @@ def infographic(path: Path) -> None:
                 else:
                     _, text, rhs, res, *fn_color = row
                     if text is not None:
+                        text, note = text if isinstance(text, tuple) else (text, None)
                         has_constant = "a" in text or "c" in text or "^" in text
                         default = FN_CONSTANT if has_constant else FN_SAME
-                        fn_key(ax, x + KEY_W - 10, cy, text, fn_color[0] if fn_color else default)
+                        fn_key(
+                            ax,
+                            x + KEY_W - 10,
+                            cy,
+                            text,
+                            fn_color[0] if fn_color else default,
+                            note=note,
+                        )
                 key(ax, x + KEY_W + 80, ky, *rhs)
                 glyph(ax, x + 2 * KEY_W + 120, cy, "=", 16, INK, 3.6)
                 key(ax, x + 2 * KEY_W + 160, ky, *res)

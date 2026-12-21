@@ -18,19 +18,41 @@ Exact rules:
 Every other operation falls back to Monte Carlo sampling.
 """
 
+from __future__ import annotations
+
 from math import exp, log, nan
-from typing import Any, cast
+from typing import Any, Self, cast
 
 import numpy as np
 import scipy
+import scipy.special
 from attr import field, frozen, validators
-from numpy.typing import NDArray
+from numpy.typing import ArrayLike, NDArray
 
 from distribution_algebra.config import RngLike, resolve_rng
 from distribution_algebra.distribution import UnivariateDistribution
+from distribution_algebra.fitting import (
+    Fit,
+    Method,
+    bracket_quantiles,
+    check_brackets,
+    check_moments,
+    fit_grouped,
+    maximize,
+    mean_var,
+    prepare,
+    require_range,
+    summarize,
+)
 
 # Natural log of 1e-20. Below this, Beta quantiles are given by a closed form.
 _LOG_TINY = log(1e-20)
+
+# Natural log of the smallest normal float: the bottom of the bisection in `Beta._ppf`.
+_LOG_FLOAT_MIN = log(float(np.finfo(np.float64).tiny))
+
+# A `betaincinv` answer is trusted when its cdf is within this relative error of `q`.
+_PPF_TOLERANCE = 1e-9
 
 
 @frozen(kw_only=True)
@@ -143,12 +165,29 @@ class Beta(UnivariateDistribution[np.float64]):
         and return a wrong value or nan, with at most a warning (scipy issue 26531).
         For example it gives `2.5e-24` for `q=1e-9` with shapes `(0.5, 2)`, where the
         answer is `4.4e-19`.
+
+        `betaincinv` can be wrong too, for example `2.2e-13` instead of `1.2e-11` for
+        `q=1e-280` with shapes `(25.75, 1.5)`. So its answer is checked against the cdf,
+        and when it is off by more than a relative `1e-9` the answer is found by
+        bisection on the cdf instead.
         """
         if q > 0:
             log_x = log(q) + log(self.alpha) + scipy.special.betaln(self.alpha, self.beta)
             if log_x < self.alpha * _LOG_TINY:
                 return exp(log_x / self.alpha)
-        return float(scipy.special.betaincinv(self.alpha, self.beta, q))
+        x = float(scipy.special.betaincinv(self.alpha, self.beta, q))
+        if abs(scipy.special.betainc(self.alpha, self.beta, x) - q) <= _PPF_TOLERANCE * q:
+            return x
+        # Bisect on log x, between the smallest normal float and 1, where cdf(1) = 1 >= q.
+        low, high = _LOG_FLOAT_MIN, 0.0
+        while True:
+            middle = (low + high) / 2
+            if middle in (low, high):
+                return exp(high)
+            if scipy.special.betainc(self.alpha, self.beta, exp(middle)) >= q:
+                high = middle
+            else:
+                low = middle
 
     def __rsub__(self, other: Any) -> Any:
         r"""Return `other - self`.
@@ -157,7 +196,123 @@ class Beta(UnivariateDistribution[np.float64]):
         Any other `other` falls back to computing `(-self) + other` by sampling.
         """
         match other:
-            case 1:
+            case int() | float() if other == 1:
                 return Beta(alpha=self.beta, beta=self.alpha)
             case _:
                 return super().__rsub__(other)
+
+    @classmethod
+    def fit(
+        cls, data: ArrayLike, *, weights: ArrayLike | None = None, method: Method = "mle"
+    ) -> Fit[Beta]:
+        """Fit a Beta to `data` strictly between 0 and 1.
+
+        Maximum likelihood searches for the shapes that maximise the likelihood. The
+        method of moments matches the mean and variance.
+
+        Params:
+           data: the observed values, all strictly between 0 and 1.
+           weights: how much each value counts. Defaults to equal weights.
+           method: `"mle"` or `"moments"`.
+
+        Raises:
+           ValueError: if there is no data, a value is not strictly between 0 and 1,
+              the weights are invalid, or the values are all equal or too close together.
+              The method of moments also needs a variance below $m(1 - m)$ for mean $m$.
+
+        Example:
+           ```python
+           from distribution_algebra import Beta, Fit
+
+           # Share of households paying more than 30% of income in rent, by tract.
+           shares: list[float] = [0.31, 0.42, 0.38, 0.55, 0.47, 0.36]
+           fit: Fit[Beta] = Beta.fit(shares)
+           fit.distribution  # Beta(alpha=16.5, beta=23.3)
+           ```
+        """
+        x, w = prepare(data, weights)
+        require_range(x, low=0.0, high=1.0)
+        alpha, beta = estimate_beta(x, w, method)
+        return summarize(cls(alpha=alpha, beta=beta), x, w)
+
+    @classmethod
+    def fit_brackets(cls, edges: ArrayLike, counts: ArrayLike) -> Fit[Beta]:
+        """Fit a Beta to counts of observations in value ranges, by maximum likelihood.
+
+        Params:
+           edges: the range boundaries in increasing order, one more than `counts`,
+              all between 0 and 1. The first is usually 0 and the last 1.
+           counts: the number of observations between each pair of edges.
+
+        Raises:
+           ValueError: if the edges and counts are invalid, or an edge lies outside
+              `[0, 1]`.
+
+        Example:
+           ```python
+           from distribution_algebra import Beta, Fit
+
+           # Tracts by the share of households that are cost-burdened.
+           fit: Fit[Beta] = Beta.fit_brackets(
+               edges=[0, 0.2, 0.3, 0.4, 0.5, 1], counts=[10, 30, 40, 25, 15]
+           )
+           fit.distribution.mean  # About 0.34.
+           ```
+        """
+        e, c = check_brackets(edges, counts)
+        require_range(e, low=0.0, high=1.0, closed=True)
+        (_, x1), (_, x2) = bracket_quantiles(e, c)
+        middle = min(max((x1 + x2) / 2, 1e-3), 1 - 1e-3)
+        spread = min(max(((x2 - x1) / 1.35) ** 2, 1e-6), middle * (1 - middle) / 2)
+        start = cls.from_moments(middle, spread)
+
+        def make(theta: NDArray[np.float64]) -> Beta:
+            """Return the Beta with shapes `exp(theta)`."""
+            return cls(alpha=exp(float(theta[0])), beta=exp(float(theta[1])))
+
+        return fit_grouped(make, [log(start.alpha), log(start.beta)], e, c)
+
+    @classmethod
+    def from_moments(cls, mean: float, var: float) -> Self:
+        """Return the Beta with the given mean and variance.
+
+        Raises:
+           ValueError: if the mean is not strictly between 0 and 1 or the variance is
+              not between 0 and $m(1 - m)$ for mean $m$.
+        """
+        check_moments(mean, var)
+        if not 0 < mean < 1 or not var < mean * (1 - mean):
+            raise ValueError(
+                f"A Beta needs 0 < mean < 1 and var < mean * (1 - mean), got {mean=}, {var=}."
+            )
+        total = mean * (1 - mean) / var - 1
+        return cls(alpha=mean * total, beta=(1 - mean) * total)
+
+
+def estimate_beta(
+    x: NDArray[np.float64], w: NDArray[np.float64], method: Method
+) -> tuple[float, float]:
+    r"""Return the shapes $(\alpha, \beta)$ of the Beta fitted to `x` with weights `w`.
+
+    Raises:
+       ValueError: if the values are all equal or too close together, or the method
+          of moments does not apply.
+    """
+    mean, var = mean_var(x, w)
+    if method == "moments":
+        fitted = Beta.from_moments(mean, var)
+        return fitted.alpha, fitted.beta
+    log_x = float(np.sum(w * np.log(x)))
+    log_1mx = float(np.sum(w * np.log1p(-x)))
+
+    def neg_log_likelihood(theta: NDArray[np.float64]) -> float:
+        """Return minus the average log-likelihood for shapes `exp(theta)`."""
+        with np.errstate(all="ignore"):
+            a, b = np.exp(theta)
+            value = -((a - 1) * log_x + (b - 1) * log_1mx - scipy.special.betaln(a, b))
+        return float(value) if np.isfinite(value) else float("inf")
+
+    a, b = np.exp(maximize(neg_log_likelihood, [0.0, 0.0]))
+    if max(a, b) > 1e12:
+        raise ValueError("The values are too close together for a Beta fit.")
+    return float(a), float(b)

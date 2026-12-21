@@ -12,7 +12,8 @@ from distribution_algebra import altair_plotting
 from distribution_algebra.beta import Beta
 from distribution_algebra.beta4 import Beta4
 from distribution_algebra.binomial import Binomial
-from distribution_algebra.config import Config
+from distribution_algebra.cauchy import Cauchy
+from distribution_algebra.config import Config, config_context
 from distribution_algebra.distribution import VectorizedDistribution, point_mass
 from distribution_algebra.lognormal import Lognormal
 from distribution_algebra.normal import Normal
@@ -32,6 +33,7 @@ def layer_values(chart: alt.LayerChart) -> tuple[list[dict[str, float]], list[di
         Lognormal(mean=2.0, var=1.0),
         Beta(alpha=2.0, beta=3.0),
         Beta4(alpha=2.0, beta=3.0, minimum=-1.0, maximum=2.0),
+        Cauchy(loc=1.0, scale=2.0),
     ],
     ids=lambda d: type(d).__name__,
 )
@@ -49,6 +51,23 @@ def test_plot_continuous_draws_histogram_and_pdf_line(dist: Any) -> None:
     assert np.all(ys >= 0)
     # The spec must be valid JSON: no inf or nan.
     json.dumps(spec, allow_nan=False)
+
+
+@pytest.mark.parametrize(
+    "dist",
+    [Normal(mean=0.0, var=1.0), Cauchy(loc=1.0, scale=2.0), Normal(mean=100.0, var=1.0)],
+    ids=["Normal", "Cauchy", "Normal outside the plotting window"],
+)
+@config_context(sample_size=100_000, rng=0)
+def test_histogram_of_a_named_distribution_matches_its_density(dist: Any) -> None:
+    # A Cauchy sample reaches far enough out to squeeze the bins into one spike, so
+    # only the middle of the distribution is binned, on the scale of the density.
+    histogram, _ = layer_values(altair_plotting.plot(dist))
+    assert len(histogram) == altair_plotting.BINS
+    low, high = histogram[0]["bin_start"], histogram[-1]["bin_end"]
+    assert float(dist.quantile(0.001)) <= low < high <= float(dist.quantile(0.999))
+    area = sum(row["density"] * (row["bin_end"] - row["bin_start"]) for row in histogram)
+    assert area == pytest.approx(float(dist.cdf(high) - dist.cdf(low)), abs=0.01)
 
 
 @pytest.mark.parametrize(
@@ -117,3 +136,32 @@ def test_plot_all_distributions(tmp_path: Path) -> None:
     out = tmp_path / "chart.html"
     chart.save(out)
     assert "vega" in out.read_text()
+
+
+def test_plot_fit_of_a_continuous_sample_layers_histogram_and_pdf_line() -> None:
+    fit = Normal.fit(Normal(mean=0.0, var=1.0).draw(500, np.random.default_rng(0)))
+    chart = altair_plotting.plot(fit)
+    spec = chart.to_dict()
+    assert [layer["mark"]["type"] for layer in spec["layer"]] == ["bar", "line"]
+    assert spec["title"] == str(fit.distribution)
+    histogram, pdf = layer_values(chart)
+    assert len(histogram) == altair_plotting.BINS
+    assert len(pdf) == 1_000
+
+
+def test_plot_fit_of_counts_layers_bars_and_pmf_points() -> None:
+    fit = Poisson.fit([1, 2, 2, 3, 3, 3, 6])
+    chart = altair_plotting.plot(fit, title="Permits")
+    spec = chart.to_dict()
+    assert [layer["mark"]["type"] for layer in spec["layer"]] == ["bar", "point"]
+    assert spec["title"] == "Permits"
+    frequencies, pmf = layer_values(chart)
+    assert [row["x"] for row in frequencies] == [1, 2, 3, 6]
+    assert [row["x"] for row in pmf] == [1, 2, 3, 4, 5, 6]
+
+
+def test_plot_fit_of_brackets_layers_a_bar_per_finite_bracket() -> None:
+    fit = Lognormal.fit_brackets([0, 25, 50, 100, np.inf], [20, 30, 35, 15])
+    bars, pdf = layer_values(altair_plotting.plot(fit))
+    assert len(bars) == 3
+    assert pdf[-1]["x"] == 100

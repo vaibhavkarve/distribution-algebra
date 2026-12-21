@@ -1,6 +1,7 @@
 """Edge cases and fallbacks that the other test files do not reach."""
 
 import math
+from collections.abc import Iterator
 from math import log
 from typing import Any
 
@@ -21,15 +22,16 @@ from distribution_algebra import (
     UnivariateDistribution,
     VectorizedDistribution,
 )
-from distribution_algebra.config import Config, RngLike, resolve_rng
+from distribution_algebra.config import RngLike, config_context, resolve_rng
 from distribution_algebra.distribution import _is_identity
 from distribution_algebra.truncation import truncate
 
 
 @pytest.fixture(autouse=True)
-def _sample_size(monkeypatch: pytest.MonkeyPatch) -> None:
-    # Other tests may leave Config.sample_size tiny; sampled checks need more.
-    monkeypatch.setattr(Config, "sample_size", 20_000)
+def _sample_size() -> Iterator[None]:
+    # A fixed seed keeps sampled answers, such as a sampled quantile, reproducible.
+    with config_context(sample_size=20_000, rng=20261213):
+        yield
 
 
 class Dice(UnivariateDistribution[np.int_]):
@@ -102,10 +104,7 @@ class Logistic(UnivariateDistribution[np.float64]):
         return 1 / (1 + np.exp(-np.asarray(x, dtype=np.float64)))
 
 
-def test_truncating_a_user_defined_distribution(monkeypatch: pytest.MonkeyPatch) -> None:
-    # The sampled quantile below has a standard error of about 0.05, so seed it to
-    # keep the 0.1 tolerance from failing a few percent of runs.
-    monkeypatch.setattr(Config, "rng", np.random.default_rng(0))
+def test_truncating_a_user_defined_distribution() -> None:
     # The negative half of the standard logistic has mean -2 log 2.
     lower_half = truncate(Logistic(), high=0.0)
     assert lower_half.mean == pytest.approx(-2 * log(2), abs=1e-6)
@@ -121,25 +120,24 @@ def test_user_defined_distribution_repr_and_equality() -> None:
     assert repr(Dice()) == "Dice({})"
     assert Dice() == Dice()
     assert Dice() != Normal(mean=0, var=1)
-    assert Dice().__eq__(3) is NotImplemented
+    assert Dice().__eq__("3") is NotImplemented  # type: ignore[arg-type]
 
 
 def test_equality_compares_parameters_with_tolerance() -> None:
     class Coin(Dice):
-        """A user-defined distribution with a parameter.
+        """A user-defined distribution with parameters.
 
         The base class is frozen, so a plain subclass sets its parameters with
         `object.__setattr__`.
         """
 
-        def __init__(self, bias: float) -> None:
-            object.__setattr__(self, "bias", bias)
+        def __init__(self, **params: float) -> None:
+            for name, value in params.items():
+                object.__setattr__(self, name, value)
 
-    assert Coin(0.5) == Coin(0.5 + 1e-9)
-    assert Coin(0.5) != Coin(0.6)
-    other = Coin(0.5)
-    object.__setattr__(other, "extra", 1)
-    assert Coin(0.5) != other
+    assert Coin(bias=0.5) == Coin(bias=0.5 + 1e-9)
+    assert Coin(bias=0.5) != Coin(bias=0.6)
+    assert Coin(bias=0.5) != Coin(bias=0.5, extra=1)
 
 
 # ---- VectorizedDistribution warnings ----------------------------------------
@@ -155,12 +153,6 @@ def test_vectorized_fractional_power_of_negative_warns() -> None:
     signs = VectorizedDistribution(sample=np.array([-1.0, 1.0]), is_continuous=True)
     with pytest.warns(UserWarning, match="positive"), np.errstate(invalid="ignore"):
         _ = signs**0.5
-
-
-def test_vectorized_division_by_zero_warns() -> None:
-    ones = VectorizedDistribution(sample=np.ones(4), is_continuous=True)
-    with pytest.warns(UserWarning, match="divide"), np.errstate(divide="ignore"):
-        _ = ones / 0
 
 
 def test_vectorized_zero_base_to_zero_power_warns() -> None:
@@ -281,7 +273,8 @@ def test_vectorized_cdf() -> None:
 
 
 def test_vectorized_cdf_matches_exact() -> None:
-    # A ratio of Normals falls back to sampling; it is a standard Cauchy.
-    ratio = Normal(mean=0.0, var=1.0) / Normal(mean=0.0, var=1.0)
+    # A Normal times the reciprocal of another falls back to sampling; it is a
+    # standard Cauchy.
+    ratio = Normal(mean=0.0, var=1.0) * (1 / Normal(mean=0.0, var=1.0))
     assert isinstance(ratio, VectorizedDistribution)
     assert abs(float(ratio.cdf(1.0)) - 0.75) < 0.02

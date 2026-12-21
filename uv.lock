@@ -367,7 +367,7 @@ wheels = [
 
 [[package]]
 name = "distribution-algebra"
-version = "0.1.58"
+version = "0.1.90"
 source = { editable = "." }
 dependencies = [
     { name = "attrs" },
@@ -394,6 +394,8 @@ dev = [
     { name = "mkdocs-material" },
     { name = "mkdocstrings", extra = ["python"] },
     { name = "nptyping", extra = ["complete"] },
+    { name = "pandas", version = "2.3.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.14'" },
+    { name = "pandas", version = "3.0.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.14'" },
     { name = "py2puml" },
     { name = "pytest" },
     { name = "pytest-cov" },
@@ -422,6 +424,7 @@ dev = [
     { name = "mkdocs-material", specifier = ">=9.0.0" },
     { name = "mkdocstrings", extras = ["python"], specifier = ">=0.18" },
     { name = "nptyping", extras = ["complete"], specifier = ">=2.4.1" },
+    { name = "pandas", specifier = ">=2.0" },
     { name = "py2puml", specifier = ">=0.6.0" },
     { name = "pytest", specifier = ">=7.2.0" },
     { name = "pytest-cov", specifier = ">=4.0.0" },

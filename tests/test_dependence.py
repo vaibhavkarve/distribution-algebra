@@ -11,7 +11,7 @@ from distribution_algebra.beta import Beta
 from distribution_algebra.beta4 import Beta4
 from distribution_algebra.binomial import Binomial
 from distribution_algebra.chisquared import ChiSquared
-from distribution_algebra.config import Config
+from distribution_algebra.config import config_context
 from distribution_algebra.distribution import (
     _MAX_FOLD_DEPTH,
     UnivariateDistribution,
@@ -38,12 +38,6 @@ SAME_VARIABLE_CASES: list[UnivariateDistribution[Any]] = [
     Poisson(lam=4.0),
     Binomial(n=10, p=0.3),
 ]
-
-
-@pytest.fixture(autouse=True)
-def large_sample_size(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Sampled moments below need a large sample, whatever earlier tests set."""
-    monkeypatch.setattr(Config, "sample_size", 100_000)
 
 
 @given(x=..., y=...)
@@ -183,8 +177,8 @@ def test_named_and_vectorized_variables_mixed() -> None:
     np.testing.assert_allclose(result.sample, v.sample, atol=1e-12)
 
 
-def test_long_sum_with_a_reused_term(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(Config, "sample_size", 5_000)
+@config_context(sample_size=5_000)
+def test_long_sum_with_a_reused_term() -> None:
     terms = [Normal(mean=1.0, var=1.0) for _ in range(1_500)]
     total = sum(terms[1:], terms[0])
     assert total == Normal(mean=1_500.0, var=1_500.0)
@@ -228,7 +222,7 @@ def test_reused_exponential_chain_stays_exact() -> None:
         lambda x: (x + 1) - x,  # The variable cancels: a constant, left to sampling.
         lambda x: (x + 1) * x,  # Not a sum or difference.
         lambda x: x**2 + x,  # Not affine in x.
-        lambda x: (x + Normal(mean=0.0, var=1.0)) + x,  # Affine in two variables.
+        lambda x: (x + Normal(mean=0.0, var=1.0)) * x,  # Not a sum or difference.
     ],
 )
 def test_non_affine_chains_are_sampled(expression: Any) -> None:

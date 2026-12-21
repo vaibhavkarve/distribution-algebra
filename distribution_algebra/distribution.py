@@ -38,7 +38,7 @@ from abc import abstractmethod
 from collections.abc import Callable
 from contextvars import ContextVar
 from math import isclose
-from typing import Any, Generic, Literal, TypeVar, get_args
+from typing import Any, Generic, Literal, TypeAlias, TypeVar, get_args
 
 import attr
 import numpy as np
@@ -46,6 +46,7 @@ from numpy.typing import NDArray
 
 from distribution_algebra.algebra import Algebra
 from distribution_algebra.config import Config, RngLike
+from distribution_algebra.event import Event
 
 T_in = TypeVar("T_in", np.float64, np.int_)
 
@@ -113,6 +114,19 @@ class VectorizedDistribution(Algebra, Generic[T_in]):
                 raise TypeError(
                     f"Encountered unknown type {self.sample.dtype} in VectorizedDistribution."
                 )
+
+    def __eq__(self, other: Any) -> Any:
+        """Return True if `other` is a sample with the same entries and continuity.
+
+        Comparing with a number gives an `Event` instead (see `distribution_algebra.P`).
+        """
+        match other:
+            case VectorizedDistribution():
+                return self.is_continuous == other.is_continuous and bool(
+                    np.array_equal(self.sample, other.sample)
+                )
+            case _:
+                return NotImplemented
 
     @property
     def mean(self) -> np.float64:
@@ -316,9 +330,11 @@ class VectorizedDistribution(Algebra, Generic[T_in]):
            - `VectorizedDistribution / Number`: the result is a vectorized-distribution
              whose sample parameter has been scaled down.
 
+        Raises:
+           - ZeroDivisionError: if the number is zero.
+
         Warns:
-           - UserWarning: if computing `VectorizedDistribution / (VectorizedDistribution | Number)`
-             would result in a `x / 0` calculation, for any x.
+           - UserWarning: if any entry of a `VectorizedDistribution` denominator is zero.
         """
         match other:
             case VectorizedDistribution():
@@ -330,10 +346,6 @@ class VectorizedDistribution(Algebra, Generic[T_in]):
                     sample=self.sample / other.sample, is_continuous=True
                 )
             case float() | int():
-                if other == 0:
-                    warnings.warn(
-                        "Attempting to divide a vectorized distribution by zero.", stacklevel=2
-                    )
                 return VectorizedDistribution(
                     sample=self.sample / other, is_continuous=True
                 )
@@ -403,6 +415,62 @@ class VectorizedDistribution(Algebra, Generic[T_in]):
         return VectorizedDistribution(sample=-self.sample,
                                       is_continuous=self.is_continuous)
 
+    def __abs__(self) -> Any:
+        """Return the absolute value of a VectorizedDistribution, computed on every sample value."""
+        return VectorizedDistribution(sample=np.abs(self.sample), is_continuous=self.is_continuous)
+
+    def _apply(self, function: Callable[[NDArray[Any]], NDArray[np.float64]]) -> Any:
+        """Return the continuous distribution of `function` applied to every sample value."""
+        return VectorizedDistribution(
+            sample=function(self.sample.astype(np.float64)), is_continuous=True
+        )
+
+    def _exp(self) -> Any:
+        """Return `exp(self)`, computed on every sample value."""
+        return self._apply(np.exp)
+
+    def _log(self) -> Any:
+        """Return `log(self)`, computed on every sample value.
+
+        Raises:
+           ValueError: if any sample value is zero or negative.
+        """
+        if (self.sample <= 0).any():
+            raise ValueError("log needs a positive variable, but the sample has values <= 0.")
+        return self._apply(np.log)
+
+    def _sin(self) -> Any:
+        """Return `sin(self)`, computed on every sample value."""
+        return self._apply(np.sin)
+
+    def _cos(self) -> Any:
+        """Return `cos(self)`, computed on every sample value."""
+        return self._apply(np.cos)
+
+    def _elementwise(
+        self, function: Callable[[NDArray[Any], Any], NDArray[Any]], other: Any
+    ) -> Any:
+        """Return `function` of `self` and `other` (a sample or a number), value by value."""
+        match other:
+            case VectorizedDistribution():
+                return VectorizedDistribution(
+                    sample=function(self.sample, other.sample),
+                    is_continuous=self.is_continuous or other.is_continuous,
+                )
+            case _:
+                return VectorizedDistribution(
+                    sample=function(self.sample, other),
+                    is_continuous=self.is_continuous or isinstance(other, float),
+                )
+
+    def _minimum(self, other: Any) -> Any:
+        """Return the smaller of `self` and `other` (a sample or a number), value by value."""
+        return self._elementwise(np.minimum, other)
+
+    def _maximum(self, other: Any) -> Any:
+        """Return the larger of `self` and `other` (a sample or a number), value by value."""
+        return self._elementwise(np.maximum, other)
+
 
 _TRACKED_MARKER = "_tracks_dependence"
 
@@ -420,7 +488,16 @@ _REFLECTED_OPERATORS: tuple[str, ...] = (
     "__rtruediv__",
     "__rpow__",
 )
-_TRACKED_OPERATORS: tuple[str, ...] = (*_BINARY_OPERATORS, *_REFLECTED_OPERATORS, "__neg__")
+# Functions such as `exp(X)` and `minimum(X, Y)`. `distribution_algebra.functions`
+# calls these methods, so they are tracked like the operators.
+_FUNCTIONS: tuple[str, ...] = ("_exp", "_log", "_sin", "_cos", "_minimum", "_maximum")
+_TRACKED_OPERATORS: tuple[str, ...] = (
+    *_BINARY_OPERATORS,
+    *_REFLECTED_OPERATORS,
+    "__neg__",
+    "__abs__",
+    *_FUNCTIONS,
+)
 # For each operator, the constant that leaves its left operand unchanged: `X + 0`,
 # `0 + X`, `X - 0`, `X * 1`, `1 * X`, `X / 1` and `X ** 1` are all just `X`.
 _IDENTITY_ELEMENTS: dict[str, int] = {
@@ -432,6 +509,25 @@ _IDENTITY_ELEMENTS: dict[str, int] = {
     "__truediv__": 1,
     "__pow__": 1,
 }
+
+
+def _equality_event(method: Callable[[Any, Any], Any]) -> Callable[[Any, Any], Any]:
+    """Wrap `__eq__` so that comparing a distribution with a number gives an `Event`.
+
+    Comparing with anything else, such as another distribution, is unchanged.
+    """
+
+    @functools.wraps(method)
+    def wrapper(self: Any, other: Any) -> Any:
+        """Return the event `self == other` for a number, else what `method` returns."""
+        if isinstance(other, (int, float, np.integer, np.floating)) and not isinstance(
+            other, bool
+        ):
+            return Event(left=self, op="==", right=other)
+        return method(self, other)
+
+    setattr(wrapper, _TRACKED_MARKER, True)
+    return wrapper
 
 
 def _is_identity(op_name: str, other: Any) -> bool:
@@ -473,6 +569,12 @@ _LINEAGE: dict[int, _Node] = {}
 _EVALUATING: ContextVar[bool] = ContextVar("_EVALUATING", default=False)
 
 
+# Maps `id(distribution)` to the `id`s of the base variables whose values were
+# conditioned on when it was made by `given`. Combining it with one of those variables
+# would treat them as independent when they are not, so that is refused.
+_CONDITIONED_ON: dict[int, frozenset[int]] = {}
+
+
 def _is_distribution(value: Any) -> bool:
     """Return True if `value` is a named or vectorized distribution."""
     return isinstance(value, UnivariateDistribution | VectorizedDistribution)
@@ -499,6 +601,39 @@ def _leaves(value: Any) -> frozenset[int]:
 def _forget(key: int) -> None:
     """Drop the lineage of a distribution that has been garbage-collected."""
     _LINEAGE.pop(key, None)
+    _CONDITIONED_ON.pop(key, None)
+
+
+def _conditioned_on(value: Any) -> frozenset[int]:
+    """Return the `id`s of the base variables that `value` was conditioned on (none for a number)."""
+    return _CONDITIONED_ON.get(id(value), frozenset()) if _is_distribution(value) else frozenset()
+
+
+def _mark_conditioned(result: Any, involved: tuple[Any, ...]) -> None:
+    """Remember that `result` was made by conditioning on events about `involved`.
+
+    Args:
+       result: the conditioned distribution.
+       involved: the conditioned variables and everything the events compare.
+    """
+    leaves = frozenset().union(*(_leaves(value) | _conditioned_on(value) for value in involved))
+    key = id(result)
+    weakref.finalize(result, _forget, key)
+    _CONDITIONED_ON[key] = leaves
+
+
+def _check_not_conditioned_together(left: Any, right: Any) -> None:
+    """Raise if one operand was conditioned on a variable that the other one is built from.
+
+    Raises:
+       ValueError: always, when that is the case.
+    """
+    if _conditioned_on(left) & _leaves(right) or _conditioned_on(right) & _leaves(left):
+        raise ValueError(
+            "One operand was conditioned on an event involving a variable that the other "
+            "is built from, so they are no longer independent and cannot be combined "
+            "separately. Condition them together: `x, y = given((x, y), event)`."
+        )
 
 
 def _record(result: Any, op_name: str, operands: tuple[Any, ...]) -> None:
@@ -512,9 +647,12 @@ def _record(result: Any, op_name: str, operands: tuple[Any, ...]) -> None:
     refs = tuple(_ref(operand) for operand in operands)
     leaves = frozenset().union(*(_leaves(operand) for operand in operands))
     key = id(result)
-    if key not in _LINEAGE:
+    if key not in _LINEAGE and key not in _CONDITIONED_ON:
         weakref.finalize(result, _forget, key)
     _LINEAGE[key] = _Node(op_name=op_name, operands=refs, leaves=leaves)
+    conditioned = frozenset().union(*(_conditioned_on(operand) for operand in operands))
+    if conditioned:
+        _CONDITIONED_ON[key] = conditioned
 
 
 # How deep `_affine` looks into an expression before giving up. Folded results
@@ -589,25 +727,109 @@ def _fold_linear(op_name: str, left: Any, right: Any) -> Any:
     return base * _tidy(a) + _tidy(b)
 
 
-def _evaluate_jointly(op_name: str, operands: tuple[Any, ...]) -> Any:
-    """Compute `op_name` on `operands` from one shared draw of every base variable.
+# A linear form in independent Normal variables: the coefficient of each (by `id`),
+# the constant term, and the variables themselves.
+_NormalForm: TypeAlias = tuple[dict[int, float], float, dict[int, Any]]
 
-    Each base variable is drawn once, and every expression that uses it is computed
-    from that one draw, so a variable appearing on both sides is one random variable.
-    Base variables that are already vectorized use their own sample.
+
+def _scaled_form(form: _NormalForm | None, factor: float, shift: float = 0.0) -> _NormalForm | None:
+    """Return `factor * form + shift`, or None when `form` is None."""
+    if form is None:
+        return None
+    coeffs, const, leaves = form
+    return {key: factor * coeff for key, coeff in coeffs.items()}, factor * const + shift, leaves
+
+
+def _added_forms(
+    first: _NormalForm | None, second: _NormalForm | None, sign: float
+) -> _NormalForm | None:
+    """Return `first + sign * second`, or None when either is None."""
+    if first is None or second is None:
+        return None
+    coeffs = dict(first[0])
+    for key, coeff in second[0].items():
+        coeffs[key] = coeffs.get(key, 0.0) + sign * coeff
+    return coeffs, first[1] + sign * second[1], {**first[2], **second[2]}
+
+
+def _normal_form(ref: Any, depth: int = 0) -> _NormalForm | None:
+    """Return the stored operand `ref` as `c0 + sum(ck * Zk)` for independent Normals `Zk`.
+
+    Recognizes a named Normal itself, and negating, scaling by a number, shifting
+    by a number, adding and subtracting such expressions. Returns None for
+    anything else.
     """
-    values: dict[int, Any] = {}
+    from distribution_algebra.normal import Normal  # noqa: PLC0415 (circular import)
 
-    def sample_size() -> int:
-        """Return the size of a vectorized base variable's sample, else `Config.sample_size`."""
-        sizes = [
-            len(leaf.sample)
-            for leaf in _base_variables(operands)
-            if isinstance(leaf, VectorizedDistribution)
-        ]
-        return sizes[0] if sizes else Config.sample_size
+    if depth > _MAX_FOLD_DEPTH:
+        return None
+    match ref:
+        case Normal():
+            return {id(ref): 1.0}, 0.0, {id(ref): ref}
+        case _Node(op_name="__neg__", operands=(inner,)):
+            return _scaled_form(_normal_form(inner, depth + 1), -1.0)
+        case _Node(op_name=op_name, operands=(inner, number)) if _is_number(number):
+            form = _normal_form(inner, depth + 1)
+            match op_name:
+                case "__mul__" | "__rmul__":
+                    return _scaled_form(form, number)
+                case "__truediv__":
+                    return _scaled_form(form, 1 / number)
+                case "__add__" | "__radd__":
+                    return _scaled_form(form, 1.0, number)
+                case "__sub__":
+                    return _scaled_form(form, 1.0, -number)
+                case "__rsub__":
+                    return _scaled_form(form, -1.0, number)
+        case _Node(op_name="__add__" | "__sub__" as op_name, operands=(left, right)):
+            sign = 1.0 if op_name == "__add__" else -1.0
+            return _added_forms(
+                _normal_form(left, depth + 1), _normal_form(right, depth + 1), sign
+            )
+    return None
 
-    size = sample_size()
+
+def _form_cov(first: _NormalForm, second: _NormalForm) -> float:
+    """Return the covariance of two linear forms in independent Normal variables."""
+    return sum(
+        coeff * second[0].get(key, 0.0) * first[2][key].var for key, coeff in first[0].items()
+    )
+
+
+def _fold_normal(op_name: str, left: Any, right: Any) -> Any:
+    """Return `left op right` as one Normal when both sides are linear in Normal variables.
+
+    This is what keeps correlated Normals exact: `X` and `Y = X + Z` share the draw
+    of `X`, but `X + Y` is still a Normal, with variance
+    `Var(X) + Var(Y) + 2 Cov(X, Y)`. Returns None when either operand is not a
+    linear form in Normals, or when the result would have no variance.
+    """
+    from distribution_algebra.normal import Normal  # noqa: PLC0415 (circular import)
+
+    if op_name not in ("__add__", "__sub__"):
+        return None
+    first, second = _normal_form(_ref(left)), _normal_form(_ref(right))
+    form = _added_forms(first, second, 1.0 if op_name == "__add__" else -1.0)
+    if form is None:
+        return None
+    coeffs, const, leaves = form
+    var = sum(coeff**2 * leaves[key].var for key, coeff in coeffs.items())
+    if var == 0:
+        return None
+    return Normal(mean=const + sum(coeff * leaves[key].mean for key, coeff in coeffs.items()), var=var)
+
+
+def _evaluate_refs(
+    roots: tuple[Any, ...], size: int, leaf_values: dict[int, Any] | None = None
+) -> tuple[Any, ...]:
+    """Return the vectorized value of each stored operand in `roots`, from one shared draw.
+
+    Each base variable is drawn once (`size` values), or taken from `leaf_values`
+    (keyed by `id`) when it is given there, and every expression that uses it is
+    computed from that one value. Base variables that are already vectorized use
+    their own sample.
+    """
+    values: dict[int, Any] = {} if leaf_values is None else dict(leaf_values)
 
     def evaluate(root: Any) -> Any:
         """Return the vectorized value of a stored operand, reusing earlier results.
@@ -642,7 +864,33 @@ def _evaluate_jointly(op_name: str, operands: tuple[Any, ...]) -> Any:
 
     token = _EVALUATING.set(True)
     try:
-        args = tuple(evaluate(_ref(operand)) for operand in operands)
+        return tuple(evaluate(root) for root in roots)
+    finally:
+        _EVALUATING.reset(token)
+
+
+def _sample_size(operands: tuple[Any, ...]) -> int:
+    """Return the size of a vectorized base variable's sample, else `Config.sample_size`."""
+    sizes = [
+        len(leaf.sample)
+        for leaf in _base_variables(operands)
+        if isinstance(leaf, VectorizedDistribution)
+    ]
+    return sizes[0] if sizes else Config.sample_size
+
+
+def _evaluate_jointly(op_name: str, operands: tuple[Any, ...]) -> Any:
+    """Compute `op_name` on `operands` from one shared draw of every base variable.
+
+    Each base variable is drawn once, and every expression that uses it is computed
+    from that one draw, so a variable appearing on both sides is one random variable.
+    Base variables that are already vectorized use their own sample.
+    """
+    args = _evaluate_refs(
+        tuple(_ref(operand) for operand in operands), _sample_size(operands)
+    )
+    token = _EVALUATING.set(True)
+    try:
         return getattr(args[0], op_name)(*args[1:])
     finally:
         _EVALUATING.reset(token)
@@ -689,6 +937,9 @@ def _tracked(op_name: str, method: Callable[..., Any]) -> Callable[..., Any]:
         """Compute `self op *args`, sharing draws of any variable used more than once."""
         if _EVALUATING.get():
             return method(self, *args)
+        if op_name == "__truediv__" and _is_number(args[0]) and args[0] == 0:
+            msg = f"cannot divide {self!r} by zero"
+            raise ZeroDivisionError(msg)
         if (
             args
             and isinstance(self, UnivariateDistribution)
@@ -698,6 +949,8 @@ def _tracked(op_name: str, method: Callable[..., Any]) -> Callable[..., Any]:
             # and `math.prod(xs)` (which starts from 1) stay exact.
             return self
         operands = (self, *args)
+        if args and args[0] is not self:
+            _check_not_conditioned_together(self, args[0])
         if args and args[0] is self:
             if op_name in _BINARY_OPERATORS and isinstance(self, UnivariateDistribution):
                 result = self._self_op(op_name)
@@ -707,7 +960,9 @@ def _tracked(op_name: str, method: Callable[..., Any]) -> Callable[..., Any]:
             folded = _fold_linear(op_name, self, args[0])
             if folded is not None:
                 return folded
-            result = _evaluate_jointly(op_name, operands)
+            result = _fold_normal(op_name, self, args[0])
+            if result is None:
+                result = _evaluate_jointly(op_name, operands)
         else:
             result = method(self, *args)
         _record(result, op_name, operands)
@@ -715,6 +970,13 @@ def _tracked(op_name: str, method: Callable[..., Any]) -> Callable[..., Any]:
 
     setattr(wrapper, _TRACKED_MARKER, True)
     return wrapper
+
+
+def _vectorized(value: Any) -> Any:
+    """Return a named distribution as a fresh sample, and anything else unchanged."""
+    if isinstance(value, UnivariateDistribution):
+        return value.to_vectorized()
+    return value
 
 
 def point_mass(value: int) -> VectorizedDistribution[np.int_]:
@@ -762,6 +1024,9 @@ class UnivariateDistribution(Algebra, Generic[T_in]):
     def __init_subclass__(cls, **kwargs: Any) -> None:
         """Make every operator a subclass defines track the variables it is built from."""
         super().__init_subclass__(**kwargs)
+        equals = cls.__dict__.get("__eq__")
+        if callable(equals) and not getattr(equals, _TRACKED_MARKER, False):
+            cls.__eq__ = _equality_event(equals)  # ty: ignore[invalid-assignment]
         for op_name in _TRACKED_OPERATORS:
             method = cls.__dict__.get(op_name)
             if not callable(method) or getattr(method, _TRACKED_MARKER, False):
@@ -923,6 +1188,26 @@ class UnivariateDistribution(Algebra, Generic[T_in]):
         tail = _tail(level)
         return self.quantile(tail), self.quantile(1.0 - tail)
 
+    def _central_histogram(
+        self, bins: int
+    ) -> tuple[NDArray[np.float64], NDArray[np.float64]]:
+        """Return `(density, edges)`: a density histogram of a fresh sample, for plotting.
+
+        The bins cover the middle 99.8% of the distribution, cut to the plotting
+        window from `Config.support_min` to `Config.support_max` when that leaves
+        any of it. Without that, a heavy tail such as a Cauchy's stretches the bins
+        so wide that the whole sample lands in one or two of them. The density is
+        a share of the whole sample, values outside the bins included, so the bars
+        match the pdf.
+        """
+        sample = self.to_vectorized().sample
+        low, high = float(self.quantile(0.001)), float(self.quantile(0.999))
+        window = max(low, Config.support_min), min(high, Config.support_max)
+        if window[0] < window[1]:
+            low, high = window
+        counts, edges = np.histogram(sample, bins=bins, range=(low, high))
+        return counts / (len(sample) * np.diff(edges)), edges
+
     def to_vectorized(
         self, size: int | None = None, rng: RngLike = None
     ) -> VectorizedDistribution[T_in]:
@@ -1066,6 +1351,75 @@ class UnivariateDistribution(Algebra, Generic[T_in]):
         """Return `-self`, computed by sampling unless a subclass knows a closed form."""
         return -self.to_vectorized()
 
+    def __abs__(self) -> Any:
+        """Return `abs(self)`.
+
+        A variable that is never negative is its own absolute value, so `abs(X)` is
+        `X` itself. A variable that is never positive gives `-X`. Otherwise the
+        result is sampled, unless a subclass knows a closed form.
+        """
+        low, high = self.support
+        if low >= 0:
+            return self
+        if high <= 0:
+            return -self
+        return abs(self.to_vectorized())
+
+    def _exp(self) -> Any:
+        """Return `exp(self)`, computed by sampling unless a subclass knows a closed form."""
+        return self.to_vectorized()._exp()
+
+    def _log(self) -> Any:
+        r"""Return `log(self)`, computed by sampling unless a subclass knows a closed form.
+
+        Raises:
+           ValueError: if the variable can be zero or negative, that is if
+              $P(X \le 0) > 0$.
+        """
+        p_not_positive = float(self.cdf(0.0))
+        if p_not_positive > 0:
+            raise ValueError(
+                f"log needs a positive variable, but P(X <= 0) = {p_not_positive:.3g}"
+                f" for {self}."
+            )
+        return self.to_vectorized()._log()
+
+    def _sin(self) -> Any:
+        """Return `sin(self)`, computed by sampling."""
+        return self.to_vectorized()._sin()
+
+    def _cos(self) -> Any:
+        """Return `cos(self)`, computed by sampling."""
+        return self.to_vectorized()._cos()
+
+    def _minimum(self, other: Any) -> Any:
+        """Return the smaller of `self` and an independent `other`.
+
+        Exact when `distribution_algebra.functions` knows a closed form, and
+        computed by sampling otherwise. `other` is a distribution or a number.
+        """
+        # Imported here because `functions` imports the named distributions,
+        # which import this module.
+        from distribution_algebra.functions import _exact_extremum
+
+        exact = _exact_extremum("minimum", self, other)
+        if exact is not None:
+            return exact
+        return self.to_vectorized()._minimum(_vectorized(other))
+
+    def _maximum(self, other: Any) -> Any:
+        """Return the larger of `self` and an independent `other`.
+
+        Exact when `distribution_algebra.functions` knows a closed form, and
+        computed by sampling otherwise. `other` is a distribution or a number.
+        """
+        from distribution_algebra.functions import _exact_extremum
+
+        exact = _exact_extremum("maximum", self, other)
+        if exact is not None:
+            return exact
+        return self.to_vectorized()._maximum(_vectorized(other))
+
     def __repr__(self) -> str:
         """Show the class name and a dict of its parameters.
 
@@ -1074,7 +1428,7 @@ class UnivariateDistribution(Algebra, Generic[T_in]):
         """
         return f"{self.__class__.__name__}({vars(self)})"
 
-    def __eq__(self, other: Any) -> bool:
+    def __eq__(self, other: Any) -> Any:
         """Return True if `other` is the same kind of distribution with matching parameters.
 
         Parameters are compared with an absolute tolerance of `Config.abs_tol`, so
@@ -1100,5 +1454,6 @@ class UnivariateDistribution(Algebra, Generic[T_in]):
 # ones that subclasses inherit from `UnivariateDistribution` itself here, and
 # those of `VectorizedDistribution`.
 for _cls in (UnivariateDistribution, VectorizedDistribution):
+    _cls.__eq__ = _equality_event(_cls.__eq__)  # ty: ignore[invalid-assignment]
     for _op_name in _TRACKED_OPERATORS:
         setattr(_cls, _op_name, _tracked(_op_name, getattr(_cls, _op_name)))
