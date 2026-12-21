@@ -113,8 +113,8 @@ class Binomial(UnivariateDistribution[np.int_]):
 
     @property
     def support(self) -> tuple[np.int_, np.int_]:
-        """The whole numbers from 0 to `n`."""
-        return np.int_(0), np.int_(self.n)
+        """The whole numbers that can happen: 0 to `n`, or only `n` if `p = 1`, or only 0 if `p = 0`."""
+        return np.int_(self.n if self.p == 1 else 0), np.int_(0 if self.p == 0 else self.n)
 
     def pdf(self, arange: NDArray[np.int_]) -> NDArray[np.float64]:  # ty: ignore[lost-keyword-for-regular-parameter]
         """Return the probability mass $P(X = k)$ at each whole number $k$ in `arange`."""
@@ -127,10 +127,10 @@ class Binomial(UnivariateDistribution[np.int_]):
         tail it can be off by one or more, and near `q = 1` with a tiny `p` it warns
         that it cannot bracket a root. So the guess is checked against the cdf, and
         when it fails the answer is found by bisection on the cdf instead. As for
-        every distribution, `q = 1` gives the top of the support, `n`.
+        every distribution, `q = 1` gives the top of the support: `n`, or 0 if `p = 0`.
         """
         if q >= 1:
-            return float(self.n)
+            return float(self.support[1])
         with warnings.catch_warnings():
             warnings.simplefilter("ignore", RuntimeWarning)
             guess = scipy.stats.binom.ppf(q, n=self.n, p=self.p)

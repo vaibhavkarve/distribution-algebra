@@ -50,9 +50,14 @@ def test_beta4_median_rescales_beta_median() -> None:
     assert x.median == pytest.approx(10 + 10 * Beta(alpha=2, beta=3).median)
 
 
-@given(st.integers(min_value=0, max_value=500), st.floats(min_value=0.0, max_value=1.0))
-def test_binomial_support_stops_at_n(n: int, p: float) -> None:
-    assert tuple(map(int, Binomial(n=n, p=p).support)) == (0, n)
+@given(st.integers(min_value=0, max_value=500), st.one_of(st.sampled_from([0.0, 1.0]), st.floats(min_value=0.0, max_value=1.0)))
+def test_binomial_support_holds_every_count_that_can_happen(n: int, p: float) -> None:
+    dist = Binomial(n=n, p=p)
+    low, high = map(int, dist.support)
+    assert (low, high) == (n if p == 1 else 0, 0 if p == 0 else n)
+    assert float(dist.cdf(high)) == 1.0
+    assert float(dist.quantile(1.0)) == high
+    assert low == 0 or float(dist.cdf(low - 1)) == 0.0
 
 
 @given(st.integers(min_value=1, max_value=500), st.floats(min_value=0.0, max_value=1.0))
