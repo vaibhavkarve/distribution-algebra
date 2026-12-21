@@ -93,6 +93,7 @@ nav:
         - poisson: poisson.md
         - poisson_binomial: poisson_binomial.md
         - probability: probability.md
+        - selection: selection.md
         - truncation: truncation.md
         - uniform: uniform.md
 
