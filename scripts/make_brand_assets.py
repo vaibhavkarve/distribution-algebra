@@ -576,11 +576,11 @@ SUMS = [
     ),
     (
         "op",
-        (GAMMA, gamma(2, 0.8, GREF), LABEL["Ga"]),
+        (GAMMA, gamma(2, 0.8, GREF), r"$\mathrm{Gamma}(k_1,\theta)$"),
         r"$+$",
         OP_ADD,
-        (GAMMA, gamma(3, 0.8, GREF), LABEL["Ga"]),
-        (GAMMA, gamma(5, 0.8, GREF), LABEL["Ga"]),
+        (GAMMA, gamma(3, 0.8, GREF), r"$\mathrm{Gamma}(k_2,\theta)$"),
+        (GAMMA, gamma(5, 0.8, GREF), r"$\mathrm{Gamma}(k_1\!+\!k_2,\theta)$"),
     ),
     (
         "op",
@@ -592,11 +592,11 @@ SUMS = [
     ),
     (
         "op",
-        (NEGBIN, nbinom(2, 0.5, NBREF), LABEL["NB"]),
+        (NEGBIN, nbinom(2, 0.5, NBREF), r"$\mathrm{NegBin}(r_1,p)$"),
         r"$+$",
         OP_ADD,
-        (NEGBIN, nbinom(3, 0.5, NBREF), LABEL["NB"]),
-        (NEGBIN, nbinom(5, 0.5, NBREF), LABEL["NB"]),
+        (NEGBIN, nbinom(3, 0.5, NBREF), r"$\mathrm{NegBin}(r_2,p)$"),
+        (NEGBIN, nbinom(5, 0.5, NBREF), r"$\mathrm{NegBin}(r_1\!+\!r_2,p)$"),
     ),
     (
         "op",
@@ -685,19 +685,19 @@ EXTREMA = [
     ),
     (
         "op",
-        (UNIFORM, unit(stats.uniform.pdf), LABEL["U"]),
+        (UNIFORM, unit(stats.uniform.pdf), r"$\mathrm{Unif}(a,b)$"),
         r"$\min$",
         OP_ADD,
-        (UNIFORM, unit(stats.uniform.pdf), LABEL["U"]),
-        (BETA, unit(lambda t: stats.beta.pdf(t, 1, 2)), LABEL["G"]),
+        (UNIFORM, unit(stats.uniform.pdf), r"$\mathrm{Unif}(a,b)$"),
+        (BETA, unit(lambda t: stats.beta.pdf(t, 1, 2)), r"$\mathrm{Beta}_4(1,2,a,b)$"),
     ),
     (
         "op",
-        (UNIFORM, unit(stats.uniform.pdf), LABEL["U"]),
+        (UNIFORM, unit(stats.uniform.pdf), r"$\mathrm{Unif}(a,b)$"),
         r"$\max$",
         OP_SUB,
-        (UNIFORM, unit(stats.uniform.pdf), LABEL["U"]),
-        (BETA, unit(lambda t: stats.beta.pdf(t, 2, 1)), LABEL["G"]),
+        (UNIFORM, unit(stats.uniform.pdf), r"$\mathrm{Unif}(a,b)$"),
+        (BETA, unit(lambda t: stats.beta.pdf(t, 2, 1)), r"$\mathrm{Beta}_4(2,1,a,b)$"),
     ),
     (
         "op",
@@ -764,16 +764,16 @@ SAME = [
 ]
 CONSTANT = [
     ("fn", r"$aX\!+\!b$", (NORMAL, _n(-1, 0.8), LABEL["N"]), (NORMAL, _n(1.2, 1.3), LABEL["N"])),
-    ("fn", r"$c^{X}$", (NORMAL, normal(), LABEL["N"]), (LOGNORMAL, lognorm(0.6), LABEL["L"])),
+    ("fn", r"$c^{X}\ (c>0)$", (NORMAL, normal(), LABEL["N"]), (LOGNORMAL, lognorm(0.6), LABEL["L"])),
     (
         "fn",
-        r"$cX$",
+        r"$cX\ (c>0)$",
         (LOGNORMAL, scaled_lognorm(0.5, 0.8), LABEL["L"]),
         (LOGNORMAL, scaled_lognorm(0.5, 1.6), LABEL["L"]),
     ),
     (
         "fn",
-        r"$c\,/X$",
+        r"$c\,/X\ (c>0)$",
         (LOGNORMAL, scaled_lognorm(0.5, 1.4), LABEL["L"]),
         (LOGNORMAL, scaled_lognorm(0.5, 0.7), LABEL["L"]),
     ),
@@ -785,7 +785,7 @@ CONSTANT = [
     ),
     (
         "fn",
-        r"$cX$",
+        r"$cX\ (c>0)$",
         (GAMMA, gamma(2, 0.8), LABEL["Ga"]),
         (GAMMA, gamma(2, 1.6, GREF), LABEL["Ga"]),
     ),
