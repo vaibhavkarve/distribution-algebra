@@ -815,6 +815,12 @@ CONSTANT = [
     ),
     ("fn", r"$1\!-\!X$", (BETA, beta(2, 5), LABEL["G"]), (BETA, beta(5, 2), LABEL["G"])),
     ("fn", r"$0\cdot X$", (NORMAL, normal(), r"$X$"), (INK, point, r"$0$")),
+    (
+        "fn",
+        r"$aX\!+\!b\ (a,b\ \mathrm{whole})$",
+        (CATEGORICAL, dice(_die, 11 / 36), LABEL["Cat"]),
+        (CATEGORICAL, dice(lambda k: _die(k / 2) * (k % 2 == 0), 11 / 36), LABEL["Cat"]),
+    ),
 ]
 # |N(0, 1)| folds the bell onto x >= 0, doubling its height there. Both keys share
 # the folded peak as their scale, so the fold visibly doubles the curve.
@@ -850,6 +856,25 @@ FUNCTIONS = [
         r"$|X|$",
         (NORMAL, normal(ref=HREF), r"$\mathcal{N}(0,\sigma^2)$"),
         (NORMAL, folded_normal, r"$\mathrm{Trunc}\,\mathcal{N}$"),
+        FN_FUNCTION,
+    ),
+    (
+        "fn",
+        r"$|X|$",
+        (
+            UNIFORM,
+            lambda ax, a, b, y, h, c: curve(
+                ax, a, b, y, h, c, lambda t: stats.uniform.pdf(t, -1, 2), -1.3, 1.3, ref=1.0
+            ),
+            r"$\mathrm{Unif}(-h,h)$",
+        ),
+        (
+            UNIFORM,
+            lambda ax, a, b, y, h, c: curve(
+                ax, a, b, y, h, c, lambda t: stats.uniform.pdf(t, 0, 1), -0.3, 1.3, ref=1.0
+            ),
+            r"$\mathrm{Unif}(0,h)$",
+        ),
         FN_FUNCTION,
     ),
 ]
