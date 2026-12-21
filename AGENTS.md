@@ -68,8 +68,11 @@ whoever or whatever makes it.
 
 ## Adding a named distribution
 
-1. Implement `draw`, `pdf`, `cdf`, `_sf`, `_isf`, `_ppf`, `mean`, `var`,
-   `median`, `mode` and `support`, plus any exact algebra rules.
+1. Implement `draw`, `pdf`, `mean`, `var`, `median`, `mode` and `support`, plus any
+   exact algebra rules. For `cdf`, `_sf`, `_isf` and `_ppf`, set `_scipy` to the
+   matching `scipy.stats` distribution and implement `_scipy_params`, which returns
+   its keyword arguments; override a method only where scipy's answer is not exact.
+   Without scipy, implement all four.
    For a distribution that is a special case of an existing one, consider a
    constructor function instead of a class, as `Exponential` returns a `Gamma`.
 2. Export it from `distribution_algebra/__init__.py`, and add it to the API

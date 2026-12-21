@@ -132,7 +132,7 @@ class Categorical(UnivariateDistribution[np.int_]):
         values = self.values
         return values[0], values[-1]
 
-    def pdf(self, arange: NDArray[np.int_]) -> NDArray[np.float64]:  # type: ignore
+    def pdf(self, arange: NDArray[np.int_]) -> NDArray[np.float64]:  # ty: ignore[lost-keyword-for-regular-parameter]
         """Return the probability mass $P(X = k)$ at each whole number $k$ in `arange`."""
         values = self.values
         index = np.minimum(np.searchsorted(values, arange), len(values) - 1)

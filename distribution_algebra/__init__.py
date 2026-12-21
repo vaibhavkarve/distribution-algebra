@@ -56,7 +56,7 @@ from distribution_algebra.probability import P
 from distribution_algebra.truncation import Truncated, truncate
 from distribution_algebra.uniform import Uniform
 
-# Declaring this silences mypy warning on `from distribution_algebra import Beta` etc.
+# The public API: these names are re-exported from `distribution_algebra` on purpose.
 __all__ = [
     "Normal",
     "Lognormal",

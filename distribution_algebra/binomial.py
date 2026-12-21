@@ -64,6 +64,12 @@ class Binomial(UnivariateDistribution[np.int_]):
     n: int = attr.field(validator=attr.validators.ge(0))
     p: float = attr.field(validator=[attr.validators.ge(0.0), attr.validators.le(1.0)])
 
+    _scipy = scipy.stats.binom
+
+    def _scipy_params(self) -> dict[str, float]:
+        """Return scipy's `binom` keyword arguments for these parameters."""
+        return {"n": self.n, "p": self.p}
+
     def draw(self, size: int, rng: RngLike = None) -> NDArray[np.int_]:
         """Draw `size` independent success counts."""
         return resolve_rng(rng).binomial(n=self.n, p=self.p, size=size)
@@ -110,29 +116,9 @@ class Binomial(UnivariateDistribution[np.int_]):
         """The whole numbers from 0 to `n`."""
         return np.int_(0), np.int_(self.n)
 
-    def pdf(self, arange: NDArray[np.int_]) -> NDArray[np.float64]:  # type: ignore
+    def pdf(self, arange: NDArray[np.int_]) -> NDArray[np.float64]:  # ty: ignore[lost-keyword-for-regular-parameter]
         """Return the probability mass $P(X = k)$ at each whole number $k$ in `arange`."""
         return scipy.stats.binom.pmf(k=arange, n=self.n, p=self.p)
-
-    def cdf(self, x: Any) -> NDArray[np.float64]:
-        r"""Return scipy's exact cumulative distribution function $P(X \le x)$ at each point of `x`."""
-        return np.asarray(
-            scipy.stats.binom.cdf(x, n=self.n, p=self.p),
-            dtype=np.float64,
-        )
-
-    def _sf(self, x: Any) -> NDArray[np.float64]:
-        """Return scipy's exact survival function $P(X > x)$, accurate far into the upper tail."""
-        return np.asarray(
-            scipy.stats.binom.sf(x, n=self.n, p=self.p),
-            dtype=np.float64,
-        )
-
-    def _isf(self, q: float) -> float:
-        """Return scipy's exact inverse survival function at `q`."""
-        return float(
-            scipy.stats.binom.isf(q, n=self.n, p=self.p)
-        )
 
     def _ppf(self, q: float) -> float:
         """Return the exact inverse CDF at `q`: the smallest `k` with `cdf(k) >= q`.

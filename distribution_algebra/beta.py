@@ -80,6 +80,12 @@ class Beta(UnivariateDistribution[np.float64]):
     alpha: float = field(validator=validators.gt(0.0))
     beta: float = field(validator=validators.gt(0.0))
 
+    _scipy = scipy.stats.beta
+
+    def _scipy_params(self) -> dict[str, float]:
+        """Return scipy's `beta` keyword arguments for these parameters."""
+        return {"a": self.alpha, "b": self.beta}
+
     def draw(self, size: int, rng: RngLike = None) -> NDArray[np.float64]:
         """Draw `size` independent values from this Beta distribution."""
         return resolve_rng(rng).beta(a=self.alpha, b=self.beta, size=size)
@@ -133,26 +139,6 @@ class Beta(UnivariateDistribution[np.float64]):
     def support(self) -> tuple[np.float64, np.float64]:
         """The closed interval $[0, 1]$."""
         return np.float64(0.0), np.float64(1.0)
-
-    def cdf(self, x: Any) -> NDArray[np.float64]:
-        r"""Return scipy's exact cumulative distribution function $P(X \le x)$ at each point of `x`."""
-        return np.asarray(
-            scipy.stats.beta.cdf(x, a=self.alpha, b=self.beta),
-            dtype=np.float64,
-        )
-
-    def _sf(self, x: Any) -> NDArray[np.float64]:
-        """Return scipy's exact survival function $P(X > x)$, accurate far into the upper tail."""
-        return np.asarray(
-            scipy.stats.beta.sf(x, a=self.alpha, b=self.beta),
-            dtype=np.float64,
-        )
-
-    def _isf(self, q: float) -> float:
-        """Return scipy's exact inverse survival function at `q`."""
-        return float(
-            scipy.stats.beta.isf(q, a=self.alpha, b=self.beta)
-        )
 
     def _ppf(self, q: float) -> float:
         r"""Return the exact inverse CDF at `q`.

@@ -55,6 +55,7 @@ from distribution_algebra.distribution import (
     _base_variables,
     _evaluate_refs,
     _form_cov,
+    _form_mean,
     _is_number,
     _leaves,
     _mark_conditioned,
@@ -217,12 +218,6 @@ def _marked(
     return results
 
 
-def _form_mean(form: _NormalForm) -> float:
-    """Return the mean of a linear form in independent Normals."""
-    coeffs, const, leaves = form
-    return const + sum(coeff * leaves[key].mean for key, coeff in coeffs.items())
-
-
 def _normal_given_value(first: _NormalForm, second: _NormalForm, value: float) -> Normal:
     """Return `first` given `second = value`, for two linear forms in independent Normals."""
     var_second = _form_cov(second, second)
@@ -317,7 +312,7 @@ def _condition(
     leaves = _base_variables(operands)
     tables = [_table(leaf) for leaf in leaves]
     if all(table is not None for table in tables) and prod(len(t[0]) for t in tables if t) <= _MAX_JOINT:
-        return _enumerate(variables, conditions, leaves, tables, as_categorical)  # type: ignore[arg-type]
+        return _enumerate(variables, conditions, leaves, tables, as_categorical)
     return _rejection(variables, conditions)
 
 

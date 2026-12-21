@@ -101,23 +101,22 @@ def config_context(
        abs_tol: the `Config.abs_tol` to use inside the block, or `None` to keep
           the current one.
     """
-    saved = (Config.rng, Config.sample_size, Config.support_min, Config.support_max, Config.abs_tol)
-    if rng is not None:
-        Config.rng = resolve_rng(rng)
-    if sample_size is not None:
-        Config.sample_size = sample_size
-    if support_min is not None:
-        Config.support_min = support_min
-    if support_max is not None:
-        Config.support_max = support_max
-    if abs_tol is not None:
-        Config.abs_tol = abs_tol
+    changes = {
+        "rng": None if rng is None else resolve_rng(rng),
+        "sample_size": sample_size,
+        "support_min": support_min,
+        "support_max": support_max,
+        "abs_tol": abs_tol,
+    }
+    saved = {name: getattr(Config, name) for name in changes}
+    for name, value in changes.items():
+        if value is not None:
+            setattr(Config, name, value)
     try:
         yield
     finally:
-        Config.rng, Config.sample_size, Config.support_min, Config.support_max, Config.abs_tol = (
-            saved
-        )
+        for name, value in saved.items():
+            setattr(Config, name, value)
 
 
 def resolve_rng(rng: RngLike = None) -> np.random.Generator:

@@ -131,7 +131,7 @@ class PoissonBinomial(UnivariateDistribution[np.int_]):
         """The whole numbers from 0 to the number of trials."""
         return np.int_(0), np.int_(len(self.probabilities))
 
-    def pdf(self, arange: NDArray[np.int_]) -> NDArray[np.float64]:  # type: ignore
+    def pdf(self, arange: NDArray[np.int_]) -> NDArray[np.float64]:  # ty: ignore[lost-keyword-for-regular-parameter]
         """Return the probability mass $P(X = k)$ at each whole number $k$ in `arange`."""
         k = np.asarray(arange)
         inside = (k >= 0) & (k < len(self._pmf)) & (k == np.floor(k))

@@ -31,7 +31,6 @@ lint flags="":
 # Create website docs and serve on localhost.
 docs:
     just _write_md
-    uv install
     uv run mkdocs serve
 
 # Create website docs and push to github-pages. The Release workflow does
@@ -76,9 +75,6 @@ bump type="minor":
     git commit -m "Bump version to `uv version --short`"
     git push -u origin HEAD
 
-
-_badges:
-    uv run python -m make_badges
 
 # Redraw the logo, banner and README infographic in docs/assets/.
 brand:
