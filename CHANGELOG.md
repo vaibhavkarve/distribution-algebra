@@ -3,6 +3,10 @@
 Each published version of `distribution-algebra` and what it added, newest first.
 Every merged pull request is released as a new patch version.
 
+## 0.1.93 (2026-12-21)
+
+- Choose the best-fitting family with best_fit and best_fit_brackets ([#186](https://github.com/vaibhavkarve/distribution-algebra/pull/186)).
+
 ## 0.1.92 (2026-12-21)
 
 - Remove the "Who can afford the rent?" docs page ([#184](https://github.com/vaibhavkarve/distribution-algebra/pull/184)).
