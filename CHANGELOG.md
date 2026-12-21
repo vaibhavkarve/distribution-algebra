@@ -3,6 +3,10 @@
 Each published version of `distribution-algebra` and what it added, newest first.
 Every merged pull request is released as a new patch version.
 
+## 0.1.91 (2026-12-21)
+
+- Simplify repeated code: shared scipy methods, operator helpers, plotting layers ([#185](https://github.com/vaibhavkarve/distribution-algebra/pull/185)).
+
 ## 0.1.90 (2026-12-21)
 
 - Seed the sampled puzzle blocks that never seeded ([#182](https://github.com/vaibhavkarve/distribution-algebra/pull/182)).
