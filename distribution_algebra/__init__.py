@@ -24,6 +24,7 @@ measures the dependence. `abs` works too: `abs(Normal(mean=0, var=1))` is that N
 
 Call `fit` on a class, such as `Lognormal.fit(data)`, to estimate its parameters from
 observations; it returns a `Fit` that also reports how well the distribution matches.
+`best_fit(data, [Lognormal, Gamma])` fits several families and ranks them.
 
 Call `seed` to make sampled results reproducible, and `config_context` to change
 settings such as the sample size for one block of code.
@@ -53,6 +54,7 @@ from distribution_algebra.normal import Normal
 from distribution_algebra.poisson import Poisson
 from distribution_algebra.poisson_binomial import PoissonBinomial
 from distribution_algebra.probability import P
+from distribution_algebra.selection import best_fit, best_fit_brackets
 from distribution_algebra.truncation import Truncated, truncate
 from distribution_algebra.uniform import Uniform
 
@@ -87,6 +89,8 @@ __all__ = [
     "covariance",
     "Event",
     "Fit",
+    "best_fit",
+    "best_fit_brackets",
     "exp",
     "log",
     "sin",

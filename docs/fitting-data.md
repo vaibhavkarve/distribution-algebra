@@ -75,9 +75,6 @@ Some fits that look possible are not supported either:
   observation. The one exception is an open-ended last bracket in `fit_brackets`.
 * **Uncertainty in the fitted parameters.** A `Fit` holds one best estimate per
   parameter ([#148](https://github.com/vaibhavkarve/distribution-algebra/issues/148)).
-* **Choosing the best family.** Fit each candidate yourself and compare their `ks`
-  ([#150](https://github.com/vaibhavkarve/distribution-algebra/issues/150)).
-
 Which of the other ways to build a distribution each class has:
 
 | Distribution | `from_moments` | `from_quantiles` | `fit_brackets` |
@@ -105,6 +102,41 @@ by_likelihood: Gamma = Gamma.fit(months).distribution  # shape 8.71, scale 2.87
 by_moments: Gamma = Gamma.fit(months, method="moments").distribution
 # by_moments has shape 8.52 and scale 2.93.
 ```
+
+## Choosing the family
+
+`best_fit` fits several candidate families to the same data and returns the fits
+ranked from best to worst:
+
+```python
+from distribution_algebra import Gamma, Lognormal, best_fit
+
+# Months from permit to completion.
+months: list[int] = [14, 18, 22, 25, 31, 40, 52, 75]
+best, *others = best_fit(months, [Lognormal, Gamma])
+best.distribution  # The better fit, an ordinary distribution.
+best.ks            # Its `ks`, as for any `Fit`.
+```
+
+The ranking uses the Akaike information criterion, $2k - 2\ln L$, where $k$ is the
+number of parameters and $L$ the likelihood. Lower is better, and the $2k$ stops a family
+with more parameters from winning only because it has more freedom. Pass `by="ks"` or
+`by="log_likelihood"` to rank by those instead. `weights` works as for `fit`.
+
+Without `families`, the candidates depend on the data: `Poisson` and `NegativeBinomial`
+for whole numbers from 0 up, `Beta` for values strictly between 0 and 1, `Lognormal` and
+`Gamma` for positive values, and `Normal` and `Cauchy` otherwise. Values that
+happen to be whole numbers, such as incomes in whole dollars, count as whole numbers, so
+pass `families` for them. Whole-number and continuous families cannot be compared
+with each other, so a list that mixes them raises a `ValueError`.
+
+A family that cannot be fitted to the data, such as `Lognormal` with a negative
+value, is left out of the ranking. If no family can be fitted, `best_fit` raises a
+`ValueError` that gives the reason for each.
+
+`best_fit_brackets(edges, counts)` does the same for counts per bracket, with
+`Beta` as the default when every edge lies in $[0, 1]$, `Lognormal` and `Gamma` when the first
+edge is not negative, and `Normal` and `Cauchy` otherwise.
 
 ## Weights
 
