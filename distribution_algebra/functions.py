@@ -36,6 +36,10 @@ Exact rules:
 
 * The minimum or maximum of independent Categoricals (dice), or of a Categorical
   and a whole number, is a Categorical.
+* The minimum or maximum of a `PoissonBinomial` and another `PoissonBinomial` or
+  a `Binomial` is a Categorical. For independent $X$ and $Y$,
+  $P(\max = k) = P(X = k) P(Y \le k) + P(X < k) P(Y = k)$ and
+  $P(\min = k) = P(X = k) P(Y \ge k) + P(X > k) P(Y = k)$.
 
 Everything else, including every `sin` and `cos`, the minimum or maximum with a
 number, and the maximum of Exponentials, falls back to Monte Carlo sampling.
@@ -58,6 +62,7 @@ from distribution_algebra.categorical import Categorical
 from distribution_algebra.distribution import UnivariateDistribution, VectorizedDistribution
 from distribution_algebra.gamma import Gamma
 from distribution_algebra.negative_binomial import NegativeBinomial
+from distribution_algebra.poisson_binomial import PoissonBinomial
 from distribution_algebra.uniform import Uniform
 
 Variable = UnivariateDistribution[Any] | VectorizedDistribution[Any]
@@ -212,6 +217,29 @@ def _power_law(kind: Extremum, x: Any) -> tuple[float, float, float] | None:
     return (k, low, high) if fixed == 1 else None
 
 
+def _extremum_of_counts(
+    kind: Extremum,
+    x: UnivariateDistribution[Any],
+    y: UnivariateDistribution[Any],
+) -> Categorical:
+    r"""Return the exact `kind` of independent whole-number `x` and `y` that start at 0.
+
+    The mass at each $k$ adds products of non-negative masses and tail
+    probabilities, so even tiny masses keep their relative accuracy:
+    $P(\max = k) = P(X = k) P(Y \le k) + P(X < k) P(Y = k)$, and the same with
+    the tails reversed for the minimum.
+    """
+    top = int(max(x.support[1], y.support[1]))
+    k = np.arange(top + 1)
+    below_x, below_y = x.cdf(k - 1), y.cdf(k - 1)
+    above_x, above_y = x._sf(k), y._sf(k)
+    if kind == "maximum":
+        mass = x.pdf(k) * (below_y + y.pdf(k)) + below_x * y.pdf(k)
+    else:
+        mass = x.pdf(k) * (above_y + y.pdf(k)) + above_x * y.pdf(k)
+    return Categorical({int(i): float(m) for i, m in zip(k, mass, strict=True)})
+
+
 def _exact_extremum(kind: Extremum, x: UnivariateDistribution[Any], y: Any) -> Any:
     """Return the exact `kind` (minimum or maximum) of independent `x` and `y`, or None.
 
@@ -232,6 +260,12 @@ def _exact_extremum(kind: Extremum, x: UnivariateDistribution[Any], y: Any) -> A
         case _, Binomial(n=1), Binomial(n=1):
             p = x.p * y.p if kind == "minimum" else 1 - (1 - x.p) * (1 - y.p)
             return Binomial(n=1, p=p)
+    match x, y:
+        case (PoissonBinomial(), PoissonBinomial() | Binomial()) | (
+            Binomial(),
+            PoissonBinomial(),
+        ):
+            return _extremum_of_counts(kind, x, y)
     match _power_law(kind, x), _power_law(kind, y):
         case (k1, a, b), (k2, a2, b2) if (a, b) == (a2, b2):
             k = k1 + k2
