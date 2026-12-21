@@ -314,7 +314,10 @@ def key(ax, x, y, color, draw, text):
     rounded(ax, x, y - 8, KEY_W, KEY_H, 26, fc=HAIRLINE, ec="none", zorder=1)
     rounded(ax, x, y, KEY_W, KEY_H, 26, fc="white", ec=HAIRLINE, lw=1.2, zorder=2)
     draw(ax, x + 22, x + KEY_W - 22, y + 46, KEY_H - 66, color)
-    label(ax, x + KEY_W / 2, y + 24, text, INK, 20, 0.8, zorder=6)
+    # A caption wider than the tile shrinks until it fits.
+    width = TextPath((0, 0), text, size=20 * 100 / 72).get_extents().width
+    size = 20 * min(1.0, (KEY_W - 14) / width)
+    label(ax, x + KEY_W / 2, y + 24, text, INK, size, 0.8, zorder=6)
 
 
 def op(ax, x, y, symbol, color):
@@ -509,7 +512,7 @@ def fn_key(ax, cx, cy, text, color, w=124, note=None):
     rounded(ax, cx - w / 2, cy - 28, w, 56, 28, fc=color, ec="none", zorder=2)
     label(ax, cx, cy - 1, text, "white", 22, 1.0, zorder=3)
     if note:
-        label(ax, cx, cy - 56, note, MUTED, 17, 0.4)
+        label(ax, cx, cy - 56, note, INK, 17, 0.5)
 
 
 def _n(mu, sd):
