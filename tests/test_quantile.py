@@ -145,6 +145,7 @@ def test_ci_rejects_out_of_range(level: float) -> None:
     tail_probabilities.filter(lambda q: q < 0.5),  # Near 1 the cdf is steep at float spacing.
 )
 @example(alpha=25.75, beta=1.5, q=1e-280)
+@example(alpha=19.0, beta=19.0, q=1e-294)  # scipy's betainc is off by 4e-4 near here.
 def test_beta_quantile_matches_cdf_in_the_tail(alpha: float, beta: float, q: float) -> None:
     # The cdf at the quantile is q, even where scipy's inverse is wrong.
     dist = Beta(alpha=alpha, beta=beta)
