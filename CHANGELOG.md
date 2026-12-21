@@ -3,6 +3,10 @@
 Each published version of `distribution-algebra` and what it added, newest first.
 Every merged pull request is released as a new patch version.
 
+## 0.1.90 (2026-12-21)
+
+- Seed the sampled puzzle blocks that never seeded ([#182](https://github.com/vaibhavkarve/distribution-algebra/pull/182)).
+
 ## 0.1.89 (2026-12-21)
 
 - Build the sdist with pax tar headers ([#183](https://github.com/vaibhavkarve/distribution-algebra/pull/183)).
