@@ -68,7 +68,7 @@ def _series(alpha: float, beta: float, x: Any) -> Any:
     """
     total = term = np.ones_like(x)
     for k in range(_SERIES_TERMS):
-        term = term * (alpha + k) * (k + 1 - beta) / ((alpha + k + 1) * (k + 1)) * x
+        term = term * ((alpha + k) / (alpha + k + 1)) * ((k + 1 - beta) / (k + 1)) * x
         total = total + term
     return total
 
@@ -209,13 +209,15 @@ class Beta(UnivariateDistribution[np.float64]):
         """
         points = np.asarray(x, dtype=np.float64)
         near_zero = (points > 0) & (points * (self.beta + 1) <= _SERIES_LIMIT)
-        safe = np.where(near_zero, points, 1e-3)
+        safe = np.where(near_zero, points, 1.0)
         log_cdf = (
             self.alpha * np.log(safe)
             - log(self.alpha)
             - scipy.special.betaln(self.alpha, self.beta)
         )
-        series = np.exp(log_cdf) * _series(self.alpha, self.beta, safe)
+        series = np.exp(np.where(near_zero, log_cdf, -np.inf)) * _series(
+            self.alpha, self.beta, np.where(near_zero, points, 0.0)
+        )
         return np.where(near_zero, series, super().cdf(points))
 
     def __rsub__(self, other: Any) -> Any:

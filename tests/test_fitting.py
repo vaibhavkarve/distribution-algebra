@@ -200,6 +200,7 @@ def test_method_of_moments_matches_the_mean_and_variance(data: list[float], name
 
 @given(st.lists(st.floats(0.01, 0.99), min_size=2, max_size=40, unique=True))
 @example([0.2, 0.4, 0.5])
+@example([0.010000000000000002, 0.01])  # Nearly equal data fits shapes near 1e33.
 def test_beta_method_of_moments_matches_the_mean_and_variance(data: list[float]) -> None:
     fitted = Beta.fit(data, method="moments").distribution
     assert isclose(float(fitted.mean), np.mean(data), rel_tol=1e-9)
