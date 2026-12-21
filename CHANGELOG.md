@@ -3,6 +3,10 @@
 Each published version of `distribution-algebra` and what it added, newest first.
 Every merged pull request is released as a new patch version.
 
+## 0.1.96 (2026-12-21)
+
+- Stop PoissonBinomial support at the last count that can happen ([#194](https://github.com/vaibhavkarve/distribution-algebra/pull/194)).
+
 ## 0.1.95 (2026-12-21)
 
 
