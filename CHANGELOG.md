@@ -3,6 +3,10 @@
 Each published version of `distribution-algebra` and what it added, newest first.
 Every merged pull request is released as a new patch version.
 
+## 0.1.88 (2026-12-21)
+
+- Make the minimum and maximum of Poisson-binomials exact ([#180](https://github.com/vaibhavkarve/distribution-algebra/pull/180)).
+
 ## 0.1.87 (2026-12-21)
 
 - Add PoissonBinomial, the number of successes with different trial probabilities ([#178](https://github.com/vaibhavkarve/distribution-algebra/pull/178)).
