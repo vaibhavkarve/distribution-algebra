@@ -506,11 +506,12 @@ def scaled_lognorm(s_, scale):
     )
 
 
-def fn_key(ax, cx, cy, text, color, w=124):
+def fn_key(ax, cx, cy, text, color, w=124, note=None):
     """A calculator function key (such as `cX` or `1 - X`), shown as a pill.
 
     The pill is `w` wide and centered on `cx`, or wider if `text` needs the
     room, in which case it grows to the left so it keeps clear of the next key.
+    A `note`, such as the condition `c > 0`, is written below the pill, outside it.
     """
     need = TextPath((0, 0), text, size=22 * 100 / 72).get_extents().width + 44
     if need > w:
@@ -518,6 +519,8 @@ def fn_key(ax, cx, cy, text, color, w=124):
         w = need
     rounded(ax, cx - w / 2, cy - 28, w, 56, 28, fc=color, ec="none", zorder=2)
     label(ax, cx, cy - 1, text, "white", 22, 1.0, zorder=3)
+    if note:
+        label(ax, cx, cy - 56, note, MUTED, 17, 0.4)
 
 
 def _n(mu, sd):
@@ -804,16 +807,16 @@ SAME = [
 ]
 CONSTANT = [
     ("fn", r"$aX\!+\!b$", (NORMAL, _n(-1, 0.8), LABEL["N"]), (NORMAL, _n(1.2, 1.3), LABEL["N"])),
-    ("fn", r"$c^{X}\ (c>0)$", (NORMAL, normal(), LABEL["N"]), (LOGNORMAL, lognorm(0.6), LABEL["L"])),
+    ("fn", (r"$c^{X}$", r"$c > 0$"), (NORMAL, normal(), LABEL["N"]), (LOGNORMAL, lognorm(0.6), LABEL["L"])),
     (
         "fn",
-        r"$cX\ (c>0)$",
+        (r"$cX$", r"$c > 0$"),
         (LOGNORMAL, scaled_lognorm(0.5, 0.8), LABEL["L"]),
         (LOGNORMAL, scaled_lognorm(0.5, 1.6), LABEL["L"]),
     ),
     (
         "fn",
-        r"$c\,/X\ (c>0)$",
+        (r"$c\,/X$", r"$c > 0$"),
         (LOGNORMAL, scaled_lognorm(0.5, 1.4), LABEL["L"]),
         (LOGNORMAL, scaled_lognorm(0.5, 0.7), LABEL["L"]),
     ),
@@ -825,7 +828,7 @@ CONSTANT = [
     ),
     (
         "fn",
-        r"$cX\ (c>0)$",
+        (r"$cX$", r"$c > 0$"),
         (GAMMA, gamma(2, 0.8), LABEL["Ga"]),
         (GAMMA, gamma(2, 1.6, GREF), LABEL["Ga"]),
     ),
@@ -857,7 +860,7 @@ CONSTANT = [
     ("fn", r"$0\cdot X$", (NORMAL, normal(), r"$X$"), (INK, point, r"$0$")),
     (
         "fn",
-        r"$aX\!+\!b\ (a,b\ \mathrm{whole})$",
+        (r"$aX\!+\!b$", r"$a, b \in \mathbb{Z}$"),
         (CATEGORICAL, dice(_die, 11 / 36), LABEL["Cat"]),
         (CATEGORICAL, dice(lambda k: _die(k / 2) * (k % 2 == 0), 11 / 36), LABEL["Cat"]),
     ),
@@ -1177,9 +1180,17 @@ def infographic(path: Path) -> None:
                 else:
                     _, text, rhs, res, *fn_color = row
                     if text is not None:
+                        text, note = text if isinstance(text, tuple) else (text, None)
                         has_constant = "a" in text or "c" in text or "^" in text
                         default = FN_CONSTANT if has_constant else FN_SAME
-                        fn_key(ax, x + KEY_W - 10, cy, text, fn_color[0] if fn_color else default)
+                        fn_key(
+                            ax,
+                            x + KEY_W - 10,
+                            cy,
+                            text,
+                            fn_color[0] if fn_color else default,
+                            note=note,
+                        )
                 key(ax, x + KEY_W + 80, ky, *rhs)
                 glyph(ax, x + 2 * KEY_W + 120, cy, "=", 16, INK, 3.6)
                 key(ax, x + 2 * KEY_W + 160, ky, *res)
