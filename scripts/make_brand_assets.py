@@ -735,6 +735,16 @@ SPECIAL = [
         (NEGBIN, nbinom(1, 0.4), r"$\mathrm{Geom}$"),
         (NEGBIN, nbinom(1, 0.4), r"$\mathrm{NegBin}(1,p)$"),
     ),
+    (
+        "fn",
+        None,
+        (BINOMIAL, binom(5, 0.5, BREF), r"$\mathrm{Bin}(n,p)$"),
+        (
+            BINOMIAL,
+            poisson_binomial([0.5] * 5, BREF),
+            r"$\mathrm{PoisBin}(p,\ldots,p)$",
+        ),
+    ),
 ]
 SAME = [
     (
