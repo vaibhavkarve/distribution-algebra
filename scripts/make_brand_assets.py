@@ -118,12 +118,14 @@ def bars(ax, x0, x1, y0, h, color, pmf, ks, fill=1.0, gap=0.28, z=3, ref=None):
     p = p / (ref or p.max())
     n = len(ks)
     w = (x1 - x0) / n
-    for i, v in enumerate(p):
-        if v < 0.03:
-            continue
+    # Center the bars that are drawn, whatever part of `ks` they cover.
+    shown = np.flatnonzero(p >= 0.03)
+    start = (x0 + x1) / 2 - (shown[0] + shown[-1] + 1) / 2 * w
+    for i in shown:
+        v = p[i]
         ax.add_patch(
             FancyBboxPatch(
-                (x0 + i * w + w * gap / 2, y0),
+                (start + i * w + w * gap / 2, y0),
                 w * (1 - gap),
                 v * h,
                 boxstyle=f"round,pad=0,rounding_size={min(w * (1 - gap) / 2, v * h / 2) * 0.6}",
@@ -317,7 +319,13 @@ def key(ax, x, y, color, draw, text, w=KEY_W):
     label(ax, x + w / 2, y + 24, text, INK, 20, 0.8, zorder=6)
 
 
-LIN_KEY_W = 185
+# Space between neighboring keys, the height of a row, of a group heading, and of
+# each line of text under a heading.
+GAP, PITCH, HEAD, LINE = 116, 224, 100, 38
+# The width of a row of three keys and the two spaces between them.
+ROW_W = 3 * KEY_W + 2 * GAP
+# Narrower keys for rows that also carry coefficients or exponents.
+LIN_KEY_W, POW_KEY_W = 200, 218
 # Extra height under a row whose note is written below it, so it clears the next row.
 NOTE_ROOM = 26
 
@@ -329,24 +337,24 @@ def power_product(ax, x, ky, cy, first, second, result, note=None):
     at their top right corners. A `note`, such as the conditions on `c`, `a` and
     `b`, is written below the row.
     """
-    w = 215
+    w = POW_KEY_W
     label(ax, x + 24, cy, r"$c\,\times$", INK, 22, 0.8)
     x += 52
     key(ax, x, ky, *first, w=w)
     x += w
     label(ax, x + 12, ky + KEY_H - 12, r"$a$", INK, 22, 0.8)
     x += 22
-    op(ax, x + 40, cy, r"$\times$", OP_MUL)
-    x += 80
+    op(ax, x + 50, cy, r"$\times$", OP_MUL)
+    x += 100
     key(ax, x, ky, *second, w=w)
     x += w
     label(ax, x + 12, ky + KEY_H - 12, r"$b$", INK, 22, 0.8)
     x += 22
-    glyph(ax, x + 40, cy, "=", 16, INK, 3.6)
-    x += 80
+    glyph(ax, x + 50, cy, "=", 16, INK, 3.6)
+    x += 100
     key(ax, x, ky, *result, w=w)
     if note:
-        label(ax, x - w - 40, ky - 22, note, INK, 20, 0.8)
+        label(ax, x - w / 2 - 150, ky - 30, note, INK, 20, 0.8)
 
 
 def linear_combination(ax, x, ky, cy, first, second, result, note=None):
@@ -360,19 +368,46 @@ def linear_combination(ax, x, ky, cy, first, second, result, note=None):
     x += 52
     key(ax, x, ky, *first, w=w)
     x += w
-    op(ax, x + 38, cy, r"$+$", OP_ADD)
-    x += 76
+    op(ax, x + 40, cy, r"$+$", OP_ADD)
+    x += 80
     label(ax, x + 24, cy, r"$b\,\times$", INK, 22, 0.8)
     x += 52
     key(ax, x, ky, *second, w=w)
     x += w
-    label(ax, x + 42, cy, r"$+\,c$", INK, 22, 0.8)
+    label(ax, x + 48, cy, r"$+\,c$", INK, 22, 0.8)
     if note:
-        label(ax, x + 70, cy - 40, note, INK, 20, 0.8)
-    x += 84
-    glyph(ax, x + 24, cy, "=", 16, INK, 3.6)
-    x += 56
+        label(ax, x + 78, cy - 44, note, INK, 20, 0.8)
+    x += 100
+    glyph(ax, x + 22, cy, "=", 16, INK, 3.6)
+    x += 66
     key(ax, x, ky, *result, w=w)
+
+
+def with_constant(ax, x, ky, cy, before, operand, after, result, note=None):
+    """Draw a rule for one variable and constants, such as `a * [operand] + b = [result]`.
+
+    `before` is written left of the operand key and `after` right of it. A `before`
+    of `("base", text)` is written low, so that the key reads as its exponent, and
+    an `after` of `("power", text)` is written high, as the key's exponent. A
+    `note`, such as the condition `c > 0`, is written below the `before` text.
+    """
+    kx = x + KEY_W + GAP
+    key(ax, kx, ky, *operand)
+    if isinstance(before, tuple):
+        label(ax, kx - 14, ky + 36, before[1], INK, 34, 0.8, ha="right")
+        note_y = ky - 6
+    else:
+        if before:
+            label(ax, kx - 16, cy, before, INK, 26, 0.8, ha="right")
+        note_y = cy - 46
+    if note:
+        label(ax, kx - 16, note_y, note, INK, 20, 0.8, ha="right")
+    if isinstance(after, tuple):
+        label(ax, kx + KEY_W + 14, ky + KEY_H - 12, after[1], INK, 26, 0.8)
+    elif after:
+        label(ax, kx + KEY_W + 34, cy, after, INK, 26, 0.8)
+    glyph(ax, kx + KEY_W + GAP * 0.77, cy, "=", 16, INK, 3.6)
+    key(ax, x + 2 * (KEY_W + GAP), ky, *result)
 
 
 def op(ax, x, y, symbol, color):
@@ -459,6 +494,16 @@ def _two_dice(k):
     return np.clip(6 - np.abs(k - 7), 0, None) * ((k >= 2) & (k <= 12)) / 36
 
 
+def _two_dice_product(k):
+    """Return the mass function of the product of two fair dice, in steps of three.
+
+    The products run up to 36, so they are pooled by threes to fit the key.
+    """
+    faces = np.arange(1, 7)
+    products = np.outer(faces, faces).ravel()
+    return np.array([np.mean(np.ceil(products / 3) == i) for i in k])
+
+
 def _die_given_sum_at_least_eight(k):
     """Return the mass function of one fair die X, given that X plus a second die is at least 8."""
     return (k - 1) * ((k >= 2) & (k <= 6)) / 15
@@ -467,6 +512,11 @@ def _die_given_sum_at_least_eight(k):
 def _higher_die(k):
     """Return the mass function of the larger of two fair dice."""
     return (2 * k - 1) * ((k >= 1) & (k <= 6)) / 36
+
+
+def _lower_die(k):
+    """Return the mass function of the smaller of two fair dice."""
+    return (13 - 2 * k) * ((k >= 1) & (k <= 6)) / 36
 
 
 def beta(a_, b_):
@@ -652,6 +702,14 @@ SUMS = [
     ),
     (
         "op",
+        (BINOMIAL, poisson_binomial([0.2, 0.5], 0.7), r"$\mathrm{PoisBin}$"),
+        r"$+$",
+        OP_ADD,
+        (BINOMIAL, poisson_binomial([0.4, 0.7, 0.8], 0.7), r"$\mathrm{PoisBin}$"),
+        (BINOMIAL, poisson_binomial([0.2, 0.5, 0.4, 0.7, 0.8], 0.7), r"$\mathrm{PoisBin}$"),
+    ),
+    (
+        "op",
         (GAMMA, gamma(2, 0.8, GREF), r"$\mathrm{Gamma}(k_1,\theta)$"),
         r"$+$",
         OP_ADD,
@@ -673,7 +731,7 @@ PRODUCTS = [
         (LOGNORMAL, lognorm(0.5, LREF), LABEL["L"]),
         (LOGNORMAL, lognorm(0.4, LREF), LABEL["L"]),
         (LOGNORMAL, lognorm(0.64, LREF), LABEL["L"]),
-        r"$c > 0,\ a, b \neq 0$",
+        r"$c > 0,\ \ a, b \neq 0,\ \ \mathrm{the\ second\ LogN\ is\ optional}$",
     ),
     (
         "op",
@@ -682,6 +740,14 @@ PRODUCTS = [
         OP_DIV,
         (NORMAL, normal(), r"$\mathcal{N}(0,\sigma^2)$"),
         (CAUCHY, cauchy(), LABEL["Ca"]),
+    ),
+    (
+        "op",
+        (CATEGORICAL, dice(_die, 11 / 36), LABEL["Cat"]),
+        r"$\times$",
+        OP_MUL,
+        (CATEGORICAL, dice(_die, 11 / 36), LABEL["Cat"]),
+        (CATEGORICAL, dice(_two_dice_product, None), LABEL["Cat"]),
     ),
 ]
 def beta_key(a_, b_):
@@ -776,6 +842,14 @@ EXTREMA = [
     (
         "op",
         (CATEGORICAL, dice(_die, 11 / 36), LABEL["Cat"]),
+        r"$\min$",
+        OP_ADD,
+        (CATEGORICAL, dice(_die, 11 / 36), LABEL["Cat"]),
+        (CATEGORICAL, dice(_lower_die, 11 / 36), LABEL["Cat"]),
+    ),
+    (
+        "op",
+        (CATEGORICAL, dice(_die, 11 / 36), LABEL["Cat"]),
         r"$\max$",
         OP_SUB,
         (CATEGORICAL, dice(_die, 11 / 36), LABEL["Cat"]),
@@ -837,38 +911,45 @@ SAME = [
     ("fn", r"$X\!-\!X$", (NORMAL, _n(0, 0.8), r"$X$"), (INK, point, r"$0$")),
 ]
 CONSTANT = [
-    ("fn", (r"$c^{X}$", r"$c > 0$"), (NORMAL, normal(), LABEL["N"]), (LOGNORMAL, lognorm(0.6), LABEL["L"])),
     (
-        "fn",
-        (r"$cX^{a}$", r"$c > 0,\ a \neq 0$"),
-        (LOGNORMAL, scaled_lognorm(0.5, 0.8), LABEL["L"]),
-        (LOGNORMAL, scaled_lognorm(0.5, 1.6), LABEL["L"]),
+        "const",
+        ("base", r"$c$"),
+        (NORMAL, normal(), LABEL["N"]),
+        None,
+        (LOGNORMAL, lognorm(0.6), LABEL["L"]),
+        r"$c > 0$",
     ),
     (
-        "fn",
-        (r"$cX$", r"$c > 0$"),
+        "const",
+        r"$c\,\times$",
         (GAMMA, gamma(2, 0.8), LABEL["Ga"]),
+        None,
         (GAMMA, gamma(2, 1.6, GREF), LABEL["Ga"]),
+        r"$c > 0$",
     ),
     (
-        "fn",
-        r"$X^{2}$",
-        (NORMAL, normal(), r"$\mathcal{N}(0,1)$"),
-        (CHI2, chi2(1, hi=5, cap=stats.chi2.pdf(0.12, 1)), LABEL["C"]),
+        "const",
+        None,
+        (NORMAL, normal(), r"$\mathcal{N}(0,\sigma^2)$"),
+        ("power", r"$2$"),
+        (GAMMA, chi2(1, hi=5, cap=stats.chi2.pdf(0.12, 1)), r"$\mathrm{Gamma}(\frac{1}{2},2\sigma^2)$"),
     ),
     (
-        "fn",
-        r"$aX\!+\!b$",
+        "const",
+        r"$a\,\times$",
         (UNIFORM, uniform(0, 2, UREF), LABEL["U"]),
+        r"$+\,b$",
         (UNIFORM, uniform(1, 4, UREF), LABEL["U"]),
+        r"$a \neq 0$",
     ),
     (
-        "fn",
-        r"$c\,/X$",
+        "const",
+        r"$c\,\div$",
         (CAUCHY, cauchy(0, 0.6, CREF), LABEL["Ca"]),
+        None,
         (CAUCHY, cauchy(0, 1.6, CREF), LABEL["Ca"]),
     ),
-    ("fn", r"$1\!-\!X$", (BETA, beta(2, 5), LABEL["G"]), (BETA, beta(5, 2), LABEL["G"])),
+    ("const", r"$1\,-$", (BETA, beta(2, 5), LABEL["G"]), None, (BETA, beta(5, 2), LABEL["G"])),
 ]
 # |N(0, 1)| folds the bell onto x >= 0, doubling its height there. Both keys share
 # the folded peak as their scale, so the fold visibly doubles the curve.
@@ -916,6 +997,13 @@ FUNCTIONS = [
             ),
             r"$\mathrm{Unif}(0,h)$",
         ),
+        FN_FUNCTION,
+    ),
+    (
+        "fn",
+        (r"$|X|$", r"$X \geq 0$"),
+        (MUTED, lambda ax, a, b, y, h, c: generic_x(ax, a, b, y, h, c), r"$X$"),
+        (MUTED, lambda ax, a, b, y, h, c: generic_x(ax, a, b, y, h, c), r"$X$"),
         FN_FUNCTION,
     ),
 ]
@@ -1020,7 +1108,7 @@ QUERIES = [
     ),
     (
         "fn",
-        (r"$X\,|\,Y\!=\!y$", r"$X,\ \ Y\sim\mathcal{N}$"),
+        (r"$X\,|\,Y\!=\!y$", r"$X,\ \ Y\ \mathrm{jointly}\ \mathcal{N}$"),
         (NORMAL, normal(), LABEL["N"]),
         (NORMAL, normal(0.8, 0.6), LABEL["N"]),
         FN_QUERY,
@@ -1103,7 +1191,7 @@ MIXTURES = [
     # own: it is the generic truncation row, which reweights the components.
     (
         "fn",
-        r"$\exp X,\ |X|$",
+        r"$\exp X,\ \log X,\ |X|$",
         (MIXTURE, mixture_of(-1.0, 1.2, 0.8), LABEL["Mix"]),
         (MIXTURE, mixture_of(-0.6, 1.4, 0.7, -4, 5), LABEL["Mix"]),
         FN_FUNCTION,
@@ -1157,21 +1245,21 @@ FITTING = [
         "fn",
         r"$\mathrm{fit}$",
         (SAMPLES, data_hist(0.5), r"$\mathrm{data}$"),
-        (LOGNORMAL, lognorm(0.5), LABEL["L"]),
+        (MUTED, lambda ax, a, b, y, h, c: generic_x(ax, a, b, y, h, c), r"$X$"),
         FN_QUERY,
     ),
     (
         "fn",
         r"$\mathrm{fit\_brackets}$",
         (SAMPLES, brackets, r"$\mathrm{counts}$"),
-        (GAMMA, gamma(2.2, 0.7), LABEL["Ga"]),
+        (MUTED, lambda ax, a, b, y, h, c: generic_x(ax, a, b, y, h, c), r"$X$"),
         FN_QUERY,
     ),
     (
         "fn",
         r"$\mathrm{from\_quantiles}$",
         (SAMPLES, two_quantiles, r"$p_{10},\,p_{90}$"),
-        (NORMAL, normal(), LABEL["N"]),
+        (MUTED, lambda ax, a, b, y, h, c: generic_x(ax, a, b, y, h, c), r"$X$"),
         FN_QUERY,
     ),
 ]
@@ -1185,23 +1273,40 @@ FALLBACK = [
         (SAMPLES, samples, r"$\mathrm{samples}$"),
     ),
 ]
-COLUMNS = [
-    [
-        ("Sums of independent variables", SUMS),
-        ("Products and quotients", PRODUCTS),
-        ("Special cases", SPECIAL),
-        ("The same variable, reused", SAME),
-        ("Minimum and maximum", EXTREMA),
+# The infographic is three images, each a single column so that its text stays
+# readable at the width of a README. A group is (heading, rows, lines of text
+# under the heading).
+INFOGRAPHICS = {
+    "algebra-combining": [
+        ("Sums of independent variables", SUMS, []),
+        ("Products and quotients", PRODUCTS, []),
+        ("Special cases", SPECIAL, []),
+        ("The same variable, reused", SAME, []),
     ],
-    [
-        ("With a constant", CONSTANT),
-        ("Functions", FUNCTIONS),
-        ("Conditioning and probabilities", QUERIES),
-        ("Mixtures", MIXTURES),
-        ("Fitting to data", FITTING),
-        ("Everything else", FALLBACK),
+    "algebra-transforming": [
+        ("With a constant", CONSTANT, []),
+        ("Functions", FUNCTIONS, []),
+        (
+            "Minimum and maximum",
+            EXTREMA,
+            [r"The Beta rules hold on any shared interval $[a,b]$, Uniforms included."],
+        ),
     ],
-]
+    "algebra-inference": [
+        ("Conditioning and probabilities", QUERIES, []),
+        (
+            "Mixtures",
+            MIXTURES,
+            [
+                r"Also for $-$, $\div$ and powers. A mixture stays exact only when",
+                "every component has an exact rule for the operation.",
+            ],
+        ),
+        ("Fitting to data", FITTING, [r"$X$ is whichever family you choose."]),
+        ("Everything else", FALLBACK, []),
+    ],
+}
+INDEPENDENT = "Separate tiles are independent variables."
 
 
 FOOTER_H = 50
@@ -1221,67 +1326,84 @@ def footer() -> str:
     )
 
 
-def infographic(path: Path) -> None:
-    """Draw the README infographic of exact rules and save it to `path`.
-
-    Each row reads `key op key = key` (or `function key = key`), laid out in the
-    two columns of `COLUMNS`.
-    """
-    pitch, head = 190, 78
-    colw = 2 * 60 + 3 * KEY_W + 160
-    W = 2 * colw + 40
-    body = (
-        max(
-            sum(head + len(rows) * pitch + NOTE_ROOM * sum(r[0] == "pow" for r in rows) for _, rows in col)
-            for col in COLUMNS
-        )
-        + 90
+def header(ax, width, top):
+    """Draw the logo, name, tagline and an example rule in the `HEADER_H` below `top`."""
+    logo_c(ax, 40, top - 300, 0.72)
+    label(ax, 340, top - 135, "distribution-algebra", INK, 52, 1.2, va="baseline", ha="left")
+    label(
+        ax, 344, top - 205, "a calculator for random variables", MUTED, 26, 0.8,
+        va="baseline", ha="left",
     )
-    H = BANNER_H + body + FOOTER_H
-    fig, ax = canvas(W / 100, H / 100)
-    banner_content(ax, (W - BANNER_W) / 2, H - BANNER_H)
-    ax.plot([80, W - 80], [H - BANNER_H, H - BANNER_H], color=HAIRLINE, lw=1.2)
-    for ci, col in enumerate(COLUMNS):
-        x0 = 20 + ci * colw
-        x = x0 + 60
-        y = H - BANNER_H - 50
-        for title, rows in col:
-            label(ax, x, y - 34, title, INK, 22, 0.7, ha="left", va="baseline")
-            ax.plot([x, x0 + colw - 60], [y - 50, y - 50], color=HAIRLINE, lw=1.2)
-            y -= head
-            for row in rows:
-                ky = y - KEY_H - 10
-                cy = ky + KEY_H / 2
-                if row[0] in ("lin", "pow"):
-                    (linear_combination if row[0] == "lin" else power_product)(ax, x, ky, cy, *row[1:])
-                    y -= pitch + (NOTE_ROOM if row[0] == "pow" else 0)
-                    continue
-                if row[0] == "op":
-                    _, lhs, symbol, symbol_color, rhs, res, *note = row
-                    key(ax, x, ky, *lhs)
-                    op(ax, x + KEY_W + 40, cy, symbol, symbol_color)
-                    if note:
-                        label(ax, x + KEY_W + 40, ky + 24, note[0], INK, 20, 0.8)
-                else:
-                    _, text, rhs, res, *fn_color = row
-                    if text is not None:
-                        text, note = text if isinstance(text, tuple) else (text, None)
-                        has_constant = "a" in text or "c" in text or "^" in text
-                        default = FN_CONSTANT if has_constant else FN_SAME
-                        fn_key(
-                            ax,
-                            x + KEY_W - 10,
-                            cy,
-                            text,
-                            fn_color[0] if fn_color else default,
-                            note=note,
-                        )
-                key(ax, x + KEY_W + 80, ky, *rhs)
-                glyph(ax, x + 2 * KEY_W + 120, cy, "=", 16, INK, 3.6)
-                key(ax, x + 2 * KEY_W + 160, ky, *res)
-                y -= pitch
-    ax.plot([20 + colw, 20 + colw], [60 + FOOTER_H, H - BANNER_H - 60], color=HAIRLINE, lw=1.2)
-    label(ax, W / 2, 50, footer(), MUTED, 16, 0.4)
+    eq = (
+        r"$X \sim \mathcal{N}(\mu_1, \sigma_1^2),\ \ Y \sim \mathcal{N}(\mu_2, \sigma_2^2)\ \ "
+        r"\Longrightarrow\ \ X + Y \sim \mathcal{N}(\mu_1 + \mu_2,\ \sigma_1^2 + \sigma_2^2)$"
+    )
+    label(ax, width / 2, top - 345, eq, INK, 20, 0.5)
+
+
+HEADER_H = 370
+
+
+def draw_row(ax, x, ky, row):
+    """Draw one rule with its left edge at `x` and its keys standing on `ky`."""
+    kind, cy = row[0], ky + KEY_H / 2
+    special = {"lin": linear_combination, "pow": power_product, "const": with_constant}
+    if kind in special:
+        special[kind](ax, x, ky, cy, *row[1:])
+        return
+    if kind == "op":
+        _, lhs, symbol, symbol_color, rhs, res = row
+        key(ax, x, ky, *lhs)
+        op(ax, x + KEY_W + GAP / 2, cy, symbol, symbol_color)
+    else:
+        _, text, rhs, res, *fn_color = row
+        if text is not None:
+            text, note = text if isinstance(text, tuple) else (text, None)
+            fn_key(
+                ax,
+                x + KEY_W + GAP - 122,
+                cy,
+                text,
+                fn_color[0] if fn_color else FN_SAME,
+                note=note,
+            )
+    key(ax, x + KEY_W + GAP, ky, *rhs)
+    glyph(ax, x + 2 * KEY_W + 1.5 * GAP, cy, "=", 16, INK, 3.6)
+    key(ax, x + 2 * (KEY_W + GAP), ky, *res)
+
+
+def infographic(path: Path) -> None:
+    """Draw one of the README infographics of exact rules and save it to `path`.
+
+    Each row reads `key op key = key` (or `function key = key`). The name of the
+    file picks its groups from `INFOGRAPHICS`; the first image also has a header.
+    """
+    groups = INFOGRAPHICS[path.stem]
+    width = ROW_W + 2 * 70
+    head_h = HEADER_H if path.stem == "algebra-combining" else 0
+    body = sum(
+        HEAD + LINE * len(lines) + PITCH * len(rows) + NOTE_ROOM * sum(r[0] == "pow" for r in rows)
+        for _, rows, lines in groups
+    )
+    height = head_h + 80 + body + 30 + FOOTER_H
+    fig, ax = canvas(width / 100, height / 100)
+    y = height
+    if head_h:
+        header(ax, width, y)
+        y -= head_h
+    x = 70
+    label(ax, width / 2, y - 40, INDEPENDENT, INK, 22, 0.7)
+    y -= 80
+    for title, rows, lines in groups:
+        label(ax, x, y - 50, title, INK, 26, 0.9, ha="left", va="baseline")
+        ax.plot([x, width - x], [y - 68, y - 68], color=HAIRLINE, lw=1.6)
+        for i, line in enumerate(lines):
+            label(ax, x, y - 100 - LINE * i, line, INK, 20, 0.8, ha="left")
+        y -= HEAD + LINE * len(lines)
+        for row in rows:
+            draw_row(ax, x, y - KEY_H - 10, row)
+            y -= PITCH + (NOTE_ROOM if row[0] == "pow" else 0)
+    label(ax, width / 2, 45, footer(), MUTED, 16, 0.4)
     save(fig, path, dpi=100 if path.suffix == ".svg" else 110, facecolor=PAPER)
 
 
@@ -1329,5 +1451,6 @@ if __name__ == "__main__":
     for ext in ("svg", "png"):
         logo(out / f"logo.{ext}")
         banner(out / f"banner.{ext}")
-        infographic(out / f"algebra.{ext}")
+        for name in INFOGRAPHICS:
+            infographic(out / f"{name}.{ext}")
         ai_w(out / f"ai-w.{ext}")

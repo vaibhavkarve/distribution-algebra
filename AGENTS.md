@@ -92,10 +92,11 @@ whoever or whatever makes it.
 
 ## Infographic
 
-- The README infographic (`docs/assets/algebra.png` and `.svg`) lists every
-  exact rule. Any change that adds, removes or changes an exact rule, an
+- The README infographics (`docs/assets/algebra-combining`,
+  `algebra-transforming` and `algebra-inference`, each `.png` and `.svg`) list
+  every exact rule. Any change that adds, removes or changes an exact rule, an
   operation or a distribution updates it in the same pull request: edit the rows
-  in `scripts/make_brand_assets.py`, run `just brand`, and update the image's
+  in `scripts/make_brand_assets.py`, run `just brand`, and update the images'
   alt text in `README.md`.
 - Check the infographic against the code whenever a PR touches an exact rule.
   The source of truth is the "Exact rules" list in each module's docstring (and
@@ -114,8 +115,8 @@ whoever or whatever makes it.
   - Draw the most general rule the code supports. If the code handles `Beta`
     with one shape equal to 1, the row is the Beta rule, and `Uniform` is a
     special case of it.
-  - Update the image's alt text in `README.md` so it lists the same rules.
-  - View the redrawn `docs/assets/algebra.png` before committing, and check that
+  - Update the images' alt text in `README.md` so it lists the same rules.
+  - View the redrawn PNGs before committing, and check that
     no label is cut off and no bars overflow their frame.
   - Before opening the PR, list in the PR description which rows you added,
     changed or removed (or that no exact rule changed).
