@@ -336,10 +336,8 @@ def linear_combination(ax, x, ky, cy, first, second, result):
     x += 52
     key(ax, x, ky, *second, w=w)
     x += w
-    op(ax, x + 38, cy, r"$+$", OP_ADD)
-    x += 76
-    label(ax, x + 12, cy, r"$c$", INK, 22, 0.8)
-    x += 36
+    label(ax, x + 42, cy, r"$+\,c$", INK, 22, 0.8)
+    x += 84
     glyph(ax, x + 24, cy, "=", 16, INK, 3.6)
     x += 56
     key(ax, x, ky, *result, w=w)
