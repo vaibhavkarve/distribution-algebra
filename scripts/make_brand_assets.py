@@ -842,7 +842,6 @@ CONSTANT = [
         (CAUCHY, cauchy(0, 1.6, CREF), LABEL["Ca"]),
     ),
     ("fn", r"$1\!-\!X$", (BETA, beta(2, 5), LABEL["G"]), (BETA, beta(5, 2), LABEL["G"])),
-    ("fn", r"$0\cdot X$", (NORMAL, normal(), r"$X$"), (INK, point, r"$0$")),
 ]
 # |N(0, 1)| folds the bell onto x >= 0, doubling its height there. Both keys share
 # the folded peak as their scale, so the fold visibly doubles the curve.
