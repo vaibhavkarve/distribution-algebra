@@ -318,6 +318,30 @@ def key(ax, x, y, color, draw, text, w=KEY_W):
 
 
 LIN_KEY_W = 185
+# Extra height under a row whose note is written below it, so it clears the next row.
+NOTE_ROOM = 26
+
+
+def power_product(ax, x, ky, cy, first, second, result, note=None):
+    """Draw `c * [first]^a * [second]^b = [result]` as one row of narrower keys.
+
+    Each key is `(color, draw, label)`; the exponents are in the captions. A `note`,
+    such as the conditions on `c`, `a` and `b`, is written below the row.
+    """
+    w = 225
+    label(ax, x + 24, cy, r"$c\,\times$", INK, 22, 0.8)
+    x += 52
+    key(ax, x, ky, *first, w=w)
+    x += w
+    op(ax, x + 40, cy, r"$\times$", OP_MUL)
+    x += 80
+    key(ax, x, ky, *second, w=w)
+    x += w
+    glyph(ax, x + 40, cy, "=", 16, INK, 3.6)
+    x += 80
+    key(ax, x, ky, *result, w=w)
+    if note:
+        label(ax, x - w - 40, ky - 22, note, INK, 20, 0.8)
 
 
 def linear_combination(ax, x, ky, cy, first, second, result, note=None):
@@ -640,13 +664,11 @@ SUMS = [
 ]
 PRODUCTS = [
     (
-        "op",
-        (LOGNORMAL, lognorm(0.5, LREF), r"$X\sim\mathrm{LogN}$"),
-        r"$\times$",
-        OP_MUL,
-        (LOGNORMAL, lognorm(0.4, LREF), r"$Y\sim\mathrm{LogN}$"),
-        (LOGNORMAL, lognorm(0.64, LREF), r"$X^{a}Y^{b}$"),
-        r"$ab\neq0$",
+        "pow",
+        (LOGNORMAL, lognorm(0.5, LREF), r"$\mathrm{LogN}^{a}$"),
+        (LOGNORMAL, lognorm(0.4, LREF), r"$\mathrm{LogN}^{b}$"),
+        (LOGNORMAL, lognorm(0.64, LREF), LABEL["L"]),
+        r"$c > 0,\ a, b \neq 0$",
     ),
     (
         "op",
@@ -1203,7 +1225,13 @@ def infographic(path: Path) -> None:
     pitch, head = 190, 78
     colw = 2 * 60 + 3 * KEY_W + 160
     W = 2 * colw + 40
-    body = max(sum(head + len(rows) * pitch for _, rows in col) for col in COLUMNS) + 90
+    body = (
+        max(
+            sum(head + len(rows) * pitch + NOTE_ROOM * sum(r[0] == "pow" for r in rows) for _, rows in col)
+            for col in COLUMNS
+        )
+        + 90
+    )
     H = BANNER_H + body + FOOTER_H
     fig, ax = canvas(W / 100, H / 100)
     banner_content(ax, (W - BANNER_W) / 2, H - BANNER_H)
@@ -1219,9 +1247,9 @@ def infographic(path: Path) -> None:
             for row in rows:
                 ky = y - KEY_H - 10
                 cy = ky + KEY_H / 2
-                if row[0] == "lin":
-                    linear_combination(ax, x, ky, cy, *row[1:])
-                    y -= pitch
+                if row[0] in ("lin", "pow"):
+                    (linear_combination if row[0] == "lin" else power_product)(ax, x, ky, cy, *row[1:])
+                    y -= pitch + (NOTE_ROOM if row[0] == "pow" else 0)
                     continue
                 if row[0] == "op":
                     _, lhs, symbol, symbol_color, rhs, res, *note = row
