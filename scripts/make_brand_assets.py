@@ -520,7 +520,7 @@ def fn_key(ax, cx, cy, text, color, w=124, note=None):
     rounded(ax, cx - w / 2, cy - 28, w, 56, 28, fc=color, ec="none", zorder=2)
     label(ax, cx, cy - 1, text, "white", 22, 1.0, zorder=3)
     if note:
-        label(ax, cx, cy - 56, note, INK, 17, 0.5)
+        label(ax, cx, cy - 58, note, INK, 20, 0.8)
 
 
 def _n(mu, sd):
