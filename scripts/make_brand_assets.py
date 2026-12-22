@@ -1019,41 +1019,46 @@ mixture = mixture_of(-1.2, 1.4, 0.8)
 MIXTURES = [
     (
         "op",
-        (NORMAL, normal(-1.2, 0.8), LABEL["N"]),
+        (NORMAL, normal(-1.2, 0.8), r"$X$"),
         r"$\mathrm{mix}$",
         MIXTURE,
-        (NORMAL, normal(1.4, 0.8), LABEL["N"]),
+        (NORMAL, normal(1.4, 0.8), r"$Y$"),
         (MIXTURE, mixture, LABEL["Mix"]),
     ),
-    # Adding an independent Normal adds it to every component: the means shift by 1
-    # and the variances grow by 0.6^2.
+    # An independent X is combined with every component: shifted here, scaled below,
+    # and the minimum or maximum is taken component by component. Each needs the
+    # components to have an exact rule for X.
     (
         "op",
         (MIXTURE, mixture, LABEL["Mix"]),
         r"$+$",
         OP_ADD,
-        (NORMAL, normal(1.0, 0.6), LABEL["N"]),
+        (NORMAL, normal(1.0, 0.6), r"$X$"),
         (MIXTURE, mixture_of(-0.2, 2.4, 1.0, -4, 5), LABEL["Mix"]),
     ),
-    # Multiplying by an independent Lognormal multiplies every component, and so do
-    # dividing and powers. Drawn as a mixture of two Lognormals.
     (
         "op",
         (MIXTURE, mixture_of(-0.8, 1.0, 0.7), LABEL["Mix"]),
         r"$\times$",
         OP_MUL,
-        (LOGNORMAL, lognorm(0.4, LREF), LABEL["L"]),
+        (LOGNORMAL, lognorm(0.4, LREF), r"$X$"),
         (MIXTURE, mixture_of(-1.4, 1.8, 1.0, -4, 5), LABEL["Mix"]),
     ),
-    # The minimum or maximum with an independent variable is the mixture of the
-    # minimum or maximum of every component, wherever those are exact.
     (
         "op",
         (MIXTURE, mixture_of(-1.0, 1.2, 0.8), LABEL["Mix"]),
         r"$\min$",
         OP_ADD,
-        (EXPON, expon(1.0, ref=1.5), LABEL["E"]),
+        (EXPON, expon(1.0, ref=1.5), r"$X$"),
         (MIXTURE, mixture_of(-1.6, 0.6, 0.7, -4, 5), LABEL["Mix"]),
+    ),
+    (
+        "op",
+        (MIXTURE, mixture_of(-1.0, 1.2, 0.8), LABEL["Mix"]),
+        r"$\max$",
+        OP_SUB,
+        (EXPON, expon(1.0, ref=1.5), r"$X$"),
+        (MIXTURE, mixture_of(0.0, 2.0, 0.7, -4, 5), LABEL["Mix"]),
     ),
     # exp, log and abs act on every component too, as does truncation, which also
     # reweights the components by the probability each keeps.
