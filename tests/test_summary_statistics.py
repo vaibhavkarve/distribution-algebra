@@ -132,7 +132,8 @@ def test_mean_and_variance_match_scipy(named: tuple[Any, Any]) -> None:
         assert isnan(dist.mean)
         assert isnan(dist.var)
         return
-    std = sqrt(reference.var())
+    # scipy's variance can come out a rounding error below 0 when it should be 0.
+    std = sqrt(max(reference.var(), 0.0))
     assert abs(dist.mean - reference.mean()) <= 1e-9 * (abs(reference.mean()) + std)
     assert isclose(dist.var, reference.var(), rel_tol=1e-6, abs_tol=1e-12 * max(1, dist.mean**2))
 
