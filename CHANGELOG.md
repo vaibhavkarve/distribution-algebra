@@ -3,6 +3,10 @@
 Each published version of `distribution-algebra` and what it added, newest first.
 Every merged pull request is released as a new patch version.
 
+## 0.1.102 (2026-12-22)
+
+- Keep mixtures exact under products, powers, functions, extrema and truncation ([#203](https://github.com/vaibhavkarve/distribution-algebra/pull/203)).
+
 ## 0.1.101 (2026-12-22)
 
 - Estimate the number of tries in Binomial.fit ([#202](https://github.com/vaibhavkarve/distribution-algebra/pull/202)).
