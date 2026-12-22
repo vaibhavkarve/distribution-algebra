@@ -548,21 +548,14 @@ LABEL = {
 # two distributions, or ("fn", function key, key, result key) for one. Each key
 # is (color, drawing function, label). Shapes in a row share one scale.
 SUMS = [
+    # Any linear combination of independent Normals is Normal.
     (
         "op",
-        (NORMAL, _n(-1.2, 0.8), LABEL["N"]),
+        (NORMAL, _n(-1.2, 0.8), r"$X\sim\mathcal{N}$"),
         r"$+$",
         OP_ADD,
-        (NORMAL, _n(1.6, 0.9), LABEL["N"]),
-        (NORMAL, _n(0.4, 1.2), LABEL["N"]),
-    ),
-    (
-        "op",
-        (NORMAL, _n(1.2, 0.8), LABEL["N"]),
-        r"$-$",
-        OP_SUB,
-        (NORMAL, _n(0.4, 0.9), LABEL["N"]),
-        (NORMAL, _n(0.8, 1.2), LABEL["N"]),
+        (NORMAL, _n(1.6, 0.9), r"$Y\sim\mathcal{N}$"),
+        (NORMAL, _n(0.4, 1.2), r"$aX\!+\!bY\!+\!c$"),
     ),
     (
         "op",
@@ -800,7 +793,6 @@ SAME = [
     ("fn", r"$X\!-\!X$", (NORMAL, _n(0, 0.8), r"$X$"), (INK, point, r"$0$")),
 ]
 CONSTANT = [
-    ("fn", r"$aX\!+\!b$", (NORMAL, _n(-1, 0.8), LABEL["N"]), (NORMAL, _n(1.2, 1.3), LABEL["N"])),
     ("fn", (r"$c^{X}$", r"$c > 0$"), (NORMAL, normal(), LABEL["N"]), (LOGNORMAL, lognorm(0.6), LABEL["L"])),
     (
         "fn",
