@@ -800,7 +800,7 @@ SAME = [
     ("fn", r"$X\!-\!X$", (NORMAL, _n(0, 0.8), r"$X$"), (INK, point, r"$0$")),
     (
         "fn",
-        r"$X\!+\!(aX\!+\!Y)$",
+        (r"$X\!+\!(aX\!+\!Y)$", r"$X,Y\ \mathcal{N}$"),
         (NORMAL, _n(0, 0.8), r"$X$"),
         (NORMAL, _n(0, 2.0), LABEL["N"]),
     ),
@@ -963,32 +963,73 @@ def probability(value):
     )
 
 
+# A distribution that is not tied to any family, for rules that hold for every one:
+# a skewed curve in a neutral color.
+GENERIC = MUTED
+GLO, GHI = 1.5, 5.0
+GMASS = stats.gamma.cdf(GHI, 3) - stats.gamma.cdf(GLO, 3)
+GREF = stats.gamma.pdf(2.0, 3) / GMASS
+GEN_C = 5.0
+
+
+def generic_x(ax, a, b, y, h, c):
+    """A generic skewed distribution."""
+    curve(ax, a, b, y, h, c, lambda t: stats.gamma.pdf(t, 3), 0, 9, ref=GREF)
+
+
+def generic_truncated(ax, a, b, y, h, c):
+    """The generic distribution given that it lies in [`GLO`, `GHI`], on the scale of the truncated peak."""
+    curve(
+        ax,
+        a,
+        b,
+        y,
+        h,
+        c,
+        lambda t: np.where((t >= GLO) & (t <= GHI), stats.gamma.pdf(t, 3) / GMASS, 0.0),
+        0,
+        9,
+        ref=GREF,
+    )
+
+
+def generic_tail(ax, a, b, y, h, c):
+    """The generic distribution with the tail beyond `GEN_C` shaded and marked by a dashed line."""
+    lo, hi = 0, 9
+    curve(ax, a, b, y, h, c, lambda t: stats.gamma.pdf(t, 3), lo, hi, ref=GREF)
+    t = np.linspace(GEN_C, hi, 200)
+    xs = a + (t - lo) / (hi - lo) * (b - a)
+    ax.fill_between(xs, y, y + stats.gamma.pdf(t, 3) / GREF * h, color=c, alpha=0.6, lw=0, zorder=3)
+    xc = a + (GEN_C - lo) / (hi - lo) * (b - a)
+    ax.plot([xc, xc], [y, y + h], color=INK, lw=1.6, ls=(0, (3, 3)), zorder=5)
+
+
 # A "fn" row may end with the color of its function key; it is FN_QUERY here.
 QUERIES = [
     (
         "fn",
         r"$X|_{[a,b]}$",
-        (NORMAL, normal(ref=TREF), LABEL["N"]),
-        (NORMAL, truncated_normal, r"$\mathrm{Trunc}\,\mathcal{N}$"),
+        (GENERIC, generic_x, r"$X$"),
+        (GENERIC, generic_truncated, r"$X|_{[a,b]}$"),
         FN_QUERY,
     ),
     (
         "fn",
         r"$P(X\!>\!c)$",
-        (NORMAL, normal_tail, LABEL["N"]),
-        (INK, probability(stats.norm.sf(TAIL_C)), r"$\mathrm{probability}$"),
+        (GENERIC, generic_tail, r"$X$"),
+        (INK, probability(stats.gamma.sf(GEN_C, 3)), r"$\mathrm{probability}$"),
         FN_QUERY,
     ),
     (
         "fn",
-        r"$X\,|\,Y\!=\!y$",
+        (r"$X\,|\,Y\!=\!y$", r"$X,Y\ \mathcal{N}$"),
         (NORMAL, normal(), LABEL["N"]),
         (NORMAL, normal(0.8, 0.6), LABEL["N"]),
         FN_QUERY,
     ),
     (
         "fn",
-        r"$X\,|\,Y\!>\!c$",
+        (r"$X\,|\,Y\!>\!c$", r"$X,Y\ \mathrm{finite}$"),
         (CATEGORICAL, dice(_die, 11 / 36), LABEL["Cat"]),
         (CATEGORICAL, dice(_die_given_sum_at_least_eight, 11 / 36), LABEL["Cat"]),
         FN_QUERY,
