@@ -42,7 +42,7 @@ These classes have a `fit` classmethod:
 | `Uniform` | `Uniform.fit(data)` | `"mle"` (the smallest and largest value), `"moments"` |
 | `Cauchy` | `Cauchy.fit(data)` | maximum likelihood |
 | `Poisson` | `Poisson.fit(data)` | maximum likelihood (the same as moments) |
-| `Binomial` | `Binomial.fit(data, n)` | maximum likelihood; leave `n` out to estimate the number of tries too, see below |
+| `Binomial` | `Binomial.fit(data, n)` or `Binomial.fit(data)` | maximum likelihood; leave `n` out to estimate the number of tries too, see below |
 | `NegativeBinomial` | `NegativeBinomial.fit(data)` | `"mle"`, `"moments"` |
 | `Categorical` | `Categorical.fit(data)` | the weighted frequency of each value |
 | `Mixture` | `Mixture.fit(data, family, components=2)`, or `Mixture.fit(data, [family1, family2])` | expectation-maximization, for `Normal`, `Lognormal`, `Gamma`, `Beta`, `ChiSquared` or `Cauchy` components; see below |
