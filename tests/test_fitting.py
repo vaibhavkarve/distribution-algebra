@@ -10,7 +10,7 @@ from typing import Any
 import attrs
 import numpy as np
 import pytest
-from hypothesis import example, given, settings
+from hypothesis import assume, example, given, settings
 from hypothesis import strategies as st
 
 from distribution_algebra import (
@@ -209,9 +209,12 @@ def test_beta_method_of_moments_matches_the_mean_and_variance(data: list[float])
 
 @given(st.lists(st.integers(0, 60), min_size=2, max_size=40))
 @example([0, 1, 5, 9, 2])
+@example([36, 49, 49, 51, 60, 49])  # The mean and the variance are equal up to rounding.
 def test_negative_binomial_method_of_moments_matches_the_mean_and_variance(
     data: list[int],
 ) -> None:
+    # Leave out data whose variance equals its mean up to rounding: either outcome is right.
+    assume(not isclose(np.var(data), np.mean(data), rel_tol=1e-9, abs_tol=0.0) or np.var(data) == 0)
     if not np.var(data) > np.mean(data):
         with pytest.raises(ValueError, match="spread to fit|needs 0 < mean < var"):
             NegativeBinomial.fit(data, method="moments")
