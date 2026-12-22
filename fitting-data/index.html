@@ -1625,8 +1625,8 @@ that distribution matches the data:</p>
 </tr>
 <tr>
 <td><code>Beta4</code></td>
-<td><code>Beta4.fit(data, minimum, maximum)</code></td>
-<td><code>"mle"</code>, <code>"moments"</code>, with known end points</td>
+<td><code>Beta4.fit(data)</code></td>
+<td><code>"mle"</code>, <code>"moments"</code>; pass <code>minimum</code> and <code>maximum</code> when the end points are known</td>
 </tr>
 <tr>
 <td><code>ChiSquared</code></td>
@@ -1714,10 +1714,8 @@ raises an <code>AttributeError</code>. Use the alternative in the right-hand col
 it fits new data to that family and does not re-estimate the combination.</p>
 <p>Some fits that look possible are not supported either:</p>
 <ul>
-<li><strong>The end points of a <code>Beta4</code> and the number of tries of a <code>Binomial</code>.</strong> <code>Beta4.fit</code>
-  and <code>Binomial.fit</code> need you to supply them
-  (<a href="https://github.com/vaibhavkarve/distribution-algebra/issues/152">#152</a>,
-  <a href="https://github.com/vaibhavkarve/distribution-algebra/issues/153">#153</a>).</li>
+<li><strong>The number of tries of a <code>Binomial</code>.</strong> <code>Binomial.fit</code> needs you to supply it
+  (<a href="https://github.com/vaibhavkarve/distribution-algebra/issues/153">#153</a>).</li>
 <li><strong>Data that was cut off before you saw it</strong>, such as incomes recorded only above a
   threshold, or values capped at a maximum. <code>fit</code> treats every value as a complete
   observation. The one exception is an open-ended last bracket in <code>fit_brackets</code>.</li>
@@ -1950,7 +1948,7 @@ invalid.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 21, 2026 19:40:31 UTC">December 21, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 22, 2026 05:12:12 UTC">December 22, 2026</span>
   </span>
 
     
