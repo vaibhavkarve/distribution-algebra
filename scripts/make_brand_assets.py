@@ -305,16 +305,44 @@ KEY_W, KEY_H = 250, 150
 OP_R = 30
 
 
-def key(ax, x, y, color, draw, text):
+def key(ax, x, y, color, draw, text, w=KEY_W):
     """Draw one calculator key: a raised white tile with a plot on it and a caption below.
 
     `draw` is a plotting function such as the ones `normal` or `pois` return,
-    and `color` is passed to it.
+    and `color` is passed to it. The key is `w` wide.
     """
-    rounded(ax, x, y - 8, KEY_W, KEY_H, 26, fc=HAIRLINE, ec="none", zorder=1)
-    rounded(ax, x, y, KEY_W, KEY_H, 26, fc="white", ec=HAIRLINE, lw=1.2, zorder=2)
-    draw(ax, x + 22, x + KEY_W - 22, y + 46, KEY_H - 66, color)
-    label(ax, x + KEY_W / 2, y + 24, text, INK, 20, 0.8, zorder=6)
+    rounded(ax, x, y - 8, w, KEY_H, 26, fc=HAIRLINE, ec="none", zorder=1)
+    rounded(ax, x, y, w, KEY_H, 26, fc="white", ec=HAIRLINE, lw=1.2, zorder=2)
+    draw(ax, x + 22, x + w - 22, y + 46, KEY_H - 66, color)
+    label(ax, x + w / 2, y + 24, text, INK, 20, 0.8, zorder=6)
+
+
+LIN_KEY_W = 185
+
+
+def linear_combination(ax, x, ky, cy, first, second, result):
+    """Draw `a * [first] + b * [second] + c = [result]` as one row of narrower keys.
+
+    The coefficients are plain text outside the keys. Each key is `(color, draw, label)`.
+    """
+    w = LIN_KEY_W
+    label(ax, x + 24, cy, r"$a\,\times$", INK, 22, 0.8)
+    x += 52
+    key(ax, x, ky, *first, w=w)
+    x += w
+    op(ax, x + 38, cy, r"$+$", OP_ADD)
+    x += 76
+    label(ax, x + 24, cy, r"$b\,\times$", INK, 22, 0.8)
+    x += 52
+    key(ax, x, ky, *second, w=w)
+    x += w
+    op(ax, x + 38, cy, r"$+$", OP_ADD)
+    x += 76
+    label(ax, x + 12, cy, r"$c$", INK, 22, 0.8)
+    x += 36
+    glyph(ax, x + 24, cy, "=", 16, INK, 3.6)
+    x += 56
+    key(ax, x, ky, *result, w=w)
 
 
 def op(ax, x, y, symbol, color):
@@ -550,13 +578,10 @@ LABEL = {
 SUMS = [
     # Any linear combination of independent Normals is Normal.
     (
-        "op",
-        (NORMAL, _n(-1.2, 0.8), r"$a\mathcal{N}$"),
-        r"$+$",
-        OP_ADD,
-        (NORMAL, _n(1.6, 0.9), r"$b\mathcal{N}$"),
+        "lin",
+        (NORMAL, _n(-1.2, 0.8), LABEL["N"]),
+        (NORMAL, _n(1.6, 0.9), LABEL["N"]),
         (NORMAL, _n(0.4, 1.2), LABEL["N"]),
-        r"$+\,c$",
     ),
     (
         "op",
@@ -591,13 +616,10 @@ SUMS = [
         (GAMMA, gamma(5, 0.8, GREF), r"$\mathrm{Gamma}(k_1\!+\!k_2,\theta)$"),
     ),
     (
-        "op",
-        (CAUCHY, cauchy(-1.2, 0.6, CREF), r"$a\,\mathrm{Cauchy}$"),
-        r"$+$",
-        OP_ADD,
-        (CAUCHY, cauchy(1.6, 0.8, CREF), r"$b\,\mathrm{Cauchy}$"),
+        "lin",
+        (CAUCHY, cauchy(-1.2, 0.6, CREF), LABEL["Ca"]),
+        (CAUCHY, cauchy(1.6, 0.8, CREF), LABEL["Ca"]),
         (CAUCHY, cauchy(0.4, 1.4, CREF), LABEL["Ca"]),
-        r"$+\,c$",
     ),
     (
         "op",
@@ -1204,6 +1226,10 @@ def infographic(path: Path) -> None:
             for row in rows:
                 ky = y - KEY_H - 10
                 cy = ky + KEY_H / 2
+                if row[0] == "lin":
+                    linear_combination(ax, x, ky, cy, *row[1:])
+                    y -= pitch
+                    continue
                 if row[0] == "op":
                     _, lhs, symbol, symbol_color, rhs, res, *note = row
                     key(ax, x, ky, *lhs)
