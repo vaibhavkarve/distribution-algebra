@@ -8,7 +8,8 @@ $$f_{T}(x) = \frac{f_X(x)}{P(low \le X \le high)} \text{ for } low \le x \le hig
 
 For a named distribution the result is an exact `Truncated` distribution with its
 own `pdf`, `cdf`, `quantile`, `mean` and `var`. A truncated Normal has closed-form
-moments.
+moments. Truncating a `Mixture` gives a `Mixture` of the truncated components, each
+weighted by its old weight times the probability it keeps, then rescaled to add up to 1.
 
 ```python
 from distribution_algebra import Normal, truncate
@@ -38,6 +39,7 @@ from distribution_algebra.distribution import (
     UnivariateDistribution,
     VectorizedDistribution,
 )
+from distribution_algebra.mixture import Mixture
 from distribution_algebra.normal import Normal
 
 # Rejection sampling keeps one draw in every 1 / mass. Below this mass it is too
@@ -545,6 +547,30 @@ class Truncated(UnivariateDistribution[T_in]):
         return super().__neg__() if result is None else result
 
 
+def _truncated_mixture(mixture: Mixture[Any], low: float, high: float) -> Mixture[Any]:
+    """Return `mixture` given that it lies in [`low`, `high`], as a mixture of truncated components.
+
+    Each component is truncated, and its weight is multiplied by the probability
+    it keeps, then all weights are rescaled to add up to 1. Components with no
+    probability in the interval drop out.
+
+    Raises:
+       ValueError: if no component has probability in the interval.
+    """
+    parts, weights = [], []
+    for weight, component in zip(mixture.weights, mixture.components, strict=True):
+        try:
+            kept = Truncated(base=component, low=low, high=high).mass
+        except ValueError:
+            continue
+        parts.append(truncate(component, low, high))
+        weights.append(weight * kept)
+    total = sum(weights)
+    if not total > 0:
+        raise ValueError(f"{mixture} has no probability in [{low}, {high}], so it cannot be truncated there.")
+    return Mixture(parts, [w / total for w in weights])
+
+
 def truncate(
     distribution: UnivariateDistribution[Any] | VectorizedDistribution[Any],
     low: float = -inf,
@@ -568,6 +594,8 @@ def truncate(
        ValueError: if no probability (or no sample value) lies in [`low`, `high`].
     """
     match distribution:
+        case Mixture():
+            return _truncated_mixture(distribution, low, high)
         case Truncated():
             return Truncated(
                 base=distribution.base,

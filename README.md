@@ -52,11 +52,30 @@ z = x * Poisson(lam=3.0)   # No closed form, so this is a Monte Carlo sample.
 z.mean, z.quantile(0.95)
 ```
 
+<details open>
+<summary><b>Combining variables</b></summary>
 <p align="center">
-  <img src="https://github.com/vaibhavkarve/distribution-algebra/raw/main/docs/assets/algebra.png"
-       alt="Every exact rule: Normal plus or minus Normal is Normal; Poisson plus Poisson is Poisson; Binomial plus Binomial with the same p is Binomial, and with different p it is Poisson-binomial; Gamma plus Gamma with the same scale is Gamma; Negative Binomial plus Negative Binomial with the same p is Negative Binomial; the sum, difference or product of Categoricals is a Categorical; a mixture of distributions has an exact pdf, cdf, mean and variance, and stays a mixture when shifted, scaled or added to an independent variable; Cauchy plus Cauchy is Cauchy; Lognormal times or divided by Lognormal is Lognormal; an Exponential is a Gamma with shape 1, and a Chi-squared with k degrees of freedom is a Gamma with shape k/2 and scale 2, so every Gamma rule applies to both; a Geometric is a Negative Binomial with r = 1, so every Negative Binomial rule applies to it; a Binomial with n trials is a Poisson-binomial whose n probabilities are all p; aX+b of a Normal is Normal; c to the power of a Normal is Lognormal; cX, c/X and X to the c of a Lognormal are Lognormal; cX of a Gamma is Gamma; the square of a standard Normal is Chi-squared; a centred Normal divided by a centred Normal is Cauchy; aX+b and c/X of a Cauchy are Cauchy; aX+b of a Uniform is Uniform; aX+b of a Categorical with whole numbers a and b is a Categorical; 1 minus a Beta is a Beta; 0 times anything is 0; adding the same variable n times gives nX, and X-X is 0; a Normal added to a Normal built from it is Normal; exp of a Normal is Lognormal, and log of a Lognormal is Normal; the minimum of Exponentials is Exponential, the minimum of Geometrics is Geometric, the minimum or maximum of Bernoullis is a Bernoulli, the minimum of Betas with first shape 1 is a Beta whose second shapes add, the maximum of Betas with second shape 1 is a Beta whose first shapes add, a Uniform is a Beta with both shapes 1, the minimum or maximum of Categoricals is a Categorical, and so is the minimum or maximum of a Poisson-binomial and a Binomial or Poisson-binomial; the absolute value of a centred Normal is that Normal truncated to non-negative values, and the absolute value of a Uniform on (-h, h) is a Uniform on (0, h); anything else becomes Monte Carlo samples; truncating any distribution to an interval is exact; a Normal given an observed value of a Normal built from it is Normal; a whole-number variable given an event about variables with finitely many values is a Categorical; and the probability P(X > c) is an exact number; and a distribution can be fitted to data: fit to observed values, fit_brackets to counts in value ranges, and from_quantiles to two quantiles"
-       width="760">
+  <img src="https://github.com/vaibhavkarve/distribution-algebra/raw/main/docs/assets/algebra-combining.png"
+       alt="Exact rules that combine variables; separate variables are independent. aX+bY+c of Normals is Normal; aX+bY+c of Cauchys is Cauchy; aX+bY+c of Categoricals with whole numbers a, b and c is a Categorical; Poisson plus Poisson is Poisson; Binomial plus Binomial with the same p is Binomial, and with different p it is Poisson-binomial; Poisson-binomial plus Poisson-binomial is Poisson-binomial; Gamma plus Gamma with the same scale is Gamma; Negative Binomial plus Negative Binomial with the same p is Negative Binomial; c times X to the a times Y to the b of Lognormals (c positive, a and b not 0, Y optional) is Lognormal; a centred Normal divided by a centred Normal is Cauchy; the product of Categoricals is a Categorical. Special cases: an Exponential is a Gamma with shape 1; a Chi-squared with k degrees of freedom is a Gamma with shape k/2 and scale 2; a Geometric is a Negative Binomial with r = 1; a Uniform is a Beta with both shapes 1; a Binomial with n trials is a Poisson-binomial whose n probabilities are all p. Adding the same variable n times gives nX, and X-X is 0"
+       width="600">
 </p>
+</details>
+<details>
+<summary><b>Constants, functions, minimum and maximum</b></summary>
+<p align="center">
+  <img src="https://github.com/vaibhavkarve/distribution-algebra/raw/main/docs/assets/algebra-transforming.png"
+       alt="Exact rules for one variable with a constant, for functions, and for minimum and maximum. c to the power of a Normal (c positive) is Lognormal; c times a Gamma (c positive) is Gamma; the square of a Normal with mean 0 and variance s2 is Gamma with shape 1/2 and scale 2 s2; aX+b of a Uniform (a not 0) is Uniform; c divided by a Cauchy is Cauchy; 1 minus a Beta is a Beta; log of a Lognormal is Normal; the absolute value of a centred Normal is a Normal truncated to non-negative values; the absolute value of a Uniform on (-h, h) is a Uniform on (0, h); the absolute value of a non-negative X is X. The minimum of Exponentials is Exponential; the minimum of Geometrics is Geometric; the minimum or maximum of Bernoullis is a Bernoulli; the minimum of Betas with first shape 1 is a Beta whose second shapes add, and the maximum of Betas with second shape 1 is a Beta whose first shapes add, on any shared interval, Uniforms included; the minimum or maximum of a Poisson-binomial and a Binomial, or of two Categoricals, is a Categorical"
+       width="600">
+</p>
+</details>
+<details>
+<summary><b>Conditioning, mixtures and fitting</b></summary>
+<p align="center">
+  <img src="https://github.com/vaibhavkarve/distribution-algebra/raw/main/docs/assets/algebra-inference.png"
+       alt="Exact rules for conditioning, mixtures and fitting. Truncating any distribution to an interval is exact; the probability P(X > c) is an exact number; a Normal given an observed value of a jointly Normal variable is Normal; a variable with finitely many values given an event about such variables is a Categorical. A mixture stays a mixture under a sum, difference, product, quotient, power, minimum or maximum with a variable, and under exp, log and absolute value, when every component has an exact rule for the operation. A distribution can be fitted to data: fit to observed values, fit_brackets to counts in value ranges, and from_quantiles to two quantiles. Anything else becomes Monte Carlo samples"
+       width="600">
+</p>
+</details>
 
 ## Installation
 
@@ -145,8 +164,10 @@ For the definitions and results behind the library, see
 - **Mixtures:** `Mixture([X, Y], [0.3, 0.7])` is X with probability 0.3 and Y otherwise, for
   any number of components of one kind (all continuous or all discrete). Its pdf, cdf,
   quantiles, mean and variance are exact (weighted sums, and the law of total variance).
-  Shifting, scaling or negating it, and adding an independent distribution, apply to every
-  component. `Mixture.fit(data, Lognormal, components=2)` and `Mixture.fit_brackets` fit two
+  Adding, subtracting, multiplying, dividing or raising to a power with a number or an
+  independent variable, negation, `abs`, `exp`, `log`, the minimum or maximum with an
+  independent variable, `truncate` and `given` apply to every component (truncation also
+  reweights them), wherever the components have an exact rule. `Mixture.fit(data, Lognormal, components=2)` and `Mixture.fit_brackets` fit two
   clusters by expectation-maximization; `components=range(1, 4)` lets the data choose, and
   `Mixture.fit(data, [Normal, Cauchy])` gives each cluster its own family.
 - **Truncation:** `truncate(X, low, high)` is X given that it lies in `[low, high]`,

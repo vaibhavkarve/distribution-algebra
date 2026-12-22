@@ -20,10 +20,12 @@ $\sum_i w_i \mu_i$ and, by the law of total variance, the variance is
 $\sum_i w_i \left(\sigma_i^2 + (\mu_i - \mu)^2\right)$. The quantiles invert the
 cdf exactly. All components are continuous or all are discrete.
 
-Arithmetic stays exact where each component's does. Shifting, scaling or negating a
-mixture by a number, and adding or subtracting an independent distribution, applies the
-operation to every component and keeps the weights. Anything else, such as multiplying
-two distributions, is sampled.
+Arithmetic stays exact where each component's does. Adding, subtracting, multiplying,
+dividing or raising to a power, with a number or an independent distribution (or mixture),
+and negation, `abs`, `exp` and `log`, apply the operation to every component and keep the
+weights. The minimum or maximum with an independent variable (or a number), `truncate`
+and `given` are exact too, as described in `functions` and `truncation`. When a
+component has no exact rule, the result is sampled, as are `sin` and `cos`.
 
 To fit a mixture to data with two clusters, use `Mixture.fit` for raw observations or
 `Mixture.fit_brackets` for counts in value ranges:
@@ -286,7 +288,7 @@ class Mixture(UnivariateDistribution[T_in]):
 
         Params:
            other: a number, an independent distribution, or an independent mixture.
-           op_name: `"__add__"` or `"__sub__"`.
+           op_name: the name of the operator method, such as `"__add__"`.
         """
         if isinstance(other, Mixture):
             pairs = [
@@ -309,19 +311,49 @@ class Mixture(UnivariateDistribution[T_in]):
         return super().__sub__(other) if exact is None else exact
 
     def __mul__(self, other: Any) -> Any:
-        """Return `self * other`, exact when `other` is a number and the components stay exact."""
-        exact = self._map(lambda c: c * other) if isinstance(other, int | float) else None
+        """Return `self * other`, exact when `other` is a number or independent and the components stay exact."""
+        exact = self._exact_with(other, "__mul__")
         return super().__mul__(other) if exact is None else exact
 
     def __truediv__(self, other: Any) -> Any:
-        """Return `self / other`, exact when `other` is a number and the components stay exact."""
-        exact = self._map(lambda c: c / other) if isinstance(other, int | float) else None
+        """Return `self / other`, exact when `other` is a number or independent and the components stay exact."""
+        exact = self._exact_with(other, "__truediv__")
         return super().__truediv__(other) if exact is None else exact
+
+    def __pow__(self, other: Any) -> Any:
+        """Return `self ** other`, exact when `other` is a number or independent and the components stay exact."""
+        exact = self._exact_with(other, "__pow__")
+        return super().__pow__(other) if exact is None else exact
+
+    def __rtruediv__(self, other: Any) -> Any:
+        """Return `other / self` for a number, exact when the components stay exact."""
+        exact = self._map(lambda c: other / c) if isinstance(other, int | float) else None
+        return super().__rtruediv__(other) if exact is None else exact
+
+    def __rpow__(self, other: Any) -> Any:
+        """Return `other ** self` for a number, exact when the components stay exact."""
+        exact = self._map(lambda c: other**c) if isinstance(other, int | float) else None
+        return super().__rpow__(other) if exact is None else exact
 
     def __neg__(self) -> Any:
         """Return `-self`, exact when the components stay exact."""
         exact = self._map(lambda c: -c)
         return super().__neg__() if exact is None else exact
+
+    def __abs__(self) -> Any:
+        """Return `abs(self)`, exact when the components stay exact."""
+        exact = self._map(abs)
+        return super().__abs__() if exact is None else exact
+
+    def _exp(self) -> Any:
+        """Return `exp(self)`, exact when the components stay exact."""
+        exact = self._map(lambda c: c._exp())
+        return super()._exp() if exact is None else exact
+
+    def _log(self) -> Any:
+        """Return `log(self)`, exact when the components stay exact."""
+        exact = self._map(lambda c: c._log())
+        return super()._log() if exact is None else exact
 
     @classmethod
     def fit(

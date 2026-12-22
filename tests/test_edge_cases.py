@@ -155,6 +155,13 @@ def test_vectorized_fractional_power_of_negative_warns() -> None:
         _ = signs**0.5
 
 
+def test_vectorized_negative_base_to_a_sampled_power_warns() -> None:
+    signs = VectorizedDistribution(sample=np.array([-1.0, 1.0]), is_continuous=True)
+    halves = VectorizedDistribution(sample=np.array([2.0, 0.5]), is_continuous=True)
+    with pytest.warns(UserWarning, match="positive"), np.errstate(invalid="ignore"):
+        _ = signs**halves
+
+
 def test_vectorized_zero_base_to_zero_power_warns() -> None:
     zeros = VectorizedDistribution(sample=np.zeros(4), is_continuous=True)
     with pytest.warns(UserWarning, match="0\\*\\*0"):
