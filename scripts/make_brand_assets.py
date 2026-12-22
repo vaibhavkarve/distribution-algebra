@@ -320,10 +320,11 @@ def key(ax, x, y, color, draw, text, w=KEY_W):
 LIN_KEY_W = 185
 
 
-def linear_combination(ax, x, ky, cy, first, second, result):
+def linear_combination(ax, x, ky, cy, first, second, result, note=None):
     """Draw `a * [first] + b * [second] + c = [result]` as one row of narrower keys.
 
     The coefficients are plain text outside the keys. Each key is `(color, draw, label)`.
+    A `note`, such as the condition `a, b, c in Z`, is written under the `+ c =`.
     """
     w = LIN_KEY_W
     label(ax, x + 24, cy, r"$a\,\times$", INK, 22, 0.8)
@@ -337,6 +338,8 @@ def linear_combination(ax, x, ky, cy, first, second, result):
     key(ax, x, ky, *second, w=w)
     x += w
     label(ax, x + 42, cy, r"$+\,c$", INK, 22, 0.8)
+    if note:
+        label(ax, x + 70, cy - 40, note, INK, 20, 0.8)
     x += 84
     glyph(ax, x + 24, cy, "=", 16, INK, 3.6)
     x += 56
@@ -582,6 +585,13 @@ SUMS = [
         (NORMAL, _n(0.4, 1.2), LABEL["N"]),
     ),
     (
+        "lin",
+        (CATEGORICAL, dice(_die, 11 / 36), LABEL["Cat"]),
+        (CATEGORICAL, dice(_die, 11 / 36), LABEL["Cat"]),
+        (CATEGORICAL, dice(_two_dice, 11 / 36), LABEL["Cat"]),
+        r"$a,b,c\in\mathbb{Z}$",
+    ),
+    (
         "op",
         (POISSON, pois(2, PREF), LABEL["P"]),
         r"$+$",
@@ -626,14 +636,6 @@ SUMS = [
         OP_ADD,
         (NEGBIN, nbinom(3, 0.5, NBREF), r"$\mathrm{NegBin}(r_2,p)$"),
         (NEGBIN, nbinom(5, 0.5, NBREF), r"$\mathrm{NegBin}(r_1\!+\!r_2,p)$"),
-    ),
-    (
-        "op",
-        (CATEGORICAL, dice(_die, 11 / 36), LABEL["Cat"]),
-        r"$+$",
-        OP_ADD,
-        (CATEGORICAL, dice(_die, 11 / 36), LABEL["Cat"]),
-        (CATEGORICAL, dice(_two_dice, 11 / 36), LABEL["Cat"]),
     ),
 ]
 PRODUCTS = [
@@ -841,12 +843,6 @@ CONSTANT = [
     ),
     ("fn", r"$1\!-\!X$", (BETA, beta(2, 5), LABEL["G"]), (BETA, beta(5, 2), LABEL["G"])),
     ("fn", r"$0\cdot X$", (NORMAL, normal(), r"$X$"), (INK, point, r"$0$")),
-    (
-        "fn",
-        (r"$aX\!+\!b$", r"$a, b \in \mathbb{Z}$"),
-        (CATEGORICAL, dice(_die, 11 / 36), LABEL["Cat"]),
-        (CATEGORICAL, dice(lambda k: _die(k / 2) * (k % 2 == 0), 11 / 36), LABEL["Cat"]),
-    ),
 ]
 # |N(0, 1)| folds the bell onto x >= 0, doubling its height there. Both keys share
 # the folded peak as their scale, so the fold visibly doubles the curve.
