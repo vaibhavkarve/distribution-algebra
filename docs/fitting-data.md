@@ -37,7 +37,7 @@ These classes have a `fit` classmethod:
 | `Lognormal` | `Lognormal.fit(data)` | `"mle"`, `"moments"` |
 | `Gamma` | `Gamma.fit(data)` | `"mle"`, `"moments"` |
 | `Beta` | `Beta.fit(data)` | `"mle"`, `"moments"` |
-| `Beta4` | `Beta4.fit(data, minimum, maximum)` | `"mle"`, `"moments"`, with known end points |
+| `Beta4` | `Beta4.fit(data)` | `"mle"`, `"moments"`; pass `minimum` and `maximum` when the end points are known |
 | `ChiSquared` | `ChiSquared.fit(data)` | `"mle"`, `"moments"` |
 | `Uniform` | `Uniform.fit(data)` | `"mle"` (the smallest and largest value), `"moments"` |
 | `Cauchy` | `Cauchy.fit(data)` | maximum likelihood |
@@ -66,10 +66,8 @@ it fits new data to that family and does not re-estimate the combination.
 
 Some fits that look possible are not supported either:
 
-* **The end points of a `Beta4` and the number of tries of a `Binomial`.** `Beta4.fit`
-  and `Binomial.fit` need you to supply them
-  ([#152](https://github.com/vaibhavkarve/distribution-algebra/issues/152),
-  [#153](https://github.com/vaibhavkarve/distribution-algebra/issues/153)).
+* **The number of tries of a `Binomial`.** `Binomial.fit` needs you to supply it
+  ([#153](https://github.com/vaibhavkarve/distribution-algebra/issues/153)).
 * **Data that was cut off before you saw it**, such as incomes recorded only above a
   threshold, or values capped at a maximum. `fit` treats every value as a complete
   observation. The one exception is an open-ended last bracket in `fit_brackets`.
