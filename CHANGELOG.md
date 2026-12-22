@@ -3,6 +3,11 @@
 Each published version of `distribution-algebra` and what it added, newest first.
 Every merged pull request is released as a new patch version.
 
+## 0.1.98 (2026-12-22)
+
+- Leave rounding-level mean/variance ties out of the Negative Binomial moments test ([#198](https://github.com/vaibhavkarve/distribution-algebra/pull/198)).
+- Clamp scipy reference variance at 0 in moments test ([#200](https://github.com/vaibhavkarve/distribution-algebra/pull/200)).
+
 ## 0.1.97 (2026-12-21)
 
 - Stop Binomial support at the counts that can happen when p is 0 or 1 ([#196](https://github.com/vaibhavkarve/distribution-algebra/pull/196)).
