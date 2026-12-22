@@ -35,6 +35,7 @@ from distribution_algebra.config import RngLike, resolve_rng
 from distribution_algebra.distribution import UnivariateDistribution
 from distribution_algebra.fitting import (
     Fit,
+    mean_var,
     prepare,
     require_whole,
     summarize,
@@ -165,25 +166,91 @@ class Binomial(UnivariateDistribution[np.int_]):
 
     @classmethod
     def fit(
-        cls, data: ArrayLike, n: int, *, weights: ArrayLike | None = None
+        cls,
+        data: ArrayLike,
+        n: int | None = None,
+        *,
+        weights: ArrayLike | None = None,
+        max_tries: int = 10_000,
     ) -> Fit[Binomial]:
-        """Fit a Binomial with a known number of tries `n` by maximum likelihood.
+        """Fit a Binomial by maximum likelihood, estimating the number of tries if unknown.
 
-        The estimate of `p` is the mean number of successes divided by `n`, which is
-        also the method of moments estimate. The number of tries is not estimated,
-        because it is nearly always known.
+        With `n` given, the estimate of `p` is the mean number of successes divided
+        by `n`, which is also the method of moments estimate.
+
+        Without `n`, every whole number of tries from the largest observation upward
+        is tried, each with its best `p` (the mean divided by the tries), and the
+        number of tries with the highest likelihood wins. This is ill-posed when the
+        counts are few or `p` is small: many pairs fit almost equally well, and the
+        likelihood can keep rising as the tries grow, which is a Poisson. In that
+        case the fit raises an error instead of reporting an arbitrary `n`.
 
         Params:
            data: the observed numbers of successes, whole numbers from 0 to `n`.
-           n: the number of tries behind each observation, at least 1.
+           n: the number of tries behind each observation, at least 1. Leave it out
+              to estimate it.
            weights: how much each observation counts. Defaults to equal weights.
+           max_tries: the largest number of tries to search when `n` is left out.
 
         Raises:
            ValueError: if there is no data, a value is not a whole number from 0 to
-              `n`, the weights are invalid, or `n` is less than 1.
+              `n`, the weights are invalid, or `n` is less than 1. Without `n`, also
+              if the counts are not less spread out than a Poisson (their variance is
+              at least their mean), or the likelihood is still rising at `max_tries`.
         """
-        if n < 1:
+        if n is not None and n < 1:
             raise ValueError(f"The number of tries must be at least 1, got {n}.")
         x, w = prepare(data, weights)
+        if n is None:
+            n = _estimate_tries(x, w, max_tries)
         require_whole(x, high=n)
         return summarize(cls(n=n, p=float(np.sum(w * x)) / n), x, w, discrete=True)
+
+
+_DECISIVE = 50.0
+"""How far the total log-likelihood must fall below its best so far to stop searching."""
+
+
+def _estimate_tries(x: NDArray[np.float64], w: NDArray[np.float64], max_tries: int) -> int:
+    """Return the number of tries that maximises the likelihood of the counts `x`.
+
+    Params:
+       x: the observed counts.
+       w: their weights, adding up to 1.
+       max_tries: the largest number of tries to search.
+
+    Raises:
+       ValueError: if the counts are not less spread out than a Poisson, or the
+          likelihood is still rising at `max_tries`.
+    """
+    require_whole(x)
+    mean, var = mean_var(x, w)
+    if not var < mean:
+        raise ValueError(
+            "The number of tries cannot be estimated: the counts are not less spread out "
+            "than a Poisson. Give n, or use Poisson.fit."
+        )
+    lowest = max(int(x.max()), 1)
+    values, inverse = np.unique(x, return_inverse=True)
+    mass = np.bincount(inverse, weights=w)
+    constant = float(np.sum(mass * scipy.special.gammaln(values + 1)))
+    count = len(x)
+    best_tries, best_value = lowest, -np.inf
+    for tries in range(lowest, max_tries + 1):
+        p = mean / tries
+        value = (
+            scipy.special.gammaln(tries + 1)
+            - float(np.sum(mass * scipy.special.gammaln(tries - values + 1)))
+            - constant
+            + float(np.sum(mass * (scipy.special.xlogy(values, p) + scipy.special.xlog1py(tries - values, -p))))
+        )
+        if value > best_value:
+            best_tries, best_value = tries, value
+        elif count * (value - best_value) < -_DECISIVE:
+            break
+    if best_tries == max_tries:
+        raise ValueError(
+            f"The likelihood is still rising at {max_tries} tries, so the number of tries "
+            "cannot be estimated. Give n, or use Poisson.fit."
+        )
+    return best_tries
