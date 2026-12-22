@@ -2,9 +2,11 @@
 """The four-parameter Beta distribution, a Beta stretched onto any interval."""
 from __future__ import annotations
 
+from math import log
 from typing import Any
 
 import numpy as np
+import scipy.special
 from attr import Attribute, field, frozen, validators
 from numpy.typing import ArrayLike, NDArray
 
@@ -14,6 +16,8 @@ from distribution_algebra.distribution import UnivariateDistribution
 from distribution_algebra.fitting import (
     Fit,
     Method,
+    maximize,
+    mean_var,
     prepare,
     require_range,
     summarize,
@@ -143,29 +147,130 @@ class Beta4(UnivariateDistribution[np.float64]):
     def fit(
         cls,
         data: ArrayLike,
-        minimum: float,
-        maximum: float,
+        minimum: float | None = None,
+        maximum: float | None = None,
         *,
         weights: ArrayLike | None = None,
         method: Method = "mle",
     ) -> Fit[Beta4]:
-        """Fit a Beta4 with known end points to `data` strictly between them.
+        r"""Fit a Beta4 to `data`, estimating any end point that is not given.
 
-        The data are rescaled to $[0, 1]$ and fitted as in `Beta.fit`. The end points
-        stay fixed, because a Beta4 fitted with free end points is not identified.
+        With both end points given, the data are rescaled to $[0, 1]$ and fitted as in
+        `Beta.fit`. An end point left out is estimated from the data.
+
+        Maximum likelihood with free end points is unbounded: an end point on a data
+        point with a shape below 1 gives an infinite likelihood. So an estimated end
+        point is kept outside the data by at least $g = (x_{\max} - x_{\min}) / (n + 1)$,
+        the typical gap between neighbouring observations, and the likelihood is
+        maximised over the end points and the shapes under that constraint. When the
+        likelihood has no maximum there (it keeps rising as an end point moves away),
+        or the end points at distance $g$ fit better, the end points are
+        $x_{\min} - g$ and $x_{\max} + g$, and the shapes are fitted to the data
+        rescaled onto them. The method of moments always uses those end points.
 
         Params:
-           data: the observed values, all strictly between `minimum` and `maximum`.
-           minimum: the known lower end of the range.
-           maximum: the known upper end of the range.
+           data: the observed values. A value must lie strictly between the end
+              points that are given.
+           minimum: the known lower end of the range, or `None` to estimate it.
+           maximum: the known upper end of the range, or `None` to estimate it.
            weights: how much each value counts. Defaults to equal weights.
            method: `"mle"` or `"moments"`.
 
         Raises:
-           ValueError: as `Beta.fit`, or if a value is not strictly between `minimum`
-              and `maximum`.
+           ValueError: as `Beta.fit`, or if a value is not strictly between the end
+              points that are given, or the values are all equal.
+
+        Example:
+           ```python
+           from distribution_algebra import Beta4, Fit
+
+           # Task durations in days, with no known limits.
+           days: list[float] = [5.4, 6.1, 6.3, 6.8, 7.0, 7.2, 7.5, 7.7]
+           fit: Fit[Beta4] = Beta4.fit(days)
+           fit.distribution.support  # A little wider than (5.4, 7.7).
+           ```
         """
         x, w = prepare(data, weights)
-        require_range(x, low=minimum, high=maximum)
-        alpha, beta = estimate_beta((x - minimum) / (maximum - minimum), w, method)
-        return summarize(cls(alpha=alpha, beta=beta, minimum=minimum, maximum=maximum), x, w)
+        require_range(
+            x,
+            low=-np.inf if minimum is None else minimum,
+            high=np.inf if maximum is None else maximum,
+        )
+        mean_var(x, w)
+        gap = (x.max() - x.min()) / (len(x) + 1)
+        low_fixed = float(x.min() - gap) if minimum is None else minimum
+        high_fixed = float(x.max() + gap) if maximum is None else maximum
+        estimate = _fit_with_ends(x, w, low_fixed, high_fixed, method)
+        if method == "mle" and (minimum is None or maximum is None):
+            estimate = max(
+                estimate,
+                _fit_free_ends(x, w, gap, minimum, maximum, estimate),
+                key=lambda candidate: candidate[0],
+            )
+        _, alpha, beta, low, high = estimate
+        return summarize(cls(alpha=alpha, beta=beta, minimum=low, maximum=high), x, w)
+
+
+def _fit_with_ends(
+    x: NDArray[np.float64], w: NDArray[np.float64], low: float, high: float, method: Method
+) -> tuple[float, float, float, float, float]:
+    """Return `(log_likelihood, alpha, beta, low, high)` for the shapes fitted with fixed ends."""
+    alpha, beta = estimate_beta((x - low) / (high - low), w, method)
+    return _log_likelihood(x, w, alpha, beta, low, high), alpha, beta, low, high
+
+
+def _log_likelihood(
+    x: NDArray[np.float64], w: NDArray[np.float64], alpha: float, beta: float, low: float, high: float
+) -> float:
+    """Return the average log-likelihood of `x` under `Beta4(alpha, beta, low, high)`."""
+    t = (x - low) / (high - low)
+    with np.errstate(all="ignore"):
+        value = float(
+            np.sum(w * ((alpha - 1) * np.log(t) + (beta - 1) * np.log1p(-t)))
+            - scipy.special.betaln(alpha, beta)
+            - np.log(high - low)
+        )
+    return value if np.isfinite(value) else -np.inf
+
+
+def _fit_free_ends(
+    x: NDArray[np.float64],
+    w: NDArray[np.float64],
+    gap: float,
+    minimum: float | None,
+    maximum: float | None,
+    start: tuple[float, float, float, float, float],
+) -> tuple[float, float, float, float, float]:
+    """Return `(log_likelihood, alpha, beta, low, high)` maximised with the free ends kept `gap` outside `x`.
+
+    Params:
+       x: the observations.
+       w: their weights, adding up to 1.
+       gap: the least distance from an estimated end point to the data.
+       minimum: the known lower end, or `None` to estimate it.
+       maximum: the known upper end, or `None` to estimate it.
+       start: the fit with the free ends at distance `gap`, where the search begins.
+    """
+    _, alpha0, beta0, _, _ = start
+    lo, hi = float(x.min()), float(x.max())
+
+    def ends(theta: NDArray[np.float64]) -> tuple[float, float]:
+        """Return the end points for the unconstrained parameters `theta[2:]`."""
+        spread = np.exp(np.clip(theta[2:], -30, 30)) * gap
+        low = lo - gap - spread[0] if minimum is None else minimum
+        high = hi + gap + spread[-1] if maximum is None else maximum
+        return float(low), float(high)
+
+    def neg_log_likelihood(theta: NDArray[np.float64]) -> float:
+        """Return minus the average log-likelihood at shapes `exp(theta[:2])`."""
+        low, high = ends(theta)
+        a, b = np.exp(np.clip(theta[:2], -30, 30))
+        return -_log_likelihood(x, w, float(a), float(b), low, high)
+
+    free = (minimum is None) + (maximum is None)
+    theta = maximize(neg_log_likelihood, [log(alpha0), log(beta0), *([-3.0] * free)])
+    if np.any(theta[2:] > 10):
+        return start
+    low, high = ends(theta)
+    a, b = np.exp(theta[:2])
+    return _log_likelihood(x, w, float(a), float(b), low, high), float(a), float(b), low, high

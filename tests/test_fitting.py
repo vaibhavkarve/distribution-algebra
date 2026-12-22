@@ -233,6 +233,64 @@ def test_beta4_fit_recovers_the_range_and_shapes() -> None:
     assert isclose(moments.alpha, 2.0, rel_tol=0.1)
 
 
+def test_beta4_fit_estimates_the_end_points() -> None:
+    truth = Beta4(alpha=2.0, beta=5.0, minimum=-3.0, maximum=7.0)
+    data = draws(truth, 0, 5_000)
+    fitted = Beta4.fit(data).distribution
+    assert isclose(fitted.minimum, -3.0, abs_tol=0.3)
+    assert isclose(fitted.maximum, 7.0, abs_tol=0.3)
+    assert isclose(fitted.alpha, 2.0, rel_tol=0.25)
+    assert isclose(fitted.beta, 5.0, rel_tol=0.25)
+
+
+@given(
+    data=st.lists(st.floats(-1e3, 1e3), min_size=3, max_size=30, unique=True),
+    method=st.sampled_from(["mle", "moments"]),
+)
+@settings(max_examples=max(10, settings().max_examples * 3 // 10))
+def test_beta4_fit_with_free_ends_encloses_the_data(data: list[float], method: Any) -> None:
+    assume(max(data) - min(data) > 1e-6)
+    fit = Beta4.fit(data, method=method)
+    low, high = fit.distribution.support
+    assert low < min(data)
+    assert high > max(data)
+    assert np.isfinite(fit.log_likelihood)
+
+
+def test_beta4_fit_with_free_ends_never_fits_worse_than_the_widened_data() -> None:
+    data = draws(Beta4(alpha=0.6, beta=0.8, minimum=0.0, maximum=1.0), 3, 200)
+    gap = (data.max() - data.min()) / (len(data) + 1)
+    widened = Beta4.fit(data, minimum=data.min() - gap, maximum=data.max() + gap)
+    assert Beta4.fit(data).log_likelihood >= widened.log_likelihood - 1e-9
+
+
+def test_beta4_fit_keeps_the_end_point_it_is_given() -> None:
+    data = draws(Beta4(alpha=2.0, beta=5.0, minimum=10.0, maximum=20.0), 1, 300)
+    only_minimum = Beta4.fit(data, minimum=10.0).distribution
+    assert only_minimum.minimum == 10.0
+    assert only_minimum.maximum > data.max()
+    only_maximum = Beta4.fit(data, maximum=20.0).distribution
+    assert only_maximum.maximum == 20.0
+    assert only_maximum.minimum < data.min()
+
+
+def test_beta4_fit_falls_back_to_the_widened_data_when_the_likelihood_has_no_maximum() -> None:
+    data = draws(Normal(mean=0.0, var=1.0), 0, 2_000)
+    gap = (data.max() - data.min()) / (len(data) + 1)
+    distribution = Beta4.fit(data).distribution
+    assert isclose(distribution.minimum, data.min() - gap)
+    assert isclose(distribution.maximum, data.max() + gap)
+
+
+def test_beta4_fit_rejects_a_value_outside_the_given_end_point() -> None:
+    with pytest.raises(ValueError, match="needs values in"):
+        Beta4.fit([1.0, 2.0, 3.0], minimum=2.0)
+    with pytest.raises(ValueError, match="needs values in"):
+        Beta4.fit([1.0, 2.0, 3.0], maximum=2.0)
+    with pytest.raises(ValueError, match="spread to fit"):
+        Beta4.fit([2.0, 2.0])
+
+
 def test_fit_recovers_parameters_from_a_large_sample() -> None:
     gamma = Gamma.fit(draws(Gamma(shape=3.0, scale=2.0), 1, 50_000)).distribution
     assert isclose(gamma.shape, 3.0, rel_tol=0.05)
