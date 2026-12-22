@@ -1160,7 +1160,7 @@ FALLBACK = [
 ]
 COLUMNS = [
     [
-        ("Sums and differences", SUMS),
+        ("Sums of independent variables", SUMS),
         ("Products and quotients", PRODUCTS),
         ("Special cases", SPECIAL),
         ("The same variable, reused", SAME),
