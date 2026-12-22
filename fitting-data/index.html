@@ -414,6 +414,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#fitting-a-binomial" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fitting a Binomial
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#what-cannot-be-fitted" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1441,6 +1452,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#fitting-a-binomial" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fitting a Binomial
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#what-cannot-be-fitted" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1650,8 +1672,8 @@ that distribution matches the data:</p>
 </tr>
 <tr>
 <td><code>Binomial</code></td>
-<td><code>Binomial.fit(data, n)</code></td>
-<td>maximum likelihood, for a known number of tries <code>n</code></td>
+<td><code>Binomial.fit(data, n)</code> or <code>Binomial.fit(data)</code></td>
+<td>maximum likelihood; leave <code>n</code> out to estimate the number of tries too, see below</td>
 </tr>
 <tr>
 <td><code>NegativeBinomial</code></td>
@@ -1670,6 +1692,29 @@ that distribution matches the data:</p>
 </tr>
 </tbody>
 </table>
+<h2 id="fitting-a-binomial">Fitting a Binomial</h2>
+<p>Each observation is the number of successes in some number of tries. When you know
+the number of tries, pass it as <code>n</code>. The estimate of <code>p</code> is the mean count divided
+by <code>n</code>.</p>
+<p>When you do not know it, leave <code>n</code> out and <code>fit</code> estimates it as well. It tries
+every whole number of tries from the largest observed count upward. For each, the
+best success probability is the mean count divided by that number of tries, and the
+number of tries with the highest likelihood wins.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Binomial</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="c1"># Defective parts found in each of 12 batches, from batches of unknown size.</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">defects</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="mi">12</span><span class="p">,</span> <span class="mi">14</span><span class="p">,</span> <span class="mi">15</span><span class="p">,</span> <span class="mi">13</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span> <span class="mi">11</span><span class="p">,</span> <span class="mi">14</span><span class="p">,</span> <span class="mi">15</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="mi">13</span><span class="p">,</span> <span class="mi">14</span><span class="p">,</span> <span class="mi">16</span><span class="p">]</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="n">Binomial</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">defects</span><span class="p">)</span><span class="o">.</span><span class="n">distribution</span>  <span class="c1"># Binomial(n=16, p=0.859375)</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="n">Binomial</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">defects</span><span class="p">,</span> <span class="mi">20</span><span class="p">)</span><span class="o">.</span><span class="n">distribution</span>  <span class="c1"># Binomial(n=20, p=0.6875)</span>
+</code></pre></div>
+<p>Estimating the number of tries is often poorly determined. With few observations,
+or a small success probability, many pairs of <code>n</code> and <code>p</code> fit almost equally well,
+so expect an estimate that is off by several tries, and give <code>n</code> whenever you know
+it. The estimate needs counts that vary <em>less</em> than a Poisson would, with a variance
+below their mean. Otherwise the likelihood keeps rising as the number of tries
+grows, and the fit raises a <code>ValueError</code> that suggests <code>Poisson.fit</code>. It raises the
+same error if the likelihood is still rising at <code>max_tries</code>, the largest number of
+tries searched, which defaults to 10,000. Raise <code>max_tries</code> to search further.</p>
 <h2 id="what-cannot-be-fitted">What cannot be fitted</h2>
 <p>None of the following has a <code>fit</code> method of its own, so <code>Exponential.fit(data)</code>
 raises an <code>AttributeError</code>. Use the alternative in the right-hand column.</p>
@@ -1714,8 +1759,6 @@ raises an <code>AttributeError</code>. Use the alternative in the right-hand col
 it fits new data to that family and does not re-estimate the combination.</p>
 <p>Some fits that look possible are not supported either:</p>
 <ul>
-<li><strong>The number of tries of a <code>Binomial</code>.</strong> <code>Binomial.fit</code> needs you to supply it
-  (<a href="https://github.com/vaibhavkarve/distribution-algebra/issues/153">#153</a>).</li>
 <li><strong>Data that was cut off before you saw it</strong>, such as incomes recorded only above a
   threshold, or values capped at a maximum. <code>fit</code> treats every value as a complete
   observation. The one exception is an open-ended last bracket in <code>fit_brackets</code>.</li>
@@ -1797,24 +1840,24 @@ Which of the other ways to build a distribution each class has:</li>
 </table>
 <p>Maximum likelihood is the default, <code>method="mle"</code>. Pass <code>method="moments"</code> to
 match the sample's mean and variance instead:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Gamma</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="c1"># Months from permit to completion.</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">months</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="mi">14</span><span class="p">,</span> <span class="mi">18</span><span class="p">,</span> <span class="mi">22</span><span class="p">,</span> <span class="mi">25</span><span class="p">,</span> <span class="mi">31</span><span class="p">,</span> <span class="mi">40</span><span class="p">]</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="n">by_likelihood</span><span class="p">:</span> <span class="n">Gamma</span> <span class="o">=</span> <span class="n">Gamma</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">months</span><span class="p">)</span><span class="o">.</span><span class="n">distribution</span>  <span class="c1"># shape 8.71, scale 2.87</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="n">by_moments</span><span class="p">:</span> <span class="n">Gamma</span> <span class="o">=</span> <span class="n">Gamma</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">months</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">&quot;moments&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">distribution</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># by_moments has shape 8.52 and scale 2.93.</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Gamma</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1"># Months from permit to completion.</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="n">months</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="mi">14</span><span class="p">,</span> <span class="mi">18</span><span class="p">,</span> <span class="mi">22</span><span class="p">,</span> <span class="mi">25</span><span class="p">,</span> <span class="mi">31</span><span class="p">,</span> <span class="mi">40</span><span class="p">]</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="n">by_likelihood</span><span class="p">:</span> <span class="n">Gamma</span> <span class="o">=</span> <span class="n">Gamma</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">months</span><span class="p">)</span><span class="o">.</span><span class="n">distribution</span>  <span class="c1"># shape 8.71, scale 2.87</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="n">by_moments</span><span class="p">:</span> <span class="n">Gamma</span> <span class="o">=</span> <span class="n">Gamma</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">months</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">&quot;moments&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">distribution</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># by_moments has shape 8.52 and scale 2.93.</span>
 </code></pre></div>
 <h2 id="choosing-the-family">Choosing the family</h2>
 <p><code>best_fit</code> fits several candidate families to the same data and returns the fits
 ranked from best to worst:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Gamma</span><span class="p">,</span> <span class="n">Lognormal</span><span class="p">,</span> <span class="n">best_fit</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1"># Months from permit to completion.</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="n">months</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="mi">14</span><span class="p">,</span> <span class="mi">18</span><span class="p">,</span> <span class="mi">22</span><span class="p">,</span> <span class="mi">25</span><span class="p">,</span> <span class="mi">31</span><span class="p">,</span> <span class="mi">40</span><span class="p">,</span> <span class="mi">52</span><span class="p">,</span> <span class="mi">75</span><span class="p">]</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="n">best</span><span class="p">,</span> <span class="o">*</span><span class="n">others</span> <span class="o">=</span> <span class="n">best_fit</span><span class="p">(</span><span class="n">months</span><span class="p">,</span> <span class="p">[</span><span class="n">Lognormal</span><span class="p">,</span> <span class="n">Gamma</span><span class="p">])</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="n">best</span><span class="o">.</span><span class="n">distribution</span>  <span class="c1"># The better fit, an ordinary distribution.</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="n">best</span><span class="o">.</span><span class="n">ks</span>            <span class="c1"># Its `ks`, as for any `Fit`.</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Gamma</span><span class="p">,</span> <span class="n">Lognormal</span><span class="p">,</span> <span class="n">best_fit</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="c1"># Months from permit to completion.</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="n">months</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="mi">14</span><span class="p">,</span> <span class="mi">18</span><span class="p">,</span> <span class="mi">22</span><span class="p">,</span> <span class="mi">25</span><span class="p">,</span> <span class="mi">31</span><span class="p">,</span> <span class="mi">40</span><span class="p">,</span> <span class="mi">52</span><span class="p">,</span> <span class="mi">75</span><span class="p">]</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="n">best</span><span class="p">,</span> <span class="o">*</span><span class="n">others</span> <span class="o">=</span> <span class="n">best_fit</span><span class="p">(</span><span class="n">months</span><span class="p">,</span> <span class="p">[</span><span class="n">Lognormal</span><span class="p">,</span> <span class="n">Gamma</span><span class="p">])</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="n">best</span><span class="o">.</span><span class="n">distribution</span>  <span class="c1"># The better fit, an ordinary distribution.</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="n">best</span><span class="o">.</span><span class="n">ks</span>            <span class="c1"># Its `ks`, as for any `Fit`.</span>
 </code></pre></div>
 <p>The ranking uses the Akaike information criterion, <span class="arithmatex">\(2k - 2\ln L\)</span>, where <span class="arithmatex">\(k\)</span> is the
 number of parameters and <span class="arithmatex">\(L\)</span> the likelihood. Lower is better, and the <span class="arithmatex">\(2k\)</span> stops a family
@@ -1836,11 +1879,11 @@ edge is not negative, and <code>Normal</code> and <code>Cauchy</code> otherwise.
 <p>Pass <code>weights</code> to count some observations more than others, such as survey
 responses that stand for different numbers of households. Observations with
 weight 0 are ignored.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Fit</span><span class="p">,</span> <span class="n">Normal</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="c1"># The 4.0 counts twice as much as the other values.</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="n">fit</span><span class="p">:</span> <span class="n">Fit</span><span class="p">[</span><span class="n">Normal</span><span class="p">]</span> <span class="o">=</span> <span class="n">Normal</span><span class="o">.</span><span class="n">fit</span><span class="p">([</span><span class="mf">3.0</span><span class="p">,</span> <span class="mf">4.0</span><span class="p">,</span> <span class="mf">5.0</span><span class="p">],</span> <span class="n">weights</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="n">fit</span><span class="o">.</span><span class="n">distribution</span>  <span class="c1"># Normal(mean=4.0, var=0.5)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Fit</span><span class="p">,</span> <span class="n">Normal</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="c1"># The 4.0 counts twice as much as the other values.</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="n">fit</span><span class="p">:</span> <span class="n">Fit</span><span class="p">[</span><span class="n">Normal</span><span class="p">]</span> <span class="o">=</span> <span class="n">Normal</span><span class="o">.</span><span class="n">fit</span><span class="p">([</span><span class="mf">3.0</span><span class="p">,</span> <span class="mf">4.0</span><span class="p">,</span> <span class="mf">5.0</span><span class="p">],</span> <span class="n">weights</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="n">fit</span><span class="o">.</span><span class="n">distribution</span>  <span class="c1"># Normal(mean=4.0, var=0.5)</span>
 </code></pre></div>
 <h2 id="summary-information-instead-of-data">Summary information instead of data</h2>
 <p>Reports often give a mean and a spread, or a few percentiles, and no raw data.</p>
@@ -1851,11 +1894,11 @@ rate, which is the mean.</p>
 <p><code>from_quantiles</code> builds the distribution that passes through two quantiles, each
 given as a probability and the value below which that share of the
 distribution lies, for the classes marked in the table above:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Lognormal</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="c1"># A report says a tenth of households earn under $40,000 and a tenth over $200,000.</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="n">income</span><span class="p">:</span> <span class="n">Lognormal</span> <span class="o">=</span> <span class="n">Lognormal</span><span class="o">.</span><span class="n">from_quantiles</span><span class="p">(</span><span class="n">low</span><span class="o">=</span><span class="p">(</span><span class="mf">0.1</span><span class="p">,</span> <span class="mi">40_000</span><span class="p">),</span> <span class="n">high</span><span class="o">=</span><span class="p">(</span><span class="mf">0.9</span><span class="p">,</span> <span class="mi">200_000</span><span class="p">))</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="n">income</span><span class="o">.</span><span class="n">median</span>  <span class="c1"># About 89,443.</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Lognormal</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="c1"># A report says a tenth of households earn under $40,000 and a tenth over $200,000.</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="n">income</span><span class="p">:</span> <span class="n">Lognormal</span> <span class="o">=</span> <span class="n">Lognormal</span><span class="o">.</span><span class="n">from_quantiles</span><span class="p">(</span><span class="n">low</span><span class="o">=</span><span class="p">(</span><span class="mf">0.1</span><span class="p">,</span> <span class="mi">40_000</span><span class="p">),</span> <span class="n">high</span><span class="o">=</span><span class="p">(</span><span class="mf">0.9</span><span class="p">,</span> <span class="mi">200_000</span><span class="p">))</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="n">income</span><span class="o">.</span><span class="n">median</span>  <span class="c1"># About 89,443.</span>
 </code></pre></div>
 <h2 id="counts-per-bracket">Counts per bracket</h2>
 <p>Published tables often give the number of observations in each range, not the
@@ -1864,17 +1907,17 @@ fits <code>Normal</code>, <code>Lognormal</code>, <code>Gamma</code>, <code>Beta
 to such counts by maximum likelihood; no other class has it.
 <code>edges</code> has one more entry than <code>counts</code>, and the last edge can be <code>inf</code> for an
 open-ended bracket like "$200,000 or more":</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">inf</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Fit</span><span class="p">,</span> <span class="n">Lognormal</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="n">fit</span><span class="p">:</span> <span class="n">Fit</span><span class="p">[</span><span class="n">Lognormal</span><span class="p">]</span> <span class="o">=</span> <span class="n">Lognormal</span><span class="o">.</span><span class="n">fit_brackets</span><span class="p">(</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>    <span class="n">edges</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">25_000</span><span class="p">,</span> <span class="mi">50_000</span><span class="p">,</span> <span class="mi">100_000</span><span class="p">,</span> <span class="mi">200_000</span><span class="p">,</span> <span class="n">inf</span><span class="p">],</span>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>    <span class="n">counts</span><span class="o">=</span><span class="p">[</span><span class="mi">120</span><span class="p">,</span> <span class="mi">180</span><span class="p">,</span> <span class="mi">300</span><span class="p">,</span> <span class="mi">280</span><span class="p">,</span> <span class="mi">120</span><span class="p">],</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="p">)</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="n">fit</span><span class="o">.</span><span class="n">n</span>  <span class="c1"># 1000</span>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="n">fit</span><span class="o">.</span><span class="n">ks</span>  <span class="c1"># About 0.022: the largest gap at a bracket edge.</span>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="n">share_above_150k</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">-</span> <span class="nb">float</span><span class="p">(</span><span class="n">fit</span><span class="o">.</span><span class="n">distribution</span><span class="o">.</span><span class="n">cdf</span><span class="p">(</span><span class="mi">150_000</span><span class="p">))</span>  <span class="c1"># About 0.22.</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">inf</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Fit</span><span class="p">,</span> <span class="n">Lognormal</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="n">fit</span><span class="p">:</span> <span class="n">Fit</span><span class="p">[</span><span class="n">Lognormal</span><span class="p">]</span> <span class="o">=</span> <span class="n">Lognormal</span><span class="o">.</span><span class="n">fit_brackets</span><span class="p">(</span>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>    <span class="n">edges</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">25_000</span><span class="p">,</span> <span class="mi">50_000</span><span class="p">,</span> <span class="mi">100_000</span><span class="p">,</span> <span class="mi">200_000</span><span class="p">,</span> <span class="n">inf</span><span class="p">],</span>
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>    <span class="n">counts</span><span class="o">=</span><span class="p">[</span><span class="mi">120</span><span class="p">,</span> <span class="mi">180</span><span class="p">,</span> <span class="mi">300</span><span class="p">,</span> <span class="mi">280</span><span class="p">,</span> <span class="mi">120</span><span class="p">],</span>
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="p">)</span>
+<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="n">fit</span><span class="o">.</span><span class="n">n</span>  <span class="c1"># 1000</span>
+<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="n">fit</span><span class="o">.</span><span class="n">ks</span>  <span class="c1"># About 0.022: the largest gap at a bracket edge.</span>
+<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="n">share_above_150k</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">-</span> <span class="nb">float</span><span class="p">(</span><span class="n">fit</span><span class="o">.</span><span class="n">distribution</span><span class="o">.</span><span class="n">cdf</span><span class="p">(</span><span class="mi">150_000</span><span class="p">))</span>  <span class="c1"># About 0.22.</span>
 </code></pre></div>
 <p>For bracketed data, <code>n</code> is the total count, <code>log_likelihood</code> is the
 log-likelihood of the counts per bracket, and <code>ks</code> is the largest gap between the
@@ -1886,17 +1929,17 @@ units, no single named distribution fits it. <code>Mixture.fit</code> fits a mix
 <code>Mixture.fit_brackets</code> to counts per bracket, by expectation-maximization. The
 result is an ordinary <code>Fit</code>, so <code>ks</code> and <code>log_likelihood</code> read as for any other
 family:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">inf</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Fit</span><span class="p">,</span> <span class="n">Lognormal</span><span class="p">,</span> <span class="n">Mixture</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="n">edges</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1_000</span><span class="p">,</span> <span class="mi">1_500</span><span class="p">,</span> <span class="mi">2_000</span><span class="p">,</span> <span class="mi">3_000</span><span class="p">,</span> <span class="mi">4_000</span><span class="p">,</span> <span class="n">inf</span><span class="p">]</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="n">counts</span> <span class="o">=</span> <span class="p">[</span><span class="mi">80</span><span class="p">,</span> <span class="mi">60</span><span class="p">,</span> <span class="mi">120</span><span class="p">,</span> <span class="mi">400</span><span class="p">,</span> <span class="mi">250</span><span class="p">,</span> <span class="mi">90</span><span class="p">]</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="n">one</span><span class="p">:</span> <span class="n">Fit</span><span class="p">[</span><span class="n">Mixture</span><span class="p">]</span> <span class="o">=</span> <span class="n">Mixture</span><span class="o">.</span><span class="n">fit_brackets</span><span class="p">(</span><span class="n">edges</span><span class="p">,</span> <span class="n">counts</span><span class="p">,</span> <span class="n">Lognormal</span><span class="p">,</span> <span class="n">components</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="n">two</span><span class="p">:</span> <span class="n">Fit</span><span class="p">[</span><span class="n">Mixture</span><span class="p">]</span> <span class="o">=</span> <span class="n">Mixture</span><span class="o">.</span><span class="n">fit_brackets</span><span class="p">(</span><span class="n">edges</span><span class="p">,</span> <span class="n">counts</span><span class="p">,</span> <span class="n">Lognormal</span><span class="p">,</span> <span class="n">components</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="n">one</span><span class="o">.</span><span class="n">ks</span>  <span class="c1"># About 0.087.</span>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="n">two</span><span class="o">.</span><span class="n">ks</span>  <span class="c1"># About 0.004: a low cluster near 1,300 and a main one near 2,800.</span>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="n">two</span><span class="o">.</span><span class="n">distribution</span><span class="o">.</span><span class="n">weights</span>  <span class="c1"># About (0.22, 0.78).</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">inf</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Fit</span><span class="p">,</span> <span class="n">Lognormal</span><span class="p">,</span> <span class="n">Mixture</span>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="n">edges</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1_000</span><span class="p">,</span> <span class="mi">1_500</span><span class="p">,</span> <span class="mi">2_000</span><span class="p">,</span> <span class="mi">3_000</span><span class="p">,</span> <span class="mi">4_000</span><span class="p">,</span> <span class="n">inf</span><span class="p">]</span>
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="n">counts</span> <span class="o">=</span> <span class="p">[</span><span class="mi">80</span><span class="p">,</span> <span class="mi">60</span><span class="p">,</span> <span class="mi">120</span><span class="p">,</span> <span class="mi">400</span><span class="p">,</span> <span class="mi">250</span><span class="p">,</span> <span class="mi">90</span><span class="p">]</span>
+<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="n">one</span><span class="p">:</span> <span class="n">Fit</span><span class="p">[</span><span class="n">Mixture</span><span class="p">]</span> <span class="o">=</span> <span class="n">Mixture</span><span class="o">.</span><span class="n">fit_brackets</span><span class="p">(</span><span class="n">edges</span><span class="p">,</span> <span class="n">counts</span><span class="p">,</span> <span class="n">Lognormal</span><span class="p">,</span> <span class="n">components</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="n">two</span><span class="p">:</span> <span class="n">Fit</span><span class="p">[</span><span class="n">Mixture</span><span class="p">]</span> <span class="o">=</span> <span class="n">Mixture</span><span class="o">.</span><span class="n">fit_brackets</span><span class="p">(</span><span class="n">edges</span><span class="p">,</span> <span class="n">counts</span><span class="p">,</span> <span class="n">Lognormal</span><span class="p">,</span> <span class="n">components</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="n">one</span><span class="o">.</span><span class="n">ks</span>  <span class="c1"># About 0.087.</span>
+<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="n">two</span><span class="o">.</span><span class="n">ks</span>  <span class="c1"># About 0.004: a low cluster near 1,300 and a main one near 2,800.</span>
+<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a><span class="n">two</span><span class="o">.</span><span class="n">distribution</span><span class="o">.</span><span class="n">weights</span>  <span class="c1"># About (0.22, 0.78).</span>
 </code></pre></div>
 <p>Pass a range, such as <code>components=range(1, 4)</code>, to let the data choose the
 number of components. The choice minimizes the Bayesian information criterion
@@ -1905,14 +1948,14 @@ parameters of each of the <span class="arithmatex">\(c\)</span> components, so a
 likelihood enough to pay for its parameters.</p>
 <p>The clusters need not be of one kind. Pass one family per component, such as a
 <code>Lognormal</code> bulk and a <code>Gamma</code> tail:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">inf</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Gamma</span><span class="p">,</span> <span class="n">Lognormal</span><span class="p">,</span> <span class="n">Mixture</span>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="n">edges</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1_000</span><span class="p">,</span> <span class="mi">1_500</span><span class="p">,</span> <span class="mi">2_000</span><span class="p">,</span> <span class="mi">3_000</span><span class="p">,</span> <span class="mi">4_000</span><span class="p">,</span> <span class="n">inf</span><span class="p">]</span>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="n">counts</span> <span class="o">=</span> <span class="p">[</span><span class="mi">80</span><span class="p">,</span> <span class="mi">60</span><span class="p">,</span> <span class="mi">120</span><span class="p">,</span> <span class="mi">400</span><span class="p">,</span> <span class="mi">250</span><span class="p">,</span> <span class="mi">90</span><span class="p">]</span>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="n">mixed</span> <span class="o">=</span> <span class="n">Mixture</span><span class="o">.</span><span class="n">fit_brackets</span><span class="p">(</span><span class="n">edges</span><span class="p">,</span> <span class="n">counts</span><span class="p">,</span> <span class="p">[</span><span class="n">Lognormal</span><span class="p">,</span> <span class="n">Gamma</span><span class="p">])</span>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="n">mixed</span><span class="o">.</span><span class="n">distribution</span><span class="o">.</span><span class="n">components</span>  <span class="c1"># A Lognormal and a Gamma.</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">inf</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Gamma</span><span class="p">,</span> <span class="n">Lognormal</span><span class="p">,</span> <span class="n">Mixture</span>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="n">edges</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1_000</span><span class="p">,</span> <span class="mi">1_500</span><span class="p">,</span> <span class="mi">2_000</span><span class="p">,</span> <span class="mi">3_000</span><span class="p">,</span> <span class="mi">4_000</span><span class="p">,</span> <span class="n">inf</span><span class="p">]</span>
+<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="n">counts</span> <span class="o">=</span> <span class="p">[</span><span class="mi">80</span><span class="p">,</span> <span class="mi">60</span><span class="p">,</span> <span class="mi">120</span><span class="p">,</span> <span class="mi">400</span><span class="p">,</span> <span class="mi">250</span><span class="p">,</span> <span class="mi">90</span><span class="p">]</span>
+<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="n">mixed</span> <span class="o">=</span> <span class="n">Mixture</span><span class="o">.</span><span class="n">fit_brackets</span><span class="p">(</span><span class="n">edges</span><span class="p">,</span> <span class="n">counts</span><span class="p">,</span> <span class="p">[</span><span class="n">Lognormal</span><span class="p">,</span> <span class="n">Gamma</span><span class="p">])</span>
+<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="n">mixed</span><span class="o">.</span><span class="n">distribution</span><span class="o">.</span><span class="n">components</span>  <span class="c1"># A Lognormal and a Gamma.</span>
 </code></pre></div>
 <p>The list sets the number of components, so leave <code>components</code> out. The library tries
 every assignment of the listed families to the clusters and keeps the one with the
@@ -1948,7 +1991,7 @@ invalid.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 22, 2026 05:12:12 UTC">December 22, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 22, 2026 15:45:21 UTC">December 22, 2026</span>
   </span>
 
     
