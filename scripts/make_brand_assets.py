@@ -325,18 +325,23 @@ NOTE_ROOM = 26
 def power_product(ax, x, ky, cy, first, second, result, note=None):
     """Draw `c * [first]^a * [second]^b = [result]` as one row of narrower keys.
 
-    Each key is `(color, draw, label)`; the exponents are in the captions. A `note`,
-    such as the conditions on `c`, `a` and `b`, is written below the row.
+    Each key is `(color, draw, label)`. The exponents are written outside the keys,
+    at their top right corners. A `note`, such as the conditions on `c`, `a` and
+    `b`, is written below the row.
     """
-    w = 225
+    w = 215
     label(ax, x + 24, cy, r"$c\,\times$", INK, 22, 0.8)
     x += 52
     key(ax, x, ky, *first, w=w)
     x += w
+    label(ax, x + 12, ky + KEY_H - 12, r"$a$", INK, 22, 0.8)
+    x += 22
     op(ax, x + 40, cy, r"$\times$", OP_MUL)
     x += 80
     key(ax, x, ky, *second, w=w)
     x += w
+    label(ax, x + 12, ky + KEY_H - 12, r"$b$", INK, 22, 0.8)
+    x += 22
     glyph(ax, x + 40, cy, "=", 16, INK, 3.6)
     x += 80
     key(ax, x, ky, *result, w=w)
@@ -665,8 +670,8 @@ SUMS = [
 PRODUCTS = [
     (
         "pow",
-        (LOGNORMAL, lognorm(0.5, LREF), r"$\mathrm{LogN}^{a}$"),
-        (LOGNORMAL, lognorm(0.4, LREF), r"$\mathrm{LogN}^{b}$"),
+        (LOGNORMAL, lognorm(0.5, LREF), LABEL["L"]),
+        (LOGNORMAL, lognorm(0.4, LREF), LABEL["L"]),
         (LOGNORMAL, lognorm(0.64, LREF), LABEL["L"]),
         r"$c > 0,\ a, b \neq 0$",
     ),
