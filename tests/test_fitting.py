@@ -312,6 +312,25 @@ def test_binomial_fit_estimates_p() -> None:
     assert Binomial.fit([2, 3, 4], n=10).distribution == Binomial(n=10, p=0.3)
 
 
+@given(
+    st.integers(min_value=5, max_value=30),
+    st.floats(0.3, 0.9),
+    st.integers(min_value=0, max_value=2**32 - 1),
+)
+@example(20, 0.5, 0)
+@settings(max_examples=max(10, settings().max_examples * 3 // 10))
+def test_binomial_fit_estimates_the_number_of_tries(n: int, p: float, seed: int) -> None:
+    data = draws(Binomial(n=n, p=p), seed, 5_000)
+    fitted = Binomial.fit(data).distribution
+    assert isclose(fitted.n * fitted.p, data.mean(), rel_tol=1e-9)
+    assert abs(fitted.n - n) <= max(2, 0.3 * n)
+    assert fitted.n >= data.max()
+
+
+def test_binomial_fit_with_known_tries_ignores_the_search() -> None:
+    assert Binomial.fit([2, 3, 4], 10, max_tries=1).distribution == Binomial(n=10, p=0.3)
+
+
 def test_categorical_fit_is_the_weighted_frequency() -> None:
     fit = Categorical.fit([1, 1, 2, 5], weights=[1, 1, 1, 1])
     assert fit.distribution == Categorical({1: 0.5, 2: 0.25, 5: 0.25})
@@ -492,6 +511,8 @@ def test_fit_brackets_fits_households_per_income_bracket() -> None:
         (lambda: Poisson.fit([0, 0]), "Every count is 0"),
         (lambda: Binomial.fit([1, 11], n=10), "whole numbers"),
         (lambda: Binomial.fit([1, 2], n=0), "at least 1"),
+        (lambda: Binomial.fit([0, 1, 1, 4]), "less spread out"),
+        (lambda: Binomial.fit([1, 2, 2, 3], max_tries=3), "still rising"),
         (lambda: NegativeBinomial.fit([1, 1, 2]), "use Poisson.fit"),
         (lambda: NegativeBinomial.fit([0, 0], method="moments"), "all equal"),
         (lambda: NegativeBinomial.fit([1, 1, 2], method="moments"), "needs 0 < mean < var"),
