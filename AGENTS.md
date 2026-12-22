@@ -94,7 +94,9 @@ whoever or whatever makes it.
 
 - The README infographics (`docs/assets/algebra-combining`,
   `algebra-transforming` and `algebra-inference`, each `.png` and `.svg`) list
-  every exact rule. Any change that adds, removes or changes an exact rule, an
+  every exact rule. `docs/assets/algebra.png` and `.svg` are frozen copies of
+  the old single image, which the PyPI pages of past releases load from `main`:
+  don't delete or redraw them. Any change that adds, removes or changes an exact rule, an
   operation or a distribution updates it in the same pull request: edit the rows
   in `scripts/make_brand_assets.py`, run `just brand`, and update the images'
   alt text in `README.md`.
