@@ -551,11 +551,12 @@ SUMS = [
     # Any linear combination of independent Normals is Normal.
     (
         "op",
-        (NORMAL, _n(-1.2, 0.8), r"$X\sim\mathcal{N}$"),
+        (NORMAL, _n(-1.2, 0.8), r"$a\mathcal{N}$"),
         r"$+$",
         OP_ADD,
-        (NORMAL, _n(1.6, 0.9), r"$Y\sim\mathcal{N}$"),
-        (NORMAL, _n(0.4, 1.2), r"$aX\!+\!bY\!+\!c$"),
+        (NORMAL, _n(1.6, 0.9), r"$b\mathcal{N}$"),
+        (NORMAL, _n(0.4, 1.2), LABEL["N"]),
+        r"$+\,c$",
     ),
     (
         "op",
@@ -591,11 +592,12 @@ SUMS = [
     ),
     (
         "op",
-        (CAUCHY, cauchy(-1.2, 0.6, CREF), r"$X\sim\mathrm{Cauchy}$"),
+        (CAUCHY, cauchy(-1.2, 0.6, CREF), r"$a\,\mathrm{Cauchy}$"),
         r"$+$",
         OP_ADD,
-        (CAUCHY, cauchy(1.6, 0.8, CREF), r"$Y\sim\mathrm{Cauchy}$"),
-        (CAUCHY, cauchy(0.4, 1.4, CREF), r"$aX\!+\!bY\!+\!c$"),
+        (CAUCHY, cauchy(1.6, 0.8, CREF), r"$b\,\mathrm{Cauchy}$"),
+        (CAUCHY, cauchy(0.4, 1.4, CREF), LABEL["Ca"]),
+        r"$+\,c$",
     ),
     (
         "op",
