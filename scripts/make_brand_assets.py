@@ -798,12 +798,6 @@ SAME = [
         FN_SAME,
     ),
     ("fn", r"$X\!-\!X$", (NORMAL, _n(0, 0.8), r"$X$"), (INK, point, r"$0$")),
-    (
-        "fn",
-        (r"$X\!+\!(aX\!+\!Y)$", r"$X,Y\ \mathcal{N}$"),
-        (NORMAL, _n(0, 0.8), r"$X$"),
-        (NORMAL, _n(0, 2.0), LABEL["N"]),
-    ),
 ]
 CONSTANT = [
     ("fn", r"$aX\!+\!b$", (NORMAL, _n(-1, 0.8), LABEL["N"]), (NORMAL, _n(1.2, 1.3), LABEL["N"])),
@@ -1022,14 +1016,14 @@ QUERIES = [
     ),
     (
         "fn",
-        (r"$X\,|\,Y\!=\!y$", r"$X,Y\ \mathcal{N}$"),
+        (r"$X\,|\,Y\!=\!y$", r"$X,\ \ Y\sim\mathcal{N}$"),
         (NORMAL, normal(), LABEL["N"]),
         (NORMAL, normal(0.8, 0.6), LABEL["N"]),
         FN_QUERY,
     ),
     (
         "fn",
-        (r"$X\,|\,Y\!>\!c$", r"$X,Y\ \mathrm{finite}$"),
+        (r"$X\,|\,Y\!>\!c$", r"$X,\ \ Y\ \mathrm{finite}$"),
         (CATEGORICAL, dice(_die, 11 / 36), LABEL["Cat"]),
         (CATEGORICAL, dice(_die_given_sum_at_least_eight, 11 / 36), LABEL["Cat"]),
         FN_QUERY,
