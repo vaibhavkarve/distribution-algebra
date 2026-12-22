@@ -1060,21 +1060,14 @@ MIXTURES = [
         (EXPON, expon(1.0, ref=1.5), r"$X$"),
         (MIXTURE, mixture_of(0.0, 2.0, 0.7, -4, 5), LABEL["Mix"]),
     ),
-    # exp, log and abs act on every component too, as does truncation, which also
-    # reweights the components by the probability each keeps.
+    # exp, log and abs act on every component too. Truncation needs no row of its
+    # own: it is the generic truncation row, which reweights the components.
     (
         "fn",
         r"$\exp X,\ |X|$",
         (MIXTURE, mixture_of(-1.0, 1.2, 0.8), LABEL["Mix"]),
         (MIXTURE, mixture_of(-0.6, 1.4, 0.7, -4, 5), LABEL["Mix"]),
         FN_FUNCTION,
-    ),
-    (
-        "fn",
-        r"$X|_{[a,b]}$",
-        (MIXTURE, mixture_of(-1.0, 1.2, 0.8), LABEL["Mix"]),
-        (MIXTURE, mixture_of(0.2, 1.2, 0.5, -4, 5), LABEL["Mix"]),
-        FN_QUERY,
     ),
 ]
 fit_rng = np.random.default_rng(7)
