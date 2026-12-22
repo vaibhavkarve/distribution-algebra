@@ -152,3 +152,8 @@ def test_beta_quantile_matches_cdf_in_the_tail(alpha: float, beta: float, q: flo
     x = float(dist.quantile(q))
     assume(x >= TINY)  # Below it floats lose precision.
     assert isclose(float(dist.cdf(x)), q, rel_tol=1e-4)
+
+
+def test_symmetric_beta_median_is_one_half() -> None:
+    dist = Beta(alpha=1.117466526426536, beta=1.117466526426536)
+    assert isclose(dist.median, 0.5, rel_tol=1e-12)

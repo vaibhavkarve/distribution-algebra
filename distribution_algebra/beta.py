@@ -134,9 +134,11 @@ class Beta(UnivariateDistribution[np.float64]):
         r"""Exact median, computed from the inverse CDF.
 
         The closed form $(\alpha - 1/3) / (\alpha + \beta - 2/3)$ is only an approximation, so we
-        use scipy's exact value instead.
+        use the exact inverse CDF at one half instead. Not `scipy.stats.beta.median`, whose root
+        finder stops early (the same family as scipy issue 26531) and is off by about
+        $4 \times 10^{-9}$ for $\alpha = \beta \approx 1.117$.
         """
-        return float(scipy.stats.beta.median(a=self.alpha, b=self.beta))
+        return self._ppf(0.5)
 
     @property
     def mode(self) -> float:
