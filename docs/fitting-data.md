@@ -42,10 +42,39 @@ These classes have a `fit` classmethod:
 | `Uniform` | `Uniform.fit(data)` | `"mle"` (the smallest and largest value), `"moments"` |
 | `Cauchy` | `Cauchy.fit(data)` | maximum likelihood |
 | `Poisson` | `Poisson.fit(data)` | maximum likelihood (the same as moments) |
-| `Binomial` | `Binomial.fit(data, n)` | maximum likelihood, for a known number of tries `n` |
+| `Binomial` | `Binomial.fit(data, n)` | maximum likelihood; leave `n` out to estimate the number of tries too, see below |
 | `NegativeBinomial` | `NegativeBinomial.fit(data)` | `"mle"`, `"moments"` |
 | `Categorical` | `Categorical.fit(data)` | the weighted frequency of each value |
 | `Mixture` | `Mixture.fit(data, family, components=2)`, or `Mixture.fit(data, [family1, family2])` | expectation-maximization, for `Normal`, `Lognormal`, `Gamma`, `Beta`, `ChiSquared` or `Cauchy` components; see below |
+
+## Fitting a Binomial
+
+Each observation is the number of successes in some number of tries. When you know
+the number of tries, pass it as `n`. The estimate of `p` is the mean count divided
+by `n`.
+
+When you do not know it, leave `n` out and `fit` estimates it as well. It tries
+every whole number of tries from the largest observed count upward. For each, the
+best success probability is the mean count divided by that number of tries, and the
+number of tries with the highest likelihood wins.
+
+```python
+from distribution_algebra import Binomial
+
+# Defective parts found in each of 12 batches, from batches of unknown size.
+defects: list[int] = [12, 14, 15, 13, 16, 11, 14, 15, 12, 13, 14, 16]
+Binomial.fit(defects).distribution  # Binomial(n=16, p=0.859375)
+Binomial.fit(defects, 20).distribution  # Binomial(n=20, p=0.6875)
+```
+
+Estimating the number of tries is often poorly determined. With few observations,
+or a small success probability, many pairs of `n` and `p` fit almost equally well,
+so expect an estimate that is off by several tries, and give `n` whenever you know
+it. The estimate needs counts that vary *less* than a Poisson would, with a variance
+below their mean. Otherwise the likelihood keeps rising as the number of tries
+grows, and the fit raises a `ValueError` that suggests `Poisson.fit`. It raises the
+same error if the likelihood is still rising at `max_tries`, the largest number of
+tries searched, which defaults to 10,000. Raise `max_tries` to search further.
 
 ## What cannot be fitted
 
@@ -66,8 +95,6 @@ it fits new data to that family and does not re-estimate the combination.
 
 Some fits that look possible are not supported either:
 
-* **The number of tries of a `Binomial`.** `Binomial.fit` needs you to supply it
-  ([#153](https://github.com/vaibhavkarve/distribution-algebra/issues/153)).
 * **Data that was cut off before you saw it**, such as incomes recorded only above a
   threshold, or values capped at a maximum. `fit` treats every value as a complete
   observation. The one exception is an open-ended last bracket in `fit_brackets`.
