@@ -1035,6 +1035,42 @@ MIXTURES = [
         (NORMAL, normal(1.0, 0.6), LABEL["N"]),
         (MIXTURE, mixture_of(-0.2, 2.4, 1.0, -4, 5), LABEL["Mix"]),
     ),
+    # Multiplying by an independent Lognormal multiplies every component, and so do
+    # dividing and powers. Drawn as a mixture of two Lognormals.
+    (
+        "op",
+        (MIXTURE, mixture_of(-0.8, 1.0, 0.7), LABEL["Mix"]),
+        r"$\times$",
+        OP_MUL,
+        (LOGNORMAL, lognorm(0.4, LREF), LABEL["L"]),
+        (MIXTURE, mixture_of(-1.4, 1.8, 1.0, -4, 5), LABEL["Mix"]),
+    ),
+    # The minimum or maximum with an independent variable is the mixture of the
+    # minimum or maximum of every component, wherever those are exact.
+    (
+        "op",
+        (MIXTURE, mixture_of(-1.0, 1.2, 0.8), LABEL["Mix"]),
+        r"$\min$",
+        OP_ADD,
+        (EXPON, expon(1.0, ref=1.5), LABEL["E"]),
+        (MIXTURE, mixture_of(-1.6, 0.6, 0.7, -4, 5), LABEL["Mix"]),
+    ),
+    # exp, log and abs act on every component too, as does truncation, which also
+    # reweights the components by the probability each keeps.
+    (
+        "fn",
+        r"$\exp X,\ |X|$",
+        (MIXTURE, mixture_of(-1.0, 1.2, 0.8), LABEL["Mix"]),
+        (MIXTURE, mixture_of(-0.6, 1.4, 0.7, -4, 5), LABEL["Mix"]),
+        FN_FUNCTION,
+    ),
+    (
+        "fn",
+        r"$X|_{[a,b]}$",
+        (MIXTURE, mixture_of(-1.0, 1.2, 0.8), LABEL["Mix"]),
+        (MIXTURE, mixture_of(0.2, 1.2, 0.5, -4, 5), LABEL["Mix"]),
+        FN_QUERY,
+    ),
 ]
 fit_rng = np.random.default_rng(7)
 

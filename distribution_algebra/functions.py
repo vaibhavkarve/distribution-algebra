@@ -41,6 +41,12 @@ Exact rules:
   $P(\max = k) = P(X = k) P(Y \le k) + P(X < k) P(Y = k)$ and
   $P(\min = k) = P(X = k) P(Y \ge k) + P(X > k) P(Y = k)$.
 
+* The minimum or maximum of a `Mixture` and an independent variable, number or
+  `Mixture` is the `Mixture` of the minimum or maximum of each pair of components, with
+  the weights multiplied, whenever each of those is exact. This holds because
+  $P(\max \le t) = F_{M}(t) F_Y(t) = \sum_i w_i F_i(t) F_Y(t)$, and the same for the
+  survival function of the minimum.
+
 Everything else, including every `sin` and `cos`, the minimum or maximum with a
 number, and the maximum of Exponentials, falls back to Monte Carlo sampling.
 `log` needs a variable that is never zero or negative, and raises `ValueError`
@@ -61,6 +67,7 @@ from distribution_algebra.binomial import Binomial
 from distribution_algebra.categorical import Categorical
 from distribution_algebra.distribution import UnivariateDistribution, VectorizedDistribution
 from distribution_algebra.gamma import Gamma
+from distribution_algebra.mixture import Mixture
 from distribution_algebra.negative_binomial import NegativeBinomial
 from distribution_algebra.poisson_binomial import PoissonBinomial
 from distribution_algebra.uniform import Uniform
@@ -240,11 +247,34 @@ def _extremum_of_counts(
     return Categorical({int(i): float(m) for i, m in zip(k, mass, strict=True)})
 
 
+def _extremum_of_mixture(kind: Extremum, x: Any, y: Any) -> Any:
+    """Return the `kind` of `x` and `y` as a `Mixture`, where one is a mixture, or None.
+
+    The other may be a number or an independent distribution. The result is the
+    mixture of the `kind` of every pair of components, so it is None if any pair
+    is not exact.
+    """
+    if not isinstance(x, Mixture):
+        x, y = y, x
+    if isinstance(y, VectorizedDistribution):
+        return None
+    if isinstance(y, Mixture):
+        others, weights = y.components, [u * v for u in x.weights for v in y.weights]
+    else:
+        others, weights = (y,), x.weights
+    results = [_extremum(kind, a, b) for a in x.components for b in others]
+    if any(isinstance(r, VectorizedDistribution) for r in results):
+        return None
+    return Mixture(results, weights)
+
+
 def _exact_extremum(kind: Extremum, x: UnivariateDistribution[Any], y: Any) -> Any:
     """Return the exact `kind` (minimum or maximum) of independent `x` and `y`, or None.
 
     `y` may be any distribution or a number. The rules are listed in the module docs.
     """
+    if isinstance(x, Mixture) or isinstance(y, Mixture):
+        return _extremum_of_mixture(kind, x, y)
     match kind, x, y:
         case _, Categorical(), Categorical() | int():
             # Every pair of outcomes is listed (a whole number is a one-outcome Categorical).
