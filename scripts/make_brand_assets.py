@@ -591,11 +591,11 @@ SUMS = [
     ),
     (
         "op",
-        (CAUCHY, cauchy(-1.2, 0.6, CREF), LABEL["Ca"]),
+        (CAUCHY, cauchy(-1.2, 0.6, CREF), r"$X\sim\mathrm{Cauchy}$"),
         r"$+$",
         OP_ADD,
-        (CAUCHY, cauchy(1.6, 0.8, CREF), LABEL["Ca"]),
-        (CAUCHY, cauchy(0.4, 1.4, CREF), LABEL["Ca"]),
+        (CAUCHY, cauchy(1.6, 0.8, CREF), r"$Y\sim\mathrm{Cauchy}$"),
+        (CAUCHY, cauchy(0.4, 1.4, CREF), r"$aX\!+\!bY\!+\!c$"),
     ),
     (
         "op",
@@ -617,19 +617,12 @@ SUMS = [
 PRODUCTS = [
     (
         "op",
-        (LOGNORMAL, lognorm(0.5, LREF), LABEL["L"]),
+        (LOGNORMAL, lognorm(0.5, LREF), r"$X\sim\mathrm{LogN}$"),
         r"$\times$",
         OP_MUL,
-        (LOGNORMAL, lognorm(0.4, LREF), LABEL["L"]),
-        (LOGNORMAL, lognorm(0.64, LREF), LABEL["L"]),
-    ),
-    (
-        "op",
-        (LOGNORMAL, lognorm(0.5, LREF), LABEL["L"]),
-        r"$\div$",
-        OP_DIV,
-        (LOGNORMAL, lognorm(0.4, LREF), LABEL["L"]),
-        (LOGNORMAL, lognorm(0.64, LREF), LABEL["L"]),
+        (LOGNORMAL, lognorm(0.4, LREF), r"$Y\sim\mathrm{LogN}$"),
+        (LOGNORMAL, lognorm(0.64, LREF), r"$X^{a}Y^{b}$"),
+        r"$ab\neq0$",
     ),
     (
         "op",
@@ -796,21 +789,9 @@ CONSTANT = [
     ("fn", (r"$c^{X}$", r"$c > 0$"), (NORMAL, normal(), LABEL["N"]), (LOGNORMAL, lognorm(0.6), LABEL["L"])),
     (
         "fn",
-        (r"$cX$", r"$c > 0$"),
+        (r"$cX^{a}$", r"$c > 0,\ a \neq 0$"),
         (LOGNORMAL, scaled_lognorm(0.5, 0.8), LABEL["L"]),
         (LOGNORMAL, scaled_lognorm(0.5, 1.6), LABEL["L"]),
-    ),
-    (
-        "fn",
-        (r"$c\,/X$", r"$c > 0$"),
-        (LOGNORMAL, scaled_lognorm(0.5, 1.4), LABEL["L"]),
-        (LOGNORMAL, scaled_lognorm(0.5, 0.7), LABEL["L"]),
-    ),
-    (
-        "fn",
-        r"$X^{c}$",
-        (LOGNORMAL, lognorm(0.4), LABEL["L"]),
-        (LOGNORMAL, lognorm(0.8), LABEL["L"]),
     ),
     (
         "fn",
@@ -829,12 +810,6 @@ CONSTANT = [
         r"$aX\!+\!b$",
         (UNIFORM, uniform(0, 2, UREF), LABEL["U"]),
         (UNIFORM, uniform(1, 4, UREF), LABEL["U"]),
-    ),
-    (
-        "fn",
-        r"$aX\!+\!b$",
-        (CAUCHY, cauchy(-1, 0.6, CREF), LABEL["Ca"]),
-        (CAUCHY, cauchy(1.2, 1.0, CREF), LABEL["Ca"]),
     ),
     (
         "fn",
@@ -866,13 +841,6 @@ def folded_normal(ax, a, b, y, h, c):
 # Functions of one variable: exp and log undo each other, and |X| folds a
 # centred Normal onto its truncation to x >= 0.
 FUNCTIONS = [
-    (
-        "fn",
-        r"$\exp X$",
-        (NORMAL, normal(), LABEL["N"]),
-        (LOGNORMAL, lognorm(0.6), LABEL["L"]),
-        FN_FUNCTION,
-    ),
     (
         "fn",
         r"$\log X$",
@@ -1235,9 +1203,11 @@ def infographic(path: Path) -> None:
                 ky = y - KEY_H - 10
                 cy = ky + KEY_H / 2
                 if row[0] == "op":
-                    _, lhs, symbol, symbol_color, rhs, res = row
+                    _, lhs, symbol, symbol_color, rhs, res, *note = row
                     key(ax, x, ky, *lhs)
                     op(ax, x + KEY_W + 40, cy, symbol, symbol_color)
+                    if note:
+                        label(ax, x + KEY_W + 40, ky + 24, note[0], INK, 20, 0.8)
                 else:
                     _, text, rhs, res, *fn_color = row
                     if text is not None:
