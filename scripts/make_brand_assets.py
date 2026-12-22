@@ -586,6 +586,12 @@ SUMS = [
     ),
     (
         "lin",
+        (CAUCHY, cauchy(-1.2, 0.6, CREF), LABEL["Ca"]),
+        (CAUCHY, cauchy(1.6, 0.8, CREF), LABEL["Ca"]),
+        (CAUCHY, cauchy(0.4, 1.4, CREF), LABEL["Ca"]),
+    ),
+    (
+        "lin",
         (CATEGORICAL, dice(_die, 11 / 36), LABEL["Cat"]),
         (CATEGORICAL, dice(_die, 11 / 36), LABEL["Cat"]),
         (CATEGORICAL, dice(_two_dice, 11 / 36), LABEL["Cat"]),
@@ -622,12 +628,6 @@ SUMS = [
         OP_ADD,
         (GAMMA, gamma(3, 0.8, GREF), r"$\mathrm{Gamma}(k_2,\theta)$"),
         (GAMMA, gamma(5, 0.8, GREF), r"$\mathrm{Gamma}(k_1\!+\!k_2,\theta)$"),
-    ),
-    (
-        "lin",
-        (CAUCHY, cauchy(-1.2, 0.6, CREF), LABEL["Ca"]),
-        (CAUCHY, cauchy(1.6, 0.8, CREF), LABEL["Ca"]),
-        (CAUCHY, cauchy(0.4, 1.4, CREF), LABEL["Ca"]),
     ),
     (
         "op",
