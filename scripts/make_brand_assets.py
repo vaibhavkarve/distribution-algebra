@@ -926,6 +926,12 @@ SPECIAL = [
     (
         "fn",
         None,
+        (UNIFORM, uniform(0, 1, IREF), r"$\mathrm{Unif}(a,a\!+\!w)$"),
+        (UNIFORM, irwinhall(1, 0, 1, IREF), r"$\mathrm{IH}(1,a,w)$"),
+    ),
+    (
+        "fn",
+        None,
         (BINOMIAL, binom(5, 0.5, BREF), r"$\mathrm{Bin}(n,p)$"),
         (
             BINOMIAL,

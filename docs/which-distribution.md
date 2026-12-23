@@ -646,7 +646,8 @@ $n$ readings, the total of several random shares, and the usual
 * Bounded and symmetric, with its peak in the middle. Two Uniforms make a
   triangle, three make three joined parabolas, and as $n$ grows the shape
   approaches the Normal bell, though it never reaches beyond $a + nw$.
-* A single Uniform is the case $n = 1$, so an `IrwinHall` always has $n \ge 2$.
+* A single Uniform is the case $n = 1$, so an `IrwinHall` always has $n \ge 2$:
+  `Uniform` stays a class of its own because it is much more common, and it can be fitted.
 * Exact rules: independent Uniforms of the same width add up to an `IrwinHall`,
   and further Uniforms or Irwin-Halls of that width add to $n$. Differences work
   too, since $-\mathrm{Uniform}$ is a Uniform. Adding a number or multiplying by

@@ -15,6 +15,12 @@ three parabolas, and the shape approaches the Normal bell as $n$ grows. The mean
 $a + n w / 2$ and the variance is $n w^2 / 12$. A single Uniform is the case $n = 1$,
 so `IrwinHall` starts at $n = 2$.
 
+`Uniform` is deliberately its own class and not a constructor returning
+`IrwinHall(1, ...)`, as `Exponential` returns a `Gamma`. A Uniform is far more common
+than an Irwin-Hall, and keeping it a class keeps `isinstance`, the repr, its exact
+closed-form cdf and quantile, its `low` and `high` fields, and its fitting methods
+(`fit`, `fit_brackets`, `from_moments`), which a constructor function cannot hold.
+
 Exact rules, for independent operands:
 
 * $\mathrm{Uniform} + \mathrm{Uniform}$ with the same width is an `IrwinHall` with
