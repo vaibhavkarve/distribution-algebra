@@ -22,6 +22,7 @@ it.
 | A sum of squared standard Normal errors, such as a squared distance | [ChiSquared](#chisquared) | $x \ge 0$ |
 | A probability, rate or fraction | [Beta](#beta) | $0 \le x \le 1$ |
 | A quantity known only to lie in a range, with no value in it more likely than another | [Uniform](#uniform) | $a \le x \le b$ |
+| A total of several independent Uniform quantities of the same width | [IrwinHall](#irwinhall) | $a \le x \le a + nw$ |
 | A quantity with a known minimum and maximum, such as an expert's estimate | [Beta4](#beta4) | $a \le x \le b$ |
 
 ## Normal
@@ -607,8 +608,8 @@ is also the honest choice when all you know is a range.
 * $\mathrm{Uniform}(0, 1)$ is $\mathrm{Beta}(1, 1)$.
 * Exact rule: adding or multiplying by a number gives a Uniform again,
   $a \cdot \mathrm{Uniform}(l, h) + b = \mathrm{Uniform}(a l + b,\ a h + b)$, with the
-  ends swapped when $a < 0$. Sums of independent Uniforms are not Uniform (two of
-  them make a triangle), so they fall back to sampling.
+  ends swapped when $a < 0$. Independent Uniforms of the same width add up to an
+  [IrwinHall](#irwinhall), and Uniforms of different widths fall back to sampling.
 
 ```python
 from distribution_algebra import Uniform
@@ -623,6 +624,48 @@ trip = wait + 25
 
 average = trip.mean          # 31 minutes.
 on_time = trip.quantile(0.9)  # 35.8 minutes: leave that early, late 1 day in 10.
+```
+
+## IrwinHall
+
+![IrwinHall with n = 2, 3 and 6](assets/distributions/irwinhall.png)
+
+`IrwinHall(n, low, width)`: the total of $n$ independent Uniforms that each
+span the same width $w$. It runs from $a$, the sum of the Uniforms' lower ends,
+to $a + nw$, with mean $a + nw / 2$ and variance $nw^2 / 12$.
+
+**Typical quantities.** The total duration of several steps that each take
+anywhere between the same minimum and maximum, the sum of rounding errors from
+$n$ readings, the total of several random shares, and the usual
+"add twelve random numbers" approximation of a Normal.
+
+**Theory.** [Central limit theorem](mathematical-theory.md#central-limit-theorem).
+
+**Keep in mind.**
+
+* Bounded and symmetric, with its peak in the middle. Two Uniforms make a
+  triangle, three make three joined parabolas, and as $n$ grows the shape
+  approaches the Normal bell, though it never reaches beyond $a + nw$.
+* A single Uniform is the case $n = 1$, so an `IrwinHall` always has $n \ge 2$.
+* Exact rules: independent Uniforms of the same width add up to an `IrwinHall`,
+  and further Uniforms or Irwin-Halls of that width add to $n$. Differences work
+  too, since $-\mathrm{Uniform}$ is a Uniform. Adding a number or multiplying by
+  a nonzero number gives an `IrwinHall` again, mirrored when the number is negative.
+  Uniforms of different widths fall back to sampling.
+
+```python
+from distribution_algebra import Uniform
+
+# Three independent legs of a trip each take anywhere from 10 to 20 minutes.
+leg_a = Uniform(low=10, high=20)
+leg_b = Uniform(low=10, high=20)
+leg_c = Uniform(low=10, high=20)
+
+# Equal widths, so the total is exactly IrwinHall(3, 30, 10).
+trip = leg_a + leg_b + leg_c
+
+average = trip.mean            # 45 minutes.
+on_time = trip.quantile(0.95)  # About 53.3 minutes: late 1 trip in 20.
 ```
 
 ## Beta4

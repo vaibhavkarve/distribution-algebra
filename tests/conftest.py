@@ -19,6 +19,7 @@ from distribution_algebra import (
     Exponential,
     Gamma,
     Geometric,
+    IrwinHall,
     Lognormal,
     NegativeBinomial,
     Normal,
@@ -172,6 +173,7 @@ def named_distributions(draw: st.DrawFn) -> tuple[UnivariateDistribution[Any], A
                 "Exponential",
                 "ChiSquared",
                 "Uniform",
+                "IrwinHall",
                 "Cauchy",
                 "Binomial",
                 "NegativeBinomial",
@@ -218,6 +220,9 @@ def named_distributions(draw: st.DrawFn) -> tuple[UnivariateDistribution[Any], A
         case "Uniform":
             low, width = draw(locations), draw(widths)
             return Uniform(low=low, high=low + width), scipy.stats.uniform(low, width)
+        case "IrwinHall":
+            n, low, width = draw(st.integers(min_value=2, max_value=40)), draw(locations), draw(widths)
+            return IrwinHall(n=n, low=low, width=width), scipy.stats.irwinhall(n, loc=low, scale=width)
         case "Cauchy":
             loc, scale = draw(locations), draw(scales)
             return Cauchy(loc=loc, scale=scale), scipy.stats.cauchy(loc, scale)
@@ -278,6 +283,10 @@ EVERY_NAMED: list[tuple[UnivariateDistribution[Any], Any]] = [
     (ChiSquared(df=3), scipy.stats.chi2(3)),
     (Exponential(rate=0.5), scipy.stats.expon(scale=2.0)),
     (Uniform(low=-1.0, high=3.0), scipy.stats.uniform(loc=-1.0, scale=4.0)),
+    (
+        IrwinHall(n=4, low=-1.0, width=0.5),
+        scipy.stats.irwinhall(4, loc=-1.0, scale=0.5),
+    ),
     (Cauchy(loc=1.0, scale=2.0), scipy.stats.cauchy(loc=1.0, scale=2.0)),
     (Binomial(n=20, p=0.3), scipy.stats.binom(20, 0.3)),
     (NegativeBinomial(r=3.5, p=0.4), scipy.stats.nbinom(3.5, 0.4)),
