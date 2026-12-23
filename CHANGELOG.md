@@ -3,6 +3,10 @@
 Each published version of `distribution-algebra` and what it added, newest first.
 Every merged pull request is released as a new patch version.
 
+## 0.1.103 (2026-12-23)
+
+- Explain AIC in the Mathematical theory page ([#204](https://github.com/vaibhavkarve/distribution-algebra/pull/204)).
+
 ## 0.1.102 (2026-12-22)
 
 - Keep mixtures exact under products, powers, functions, extrema and truncation ([#203](https://github.com/vaibhavkarve/distribution-algebra/pull/203)).
