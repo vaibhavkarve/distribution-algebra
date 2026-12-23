@@ -116,6 +116,11 @@ EXPECTED: dict[str, dict[str, tuple[float, float]]] = {
         "average": (_TRIP.mean(), EXACT),
         "on_time": (_TRIP.ppf(0.9), EXACT),
     },
+    "IrwinHall": {
+        "average": (45, EXACT),
+        "on_time": (stats.irwinhall(3, loc=30, scale=10).ppf(0.95), EXACT),
+        "type(trip).__name__ == 'IrwinHall'": (1, EXACT),
+    },
     "Beta4": {
         # Means add, even when the sum itself is sampled.
         "average": (3 + 7 * 2 / 6 + 5 + 10 * 2 / 5, SAMPLED),

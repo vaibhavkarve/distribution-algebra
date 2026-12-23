@@ -56,7 +56,7 @@ z.mean, z.quantile(0.95)
 <summary><b>Combining variables</b></summary>
 <p align="center">
   <img src="https://github.com/vaibhavkarve/distribution-algebra/raw/main/docs/assets/algebra-combining.png"
-       alt="Exact rules that combine variables; separate variables are independent. aX+bY+c of Normals is Normal; aX+bY+c of Cauchys is Cauchy; aX+bY+c of Categoricals with whole numbers a, b and c is a Categorical; Poisson plus Poisson is Poisson; Binomial plus Binomial with the same p is Binomial, and with different p it is Poisson-binomial; Poisson-binomial plus Poisson-binomial is Poisson-binomial; Gamma plus Gamma with the same scale is Gamma; Negative Binomial plus Negative Binomial with the same p is Negative Binomial; c times X to the a times Y to the b of Lognormals (c positive, a and b not 0, Y optional) is Lognormal; a centred Normal divided by a centred Normal is Cauchy; the product of Categoricals is a Categorical. Special cases: an Exponential is a Gamma with shape 1; a Chi-squared with k degrees of freedom is a Gamma with shape k/2 and scale 2; a Geometric is a Negative Binomial with r = 1; a Uniform is a Beta with both shapes 1; a Binomial with n trials is a Poisson-binomial whose n probabilities are all p. Adding the same variable n times gives nX, and X-X is 0"
+       alt="Exact rules that combine variables; separate variables are independent. aX+bY+c of Normals is Normal; aX+bY+c of Cauchys is Cauchy; aX+bY+c of Categoricals with whole numbers a, b and c is a Categorical; Poisson plus Poisson is Poisson; Binomial plus Binomial with the same p is Binomial, and with different p it is Poisson-binomial; Poisson-binomial plus Poisson-binomial is Poisson-binomial; Gamma plus Gamma with the same scale is Gamma; Negative Binomial plus Negative Binomial with the same p is Negative Binomial; Uniform plus Uniform of the same width w is an Irwin-Hall with n = 2, and Irwin-Hall(m) plus Irwin-Hall(n) of the same width is Irwin-Hall(m+n); c times X to the a times Y to the b of Lognormals (c positive, a and b not 0, Y optional) is Lognormal; a centred Normal divided by a centred Normal is Cauchy; the product of Categoricals is a Categorical. Special cases: an Exponential is a Gamma with shape 1; a Chi-squared with k degrees of freedom is a Gamma with shape k/2 and scale 2; a Geometric is a Negative Binomial with r = 1; a Uniform is a Beta with both shapes 1, and an Irwin-Hall with n = 1; a Binomial with n trials is a Poisson-binomial whose n probabilities are all p. Adding the same variable n times gives nX, and X-X is 0"
        width="600">
 </p>
 </details>
@@ -122,7 +122,7 @@ For the definitions and results behind the library, see
 ## Features
 
 - **Distributions:** `Normal`, `Lognormal`, `Gamma`, `Exponential`, `ChiSquared`, `Uniform`, `Cauchy`, `Beta`, `Beta4` (a Beta stretched onto any
-  interval), `Poisson`, `Binomial`, `PoissonBinomial` (successes among trials with different probabilities), `NegativeBinomial`, `Geometric` and `Categorical` (a whole number from a list with given
+  interval), `IrwinHall` (a sum of equally wide Uniforms), `Poisson`, `Binomial`, `PoissonBinomial` (successes among trials with different probabilities), `NegativeBinomial`, `Geometric` and `Categorical` (a whole number from a list with given
   probabilities; `Die(6)` is a fair die), as well as user-defined univariate distributions and sample-based `Vectorized`
   distributions.
 - **Exact algebra where it exists:**
@@ -144,6 +144,8 @@ For the definitions and results behind the library, see
   - ChiSquared + ChiSquared is ChiSquared, `c * ChiSquared` is Gamma for `c > 0`, and
     the square of a standard Normal, `Normal(0, 1) ** 2`, is `ChiSquared(1)`.
   - `a * Uniform + b` is Uniform for any number `a ≠ 0` (the ends swap when `a < 0`).
+  - Uniform + Uniform of the same width is `IrwinHall(2, ...)`, and more Uniforms or
+    Irwin-Halls of that width add to `n`. `a * IrwinHall + b` stays Irwin-Hall.
   - Lognormal × Lognormal and Lognormal ÷ Lognormal are Lognormal, as are
     `Lognormal ** c` and `c ** Normal`.
   - Cauchy ± Cauchy is Cauchy, and so are `a * Cauchy + b` and `c / Cauchy` for

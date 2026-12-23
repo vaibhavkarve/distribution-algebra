@@ -574,6 +574,22 @@ def uniform(lo_, hi_, ref=None):
     )
 
 
+def irwinhall(n, low, width, ref=None):
+    """Return a key-drawing function for a sum of `n` Uniforms of `width`, from `low`, over [-0.5, 6.5]."""
+    return lambda ax, a, b, y, h, c: curve(
+        ax,
+        a,
+        b,
+        y,
+        h,
+        c,
+        lambda t: stats.irwinhall.pdf(t, n, loc=low, scale=width),
+        -0.5,
+        6.5,
+        ref=ref,
+    )
+
+
 def samples(ax, a, b, y, h, c):
     """Draw a histogram of a Monte Carlo sample, standing for a sampled result.
 
@@ -591,6 +607,7 @@ BREF = stats.binom.pmf(2, 5, 0.5)
 NBREF = stats.nbinom.pmf(1, 2, 0.5)
 GREF = stats.gamma.pdf(0.8, 2, scale=0.8)
 UREF = stats.uniform.pdf(0.5, 0, 2)
+IREF = stats.uniform.pdf(0.5, 0, 1)
 CREF = stats.cauchy.pdf(0, 0, 0.6)
 LREF = stats.lognorm.pdf(np.linspace(0.01, 3, 2000), 0.4).max()
 
@@ -646,6 +663,7 @@ LABEL = {
     "E": r"$\mathrm{Exp}$",
     "C": r"$\chi^2$",
     "U": r"$\mathrm{Unif}$",
+    "IH": r"$\mathrm{IrwinHall}$",
     "Ca": r"$\mathrm{Cauchy}$",
     "NB": r"$\mathrm{NegBin}$",
     "Cat": r"$\mathrm{Cat}$",
@@ -723,6 +741,22 @@ SUMS = [
         OP_ADD,
         (NEGBIN, nbinom(3, 0.5, NBREF), r"$\mathrm{NegBin}(r_2,p)$"),
         (NEGBIN, nbinom(5, 0.5, NBREF), r"$\mathrm{NegBin}(r_1\!+\!r_2,p)$"),
+    ),
+    (
+        "op",
+        (UNIFORM, uniform(0, 1, IREF), r"$\mathrm{Unif}(a,a\!+\!w)$"),
+        r"$+$",
+        OP_ADD,
+        (UNIFORM, uniform(1, 2, IREF), r"$\mathrm{Unif}(b,b\!+\!w)$"),
+        (UNIFORM, irwinhall(2, 1, 1, IREF), r"$\mathrm{IH}(2,a\!+\!b,w)$"),
+    ),
+    (
+        "op",
+        (UNIFORM, irwinhall(2, 0, 1, IREF), r"$\mathrm{IH}(m,a,w)$"),
+        r"$+$",
+        OP_ADD,
+        (UNIFORM, irwinhall(3, 1, 1, IREF), r"$\mathrm{IH}(n,b,w)$"),
+        (UNIFORM, irwinhall(5, 1, 1, IREF), r"$\mathrm{IH}(m\!+\!n,a\!+\!b,w)$"),
     ),
 ]
 PRODUCTS = [
@@ -888,6 +922,12 @@ SPECIAL = [
         None,
         (UNIFORM, unit(stats.uniform.pdf), LABEL["U"]),
         (BETA, unit(lambda t: stats.beta.pdf(t, 1, 1)), r"$\mathrm{Beta}(1,1)$"),
+    ),
+    (
+        "fn",
+        None,
+        (UNIFORM, uniform(0, 1, IREF), r"$\mathrm{Unif}(a,a\!+\!w)$"),
+        (UNIFORM, irwinhall(1, 0, 1, IREF), r"$\mathrm{IH}(1,a,w)$"),
     ),
     (
         "fn",

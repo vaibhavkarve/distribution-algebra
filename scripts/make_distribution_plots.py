@@ -28,6 +28,7 @@ from distribution_algebra import (
     Exponential,
     Gamma,
     Geometric,
+    IrwinHall,
     Lognormal,
     NegativeBinomial,
     Normal,
@@ -272,6 +273,16 @@ PLOTS: dict[str, Callable[[], None]] = {
             (r"$\mathrm{Uniform}(-1, 4)$", Uniform(low=-1, high=4)),
         ],
         xlim=(-2, 5),
+    ),
+    "irwinhall": lambda: draw(
+        "irwinhall",
+        UNIFORM,
+        [
+            (r"$n=2$", IrwinHall(n=2, low=0, width=1)),
+            (r"$n=3$", IrwinHall(n=3, low=0, width=1)),
+            (r"$n=6$", IrwinHall(n=6, low=0, width=1)),
+        ],
+        xlim=(-0.5, 6.5),
     ),
     "beta4": lambda: draw(
         "beta4",

@@ -20,8 +20,13 @@ Exact rules:
 * $|\mathrm{Uniform}(-h, h)| = \mathrm{Uniform}(0, h)$, and the absolute value of
   a Uniform on one side of 0 is itself or its negation.
 
-Sums of independent Uniforms are not Uniform (two of them give a triangular
-distribution), so they fall back to Monte Carlo sampling, like every other operation.
+* $\mathrm{Uniform}(a_1, a_1 + w) + \mathrm{Uniform}(a_2, a_2 + w)$ for independent
+  Uniforms of the same width $w$ is the Irwin-Hall distribution with $n = 2$ (see
+  `IrwinHall`), a triangle on $[a_1 + a_2,\ a_1 + a_2 + 2w]$. Further Uniforms of
+  that width add to $n$. Differences of such Uniforms are covered too.
+
+Sums of independent Uniforms of different widths are not Uniform, so they fall back to
+Monte Carlo sampling, like every other operation.
 """
 
 from __future__ import annotations
@@ -154,12 +159,20 @@ class Uniform(UnivariateDistribution[np.float64]):
         r"""Return `self + other`.
 
         Adding a number $b$ shifts the interval:
-        $\mathrm{Uniform}(l, h) + b = \mathrm{Uniform}(l + b, h + b)$. Anything else,
-        including another Uniform, falls back to sampling.
+        $\mathrm{Uniform}(l, h) + b = \mathrm{Uniform}(l + b, h + b)$. Adding an
+        independent Uniform or Irwin-Hall of the same width gives an `IrwinHall`.
+        Anything else falls back to sampling.
         """
+        # Imported here because `irwinhall` imports this module.
+        from distribution_algebra.irwinhall import IrwinHall, same_width
+
         match other:
             case int() | float():
                 return self._affine(1.0, other)
+            case Uniform() if same_width(other, self):
+                return IrwinHall(n=2, low=self.low + other.low, width=self.width)
+            case IrwinHall() if same_width(other, self):
+                return other + self
             case _:
                 return super().__add__(other)
 
@@ -167,12 +180,17 @@ class Uniform(UnivariateDistribution[np.float64]):
         r"""Return `self - other`.
 
         Subtracting a number $b$ shifts the interval:
-        $\mathrm{Uniform}(l, h) - b = \mathrm{Uniform}(l - b, h - b)$. Anything else
-        falls back to sampling.
+        $\mathrm{Uniform}(l, h) - b = \mathrm{Uniform}(l - b, h - b)$. Subtracting an
+        independent Uniform or Irwin-Hall of the same width adds its mirror image.
+        Anything else falls back to sampling.
         """
+        from distribution_algebra.irwinhall import IrwinHall, same_width
+
         match other:
             case int() | float():
                 return self._affine(1.0, -other)
+            case Uniform() | IrwinHall() if same_width(other, self):
+                return self + (-other)
             case _:
                 return super().__sub__(other)
 

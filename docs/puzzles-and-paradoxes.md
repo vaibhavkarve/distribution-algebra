@@ -407,28 +407,26 @@ Theory: [Central limit theorem](mathematical-theory.md#central-limit-theorem).
 Adding up many independent random numbers gives something close to a bell
 curve, whatever their own shape. The classic demonstration adds 12 uniform
 numbers on $[0, 1]$ and subtracts 6, which has mean 0 and variance
-$12 \cdot \tfrac{1}{12} = 1$. There is no closed form for a sum of
-`Uniform` distributions, so the library samples it, and the answers are close
-to, not exactly, the standard normal's.
+$12 \cdot \tfrac{1}{12} = 1$. Independent `Uniform` distributions of the same
+width add up to an exact `IrwinHall`, so the answers are exact and close to,
+not equal to, the standard normal's.
 
 ```python
-from distribution_algebra import Normal, Uniform, seed
-
-seed(0)
+from distribution_algebra import Normal, Uniform
 
 # Uniform(0, 1) is flat, nothing like a bell curve. It has mean 1/2 and
 # variance 1/12.
 # Add 12 independent ones (a separate instance each) and subtract 6. The result
 # has mean 12 * 1/2 - 6 = 0 and variance 12 * 1/12 = 1.
-total = sum(Uniform(low=0, high=1) for _ in range(12)) - 6  # Sampled.
+total = sum(Uniform(low=0, high=1) for _ in range(12)) - 6  # Exactly IrwinHall.
 
 mean = total.mean  # About 0.
 var = total.var    # About 1.
 
 # The CLT says the shape is close to a standard Normal too, not just the mean
 # and variance. Compare a tail quantile: 97.5% of a standard Normal lies below 1.96.
-upper = total.quantile(0.975)                         # About 1.96 ...
-normal_upper = Normal(mean=0, var=1).quantile(0.975)  # ... as for a true Normal.
+upper = total.quantile(0.975)                         # 1.953 ...
+normal_upper = Normal(mean=0, var=1).quantile(0.975)  # ... against 1.960 for a true Normal.
 ```
 
 ### Brownian motion as the limit of small steps
@@ -972,14 +970,13 @@ the worst case is 50 units, but the errors are as likely to be positive as
 negative and mostly cancel. Treating each one as an independent
 `Uniform(-0.5, 0.5)`, the total has a standard deviation of only
 $\sqrt{100 / 12} \approx 2.9$ units: it grows like $\sqrt{n}$, not $n$. The
-total is sampled; its standard deviation is checked against the exact value.
+sum of 100 such errors is exactly an `IrwinHall`, so its standard deviation
+needs no sampling.
 
 ```python
 from math import sqrt
 
-from distribution_algebra import Uniform, seed
-
-seed(0)
+from distribution_algebra import Uniform
 
 # Each rounding error is between -0.5 and 0.5 units in the last place, equally
 # likely anywhere in that range. A separate instance for each of 100 additions.
@@ -987,8 +984,7 @@ n = 100
 total_error = sum(Uniform(low=-0.5, high=0.5) for _ in range(n))
 
 worst_case = n * 0.5  # 50 units, if every error had the same sign.
-typical = total_error.std  # About 2.9 units.
-exact_typical = sqrt(n * Uniform(low=-0.5, high=0.5).var)  # sqrt(100 / 12).
+typical = sqrt(total_error.var)  # 2.9 units, which is sqrt(100 / 12).
 ```
 
 ## Coins

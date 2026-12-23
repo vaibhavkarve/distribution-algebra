@@ -182,6 +182,8 @@ Z3: Any = Normal(mean=0.0, var=3.0)
 X0: Any = Normal(mean=0.0, var=0.5)
 U: Any = Uniform(low=-1.5, high=4.0)
 U0: Any = Uniform(low=-2.0, high=2.0)  # Centred on 0.
+U2: Any = Uniform(low=0.5, high=6.0)  # Same width as U.
+U3: Any = Uniform(low=-3.0, high=2.5)  # Same width as U.
 CY: Any = Cauchy(loc=1.5, scale=0.5)
 CY2: Any = Cauchy(loc=-2.0, scale=2.0)
 P: Any = Poisson(lam=3.7)
@@ -256,6 +258,11 @@ RULES: list[Any] = [
     pytest.param(lambda: 3.0 - U, lambda: 3.0 - _d(U), id="c-Uniform"),
     pytest.param(lambda: U / -4.0, lambda: _d(U) / -4.0, id="Uniform/negative"),
     pytest.param(lambda: U + U, lambda: 2 * _d(U), id="Uniform+itself"),
+    pytest.param(lambda: U + U2, lambda: _d(U) + _d(U2), id="Uniform+Uniform"),
+    pytest.param(lambda: U - U2, lambda: _d(U) - _d(U2), id="Uniform-Uniform"),
+    pytest.param(lambda: U + U2 + U3, lambda: _d(U) + _d(U2) + _d(U3), id="Uniform+Uniform+Uniform"),
+    pytest.param(lambda: 2 * (U + U2) - 1, lambda: 2 * (_d(U) + _d(U2)) - 1, id="a*IrwinHall+b"),
+    pytest.param(lambda: (U + U2) / -3, lambda: (_d(U) + _d(U2)) / -3, id="IrwinHall/negative"),
     # Cauchy
     pytest.param(lambda: CY + CY2, lambda: _d(CY) + _d(CY2), id="Cauchy+Cauchy"),
     pytest.param(lambda: CY - CY2, lambda: _d(CY) - _d(CY2), id="Cauchy-Cauchy"),

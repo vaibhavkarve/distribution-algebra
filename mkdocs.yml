@@ -85,6 +85,7 @@ nav:
         - functions: functions.md
         - gamma: gamma.md
         - geometric: geometric.md
+        - irwinhall: irwinhall.md
         - lognormal: lognormal.md
         - mixture: mixture.md
         - negative_binomial: negative_binomial.md
