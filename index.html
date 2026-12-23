@@ -349,6 +349,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#built-on-scipy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Built on SciPy
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#plotting" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1516,6 +1527,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#built-on-scipy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Built on SciPy
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#plotting" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1822,6 +1844,17 @@ For the definitions and results behind the library, see
 <li><strong>Fully typed</strong> and checked with ty, with a docstring on every module, class
   and function, and 100% line and branch test coverage.</li>
 </ul>
+<h2 id="built-on-scipy">Built on SciPy</h2>
+<p>distribution-algebra relies on <a href="https://scipy.org/">SciPy</a> for the named
+distributions: the cdf, survival function and quantiles of <code>Normal</code>, <code>Gamma</code>,
+<code>Beta</code>, <code>Poisson</code>, <code>Binomial</code> and the others come from <code>scipy.stats</code>. Many
+thanks to the SciPy developers.</p>
+<p>This library covers the arithmetic of random variables: adding, multiplying and
+conditioning them, with exact answers where they exist. It exposes only the
+common knobs of each distribution. If you need everything SciPy offers, such as
+every method and option of its distributions, goodness-of-fit and hypothesis
+tests, or other advanced statistics, use <a href="https://docs.scipy.org/doc/scipy/reference/stats.html"><code>scipy.stats</code></a>
+directly.</p>
 <h2 id="plotting">Plotting</h2>
 <p>Plotting is optional, and you pick the backend by the extra you install.
 Neither matplotlib nor Altair is installed with the base package.</p>
