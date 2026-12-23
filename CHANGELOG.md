@@ -3,6 +3,10 @@
 Each published version of `distribution-algebra` and what it added, newest first.
 Every merged pull request is released as a new patch version.
 
+## 0.1.105 (2026-12-23)
+
+- Credit SciPy and point users to scipy.stats for advanced needs ([#206](https://github.com/vaibhavkarve/distribution-algebra/pull/206)).
+
 ## 0.1.104 (2026-12-23)
 
 - Add IrwinHall and exact sums of equally wide Uniforms ([#205](https://github.com/vaibhavkarve/distribution-algebra/pull/205)).
