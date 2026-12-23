@@ -191,6 +191,20 @@ For the definitions and results behind the library, see
 - **Fully typed** and checked with ty, with a docstring on every module, class
   and function, and 100% line and branch test coverage.
 
+## Built on SciPy
+
+distribution-algebra relies on [SciPy](https://scipy.org/) for the named
+distributions: the cdf, survival function and quantiles of `Normal`, `Gamma`,
+`Beta`, `Poisson`, `Binomial` and the others come from `scipy.stats`. Many
+thanks to the SciPy developers.
+
+This library covers the arithmetic of random variables: adding, multiplying and
+conditioning them, with exact answers where they exist. It exposes only the
+common knobs of each distribution. If you need everything SciPy offers, such as
+every method and option of its distributions, goodness-of-fit and hypothesis
+tests, or other advanced statistics, use [`scipy.stats`](https://docs.scipy.org/doc/scipy/reference/stats.html)
+directly.
+
 ## Plotting
 
 Plotting is optional, and you pick the backend by the extra you install.
