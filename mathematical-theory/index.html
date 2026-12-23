@@ -999,6 +999,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#comparing-models-aic" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Comparing models: AIC
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -2421,6 +2432,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#comparing-models-aic" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Comparing models: AIC
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -3002,6 +3024,32 @@ data better.</p>
 <p>See <a href="https://en.wikipedia.org/wiki/Kolmogorov%E2%80%93Smirnov_test">Kolmogorov–Smirnov test</a> and
 <a href="https://mathworld.wolfram.com/Kolmogorov-SmirnovTest.html">Kolmogorov-Smirnov Test, MathWorld</a>.</p>
 <p>Related pages: <a href="../fitting-data/">Fitting distributions to data</a>.</p>
+<h3 id="comparing-models-aic">Comparing models: AIC</h3>
+<p>A family with more parameters can always match the data at least as well as one
+with fewer, so the maximised log-likelihood <span class="arithmatex">\(\ell(\hat\theta)\)</span> alone favours the
+richer family even when it has only learned the noise. The <strong>Akaike information
+criterion</strong> corrects for this:</p>
+<div class="arithmatex">\[\mathrm{AIC} = 2k - 2\ell(\hat\theta),\]</div>
+<p>where <span class="arithmatex">\(k\)</span> is the number of fitted parameters. Lower is better, and only
+differences between candidates matter, not the value itself. AIC estimates how
+well each fitted model would predict new data from the same source, up to a
+constant shared by all candidates. Fitting and scoring on the same data is
+optimistic, and the <span class="arithmatex">\(2k\)</span> term is the correction for that. A difference of
+about <span class="arithmatex">\(2\)</span> or less is weak evidence for either family, and <span class="arithmatex">\(10\)</span> or more is strong.</p>
+<p>Ranking by <span class="arithmatex">\(\ell(\hat\theta)\)</span> alone has no penalty, so it suits candidates with
+the same number of parameters. Ranking by the Kolmogorov–Smirnov statistic
+looks only at the largest gap between the curves and ignores both the number of
+parameters and the rest of the likelihood; it shows how closely the fitted
+curve follows the data. Three cautions apply. Candidates must be fitted to the
+same data: a discrete family's mass function and a continuous family's
+density are on different scales, so their likelihoods cannot be compared. For
+small <span class="arithmatex">\(n\)</span> the corrected criterion <span class="arithmatex">\(\mathrm{AIC} + \frac{2k(k+1)}{n-k-1}\)</span> (AICc)
+penalises more heavily, and the library does not apply it. And AIC only ranks
+the candidates: the winner may still fit badly, so check it with the
+Kolmogorov–Smirnov statistic or a plot.</p>
+<p>See <a href="https://en.wikipedia.org/wiki/Akaike_information_criterion">Akaike information criterion</a> and
+<a href="https://mathworld.wolfram.com/AkaikeInformationCriterion.html">Akaike Information Criterion, MathWorld</a>.</p>
+<p>Related pages: <a href="../fitting-data/#choosing-the-family">Fitting distributions to data</a>.</p>
 
 
 
@@ -3022,7 +3070,7 @@ data better.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 17, 2026 15:09:17 UTC">December 17, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 23, 2026 15:25:44 UTC">December 23, 2026</span>
   </span>
 
     
