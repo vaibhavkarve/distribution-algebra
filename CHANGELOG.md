@@ -3,6 +3,10 @@
 Each published version of `distribution-algebra` and what it added, newest first.
 Every merged pull request is released as a new patch version.
 
+## 0.1.104 (2026-12-23)
+
+- Add IrwinHall and exact sums of equally wide Uniforms ([#205](https://github.com/vaibhavkarve/distribution-algebra/pull/205)).
+
 ## 0.1.103 (2026-12-23)
 
 - Explain AIC in the Mathematical theory page ([#204](https://github.com/vaibhavkarve/distribution-algebra/pull/204)).
