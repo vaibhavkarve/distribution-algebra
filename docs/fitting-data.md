@@ -143,10 +143,10 @@ best.distribution  # The better fit, an ordinary distribution.
 best.ks            # Its `ks`, as for any `Fit`.
 ```
 
-The ranking uses the Akaike information criterion, $2k - 2\ln L$, where $k$ is the
+The ranking uses the [Akaike information criterion](mathematical-theory.md#comparing-models-aic), $2k - 2\ln L$, where $k$ is the
 number of parameters and $L$ the likelihood. Lower is better, and the $2k$ stops a family
-with more parameters from winning only because it has more freedom. Pass `by="ks"` or
-`by="log_likelihood"` to rank by those instead. `weights` works as for `fit`.
+with more parameters from winning only because it has more freedom. Pass `by="ks"` ([goodness of fit](mathematical-theory.md#goodness-of-fit)) or
+`by="log_likelihood"` ([likelihood](mathematical-theory.md#likelihood-and-maximum-likelihood)) to rank by those instead. `weights` works as for `fit`.
 
 Without `families`, the candidates depend on the data: `Poisson` and `NegativeBinomial`
 for whole numbers from 0 up, `Beta` for values strictly between 0 and 1, `Lognormal` and
