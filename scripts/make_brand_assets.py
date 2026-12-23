@@ -1416,11 +1416,11 @@ def infographic(path: Path) -> None:
     """Draw one of the README infographics of exact rules and save it to `path`.
 
     Each row reads `key op key = key` (or `function key = key`). The name of the
-    file picks its groups from `INFOGRAPHICS`; the first image also has a header.
+    file picks its groups from `INFOGRAPHICS`; every image has the header.
     """
     groups = INFOGRAPHICS[path.stem]
     width = ROW_W + 2 * 70
-    head_h = HEADER_H if path.stem == "algebra-combining" else 0
+    head_h = HEADER_H
     body = sum(
         HEAD + LINE * len(lines) + PITCH * len(rows) + NOTE_ROOM * sum(r[0] == "pow" for r in rows)
         for _, rows, lines in groups
