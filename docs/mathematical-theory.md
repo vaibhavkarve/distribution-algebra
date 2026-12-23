@@ -825,3 +825,36 @@ See [Kolmogorov–Smirnov test](https://en.wikipedia.org/wiki/Kolmogorov%E2%80%9
 [Kolmogorov-Smirnov Test, MathWorld](https://mathworld.wolfram.com/Kolmogorov-SmirnovTest.html).
 
 Related pages: [Fitting distributions to data](fitting-data.md).
+
+### Comparing models: AIC
+
+A family with more parameters can always match the data at least as well as one
+with fewer, so the maximised log-likelihood $\ell(\hat\theta)$ alone favours the
+richer family even when it has only learned the noise. The **Akaike information
+criterion** corrects for this:
+
+$$\mathrm{AIC} = 2k - 2\ell(\hat\theta),$$
+
+where $k$ is the number of fitted parameters. Lower is better, and only
+differences between candidates matter, not the value itself. AIC estimates how
+well each fitted model would predict new data from the same source, up to a
+constant shared by all candidates. Fitting and scoring on the same data is
+optimistic, and the $2k$ term is the correction for that. A difference of
+about $2$ or less is weak evidence for either family, and $10$ or more is strong.
+
+Ranking by $\ell(\hat\theta)$ alone has no penalty, so it suits candidates with
+the same number of parameters. Ranking by the Kolmogorov–Smirnov statistic
+looks only at the largest gap between the curves and ignores both the number of
+parameters and the rest of the likelihood; it shows how closely the fitted
+curve follows the data. Three cautions apply. Candidates must be fitted to the
+same data: a discrete family's mass function and a continuous family's
+density are on different scales, so their likelihoods cannot be compared. For
+small $n$ the corrected criterion $\mathrm{AIC} + \frac{2k(k+1)}{n-k-1}$ (AICc)
+penalises more heavily, and the library does not apply it. And AIC only ranks
+the candidates: the winner may still fit badly, so check it with the
+Kolmogorov–Smirnov statistic or a plot.
+
+See [Akaike information criterion](https://en.wikipedia.org/wiki/Akaike_information_criterion) and
+[Akaike Information Criterion, MathWorld](https://mathworld.wolfram.com/AkaikeInformationCriterion.html).
+
+Related pages: [Fitting distributions to data](fitting-data.md#choosing-the-family).
