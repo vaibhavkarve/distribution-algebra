@@ -541,6 +541,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#irwinhall" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        IrwinHall
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#beta4" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1172,6 +1183,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../irwinhall/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    irwinhall
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../lognormal/" class="md-nav__link">
         
   
@@ -1672,6 +1711,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#irwinhall" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        IrwinHall
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#beta4" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1785,6 +1835,11 @@ it.</p>
 <td>A quantity known only to lie in a range, with no value in it more likely than another</td>
 <td><a href="#uniform">Uniform</a></td>
 <td><span class="arithmatex">\(a \le x \le b\)</span></td>
+</tr>
+<tr>
+<td>A total of several independent Uniform quantities of the same width</td>
+<td><a href="#irwinhall">IrwinHall</a></td>
+<td><span class="arithmatex">\(a \le x \le a + nw\)</span></td>
 </tr>
 <tr>
 <td>A quantity with a known minimum and maximum, such as an expert's estimate</td>
@@ -2280,8 +2335,8 @@ is also the honest choice when all you know is a range.</p>
 <li><span class="arithmatex">\(\mathrm{Uniform}(0, 1)\)</span> is <span class="arithmatex">\(\mathrm{Beta}(1, 1)\)</span>.</li>
 <li>Exact rule: adding or multiplying by a number gives a Uniform again,
   <span class="arithmatex">\(a \cdot \mathrm{Uniform}(l, h) + b = \mathrm{Uniform}(a l + b,\ a h + b)\)</span>, with the
-  ends swapped when <span class="arithmatex">\(a &lt; 0\)</span>. Sums of independent Uniforms are not Uniform (two of
-  them make a triangle), so they fall back to sampling.</li>
+  ends swapped when <span class="arithmatex">\(a &lt; 0\)</span>. Independent Uniforms of the same width add up to an
+  <a href="#irwinhall">IrwinHall</a>, and Uniforms of different widths fall back to sampling.</li>
 </ul>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Uniform</span>
 <a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>
@@ -2295,6 +2350,42 @@ is also the honest choice when all you know is a range.</p>
 <a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a>
 <a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a><span class="n">average</span> <span class="o">=</span> <span class="n">trip</span><span class="o">.</span><span class="n">mean</span>          <span class="c1"># 31 minutes.</span>
 <a id="__codelineno-13-12" name="__codelineno-13-12" href="#__codelineno-13-12"></a><span class="n">on_time</span> <span class="o">=</span> <span class="n">trip</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mf">0.9</span><span class="p">)</span>  <span class="c1"># 35.8 minutes: leave that early, late 1 day in 10.</span>
+</code></pre></div>
+<h2 id="irwinhall">IrwinHall</h2>
+<p><img alt="IrwinHall with n = 2, 3 and 6" src="../assets/distributions/irwinhall.png" /></p>
+<p><code>IrwinHall(n, low, width)</code>: the total of <span class="arithmatex">\(n\)</span> independent Uniforms that each
+span the same width <span class="arithmatex">\(w\)</span>. It runs from <span class="arithmatex">\(a\)</span>, the sum of the Uniforms' lower ends,
+to <span class="arithmatex">\(a + nw\)</span>, with mean <span class="arithmatex">\(a + nw / 2\)</span> and variance <span class="arithmatex">\(nw^2 / 12\)</span>.</p>
+<p><strong>Typical quantities.</strong> The total duration of several steps that each take
+anywhere between the same minimum and maximum, the sum of rounding errors from
+<span class="arithmatex">\(n\)</span> readings, the total of several random shares, and the usual
+"add twelve random numbers" approximation of a Normal.</p>
+<p><strong>Theory.</strong> <a href="../mathematical-theory/#central-limit-theorem">Central limit theorem</a>.</p>
+<p><strong>Keep in mind.</strong></p>
+<ul>
+<li>Bounded and symmetric, with its peak in the middle. Two Uniforms make a
+  triangle, three make three joined parabolas, and as <span class="arithmatex">\(n\)</span> grows the shape
+  approaches the Normal bell, though it never reaches beyond <span class="arithmatex">\(a + nw\)</span>.</li>
+<li>A single Uniform is the case <span class="arithmatex">\(n = 1\)</span>, so an <code>IrwinHall</code> always has <span class="arithmatex">\(n \ge 2\)</span>:
+  <code>Uniform</code> stays a class of its own because it is much more common, and it can be fitted.</li>
+<li>Exact rules: independent Uniforms of the same width add up to an <code>IrwinHall</code>,
+  and further Uniforms or Irwin-Halls of that width add to <span class="arithmatex">\(n\)</span>. Differences work
+  too, since <span class="arithmatex">\(-\mathrm{Uniform}\)</span> is a Uniform. Adding a number or multiplying by
+  a nonzero number gives an <code>IrwinHall</code> again, mirrored when the number is negative.
+  Uniforms of different widths fall back to sampling.</li>
+</ul>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Uniform</span>
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>
+<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="c1"># Three independent legs of a trip each take anywhere from 10 to 20 minutes.</span>
+<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="n">leg_a</span> <span class="o">=</span> <span class="n">Uniform</span><span class="p">(</span><span class="n">low</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">high</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
+<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="n">leg_b</span> <span class="o">=</span> <span class="n">Uniform</span><span class="p">(</span><span class="n">low</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">high</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
+<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a><span class="n">leg_c</span> <span class="o">=</span> <span class="n">Uniform</span><span class="p">(</span><span class="n">low</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">high</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
+<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a>
+<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a><span class="c1"># Equal widths, so the total is exactly IrwinHall(3, 30, 10).</span>
+<a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a><span class="n">trip</span> <span class="o">=</span> <span class="n">leg_a</span> <span class="o">+</span> <span class="n">leg_b</span> <span class="o">+</span> <span class="n">leg_c</span>
+<a id="__codelineno-14-10" name="__codelineno-14-10" href="#__codelineno-14-10"></a>
+<a id="__codelineno-14-11" name="__codelineno-14-11" href="#__codelineno-14-11"></a><span class="n">average</span> <span class="o">=</span> <span class="n">trip</span><span class="o">.</span><span class="n">mean</span>            <span class="c1"># 45 minutes.</span>
+<a id="__codelineno-14-12" name="__codelineno-14-12" href="#__codelineno-14-12"></a><span class="n">on_time</span> <span class="o">=</span> <span class="n">trip</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mf">0.95</span><span class="p">)</span>  <span class="c1"># About 53.3 minutes: late 1 trip in 20.</span>
 </code></pre></div>
 <h2 id="beta4">Beta4</h2>
 <p><img alt="Two Beta4s on 3 to 10" src="../assets/distributions/beta4.png" /></p>
@@ -2313,20 +2404,20 @@ practical floor and ceiling values.</p>
   minimum, <span class="arithmatex">\(\alpha &gt; \beta\)</span> toward the maximum.</li>
 <li>No exact rules for arithmetic: results fall back to sampling.</li>
 </ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Beta4</span><span class="p">,</span> <span class="n">seed</span>
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="n">seed</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
-<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>
-<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="c1"># Two project tasks: design takes 3 to 10 days, most likely about 5, and</span>
-<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a><span class="c1"># build takes 5 to 15 days, most likely about 8.</span>
-<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a><span class="n">design</span> <span class="o">=</span> <span class="n">Beta4</span><span class="p">(</span><span class="n">alpha</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">beta</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">minimum</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">maximum</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
-<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a><span class="n">build</span> <span class="o">=</span> <span class="n">Beta4</span><span class="p">(</span><span class="n">alpha</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">beta</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">minimum</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">maximum</span><span class="o">=</span><span class="mi">15</span><span class="p">)</span>
-<a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a>
-<a id="__codelineno-14-10" name="__codelineno-14-10" href="#__codelineno-14-10"></a><span class="c1"># The total has no exact formula, so it is sampled.</span>
-<a id="__codelineno-14-11" name="__codelineno-14-11" href="#__codelineno-14-11"></a><span class="n">total</span> <span class="o">=</span> <span class="n">design</span> <span class="o">+</span> <span class="n">build</span>
-<a id="__codelineno-14-12" name="__codelineno-14-12" href="#__codelineno-14-12"></a>
-<a id="__codelineno-14-13" name="__codelineno-14-13" href="#__codelineno-14-13"></a><span class="n">average</span> <span class="o">=</span> <span class="n">total</span><span class="o">.</span><span class="n">mean</span>               <span class="c1"># About 14.3 days.</span>
-<a id="__codelineno-14-14" name="__codelineno-14-14" href="#__codelineno-14-14"></a><span class="n">deadline</span> <span class="o">=</span> <span class="n">total</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mf">0.9</span><span class="p">)</span>     <span class="c1"># About 17.5 days covers 9 projects in 10.</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Beta4</span><span class="p">,</span> <span class="n">seed</span>
+<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>
+<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a><span class="n">seed</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>
+<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a><span class="c1"># Two project tasks: design takes 3 to 10 days, most likely about 5, and</span>
+<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a><span class="c1"># build takes 5 to 15 days, most likely about 8.</span>
+<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a><span class="n">design</span> <span class="o">=</span> <span class="n">Beta4</span><span class="p">(</span><span class="n">alpha</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">beta</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">minimum</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">maximum</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+<a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a><span class="n">build</span> <span class="o">=</span> <span class="n">Beta4</span><span class="p">(</span><span class="n">alpha</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">beta</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">minimum</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">maximum</span><span class="o">=</span><span class="mi">15</span><span class="p">)</span>
+<a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a>
+<a id="__codelineno-15-10" name="__codelineno-15-10" href="#__codelineno-15-10"></a><span class="c1"># The total has no exact formula, so it is sampled.</span>
+<a id="__codelineno-15-11" name="__codelineno-15-11" href="#__codelineno-15-11"></a><span class="n">total</span> <span class="o">=</span> <span class="n">design</span> <span class="o">+</span> <span class="n">build</span>
+<a id="__codelineno-15-12" name="__codelineno-15-12" href="#__codelineno-15-12"></a>
+<a id="__codelineno-15-13" name="__codelineno-15-13" href="#__codelineno-15-13"></a><span class="n">average</span> <span class="o">=</span> <span class="n">total</span><span class="o">.</span><span class="n">mean</span>               <span class="c1"># About 14.3 days.</span>
+<a id="__codelineno-15-14" name="__codelineno-15-14" href="#__codelineno-15-14"></a><span class="n">deadline</span> <span class="o">=</span> <span class="n">total</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mf">0.9</span><span class="p">)</span>     <span class="c1"># About 17.5 days covers 9 projects in 10.</span>
 </code></pre></div>
 
 
@@ -2348,7 +2439,7 @@ practical floor and ceiling values.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 21, 2026 16:14:08 UTC">December 21, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 23, 2026 17:28:25 UTC">December 23, 2026</span>
   </span>
 
     

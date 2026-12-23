@@ -1122,6 +1122,34 @@
   
   
     <li class="md-nav__item">
+      <a href="irwinhall/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    irwinhall
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="lognormal/" class="md-nav__link">
         
   
@@ -1663,7 +1691,7 @@ Monte Carlo sampling, with the same operators.</p>
 <summary><b>Combining variables</b></summary>
 <p align="center">
   <img src="https://github.com/vaibhavkarve/distribution-algebra/raw/main/docs/assets/algebra-combining.png"
-       alt="Exact rules that combine variables; separate variables are independent. aX+bY+c of Normals is Normal; aX+bY+c of Cauchys is Cauchy; aX+bY+c of Categoricals with whole numbers a, b and c is a Categorical; Poisson plus Poisson is Poisson; Binomial plus Binomial with the same p is Binomial, and with different p it is Poisson-binomial; Poisson-binomial plus Poisson-binomial is Poisson-binomial; Gamma plus Gamma with the same scale is Gamma; Negative Binomial plus Negative Binomial with the same p is Negative Binomial; c times X to the a times Y to the b of Lognormals (c positive, a and b not 0, Y optional) is Lognormal; a centred Normal divided by a centred Normal is Cauchy; the product of Categoricals is a Categorical. Special cases: an Exponential is a Gamma with shape 1; a Chi-squared with k degrees of freedom is a Gamma with shape k/2 and scale 2; a Geometric is a Negative Binomial with r = 1; a Uniform is a Beta with both shapes 1; a Binomial with n trials is a Poisson-binomial whose n probabilities are all p. Adding the same variable n times gives nX, and X-X is 0"
+       alt="Exact rules that combine variables; separate variables are independent. aX+bY+c of Normals is Normal; aX+bY+c of Cauchys is Cauchy; aX+bY+c of Categoricals with whole numbers a, b and c is a Categorical; Poisson plus Poisson is Poisson; Binomial plus Binomial with the same p is Binomial, and with different p it is Poisson-binomial; Poisson-binomial plus Poisson-binomial is Poisson-binomial; Gamma plus Gamma with the same scale is Gamma; Negative Binomial plus Negative Binomial with the same p is Negative Binomial; Uniform plus Uniform of the same width w is an Irwin-Hall with n = 2, and Irwin-Hall(m) plus Irwin-Hall(n) of the same width is Irwin-Hall(m+n); c times X to the a times Y to the b of Lognormals (c positive, a and b not 0, Y optional) is Lognormal; a centred Normal divided by a centred Normal is Cauchy; the product of Categoricals is a Categorical. Special cases: an Exponential is a Gamma with shape 1; a Chi-squared with k degrees of freedom is a Gamma with shape k/2 and scale 2; a Geometric is a Negative Binomial with r = 1; a Uniform is a Beta with both shapes 1, and an Irwin-Hall with n = 1; a Binomial with n trials is a Poisson-binomial whose n probabilities are all p. Adding the same variable n times gives nX, and X-X is 0"
        width="600">
 </p>
 </details>
@@ -1723,7 +1751,7 @@ For the definitions and results behind the library, see
 <h2 id="features">Features</h2>
 <ul>
 <li><strong>Distributions:</strong> <code>Normal</code>, <code>Lognormal</code>, <code>Gamma</code>, <code>Exponential</code>, <code>ChiSquared</code>, <code>Uniform</code>, <code>Cauchy</code>, <code>Beta</code>, <code>Beta4</code> (a Beta stretched onto any
-  interval), <code>Poisson</code>, <code>Binomial</code>, <code>PoissonBinomial</code> (successes among trials with different probabilities), <code>NegativeBinomial</code>, <code>Geometric</code> and <code>Categorical</code> (a whole number from a list with given
+  interval), <code>IrwinHall</code> (a sum of equally wide Uniforms), <code>Poisson</code>, <code>Binomial</code>, <code>PoissonBinomial</code> (successes among trials with different probabilities), <code>NegativeBinomial</code>, <code>Geometric</code> and <code>Categorical</code> (a whole number from a list with given
   probabilities; <code>Die(6)</code> is a fair die), as well as user-defined univariate distributions and sample-based <code>Vectorized</code>
   distributions.</li>
 <li><strong>Exact algebra where it exists:</strong></li>
@@ -1745,6 +1773,8 @@ For the definitions and results behind the library, see
 <li>ChiSquared + ChiSquared is ChiSquared, <code>c * ChiSquared</code> is Gamma for <code>c &gt; 0</code>, and
     the square of a standard Normal, <code>Normal(0, 1) ** 2</code>, is <code>ChiSquared(1)</code>.</li>
 <li><code>a * Uniform + b</code> is Uniform for any number <code>a ≠ 0</code> (the ends swap when <code>a &lt; 0</code>).</li>
+<li>Uniform + Uniform of the same width is <code>IrwinHall(2, ...)</code>, and more Uniforms or
+    Irwin-Halls of that width add to <code>n</code>. <code>a * IrwinHall + b</code> stays Irwin-Hall.</li>
 <li>Lognormal × Lognormal and Lognormal ÷ Lognormal are Lognormal, as are
     <code>Lognormal ** c</code> and <code>c ** Normal</code>.</li>
 <li>Cauchy ± Cauchy is Cauchy, and so are <code>a * Cauchy + b</code> and <code>c / Cauchy</code> for
