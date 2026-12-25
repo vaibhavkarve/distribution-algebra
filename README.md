@@ -35,7 +35,8 @@
 </table>
 </div>
 
-**distribution-algebra is a calculator for random variables.** Write uncertain
+**distribution-algebra is a calculator for random variables authored by
+[Vaibhav Karve](https://vaibhavkarve.github.io).** Write uncertain
 quantities as probability distributions, then add, subtract, multiply, divide
 and exponentiate them like ordinary numbers. Where a sum or product has an exact
 closed form, you get it back exactly. Everywhere else, the library falls back to
