@@ -156,6 +156,7 @@ def test_maximum_likelihood_beats_nearby_parameters(
 @example((Gamma(shape=2.0, scale=1.5), Gamma.fit), 0)
 @example((Beta(alpha=2.0, beta=5.0), Beta.fit), 0)
 @example((Cauchy(loc=1.0, scale=2.0), Cauchy.fit), 0)
+@example((Cauchy(loc=-11.0, scale=41.75), Cauchy.fit), 19238)
 @settings(max_examples=max(10, settings().max_examples * 3 // 10))
 def test_whole_number_weights_act_like_repeated_values(
     case: tuple[UnivariateDistribution[Any], Callable[..., Fit[Any]]], seed: int

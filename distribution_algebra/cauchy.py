@@ -224,14 +224,19 @@ class Cauchy(UnivariateDistribution[np.float64]):
         )
 
         def neg_log_likelihood(theta: NDArray[np.float64]) -> float:
-            """Return minus the average log-likelihood for location `theta[0]` and scale `exp(theta[1])`."""
+            """Return minus the log-likelihood for location `start.loc + start.scale * theta[0]` and scale `exp(theta[1])`."""
             with np.errstate(all="ignore"):
+                loc = start.loc + start.scale * theta[0]
                 scale = np.exp(theta[1])
-                value = -np.sum(w * (-np.log(scale) - np.log1p(((x - theta[0]) / scale) ** 2)))
+                value = -np.sum(w * (-np.log(scale) - np.log1p(((x - loc) / scale) ** 2)))
             return float(value) if np.isfinite(value) else float("inf")
 
-        loc, log_scale = maximize(neg_log_likelihood, [start.loc, float(np.log(start.scale))])
-        return summarize(cls(loc=float(loc), scale=float(np.exp(log_scale))), x, w)
+        # The location is searched in units of the starting scale, so the optimiser's
+        # tolerance means the same thing for data of any size.
+        shift, log_scale = maximize(neg_log_likelihood, [0.0, float(np.log(start.scale))])
+        return summarize(
+            cls(loc=float(start.loc + start.scale * shift), scale=float(np.exp(log_scale))), x, w
+        )
 
     @classmethod
     def fit_brackets(cls, edges: ArrayLike, counts: ArrayLike) -> Fit[Cauchy]:
