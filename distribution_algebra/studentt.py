@@ -30,6 +30,13 @@ Exact rules, for independent operands and numbers $a \ne 0$, $b$:
   The divisor is written `gamma ** 0.5` or `chi_squared ** 0.5`, after dividing a
   `ChiSquared` by its degrees of freedom if you like.
 
+!!! note "Quantiles and tails"
+
+    `quantile`, `cdf` and `P` do not use `scipy.stats.t` in the far tails: its `ppf`
+    stops near $7 \times 10^{153}$ and its `cdf` underflows beyond that for small
+    $\nu$. They invert the incomplete Beta function directly, so they stay accurate
+    down to the smallest probabilities a float can hold.
+
 Every other operation, including the sum of two Student's t variables, falls back to
 Monte Carlo sampling.
 """

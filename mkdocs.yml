@@ -48,6 +48,7 @@ watch:
 - distribution_algebra
 
 markdown_extensions:
+  - admonition
   - attr_list
   - pymdownx.arithmatex:
       generic: true
