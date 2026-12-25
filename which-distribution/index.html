@@ -409,6 +409,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#studentt" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        StudentT
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#binomial" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1407,6 +1418,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../studentt/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    studentt
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../probability/" class="md-nav__link">
         
   
@@ -1572,6 +1611,17 @@
     <span class="md-ellipsis">
       
         Cauchy
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#studentt" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        StudentT
       
     </span>
   </a>
@@ -1777,6 +1827,11 @@ it.</p>
 <td>any real number</td>
 </tr>
 <tr>
+<td>A symmetric quantity centred on a typical value, with heavier tails than a Normal, such as a mean of few measurements with unknown spread</td>
+<td><a href="#studentt">StudentT</a></td>
+<td>any real number</td>
+</tr>
+<tr>
 <td>The number of successes out of a fixed number of tries</td>
 <td><a href="#binomial">Binomial</a></td>
 <td><span class="arithmatex">\(0, 1, \dots, n\)</span></td>
@@ -1926,6 +1981,42 @@ assume a Normal.</p>
 <a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>
 <a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="n">far</span> <span class="o">=</span> <span class="n">P</span><span class="p">(</span><span class="n">average</span> <span class="o">&gt;</span> <span class="mi">20</span><span class="p">)</span>  <span class="c1"># About 3%, the same as for a single spot.</span>
 </code></pre></div>
+<h2 id="studentt">StudentT</h2>
+<p><img alt="StudentT(3) and StudentT(10, 2, 0.5)" src="../assets/distributions/studentt.png" /></p>
+<p><code>StudentT(df, loc=0, scale=1)</code>: a bell-shaped curve centred on <span class="arithmatex">\(\mu\)</span> (<code>loc</code>)
+with heavier tails than a Normal. The smaller the degrees of freedom <code>df</code>, the
+heavier the tails, and for large <code>df</code> it is nearly a Normal. With <code>df=1</code> it is a
+Cauchy, so <code>StudentT(df=1)</code> returns a <code>Cauchy</code>.</p>
+<p><strong>Typical quantities.</strong> The error of a sample mean when the spread must be
+estimated from the same few measurements, the ratio of a Normal error to an
+independent estimate of its own spread, and noise with occasional large outliers
+that a Normal would call impossible.</p>
+<p><strong>Theory.</strong> <a href="../mathematical-theory/#probability-density-function">Probability density function</a>, <a href="../mathematical-theory/#when-the-theorems-do-not-apply">When the theorems do not apply</a>.</p>
+<p><strong>Keep in mind.</strong></p>
+<ul>
+<li><code>scale</code> is not the standard deviation: that is <span class="arithmatex">\(\sigma\sqrt{\nu / (\nu - 2)}\)</span>,
+  and only exists for <span class="arithmatex">\(\nu &gt; 2\)</span>. For <span class="arithmatex">\(1 &lt; \nu \le 2\)</span> the variance is infinite, and
+  for <span class="arithmatex">\(\nu \le 1\)</span> the mean and variance are <code>nan</code>.</li>
+<li>Adding two independent Student's t variables is not Student's t, so sums are sampled.</li>
+<li>Exact rules: <code>a * T + b</code> stays Student's t, and a centred Normal divided by the
+  square root of an independent Gamma (a <code>ChiSquared</code> divided by its degrees of
+  freedom, say) is Student's t,
+  <span class="arithmatex">\(\mathcal{N}(0, s^2) / \sqrt{\mathrm{Gamma}(k/2, \theta)} = \mathrm{t}_k(0, s\sqrt{2 / (k\theta)})\)</span>.</li>
+</ul>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">ChiSquared</span><span class="p">,</span> <span class="n">Normal</span><span class="p">,</span> <span class="n">StudentT</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1"># A mean of 5 measurements, standardized with a spread estimated from the same</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># 5 measurements (4 degrees of freedom): a standard Normal error over the square</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># root of a ChiSquared(4) divided by 4. Exact, no sampling.</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="n">error</span> <span class="o">=</span> <span class="n">Normal</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">var</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">ChiSquared</span><span class="p">(</span><span class="n">df</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span> <span class="o">/</span> <span class="mi">4</span><span class="p">)</span> <span class="o">**</span> <span class="mf">0.5</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="c1"># The multiplier for a 95% interval, wider than the Normal&#39;s 1.96.</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="n">multiplier</span> <span class="o">=</span> <span class="n">error</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mf">0.975</span><span class="p">)</span>  <span class="c1"># About 2.78.</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="c1"># The same distribution, built directly, and scaled to centimetres around 170.</span>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="n">height</span> <span class="o">=</span> <span class="mi">170</span> <span class="o">+</span> <span class="mi">3</span> <span class="o">*</span> <span class="n">StudentT</span><span class="p">(</span><span class="n">df</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="n">low</span><span class="p">,</span> <span class="n">high</span> <span class="o">=</span> <span class="n">height</span><span class="o">.</span><span class="n">ci</span><span class="p">(</span><span class="mf">0.95</span><span class="p">)</span>  <span class="c1"># About 161.7 to 178.3 cm.</span>
+</code></pre></div>
 <h2 id="binomial">Binomial</h2>
 <p><img alt="Binomial(10, 0.5) and Binomial(20, 0.15)" src="../assets/distributions/binomial.png" /></p>
 <p><code>Binomial(n, p)</code>: the number of successes in <span class="arithmatex">\(n\)</span> independent tries that each
@@ -1945,16 +2036,16 @@ votes for a candidate in a poll, servers that are up out of a cluster.</p>
 <li>Exact rule: independent Binomials with the same <span class="arithmatex">\(p\)</span> add up,
   <span class="arithmatex">\(\mathrm{Binomial}(n_1, p) + \mathrm{Binomial}(n_2, p) = \mathrm{Binomial}(n_1 + n_2, p)\)</span>.</li>
 </ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Binomial</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># A batch of 20 parts, each defective with probability 15%, independently.</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="n">defects</span> <span class="o">=</span> <span class="n">Binomial</span><span class="p">(</span><span class="n">n</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">p</span><span class="o">=</span><span class="mf">0.15</span><span class="p">)</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="c1"># The batch is rejected with 6 or more defects: add up the probability of</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="c1"># 6, 7, ..., 20 defects. Exact, no sampling.</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="n">p_reject</span> <span class="o">=</span> <span class="n">defects</span><span class="o">.</span><span class="n">pdf</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">21</span><span class="p">))</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>  <span class="c1"># About 0.067.</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Binomial</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c1"># A batch of 20 parts, each defective with probability 15%, independently.</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="n">defects</span> <span class="o">=</span> <span class="n">Binomial</span><span class="p">(</span><span class="n">n</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">p</span><span class="o">=</span><span class="mf">0.15</span><span class="p">)</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="c1"># The batch is rejected with 6 or more defects: add up the probability of</span>
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="c1"># 6, 7, ..., 20 defects. Exact, no sampling.</span>
+<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="n">p_reject</span> <span class="o">=</span> <span class="n">defects</span><span class="o">.</span><span class="n">pdf</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">21</span><span class="p">))</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>  <span class="c1"># About 0.067.</span>
 </code></pre></div>
 <h2 id="poissonbinomial">PoissonBinomial</h2>
 <p><img alt="Three tries with probabilities 0.1, 0.5 and 0.9, and eight tries with probabilities 0.2 and 0.8" src="../assets/distributions/poisson_binomial.png" /></p>
@@ -1976,19 +2067,19 @@ ages that may fail, bets with different odds that may win.</p>
   try for each of their tries. So does a Binomial plus a PoissonBinomial, or two
   PoissonBinomials, as long as the total stays at or below 10,000 tries.</li>
 </ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Binomial</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="c1"># Parcels that may be redeveloped, in three groups with different odds.</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="n">rundown</span> <span class="o">=</span> <span class="n">Binomial</span><span class="p">(</span><span class="n">n</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">p</span><span class="o">=</span><span class="mf">0.05</span><span class="p">)</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="n">mixed</span> <span class="o">=</span> <span class="n">Binomial</span><span class="p">(</span><span class="n">n</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">p</span><span class="o">=</span><span class="mf">0.2</span><span class="p">)</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="n">prime</span> <span class="o">=</span> <span class="n">Binomial</span><span class="p">(</span><span class="n">n</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">p</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="c1"># Different probabilities, so the total is a PoissonBinomial, computed exactly.</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="n">redeveloped</span> <span class="o">=</span> <span class="n">rundown</span> <span class="o">+</span> <span class="n">mixed</span> <span class="o">+</span> <span class="n">prime</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="c1"># The expected number redeveloped, and the chance that at least 8 are.</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="n">average</span> <span class="o">=</span> <span class="n">redeveloped</span><span class="o">.</span><span class="n">mean</span>  <span class="c1"># 4.6 parcels.</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="n">at_least_eight</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">redeveloped</span><span class="o">.</span><span class="n">cdf</span><span class="p">(</span><span class="mi">7</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Binomial</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="c1"># Parcels that may be redeveloped, in three groups with different odds.</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="n">rundown</span> <span class="o">=</span> <span class="n">Binomial</span><span class="p">(</span><span class="n">n</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">p</span><span class="o">=</span><span class="mf">0.05</span><span class="p">)</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="n">mixed</span> <span class="o">=</span> <span class="n">Binomial</span><span class="p">(</span><span class="n">n</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">p</span><span class="o">=</span><span class="mf">0.2</span><span class="p">)</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="n">prime</span> <span class="o">=</span> <span class="n">Binomial</span><span class="p">(</span><span class="n">n</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">p</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="c1"># Different probabilities, so the total is a PoissonBinomial, computed exactly.</span>
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="n">redeveloped</span> <span class="o">=</span> <span class="n">rundown</span> <span class="o">+</span> <span class="n">mixed</span> <span class="o">+</span> <span class="n">prime</span>
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>
+<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="c1"># The expected number redeveloped, and the chance that at least 8 are.</span>
+<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="n">average</span> <span class="o">=</span> <span class="n">redeveloped</span><span class="o">.</span><span class="n">mean</span>  <span class="c1"># 4.6 parcels.</span>
+<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="n">at_least_eight</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">redeveloped</span><span class="o">.</span><span class="n">cdf</span><span class="p">(</span><span class="mi">7</span><span class="p">)</span>
 </code></pre></div>
 <h2 id="categorical">Categorical</h2>
 <p><img alt="Die(6) and Die(6) + Die(6)" src="../assets/distributions/categorical.png" /></p>
@@ -2012,18 +2103,18 @@ the odds of each size, the payoff of a game with a few outcomes.</p>
   number. Each lists every pair of outcomes, so two dice add up to the triangular
   pmf on <span class="arithmatex">\(2, \dots, 12\)</span>. Non-whole numbers fall back to sampling.</li>
 </ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Categorical</span><span class="p">,</span> <span class="n">Die</span><span class="p">,</span> <span class="n">P</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="c1"># A board game moves your piece by the sum of two fair dice. Adding the two</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># dice lists all 36 pairs of faces, so the pmf is exact.</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="n">move</span> <span class="o">=</span> <span class="n">Die</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span> <span class="o">+</span> <span class="n">Die</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c1"># The chance of moving 10 or more: 4 + 5 + 6 pairs out of 36. Exact, no sampling.</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="n">p_far</span> <span class="o">=</span> <span class="n">P</span><span class="p">(</span><span class="n">move</span> <span class="o">&gt;=</span> <span class="mi">10</span><span class="p">)</span>  <span class="c1"># 6/36 = 0.1667.</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="c1"># A loaded die that shows 6 half the time, and the other faces equally often.</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="n">loaded</span> <span class="o">=</span> <span class="n">Categorical</span><span class="p">({</span><span class="mi">1</span><span class="p">:</span> <span class="mf">0.1</span><span class="p">,</span> <span class="mi">2</span><span class="p">:</span> <span class="mf">0.1</span><span class="p">,</span> <span class="mi">3</span><span class="p">:</span> <span class="mf">0.1</span><span class="p">,</span> <span class="mi">4</span><span class="p">:</span> <span class="mf">0.1</span><span class="p">,</span> <span class="mi">5</span><span class="p">:</span> <span class="mf">0.1</span><span class="p">,</span> <span class="mi">6</span><span class="p">:</span> <span class="mf">0.5</span><span class="p">})</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="n">average_roll</span> <span class="o">=</span> <span class="n">loaded</span><span class="o">.</span><span class="n">mean</span>  <span class="c1"># 4.5, against 3.5 for a fair die.</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Categorical</span><span class="p">,</span> <span class="n">Die</span><span class="p">,</span> <span class="n">P</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="c1"># A board game moves your piece by the sum of two fair dice. Adding the two</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># dice lists all 36 pairs of faces, so the pmf is exact.</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="n">move</span> <span class="o">=</span> <span class="n">Die</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span> <span class="o">+</span> <span class="n">Die</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="c1"># The chance of moving 10 or more: 4 + 5 + 6 pairs out of 36. Exact, no sampling.</span>
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="n">p_far</span> <span class="o">=</span> <span class="n">P</span><span class="p">(</span><span class="n">move</span> <span class="o">&gt;=</span> <span class="mi">10</span><span class="p">)</span>  <span class="c1"># 6/36 = 0.1667.</span>
+<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>
+<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="c1"># A loaded die that shows 6 half the time, and the other faces equally often.</span>
+<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="n">loaded</span> <span class="o">=</span> <span class="n">Categorical</span><span class="p">({</span><span class="mi">1</span><span class="p">:</span> <span class="mf">0.1</span><span class="p">,</span> <span class="mi">2</span><span class="p">:</span> <span class="mf">0.1</span><span class="p">,</span> <span class="mi">3</span><span class="p">:</span> <span class="mf">0.1</span><span class="p">,</span> <span class="mi">4</span><span class="p">:</span> <span class="mf">0.1</span><span class="p">,</span> <span class="mi">5</span><span class="p">:</span> <span class="mf">0.1</span><span class="p">,</span> <span class="mi">6</span><span class="p">:</span> <span class="mf">0.5</span><span class="p">})</span>
+<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="n">average_roll</span> <span class="o">=</span> <span class="n">loaded</span><span class="o">.</span><span class="n">mean</span>  <span class="c1"># 4.5, against 3.5 for a fair die.</span>
 </code></pre></div>
 <h2 id="poisson">Poisson</h2>
 <p><img alt="Poisson(1.5) and Poisson(6)" src="../assets/distributions/poisson.png" /></p>
@@ -2044,17 +2135,17 @@ radioactive decays per second, goals in a football match.</p>
 <li>Exact rule: independent Poissons add up,
   <span class="arithmatex">\(\mathrm{Poisson}(\lambda_1) + \mathrm{Poisson}(\lambda_2) = \mathrm{Poisson}(\lambda_1 + \lambda_2)\)</span>.</li>
 </ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Poisson</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="c1"># A help desk gets 4 calls an hour by phone and 2 by chat, on average.</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="n">phone</span> <span class="o">=</span> <span class="n">Poisson</span><span class="p">(</span><span class="n">lam</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="n">chat</span> <span class="o">=</span> <span class="n">Poisson</span><span class="p">(</span><span class="n">lam</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="c1"># Independent Poissons add up exactly: Poisson(6) for all calls in an hour.</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="n">calls</span> <span class="o">=</span> <span class="n">phone</span> <span class="o">+</span> <span class="n">chat</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="c1"># Enough staff for 9 out of 10 hours: the 90th percentile of the count.</span>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="n">staffing</span> <span class="o">=</span> <span class="n">calls</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mf">0.9</span><span class="p">)</span>  <span class="c1"># 9 calls.</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Poisson</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="c1"># A help desk gets 4 calls an hour by phone and 2 by chat, on average.</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="n">phone</span> <span class="o">=</span> <span class="n">Poisson</span><span class="p">(</span><span class="n">lam</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="n">chat</span> <span class="o">=</span> <span class="n">Poisson</span><span class="p">(</span><span class="n">lam</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="c1"># Independent Poissons add up exactly: Poisson(6) for all calls in an hour.</span>
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="n">calls</span> <span class="o">=</span> <span class="n">phone</span> <span class="o">+</span> <span class="n">chat</span>
+<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>
+<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="c1"># Enough staff for 9 out of 10 hours: the 90th percentile of the count.</span>
+<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="n">staffing</span> <span class="o">=</span> <span class="n">calls</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mf">0.9</span><span class="p">)</span>  <span class="c1"># 9 calls.</span>
 </code></pre></div>
 <h2 id="geometric">Geometric</h2>
 <p><img alt="Geometric(0.5) and Geometric(0.2)" src="../assets/distributions/geometric.png" /></p>
@@ -2081,16 +2172,16 @@ the same risk.</p>
   The first success of several independent Geometrics, <code>minimum(X, Y)</code>, is
   Geometric again, <span class="arithmatex">\(\mathrm{Geometric}\bigl(1 - (1 - p_1)(1 - p_2)\bigr)\)</span>.</li>
 </ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Geometric</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="c1"># A flaky request succeeds 80% of the time. Failed tries before it gets through:</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="n">failures</span> <span class="o">=</span> <span class="n">Geometric</span><span class="p">(</span><span class="n">p</span><span class="o">=</span><span class="mf">0.8</span><span class="p">)</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="n">average</span> <span class="o">=</span> <span class="n">failures</span><span class="o">.</span><span class="n">mean</span>  <span class="c1"># 0.25 failures.</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="c1"># How many retries to allow so that 99.9% of requests get through in the end:</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="c1"># the 99.9th percentile of the number of failures. Exact, no sampling.</span>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="n">retries</span> <span class="o">=</span> <span class="n">failures</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mf">0.999</span><span class="p">)</span>  <span class="c1"># 4 retries.</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Geometric</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="c1"># A flaky request succeeds 80% of the time. Failed tries before it gets through:</span>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="n">failures</span> <span class="o">=</span> <span class="n">Geometric</span><span class="p">(</span><span class="n">p</span><span class="o">=</span><span class="mf">0.8</span><span class="p">)</span>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="n">average</span> <span class="o">=</span> <span class="n">failures</span><span class="o">.</span><span class="n">mean</span>  <span class="c1"># 0.25 failures.</span>
+<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>
+<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="c1"># How many retries to allow so that 99.9% of requests get through in the end:</span>
+<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="c1"># the 99.9th percentile of the number of failures. Exact, no sampling.</span>
+<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="n">retries</span> <span class="o">=</span> <span class="n">failures</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mf">0.999</span><span class="p">)</span>  <span class="c1"># 4 retries.</span>
 </code></pre></div>
 <h2 id="negativebinomial">NegativeBinomial</h2>
 <p><img alt="NegativeBinomial(3, 0.5) and NegativeBinomial(5, 0.4)" src="../assets/distributions/negative_binomial.png" /></p>
@@ -2112,18 +2203,18 @@ per driver, hospital visits per patient, bug reports per module.</p>
 <li>Exact rule: independent Negative Binomials with the same <span class="arithmatex">\(p\)</span> add up,
   <span class="arithmatex">\(\mathrm{NegativeBinomial}(r_1, p) + \mathrm{NegativeBinomial}(r_2, p) = \mathrm{NegativeBinomial}(r_1 + r_2, p)\)</span>.</li>
 </ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">NegativeBinomial</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="c1"># A sales rep closes each call with probability 0.2. Calls missed before the</span>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="c1"># 3rd sale this week, and before 2 more sales next week:</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="n">this_week</span> <span class="o">=</span> <span class="n">NegativeBinomial</span><span class="p">(</span><span class="n">r</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">p</span><span class="o">=</span><span class="mf">0.2</span><span class="p">)</span>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="n">next_week</span> <span class="o">=</span> <span class="n">NegativeBinomial</span><span class="p">(</span><span class="n">r</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">p</span><span class="o">=</span><span class="mf">0.2</span><span class="p">)</span>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="c1"># Same p, so the total is exactly NegativeBinomial(5, 0.2).</span>
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="n">missed</span> <span class="o">=</span> <span class="n">this_week</span> <span class="o">+</span> <span class="n">next_week</span>
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a><span class="n">average</span> <span class="o">=</span> <span class="n">missed</span><span class="o">.</span><span class="n">mean</span>          <span class="c1"># 20 missed calls.</span>
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a><span class="n">bad_case</span> <span class="o">=</span> <span class="n">missed</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mf">0.95</span><span class="p">)</span>  <span class="c1"># 39: a slow fortnight.</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">NegativeBinomial</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="c1"># A sales rep closes each call with probability 0.2. Calls missed before the</span>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c1"># 3rd sale this week, and before 2 more sales next week:</span>
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="n">this_week</span> <span class="o">=</span> <span class="n">NegativeBinomial</span><span class="p">(</span><span class="n">r</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">p</span><span class="o">=</span><span class="mf">0.2</span><span class="p">)</span>
+<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="n">next_week</span> <span class="o">=</span> <span class="n">NegativeBinomial</span><span class="p">(</span><span class="n">r</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">p</span><span class="o">=</span><span class="mf">0.2</span><span class="p">)</span>
+<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>
+<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="c1"># Same p, so the total is exactly NegativeBinomial(5, 0.2).</span>
+<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="n">missed</span> <span class="o">=</span> <span class="n">this_week</span> <span class="o">+</span> <span class="n">next_week</span>
+<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>
+<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a><span class="n">average</span> <span class="o">=</span> <span class="n">missed</span><span class="o">.</span><span class="n">mean</span>          <span class="c1"># 20 missed calls.</span>
+<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a><span class="n">bad_case</span> <span class="o">=</span> <span class="n">missed</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mf">0.95</span><span class="p">)</span>  <span class="c1"># 39: a slow fortnight.</span>
 </code></pre></div>
 <h2 id="lognormal">Lognormal</h2>
 <p><img alt="Two Lognormals with mean 1" src="../assets/distributions/lognormal.png" /></p>
@@ -2146,20 +2237,20 @@ small independent factors.</p>
   a positive number, and powers are Lognormal again. Sums are not, and fall back
   to sampling.</li>
 </ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Lognormal</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="c1"># A repair costs 2,000 on average with a standard deviation of 1,500, and the</span>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c1"># price level rises by a Lognormal factor of about 10% (give or take 5%).</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="n">cost</span> <span class="o">=</span> <span class="n">Lognormal</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="mi">2_000</span><span class="p">,</span> <span class="n">var</span><span class="o">=</span><span class="mi">1_500</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="n">inflation</span> <span class="o">=</span> <span class="n">Lognormal</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="mf">1.10</span><span class="p">,</span> <span class="n">var</span><span class="o">=</span><span class="mf">0.05</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="c1"># Product of independent Lognormals: exactly Lognormal again.</span>
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="n">next_year</span> <span class="o">=</span> <span class="n">cost</span> <span class="o">*</span> <span class="n">inflation</span>
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a><span class="c1"># All three are exact, no sampling.</span>
-<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a><span class="n">typical</span> <span class="o">=</span> <span class="n">next_year</span><span class="o">.</span><span class="n">median</span>  <span class="c1"># About 1,760: less than the mean.</span>
-<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a><span class="n">average</span> <span class="o">=</span> <span class="n">next_year</span><span class="o">.</span><span class="n">mean</span>    <span class="c1"># 2,200.</span>
-<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a><span class="n">bad_case</span> <span class="o">=</span> <span class="n">next_year</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mf">0.95</span><span class="p">)</span>  <span class="c1"># About 5,300: the heavy right tail.</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Lognormal</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="c1"># A repair costs 2,000 on average with a standard deviation of 1,500, and the</span>
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="c1"># price level rises by a Lognormal factor of about 10% (give or take 5%).</span>
+<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="n">cost</span> <span class="o">=</span> <span class="n">Lognormal</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="mi">2_000</span><span class="p">,</span> <span class="n">var</span><span class="o">=</span><span class="mi">1_500</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span>
+<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="n">inflation</span> <span class="o">=</span> <span class="n">Lognormal</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="mf">1.10</span><span class="p">,</span> <span class="n">var</span><span class="o">=</span><span class="mf">0.05</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span>
+<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>
+<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="c1"># Product of independent Lognormals: exactly Lognormal again.</span>
+<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a><span class="n">next_year</span> <span class="o">=</span> <span class="n">cost</span> <span class="o">*</span> <span class="n">inflation</span>
+<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>
+<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a><span class="c1"># All three are exact, no sampling.</span>
+<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a><span class="n">typical</span> <span class="o">=</span> <span class="n">next_year</span><span class="o">.</span><span class="n">median</span>  <span class="c1"># About 1,760: less than the mean.</span>
+<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a><span class="n">average</span> <span class="o">=</span> <span class="n">next_year</span><span class="o">.</span><span class="n">mean</span>    <span class="c1"># 2,200.</span>
+<a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a><span class="n">bad_case</span> <span class="o">=</span> <span class="n">next_year</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mf">0.95</span><span class="p">)</span>  <span class="c1"># About 5,300: the heavy right tail.</span>
 </code></pre></div>
 <h2 id="exponential">Exponential</h2>
 <p><img alt="Exponential(0.5), Exponential(1) and Exponential(2)" src="../assets/distributions/exponential.png" /></p>
@@ -2188,18 +2279,18 @@ between events are <span class="arithmatex">\(\mathrm{Exponential}(\lambda)\)</s
   independent Exponentials with the same rate add up to a Gamma,
   <span class="arithmatex">\(\mathrm{Exponential}(\lambda) + \mathrm{Exponential}(\lambda) = \mathrm{Gamma}(2, 1 / \lambda)\)</span>.</li>
 </ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Exponential</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="c1"># A support line gets 6 calls an hour at random, so the wait for the next</span>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="c1"># call is Exponential with rate 6 per hour.</span>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="n">wait</span> <span class="o">=</span> <span class="n">Exponential</span><span class="p">(</span><span class="n">rate</span><span class="o">=</span><span class="mi">6</span><span class="p">)</span>
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="c1"># Convert hours to minutes: multiplying by 60 divides the rate by 60.</span>
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="n">wait_minutes</span> <span class="o">=</span> <span class="mi">60</span> <span class="o">*</span> <span class="n">wait</span>
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a><span class="n">average</span> <span class="o">=</span> <span class="n">wait_minutes</span><span class="o">.</span><span class="n">mean</span>           <span class="c1"># 10 minutes.</span>
-<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a><span class="n">typical</span> <span class="o">=</span> <span class="n">wait_minutes</span><span class="o">.</span><span class="n">median</span>         <span class="c1"># About 6.9 minutes: below the mean.</span>
-<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a><span class="n">long_wait</span> <span class="o">=</span> <span class="n">wait_minutes</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mf">0.95</span><span class="p">)</span>  <span class="c1"># About 30 minutes, 1 time in 20.</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Exponential</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="c1"># A support line gets 6 calls an hour at random, so the wait for the next</span>
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="c1"># call is Exponential with rate 6 per hour.</span>
+<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="n">wait</span> <span class="o">=</span> <span class="n">Exponential</span><span class="p">(</span><span class="n">rate</span><span class="o">=</span><span class="mi">6</span><span class="p">)</span>
+<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>
+<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="c1"># Convert hours to minutes: multiplying by 60 divides the rate by 60.</span>
+<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a><span class="n">wait_minutes</span> <span class="o">=</span> <span class="mi">60</span> <span class="o">*</span> <span class="n">wait</span>
+<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>
+<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a><span class="n">average</span> <span class="o">=</span> <span class="n">wait_minutes</span><span class="o">.</span><span class="n">mean</span>           <span class="c1"># 10 minutes.</span>
+<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a><span class="n">typical</span> <span class="o">=</span> <span class="n">wait_minutes</span><span class="o">.</span><span class="n">median</span>         <span class="c1"># About 6.9 minutes: below the mean.</span>
+<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a><span class="n">long_wait</span> <span class="o">=</span> <span class="n">wait_minutes</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mf">0.95</span><span class="p">)</span>  <span class="c1"># About 30 minutes, 1 time in 20.</span>
 </code></pre></div>
 <h2 id="gamma">Gamma</h2>
 <p><img alt="Gamma(1, 2), Gamma(3, 1) and Gamma(9, 0.5)" src="../assets/distributions/gamma.png" /></p>
@@ -2228,20 +2319,20 @@ rate, such as a Poisson's <span class="arithmatex">\(\lambda\)</span>.</p>
   <span class="arithmatex">\(\mathrm{Gamma}(k_1, \theta) + \mathrm{Gamma}(k_2, \theta) = \mathrm{Gamma}(k_1 + k_2, \theta)\)</span>.
   Adding an Exponential with rate <span class="arithmatex">\(1 / \theta\)</span> adds <span class="arithmatex">\(1\)</span> to the shape.</li>
 </ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Exponential</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="c1"># Customers arrive at random, on average every 2 minutes, so each gap is</span>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="c1"># Exponential with rate 1/2 per minute.</span>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="n">first_gap</span> <span class="o">=</span> <span class="n">Exponential</span><span class="p">(</span><span class="n">rate</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="n">second_gap</span> <span class="o">=</span> <span class="n">Exponential</span><span class="p">(</span><span class="n">rate</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="n">third_gap</span> <span class="o">=</span> <span class="n">Exponential</span><span class="p">(</span><span class="n">rate</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>
-<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a><span class="c1"># The time until the third customer: three same-rate Exponentials add up to</span>
-<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a><span class="c1"># exactly Gamma(shape=3, scale=2).</span>
-<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a><span class="n">third_arrival</span> <span class="o">=</span> <span class="n">first_gap</span> <span class="o">+</span> <span class="n">second_gap</span> <span class="o">+</span> <span class="n">third_gap</span>
-<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a>
-<a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a><span class="n">average</span> <span class="o">=</span> <span class="n">third_arrival</span><span class="o">.</span><span class="n">mean</span>         <span class="c1"># 6 minutes.</span>
-<a id="__codelineno-10-14" name="__codelineno-10-14" href="#__codelineno-10-14"></a><span class="n">slow</span> <span class="o">=</span> <span class="n">third_arrival</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mf">0.95</span><span class="p">)</span>  <span class="c1"># About 12.6 minutes.</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Exponential</span>
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>
+<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="c1"># Customers arrive at random, on average every 2 minutes, so each gap is</span>
+<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="c1"># Exponential with rate 1/2 per minute.</span>
+<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a><span class="n">first_gap</span> <span class="o">=</span> <span class="n">Exponential</span><span class="p">(</span><span class="n">rate</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
+<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a><span class="n">second_gap</span> <span class="o">=</span> <span class="n">Exponential</span><span class="p">(</span><span class="n">rate</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
+<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a><span class="n">third_gap</span> <span class="o">=</span> <span class="n">Exponential</span><span class="p">(</span><span class="n">rate</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
+<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>
+<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a><span class="c1"># The time until the third customer: three same-rate Exponentials add up to</span>
+<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a><span class="c1"># exactly Gamma(shape=3, scale=2).</span>
+<a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a><span class="n">third_arrival</span> <span class="o">=</span> <span class="n">first_gap</span> <span class="o">+</span> <span class="n">second_gap</span> <span class="o">+</span> <span class="n">third_gap</span>
+<a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a>
+<a id="__codelineno-11-13" name="__codelineno-11-13" href="#__codelineno-11-13"></a><span class="n">average</span> <span class="o">=</span> <span class="n">third_arrival</span><span class="o">.</span><span class="n">mean</span>         <span class="c1"># 6 minutes.</span>
+<a id="__codelineno-11-14" name="__codelineno-11-14" href="#__codelineno-11-14"></a><span class="n">slow</span> <span class="o">=</span> <span class="n">third_arrival</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mf">0.95</span><span class="p">)</span>  <span class="c1"># About 12.6 minutes.</span>
 </code></pre></div>
 <h2 id="chisquared">ChiSquared</h2>
 <p><img alt="ChiSquared(1), ChiSquared(3) and ChiSquared(8)" src="../assets/distributions/chisquared.png" /></p>
@@ -2270,20 +2361,20 @@ and the power of Normal noise in a signal.</p>
   number gives a Gamma, <span class="arithmatex">\(c \cdot \chi^2(k) = \mathrm{Gamma}(k / 2, 2c)\)</span>; and
   <span class="arithmatex">\(\mathcal{N}(0, 1)^2 = \chi^2(1)\)</span>.</li>
 </ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Normal</span>
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="c1"># A machined hole should sit at a target point. Its offset along each of the</span>
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="c1"># three axes, measured in standard deviations, is an independent standard Normal.</span>
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a><span class="n">x_offset</span> <span class="o">=</span> <span class="n">Normal</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">var</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a><span class="n">y_offset</span> <span class="o">=</span> <span class="n">Normal</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">var</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a><span class="n">z_offset</span> <span class="o">=</span> <span class="n">Normal</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">var</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>
-<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a><span class="c1"># Each square is exactly ChiSquared(1), and independent Chi-squareds add up,</span>
-<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a><span class="c1"># so the squared distance from the target is ChiSquared(3).</span>
-<a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a><span class="n">squared_distance</span> <span class="o">=</span> <span class="n">x_offset</span><span class="o">**</span><span class="mi">2</span> <span class="o">+</span> <span class="n">y_offset</span><span class="o">**</span><span class="mi">2</span> <span class="o">+</span> <span class="n">z_offset</span><span class="o">**</span><span class="mi">2</span>
-<a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a>
-<a id="__codelineno-11-13" name="__codelineno-11-13" href="#__codelineno-11-13"></a><span class="n">average</span> <span class="o">=</span> <span class="n">squared_distance</span><span class="o">.</span><span class="n">mean</span>           <span class="c1"># 3: one for each axis.</span>
-<a id="__codelineno-11-14" name="__codelineno-11-14" href="#__codelineno-11-14"></a><span class="n">cutoff</span> <span class="o">=</span> <span class="n">squared_distance</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mf">0.99</span><span class="p">)</span>  <span class="c1"># About 11.3: flags 1 part in 100.</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Normal</span>
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="c1"># A machined hole should sit at a target point. Its offset along each of the</span>
+<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="c1"># three axes, measured in standard deviations, is an independent standard Normal.</span>
+<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a><span class="n">x_offset</span> <span class="o">=</span> <span class="n">Normal</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">var</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a><span class="n">y_offset</span> <span class="o">=</span> <span class="n">Normal</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">var</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a><span class="n">z_offset</span> <span class="o">=</span> <span class="n">Normal</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">var</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a>
+<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a><span class="c1"># Each square is exactly ChiSquared(1), and independent Chi-squareds add up,</span>
+<a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a><span class="c1"># so the squared distance from the target is ChiSquared(3).</span>
+<a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a><span class="n">squared_distance</span> <span class="o">=</span> <span class="n">x_offset</span><span class="o">**</span><span class="mi">2</span> <span class="o">+</span> <span class="n">y_offset</span><span class="o">**</span><span class="mi">2</span> <span class="o">+</span> <span class="n">z_offset</span><span class="o">**</span><span class="mi">2</span>
+<a id="__codelineno-12-12" name="__codelineno-12-12" href="#__codelineno-12-12"></a>
+<a id="__codelineno-12-13" name="__codelineno-12-13" href="#__codelineno-12-13"></a><span class="n">average</span> <span class="o">=</span> <span class="n">squared_distance</span><span class="o">.</span><span class="n">mean</span>           <span class="c1"># 3: one for each axis.</span>
+<a id="__codelineno-12-14" name="__codelineno-12-14" href="#__codelineno-12-14"></a><span class="n">cutoff</span> <span class="o">=</span> <span class="n">squared_distance</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mf">0.99</span><span class="p">)</span>  <span class="c1"># About 11.3: flags 1 part in 100.</span>
 </code></pre></div>
 <h2 id="beta">Beta</h2>
 <p><img alt="Beta(2, 5), Beta(5, 5) and Beta(0.5, 0.5)" src="../assets/distributions/beta.png" /></p>
@@ -2306,14 +2397,14 @@ the fraction of a task completed. It is the standard prior for a Binomial's
   means more certainty.</li>
 <li>No exact rules for arithmetic between Betas: results fall back to sampling.</li>
 </ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Beta</span>
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="c1"># 12 sign-ups out of 200 visitors. Starting from a flat Beta(1, 1), the</span>
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="c1"># uncertainty about the true sign-up rate is Beta(1 + 12, 1 + 188).</span>
-<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a><span class="n">rate</span> <span class="o">=</span> <span class="n">Beta</span><span class="p">(</span><span class="n">alpha</span><span class="o">=</span><span class="mi">13</span><span class="p">,</span> <span class="n">beta</span><span class="o">=</span><span class="mi">189</span><span class="p">)</span>
-<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>
-<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a><span class="n">best_guess</span> <span class="o">=</span> <span class="n">rate</span><span class="o">.</span><span class="n">mean</span>       <span class="c1"># About 0.064.</span>
-<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a><span class="n">low</span><span class="p">,</span> <span class="n">high</span> <span class="o">=</span> <span class="n">rate</span><span class="o">.</span><span class="n">ci</span><span class="p">(</span><span class="mf">0.95</span><span class="p">)</span>    <span class="c1"># About 0.035 to 0.101: still quite uncertain.</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Beta</span>
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>
+<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="c1"># 12 sign-ups out of 200 visitors. Starting from a flat Beta(1, 1), the</span>
+<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="c1"># uncertainty about the true sign-up rate is Beta(1 + 12, 1 + 188).</span>
+<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a><span class="n">rate</span> <span class="o">=</span> <span class="n">Beta</span><span class="p">(</span><span class="n">alpha</span><span class="o">=</span><span class="mi">13</span><span class="p">,</span> <span class="n">beta</span><span class="o">=</span><span class="mi">189</span><span class="p">)</span>
+<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>
+<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a><span class="n">best_guess</span> <span class="o">=</span> <span class="n">rate</span><span class="o">.</span><span class="n">mean</span>       <span class="c1"># About 0.064.</span>
+<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a><span class="n">low</span><span class="p">,</span> <span class="n">high</span> <span class="o">=</span> <span class="n">rate</span><span class="o">.</span><span class="n">ci</span><span class="p">(</span><span class="mf">0.95</span><span class="p">)</span>    <span class="c1"># About 0.035 to 0.101: still quite uncertain.</span>
 </code></pre></div>
 <h2 id="uniform">Uniform</h2>
 <p><img alt="Uniform(0, 1), Uniform(1, 3) and Uniform(-1, 4)" src="../assets/distributions/uniform.png" /></p>
@@ -2338,18 +2429,18 @@ is also the honest choice when all you know is a range.</p>
   ends swapped when <span class="arithmatex">\(a &lt; 0\)</span>. Independent Uniforms of the same width add up to an
   <a href="#irwinhall">IrwinHall</a>, and Uniforms of different widths fall back to sampling.</li>
 </ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Uniform</span>
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="c1"># A bus comes every 12 minutes and you reach the stop at a random moment, so</span>
-<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="c1"># your wait is equally likely to be anything from 0 to 12 minutes.</span>
-<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a><span class="n">wait</span> <span class="o">=</span> <span class="n">Uniform</span><span class="p">(</span><span class="n">low</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">high</span><span class="o">=</span><span class="mi">12</span><span class="p">)</span>
-<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>
-<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a><span class="c1"># Then a 25-minute ride. Adding a number shifts the interval: exactly</span>
-<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a><span class="c1"># Uniform(25, 37).</span>
-<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a><span class="n">trip</span> <span class="o">=</span> <span class="n">wait</span> <span class="o">+</span> <span class="mi">25</span>
-<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a>
-<a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a><span class="n">average</span> <span class="o">=</span> <span class="n">trip</span><span class="o">.</span><span class="n">mean</span>          <span class="c1"># 31 minutes.</span>
-<a id="__codelineno-13-12" name="__codelineno-13-12" href="#__codelineno-13-12"></a><span class="n">on_time</span> <span class="o">=</span> <span class="n">trip</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mf">0.9</span><span class="p">)</span>  <span class="c1"># 35.8 minutes: leave that early, late 1 day in 10.</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Uniform</span>
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>
+<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="c1"># A bus comes every 12 minutes and you reach the stop at a random moment, so</span>
+<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="c1"># your wait is equally likely to be anything from 0 to 12 minutes.</span>
+<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="n">wait</span> <span class="o">=</span> <span class="n">Uniform</span><span class="p">(</span><span class="n">low</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">high</span><span class="o">=</span><span class="mi">12</span><span class="p">)</span>
+<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a>
+<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a><span class="c1"># Then a 25-minute ride. Adding a number shifts the interval: exactly</span>
+<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a><span class="c1"># Uniform(25, 37).</span>
+<a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a><span class="n">trip</span> <span class="o">=</span> <span class="n">wait</span> <span class="o">+</span> <span class="mi">25</span>
+<a id="__codelineno-14-10" name="__codelineno-14-10" href="#__codelineno-14-10"></a>
+<a id="__codelineno-14-11" name="__codelineno-14-11" href="#__codelineno-14-11"></a><span class="n">average</span> <span class="o">=</span> <span class="n">trip</span><span class="o">.</span><span class="n">mean</span>          <span class="c1"># 31 minutes.</span>
+<a id="__codelineno-14-12" name="__codelineno-14-12" href="#__codelineno-14-12"></a><span class="n">on_time</span> <span class="o">=</span> <span class="n">trip</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mf">0.9</span><span class="p">)</span>  <span class="c1"># 35.8 minutes: leave that early, late 1 day in 10.</span>
 </code></pre></div>
 <h2 id="irwinhall">IrwinHall</h2>
 <p><img alt="IrwinHall with n = 2, 3 and 6" src="../assets/distributions/irwinhall.png" /></p>
@@ -2374,18 +2465,18 @@ anywhere between the same minimum and maximum, the sum of rounding errors from
   a nonzero number gives an <code>IrwinHall</code> again, mirrored when the number is negative.
   Uniforms of different widths fall back to sampling.</li>
 </ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Uniform</span>
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="c1"># Three independent legs of a trip each take anywhere from 10 to 20 minutes.</span>
-<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="n">leg_a</span> <span class="o">=</span> <span class="n">Uniform</span><span class="p">(</span><span class="n">low</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">high</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
-<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="n">leg_b</span> <span class="o">=</span> <span class="n">Uniform</span><span class="p">(</span><span class="n">low</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">high</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
-<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a><span class="n">leg_c</span> <span class="o">=</span> <span class="n">Uniform</span><span class="p">(</span><span class="n">low</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">high</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
-<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a>
-<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a><span class="c1"># Equal widths, so the total is exactly IrwinHall(3, 30, 10).</span>
-<a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a><span class="n">trip</span> <span class="o">=</span> <span class="n">leg_a</span> <span class="o">+</span> <span class="n">leg_b</span> <span class="o">+</span> <span class="n">leg_c</span>
-<a id="__codelineno-14-10" name="__codelineno-14-10" href="#__codelineno-14-10"></a>
-<a id="__codelineno-14-11" name="__codelineno-14-11" href="#__codelineno-14-11"></a><span class="n">average</span> <span class="o">=</span> <span class="n">trip</span><span class="o">.</span><span class="n">mean</span>            <span class="c1"># 45 minutes.</span>
-<a id="__codelineno-14-12" name="__codelineno-14-12" href="#__codelineno-14-12"></a><span class="n">on_time</span> <span class="o">=</span> <span class="n">trip</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mf">0.95</span><span class="p">)</span>  <span class="c1"># About 53.3 minutes: late 1 trip in 20.</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Uniform</span>
+<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>
+<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a><span class="c1"># Three independent legs of a trip each take anywhere from 10 to 20 minutes.</span>
+<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a><span class="n">leg_a</span> <span class="o">=</span> <span class="n">Uniform</span><span class="p">(</span><span class="n">low</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">high</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
+<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a><span class="n">leg_b</span> <span class="o">=</span> <span class="n">Uniform</span><span class="p">(</span><span class="n">low</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">high</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
+<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a><span class="n">leg_c</span> <span class="o">=</span> <span class="n">Uniform</span><span class="p">(</span><span class="n">low</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">high</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
+<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a>
+<a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a><span class="c1"># Equal widths, so the total is exactly IrwinHall(3, 30, 10).</span>
+<a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a><span class="n">trip</span> <span class="o">=</span> <span class="n">leg_a</span> <span class="o">+</span> <span class="n">leg_b</span> <span class="o">+</span> <span class="n">leg_c</span>
+<a id="__codelineno-15-10" name="__codelineno-15-10" href="#__codelineno-15-10"></a>
+<a id="__codelineno-15-11" name="__codelineno-15-11" href="#__codelineno-15-11"></a><span class="n">average</span> <span class="o">=</span> <span class="n">trip</span><span class="o">.</span><span class="n">mean</span>            <span class="c1"># 45 minutes.</span>
+<a id="__codelineno-15-12" name="__codelineno-15-12" href="#__codelineno-15-12"></a><span class="n">on_time</span> <span class="o">=</span> <span class="n">trip</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mf">0.95</span><span class="p">)</span>  <span class="c1"># About 53.3 minutes: late 1 trip in 20.</span>
 </code></pre></div>
 <h2 id="beta4">Beta4</h2>
 <p><img alt="Two Beta4s on 3 to 10" src="../assets/distributions/beta4.png" /></p>
@@ -2404,20 +2495,20 @@ practical floor and ceiling values.</p>
   minimum, <span class="arithmatex">\(\alpha &gt; \beta\)</span> toward the maximum.</li>
 <li>No exact rules for arithmetic: results fall back to sampling.</li>
 </ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Beta4</span><span class="p">,</span> <span class="n">seed</span>
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>
-<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a><span class="n">seed</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
-<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>
-<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a><span class="c1"># Two project tasks: design takes 3 to 10 days, most likely about 5, and</span>
-<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a><span class="c1"># build takes 5 to 15 days, most likely about 8.</span>
-<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a><span class="n">design</span> <span class="o">=</span> <span class="n">Beta4</span><span class="p">(</span><span class="n">alpha</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">beta</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">minimum</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">maximum</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
-<a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a><span class="n">build</span> <span class="o">=</span> <span class="n">Beta4</span><span class="p">(</span><span class="n">alpha</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">beta</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">minimum</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">maximum</span><span class="o">=</span><span class="mi">15</span><span class="p">)</span>
-<a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a>
-<a id="__codelineno-15-10" name="__codelineno-15-10" href="#__codelineno-15-10"></a><span class="c1"># The total has no exact formula, so it is sampled.</span>
-<a id="__codelineno-15-11" name="__codelineno-15-11" href="#__codelineno-15-11"></a><span class="n">total</span> <span class="o">=</span> <span class="n">design</span> <span class="o">+</span> <span class="n">build</span>
-<a id="__codelineno-15-12" name="__codelineno-15-12" href="#__codelineno-15-12"></a>
-<a id="__codelineno-15-13" name="__codelineno-15-13" href="#__codelineno-15-13"></a><span class="n">average</span> <span class="o">=</span> <span class="n">total</span><span class="o">.</span><span class="n">mean</span>               <span class="c1"># About 14.3 days.</span>
-<a id="__codelineno-15-14" name="__codelineno-15-14" href="#__codelineno-15-14"></a><span class="n">deadline</span> <span class="o">=</span> <span class="n">total</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mf">0.9</span><span class="p">)</span>     <span class="c1"># About 17.5 days covers 9 projects in 10.</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Beta4</span><span class="p">,</span> <span class="n">seed</span>
+<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>
+<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a><span class="n">seed</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a>
+<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a><span class="c1"># Two project tasks: design takes 3 to 10 days, most likely about 5, and</span>
+<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a><span class="c1"># build takes 5 to 15 days, most likely about 8.</span>
+<a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a><span class="n">design</span> <span class="o">=</span> <span class="n">Beta4</span><span class="p">(</span><span class="n">alpha</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">beta</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">minimum</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">maximum</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+<a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a><span class="n">build</span> <span class="o">=</span> <span class="n">Beta4</span><span class="p">(</span><span class="n">alpha</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">beta</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">minimum</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">maximum</span><span class="o">=</span><span class="mi">15</span><span class="p">)</span>
+<a id="__codelineno-16-9" name="__codelineno-16-9" href="#__codelineno-16-9"></a>
+<a id="__codelineno-16-10" name="__codelineno-16-10" href="#__codelineno-16-10"></a><span class="c1"># The total has no exact formula, so it is sampled.</span>
+<a id="__codelineno-16-11" name="__codelineno-16-11" href="#__codelineno-16-11"></a><span class="n">total</span> <span class="o">=</span> <span class="n">design</span> <span class="o">+</span> <span class="n">build</span>
+<a id="__codelineno-16-12" name="__codelineno-16-12" href="#__codelineno-16-12"></a>
+<a id="__codelineno-16-13" name="__codelineno-16-13" href="#__codelineno-16-13"></a><span class="n">average</span> <span class="o">=</span> <span class="n">total</span><span class="o">.</span><span class="n">mean</span>               <span class="c1"># About 14.3 days.</span>
+<a id="__codelineno-16-14" name="__codelineno-16-14" href="#__codelineno-16-14"></a><span class="n">deadline</span> <span class="o">=</span> <span class="n">total</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mf">0.9</span><span class="p">)</span>     <span class="c1"># About 17.5 days covers 9 projects in 10.</span>
 </code></pre></div>
 
 
@@ -2439,7 +2530,7 @@ practical floor and ceiling values.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 23, 2026 17:28:25 UTC">December 23, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 25, 2026 14:09:50 UTC">December 25, 2026</span>
   </span>
 
     
