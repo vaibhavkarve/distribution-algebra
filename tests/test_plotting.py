@@ -130,6 +130,16 @@ def test_plot_fit_of_a_continuous_sample_draws_histogram_and_pdf() -> None:
     assert np.allclose(line.get_ydata(), fit.distribution.pdf(line.get_xdata()))
 
 
+def test_the_histogram_of_a_fitted_sample_is_on_the_density_scale() -> None:
+    data = Normal(mean=50.0, var=400.0).draw(500, np.random.default_rng(1))
+    weights = np.random.default_rng(2).integers(1, 4, size=500)
+    for fit in (Normal.fit(data), Normal.fit(data, weights=weights)):
+        _, ax = plt.subplots()
+        plotting.plot(fit, ax=ax)
+        area = sum(bar.get_height() * bar.get_width() for bar in ax.patches)
+        assert area == pytest.approx(1.0)
+
+
 def test_plot_fit_of_counts_draws_bars_and_pmf_points() -> None:
     fit = Poisson.fit([1, 2, 2, 3, 3, 3, 6])
     _, ax = plt.subplots()
