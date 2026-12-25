@@ -242,9 +242,13 @@ class Cauchy(UnivariateDistribution[np.float64]):
         # the EM steps for a Cauchy, which never lower the likelihood and depend on the
         # data only through the weights, so weighted and repeated values end at one answer.
         for _ in range(_POLISH_STEPS):
-            pull = w / (1.0 + ((x - loc) / scale) ** 2)
-            loc = float(np.sum(pull * x) / np.sum(pull))
-            scale = float(np.sqrt(2.0 * np.sum(pull * (x - loc) ** 2) / np.sum(w)))
+            with np.errstate(all="ignore"):
+                pull = w / (1.0 + ((x - loc) / scale) ** 2)
+                next_loc = float(np.sum(pull * x) / np.sum(pull))
+                next_scale = float(np.sqrt(2.0 * np.sum(pull * (x - next_loc) ** 2) / np.sum(w)))
+            if not (np.isfinite(next_loc) and np.isfinite(next_scale) and next_scale > 0):
+                break  # The data are too small or too spread for the steps to be computed.
+            loc, scale = next_loc, next_scale
         return summarize(cls(loc=loc, scale=scale), x, w)
 
     @classmethod

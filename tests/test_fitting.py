@@ -172,6 +172,13 @@ def test_whole_number_weights_act_like_repeated_values(
         assert isclose(a, b, rel_tol=1e-4, abs_tol=1e-6)
 
 
+def test_cauchy_fit_of_values_near_the_smallest_floats_is_finite() -> None:
+    fit = Cauchy.fit([0.0, 1.2265700683407441e-236, 1.3251105595364146e-243])
+    assert fit.distribution.scale > 0
+    assert np.isfinite(fit.distribution.loc)
+    assert np.isfinite(fit.log_likelihood)
+
+
 def test_zero_weight_values_are_ignored() -> None:
     fit = Uniform.fit([1.0, 2.0, 3.0, 1000.0], weights=[1, 1, 1, 0])
     assert fit.distribution == Uniform(low=1.0, high=3.0)
