@@ -1,3 +1,5 @@
+<p align="center"><em>By <a href="https://vaibhavkarve.github.io">Vaibhav Karve</a></em></p>
+
 <p align="center">
   <a href="https://github.com/vaibhavkarve/distribution-algebra">
     <img src="https://github.com/vaibhavkarve/distribution-algebra/raw/main/docs/assets/banner.png"
