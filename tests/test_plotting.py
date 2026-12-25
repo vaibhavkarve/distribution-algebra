@@ -136,7 +136,7 @@ def test_the_histogram_of_a_fitted_sample_is_on_the_density_scale() -> None:
     for fit in (Normal.fit(data), Normal.fit(data, weights=weights)):
         _, ax = plt.subplots()
         plotting.plot(fit, ax=ax)
-        area = sum(bar.get_height() * bar.get_width() for bar in ax.patches)
+        area = sum(bar.get_height() * bar.get_width() for bar in ax.containers[0])
         assert area == pytest.approx(1.0)
 
 
