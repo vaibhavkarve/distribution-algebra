@@ -55,6 +55,9 @@ from distribution_algebra.fitting import (
     weighted_quantile,
 )
 
+_POLISH_STEPS = 500
+"""Number of EM steps that finish a Cauchy fit."""
+
 
 @frozen(kw_only=True)
 class Cauchy(UnivariateDistribution[np.float64]):
@@ -234,9 +237,15 @@ class Cauchy(UnivariateDistribution[np.float64]):
         # The location is searched in units of the starting scale, so the optimiser's
         # tolerance means the same thing for data of any size.
         shift, log_scale = maximize(neg_log_likelihood, [0.0, float(np.log(start.scale))])
-        return summarize(
-            cls(loc=float(start.loc + start.scale * shift), scale=float(np.exp(log_scale))), x, w
-        )
+        loc, scale = float(start.loc + start.scale * shift), float(np.exp(log_scale))
+        # The search stops a little short of the peak on a flat likelihood. Polish it with
+        # the EM steps for a Cauchy, which never lower the likelihood and depend on the
+        # data only through the weights, so weighted and repeated values end at one answer.
+        for _ in range(_POLISH_STEPS):
+            pull = w / (1.0 + ((x - loc) / scale) ** 2)
+            loc = float(np.sum(pull * x) / np.sum(pull))
+            scale = float(np.sqrt(2.0 * np.sum(pull * (x - loc) ** 2) / np.sum(w)))
+        return summarize(cls(loc=loc, scale=scale), x, w)
 
     @classmethod
     def fit_brackets(cls, edges: ArrayLike, counts: ArrayLike) -> Fit[Cauchy]:
