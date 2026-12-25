@@ -180,9 +180,11 @@ def test_bracket_fits_are_the_class_fits() -> None:
 
 
 def test_bracket_default_families_by_range() -> None:
-    """Brackets inside [0, 1] use `Beta`, and ones reaching below 0 use `Normal` and `Cauchy`."""
+    """Brackets inside [0, 1] use `Beta`, ones from 0 or above use `Lognormal` and `Gamma`, and ones reaching below 0 use `Normal` and `Cauchy`."""
     assert families_of(best_fit_brackets([0, 0.2, 0.5, 1], [10, 30, 20])) == {Beta}
     assert families_of(best_fit_brackets([-10, -1, 0, 3, 9], [5, 20, 30, 8])) == {Normal, Cauchy}
+    assert families_of(best_fit_brackets([10, 20, 50, 200], [5, 20, 30])) == {Lognormal, Gamma}
+    assert families_of(best_fit_brackets([0, 20, 50, 200], [5, 20, 30])) == {Lognormal, Gamma}
 
 
 def test_bracket_family_that_cannot_be_fitted_is_skipped_or_raises() -> None:
