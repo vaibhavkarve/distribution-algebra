@@ -3,6 +3,10 @@
 Each published version of `distribution-algebra` and what it added, newest first.
 Every merged pull request is released as a new patch version.
 
+## 0.1.108 (2026-12-25)
+
+- Add Student's t distribution ([#216](https://github.com/vaibhavkarve/distribution-algebra/pull/216)).
+
 ## 0.1.107 (2026-12-25)
 
 - Credit author in README intro sentence ([#215](https://github.com/vaibhavkarve/distribution-algebra/pull/215)).
