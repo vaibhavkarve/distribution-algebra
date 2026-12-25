@@ -3,6 +3,10 @@
 Each published version of `distribution-algebra` and what it added, newest first.
 Every merged pull request is released as a new patch version.
 
+## 0.1.110 (2026-12-25)
+
+- Test that a fit's histogram is on the density scale ([#227](https://github.com/vaibhavkarve/distribution-algebra/pull/227)).
+
 ## 0.1.109 (2026-12-25)
 
 - Test truncated Normal cdf in the far tail, drop redundant discrete table in cdf ([#223](https://github.com/vaibhavkarve/distribution-algebra/pull/223)).
