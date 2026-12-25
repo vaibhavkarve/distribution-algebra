@@ -3,6 +3,11 @@
 Each published version of `distribution-algebra` and what it added, newest first.
 Every merged pull request is released as a new patch version.
 
+## 0.1.111 (2026-12-25)
+
+- Fix Cauchy.fit tolerance for data far from unit scale ([#222](https://github.com/vaibhavkarve/distribution-algebra/pull/222)).
+- Test Beta4 fixed ends and bracket family selection ([#225](https://github.com/vaibhavkarve/distribution-algebra/pull/225)).
+
 ## 0.1.110 (2026-12-25)
 
 - Test that a fit's histogram is on the density scale ([#227](https://github.com/vaibhavkarve/distribution-algebra/pull/227)).
