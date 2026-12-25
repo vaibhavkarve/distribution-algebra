@@ -156,6 +156,7 @@ def test_maximum_likelihood_beats_nearby_parameters(
 @example((Gamma(shape=2.0, scale=1.5), Gamma.fit), 0)
 @example((Beta(alpha=2.0, beta=5.0), Beta.fit), 0)
 @example((Cauchy(loc=1.0, scale=2.0), Cauchy.fit), 0)
+@example((Cauchy(loc=-11.0, scale=41.75), Cauchy.fit), 19238)
 @settings(max_examples=max(10, settings().max_examples * 3 // 10))
 def test_whole_number_weights_act_like_repeated_values(
     case: tuple[UnivariateDistribution[Any], Callable[..., Fit[Any]]], seed: int
@@ -169,6 +170,13 @@ def test_whole_number_weights_act_like_repeated_values(
     repeated = fit_to(np.repeat(data, weights)).distribution
     for a, b in zip(parameters(weighted), parameters(repeated), strict=True):
         assert isclose(a, b, rel_tol=1e-4, abs_tol=1e-6)
+
+
+def test_cauchy_fit_of_values_near_the_smallest_floats_is_finite() -> None:
+    fit = Cauchy.fit([0.0, 1.2265700683407441e-236, 1.3251105595364146e-243])
+    assert fit.distribution.scale > 0
+    assert np.isfinite(fit.distribution.loc)
+    assert np.isfinite(fit.log_likelihood)
 
 
 def test_zero_weight_values_are_ignored() -> None:

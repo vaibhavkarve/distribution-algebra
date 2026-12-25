@@ -55,6 +55,9 @@ from distribution_algebra.fitting import (
     weighted_quantile,
 )
 
+_POLISH_STEPS = 500
+"""Number of EM steps that finish a Cauchy fit."""
+
 
 @frozen(kw_only=True)
 class Cauchy(UnivariateDistribution[np.float64]):
@@ -224,14 +227,29 @@ class Cauchy(UnivariateDistribution[np.float64]):
         )
 
         def neg_log_likelihood(theta: NDArray[np.float64]) -> float:
-            """Return minus the average log-likelihood for location `theta[0]` and scale `exp(theta[1])`."""
+            """Return minus the log-likelihood for location `start.loc + start.scale * theta[0]` and scale `exp(theta[1])`."""
             with np.errstate(all="ignore"):
+                loc = start.loc + start.scale * theta[0]
                 scale = np.exp(theta[1])
-                value = -np.sum(w * (-np.log(scale) - np.log1p(((x - theta[0]) / scale) ** 2)))
+                value = -np.sum(w * (-np.log(scale) - np.log1p(((x - loc) / scale) ** 2)))
             return float(value) if np.isfinite(value) else float("inf")
 
-        loc, log_scale = maximize(neg_log_likelihood, [start.loc, float(np.log(start.scale))])
-        return summarize(cls(loc=float(loc), scale=float(np.exp(log_scale))), x, w)
+        # The location is searched in units of the starting scale, so the optimiser's
+        # tolerance means the same thing for data of any size.
+        shift, log_scale = maximize(neg_log_likelihood, [0.0, float(np.log(start.scale))])
+        loc, scale = float(start.loc + start.scale * shift), float(np.exp(log_scale))
+        # The search stops a little short of the peak on a flat likelihood. Polish it with
+        # the EM steps for a Cauchy, which never lower the likelihood and depend on the
+        # data only through the weights, so weighted and repeated values end at one answer.
+        for _ in range(_POLISH_STEPS):
+            with np.errstate(all="ignore"):
+                pull = w / (1.0 + ((x - loc) / scale) ** 2)
+                next_loc = float(np.sum(pull * x) / np.sum(pull))
+                next_scale = float(np.sqrt(2.0 * np.sum(pull * (x - next_loc) ** 2) / np.sum(w)))
+            if not (np.isfinite(next_loc) and np.isfinite(next_scale) and next_scale > 0):
+                break  # The data are too small or too spread for the steps to be computed.
+            loc, scale = next_loc, next_scale
+        return summarize(cls(loc=loc, scale=scale), x, w)
 
     @classmethod
     def fit_brackets(cls, edges: ArrayLike, counts: ArrayLike) -> Fit[Cauchy]:
