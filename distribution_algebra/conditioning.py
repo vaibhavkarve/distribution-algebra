@@ -131,7 +131,8 @@ def given(variable: Any, event: Event, *more: Event) -> Any:
         e.left is variable and _is_number(e.right) for e in events
     ):
         low, high = _interval(variable, events)
-        return _marked((truncate(variable, low=low, high=high),), (variable,), ())[0]
+        (truncated,) = _marked((truncate(variable, low=low, high=high),), (variable,), ())
+        return truncated
     conditions: list[_Condition] = [
         (e.left, COMPARISONS[e.op], e.right) for e in events
     ]

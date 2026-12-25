@@ -319,6 +319,42 @@ def test_observing_a_constant_or_the_variable_itself_raises() -> None:
         given_(first + second, first + second == 1)
 
 
+@given(
+    st.floats(min_value=0.01, max_value=100.0),
+    st.floats(min_value=-5, max_value=5),
+    st.floats(min_value=-12.0, max_value=-6.0),
+)
+@example(4.0, 0.0, -12.5)
+@example(0.25, 0.0, -12.5)
+@example(4.0, 0.0, -11.5)
+@example(0.25, 0.0, -11.5)
+def test_an_observation_that_almost_determines_the_variable_leaves_a_spread_or_raises(
+    var: float, observed: float, log_noise: float
+) -> None:
+    # Y = X + noise leaves X a spread of about `noise_share * var` once Y is seen. Below
+    # one part in 10**12 of the prior variance it counts as no spread at all.
+    noise_share = 10.0**log_noise
+    first = _normal(0, var)
+    second = first + _normal(0, noise_share * var)
+    if noise_share < 0.5e-12:
+        with pytest.raises(ValueError, match="no spread"):
+            given_(first, second == observed)
+    elif noise_share > 2e-12:
+        assert given_(first, second == observed).var > 0
+
+
+@given(st.integers(min_value=-(10**9), max_value=10**9))
+@example(0)
+@example(2_000_000)
+@example(-5_000_000)
+def test_a_support_is_listed_only_up_to_a_million_values_wide(low: int) -> None:
+    # An exact `Categorical` comes back whenever every possible value can be listed.
+    for width, listed in ((999_999, True), (1_000_000, False)):
+        x = Categorical({low: 0.5, low + width: 0.5})
+        result = given_(x, x + Binomial(n=1, p=0.5) >= low + 1)
+        assert isinstance(result, Categorical) == listed
+
+
 def test_a_whole_number_observation_is_listed() -> None:
     first, second = Die(6), Die(6)
     result = given_(first, first + second == 8)
