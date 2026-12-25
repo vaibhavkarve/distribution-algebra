@@ -3,6 +3,10 @@
 Each published version of `distribution-algebra` and what it added, newest first.
 Every merged pull request is released as a new patch version.
 
+## 0.1.107 (2026-12-25)
+
+- Credit author in README intro sentence ([#215](https://github.com/vaibhavkarve/distribution-algebra/pull/215)).
+
 ## 0.1.106 (2026-12-23)
 
 - Add the logo and banner to every infographic image ([#214](https://github.com/vaibhavkarve/distribution-algebra/pull/214)).
