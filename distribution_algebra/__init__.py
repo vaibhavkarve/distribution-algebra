@@ -56,6 +56,7 @@ from distribution_algebra.poisson import Poisson
 from distribution_algebra.poisson_binomial import PoissonBinomial
 from distribution_algebra.probability import P
 from distribution_algebra.selection import best_fit, best_fit_brackets
+from distribution_algebra.studentt import StudentT
 from distribution_algebra.truncation import Truncated, truncate
 from distribution_algebra.uniform import Uniform
 
@@ -76,6 +77,7 @@ __all__ = [
     "ChiSquared",
     "Uniform",
     "Cauchy",
+    "StudentT",
     "Categorical",
     "Mixture",
     "Die",

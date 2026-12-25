@@ -41,6 +41,7 @@ from distribution_algebra.distribution import (
 )
 from distribution_algebra.mixture import Mixture
 from distribution_algebra.normal import Normal
+from distribution_algebra.studentt import StudentT
 
 # Rejection sampling keeps one draw in every 1 / mass. Below this mass it is too
 # wasteful, so `Truncated.draw` samples the inverse cdf instead.
@@ -50,6 +51,27 @@ _MIN_REJECTION_MASS = 1e-3
 _MAX_DISCRETE_VALUES = 1_000_000
 # Discrete upper tails beyond this probability are ignored when summing.
 _DISCRETE_TAIL = 1e-15
+
+
+def _heavy_t_moments(base: StudentT, low: float, high: float) -> tuple[float, float]:
+    r"""Return the `(mean, variance)` of a Student's t with $\nu \le 2$ truncated to `[low, high]`.
+
+    Its tails are too heavy for numerical integration. With an unbounded side the
+    variance is infinite. The mean is infinite when $\nu \le 1$, and otherwise
+    $\mu + \sigma (\nu + a^2) f_\nu(a) / ((\nu - 1)\, S_\nu(a))$ for the standard
+    density $f_\nu$ and survival function $S_\nu$ at the finite end $a$, reflected for
+    an interval that is unbounded on the left. With both sides unbounded this is the
+    untruncated distribution.
+    """
+    if not (isfinite(low) or isfinite(high)):
+        return base.mean, base.var
+    sign = 1.0 if isfinite(low) else -1.0
+    if base.df <= 1:
+        return sign * inf, inf
+    a = (low - base.loc) / base.scale if isfinite(low) else (base.loc - high) / base.scale
+    standard = scipy.stats.t(base.df)
+    ratio = (base.df + a * a) / (base.df - 1) * standard.pdf(a) / standard.sf(a)
+    return base.loc + sign * base.scale * float(ratio), inf
 
 
 def _as_infinite(value: float) -> float:
@@ -363,7 +385,8 @@ class Truncated(UnivariateDistribution[T_in]):
         """Return the exact `(mean, variance)` of the truncated distribution.
 
         Truncated Normals use scipy's closed form. A Cauchy truncated to an unbounded
-        interval has an infinite or undefined mean. Discrete bases sum over their
+        interval has an infinite or undefined mean, and so does a Student's t with at
+        most 2 degrees of freedom (see `_heavy_t_moments`). Discrete bases sum over their
         probability mass table. Other continuous bases integrate the density
         numerically between quantiles.
         """
@@ -381,6 +404,12 @@ class Truncated(UnivariateDistribution[T_in]):
             if isfinite(high):
                 return -inf, inf
             return nan, nan
+        if (
+            isinstance(self.base, StudentT)
+            and self.base.df <= 2
+            and not (isfinite(low) and isfinite(high))
+        ):
+            return _heavy_t_moments(self.base, low, high)
         if not self.is_continuous:
             table = self._discrete_table()
             if table is not None:

@@ -93,6 +93,7 @@ nav:
         - plotting: plotting.md
         - poisson: poisson.md
         - poisson_binomial: poisson_binomial.md
+        - studentt: studentt.md
         - probability: probability.md
         - selection: selection.md
         - truncation: truncation.md

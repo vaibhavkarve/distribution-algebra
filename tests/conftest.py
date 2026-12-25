@@ -25,6 +25,7 @@ from distribution_algebra import (
     Normal,
     Poisson,
     PoissonBinomial,
+    StudentT,
     Uniform,
     UnivariateDistribution,
 )
@@ -175,6 +176,7 @@ def named_distributions(draw: st.DrawFn) -> tuple[UnivariateDistribution[Any], A
                 "Uniform",
                 "IrwinHall",
                 "Cauchy",
+                "StudentT",
                 "Binomial",
                 "NegativeBinomial",
                 "Geometric",
@@ -226,6 +228,12 @@ def named_distributions(draw: st.DrawFn) -> tuple[UnivariateDistribution[Any], A
         case "Cauchy":
             loc, scale = draw(locations), draw(scales)
             return Cauchy(loc=loc, scale=scale), scipy.stats.cauchy(loc, scale)
+        case "StudentT":
+            # Degrees of freedom of exactly 1 would be a Cauchy. Below 1 the tails are
+            # so heavy that there is no mean; between 1 and 2 no variance.
+            df = draw(st.floats(min_value=1.05, max_value=60.0))
+            loc, scale = draw(locations), draw(scales)
+            return StudentT(df=df, loc=loc, scale=scale), scipy.stats.t(df, loc, scale)
         case "Binomial":
             # For a tiny p > 0, scipy's Binomial pmf overflows (p < 1e-307) and its
             # inverse cdf fails to bracket a root near q = 1 (p around 1e-15).
@@ -288,6 +296,8 @@ EVERY_NAMED: list[tuple[UnivariateDistribution[Any], Any]] = [
         scipy.stats.irwinhall(4, loc=-1.0, scale=0.5),
     ),
     (Cauchy(loc=1.0, scale=2.0), scipy.stats.cauchy(loc=1.0, scale=2.0)),
+    (StudentT(df=1.5, loc=1.0, scale=2.0), scipy.stats.t(1.5, loc=1.0, scale=2.0)),
+    (StudentT(df=5.0, loc=-1.0, scale=0.5), scipy.stats.t(5.0, loc=-1.0, scale=0.5)),
     (Binomial(n=20, p=0.3), scipy.stats.binom(20, 0.3)),
     (NegativeBinomial(r=3.5, p=0.4), scipy.stats.nbinom(3.5, 0.4)),
     (Geometric(p=0.25), scipy.stats.nbinom(1, 0.25)),

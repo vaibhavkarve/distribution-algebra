@@ -88,6 +88,8 @@ whoever or whatever makes it.
     `scipy.special.betaincinv`.
   - `scipy.stats.binom.ppf` can be off by one far in a tail, so check it
     against the cdf.
+  - `scipy.stats.t.ppf` stops near 7e153 and `t.cdf` underflows beyond it for small
+    degrees of freedom, so `StudentT` inverts `scipy.special.betaincinv` itself.
   - `scipy.stats.binom.pmf` overflows for `0 < p < 1e-307`.
 
 ## Infographic
