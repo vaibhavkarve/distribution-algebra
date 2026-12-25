@@ -17,6 +17,8 @@ Exact rules, for independent operands and numbers $a \ne 0$, $b$:
 * $|\mathcal{N}(0, \sigma^2)|$ is $\mathcal{N}(0, \sigma^2)$ truncated to $[0, \infty)$,
   exactly (see `distribution_algebra.truncate`).
 * $\mathcal{N}(0, \sigma_1^2) / \mathcal{N}(0, \sigma_2^2) = \mathrm{Cauchy}(0, \sigma_1 / \sigma_2)$.
+* $\mathcal{N}(0, s^2) / \sqrt{\mathrm{Gamma}(k/2, \theta)} = \mathrm{t}_k\bigl(0,\ s\sqrt{2 / (k\theta)}\bigr)$,
+  Student's t; a $\chi^2(k)$ is the Gamma with scale $2$.
 * $c^{\mathcal{N}(\mu, \sigma^2)}$ is Lognormal for a positive base $c \ne 1$, and
   so is $\exp\bigl(\mathcal{N}(\mu, \sigma^2)\bigr)$ (see `distribution_algebra.exp`).
 
@@ -36,7 +38,11 @@ from numpy.typing import ArrayLike, NDArray
 from distribution_algebra.cauchy import Cauchy
 from distribution_algebra.chisquared import ChiSquared
 from distribution_algebra.config import RngLike, resolve_rng
-from distribution_algebra.distribution import UnivariateDistribution, point_mass
+from distribution_algebra.distribution import (
+    UnivariateDistribution,
+    gamma_under_square_root,
+    point_mass,
+)
 from distribution_algebra.fitting import (
     Fit,
     Quantile,
@@ -50,6 +56,7 @@ from distribution_algebra.fitting import (
 )
 from distribution_algebra.gamma import Gamma
 from distribution_algebra.lognormal import Lognormal
+from distribution_algebra.studentt import StudentT
 
 
 @frozen(kw_only=True)
@@ -151,12 +158,20 @@ class Normal(UnivariateDistribution[np.float64]):
         Dividing by a number $c$ gives $\mathcal{N}(\mu / c, \sigma^2 / c^2)$. The ratio
         of two independent centred Normals is Cauchy,
         $\mathcal{N}(0, \sigma_1^2) / \mathcal{N}(0, \sigma_2^2) = \mathrm{Cauchy}(0, \sigma_1 / \sigma_2)$.
+        A centred Normal over the square root of an independent Gamma is Student's t,
+        $\mathcal{N}(0, s^2) / \sqrt{\mathrm{Gamma}(k/2, \theta)} =
+        \mathrm{t}_k(0, s\sqrt{2 / (k\theta)})$, and likewise for a $\chi^2$ (a
+        Gamma with scale $2$) or either one scaled by a positive number.
         Anything else, including the ratio of Normals with nonzero means, falls back
         to sampling.
         """
         match other:
             case Normal() if self.mean == 0 and other.mean == 0:
                 return Cauchy(loc=0.0, scale=sqrt(self.var) / sqrt(other.var))
+            case _ if self.mean == 0 and (gamma := gamma_under_square_root(other)) is not None:
+                return StudentT(
+                    df=2 * gamma.shape, loc=0.0, scale=sqrt(self.var / (gamma.shape * gamma.scale))
+                )
             case int() | float():
                 return Normal(
                     mean=self.mean / other, var=self.var / other**2

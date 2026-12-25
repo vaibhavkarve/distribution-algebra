@@ -711,7 +711,14 @@ finite variance for the central limit theorem, cannot be dropped.
 
 See [Cauchy distribution](https://en.wikipedia.org/wiki/Cauchy_distribution).
 
-Related pages: [Cauchy](which-distribution.md#cauchy), [Ratio of Normals is heavy-tailed](puzzles-and-paradoxes.md#ratio-of-normals-is-heavy-tailed), [Lighthouse problem](puzzles-and-paradoxes.md#lighthouse-problem).
+The **Student's t distribution** with $\nu$ degrees of freedom sits between the
+Cauchy and the Normal. It is the law of $Z / \sqrt{V / \nu}$ for independent
+$Z \sim \mathcal{N}(0, 1)$ and $V \sim \chi^2(\nu)$. It has a mean only for
+$\nu > 1$ and a variance only for $\nu > 2$, and $\nu = 1$ is the Cauchy. As
+$\nu \to \infty$ it approaches the standard Normal. See
+[Student's t-distribution](https://en.wikipedia.org/wiki/Student%27s_t-distribution).
+
+Related pages: [StudentT](which-distribution.md#studentt), [Cauchy](which-distribution.md#cauchy), [Ratio of Normals is heavy-tailed](puzzles-and-paradoxes.md#ratio-of-normals-is-heavy-tailed), [Lighthouse problem](puzzles-and-paradoxes.md#lighthouse-problem).
 
 ## 7. Fitting
 

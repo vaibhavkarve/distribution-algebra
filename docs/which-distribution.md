@@ -10,6 +10,7 @@ it.
 | --- | --- | --- |
 | A measurement that varies symmetrically around a typical value | [Normal](#normal) | any real number |
 | A symmetric quantity with extreme outliers, such as a ratio of two noisy readings | [Cauchy](#cauchy) | any real number |
+| A symmetric quantity centred on a typical value, with heavier tails than a Normal, such as a mean of few measurements with unknown spread | [StudentT](#studentt) | any real number |
 | The number of successes out of a fixed number of tries | [Binomial](#binomial) | $0, 1, \dots, n$ |
 | The number of successes out of tries that each have their own probability | [PoissonBinomial](#poissonbinomial) | $0, 1, \dots, n$ |
 | A whole number from a short list with known odds, such as a die roll or a survey answer | [Categorical](#categorical) | the listed whole numbers |
@@ -115,6 +116,49 @@ middle = spot.ci(0.5)  # From -2 to 2 m.
 average = sum(Cauchy(loc=0, scale=2) for _ in range(10)) / 10
 
 far = P(average > 20)  # About 3%, the same as for a single spot.
+```
+
+## StudentT
+
+![StudentT(3) and StudentT(10, 2, 0.5)](assets/distributions/studentt.png)
+
+`StudentT(df, loc=0, scale=1)`: a bell-shaped curve centred on $\mu$ (`loc`)
+with heavier tails than a Normal. The smaller the degrees of freedom `df`, the
+heavier the tails, and for large `df` it is nearly a Normal. With `df=1` it is a
+Cauchy, so `StudentT(df=1)` returns a `Cauchy`.
+
+**Typical quantities.** The error of a sample mean when the spread must be
+estimated from the same few measurements, the ratio of a Normal error to an
+independent estimate of its own spread, and noise with occasional large outliers
+that a Normal would call impossible.
+
+**Theory.** [Probability density function](mathematical-theory.md#probability-density-function), [When the theorems do not apply](mathematical-theory.md#when-the-theorems-do-not-apply).
+
+**Keep in mind.**
+
+* `scale` is not the standard deviation: that is $\sigma\sqrt{\nu / (\nu - 2)}$,
+  and only exists for $\nu > 2$. For $1 < \nu \le 2$ the variance is infinite, and
+  for $\nu \le 1$ the mean and variance are `nan`.
+* Adding two independent Student's t variables is not Student's t, so sums are sampled.
+* Exact rules: `a * T + b` stays Student's t, and a centred Normal divided by the
+  square root of an independent Gamma (a `ChiSquared` divided by its degrees of
+  freedom, say) is Student's t,
+  $\mathcal{N}(0, s^2) / \sqrt{\mathrm{Gamma}(k/2, \theta)} = \mathrm{t}_k(0, s\sqrt{2 / (k\theta)})$.
+
+```python
+from distribution_algebra import ChiSquared, Normal, StudentT
+
+# A mean of 5 measurements, standardized with a spread estimated from the same
+# 5 measurements (4 degrees of freedom): a standard Normal error over the square
+# root of a ChiSquared(4) divided by 4. Exact, no sampling.
+error = Normal(mean=0, var=1) / (ChiSquared(df=4) / 4) ** 0.5
+
+# The multiplier for a 95% interval, wider than the Normal's 1.96.
+multiplier = error.quantile(0.975)  # About 2.78.
+
+# The same distribution, built directly, and scaled to centimetres around 170.
+height = 170 + 3 * StudentT(df=4)
+low, high = height.ci(0.95)  # About 161.7 to 178.3 cm.
 ```
 
 ## Binomial

@@ -34,6 +34,7 @@ from distribution_algebra import (
     Normal,
     Poisson,
     PoissonBinomial,
+    StudentT,
     Uniform,
     config_context,
     seed,
@@ -58,6 +59,7 @@ EXPON = "#007a7a"
 CHI2 = "#b2182b"
 UNIFORM = "#857f00"
 CAUCHY = "#6a3d9a"
+STUDENT = "#4a7a96"
 NEGBIN = "#8c564b"
 CATEGORICAL = "#3a4a8a"
 
@@ -147,6 +149,15 @@ PLOTS: dict[str, Callable[[], None]] = {
         xlim=(-5, 9),
     ),
     "cauchy": lambda: draw_cauchy(),
+    "studentt": lambda: draw(
+        "studentt",
+        STUDENT,
+        [
+            (r"$\mathrm{StudentT}(3)$", StudentT(df=3)),
+            (r"$\mathrm{StudentT}(10, 2, 0.5)$", StudentT(df=10, loc=2, scale=0.5)),
+        ],
+        xlim=(-6, 6),
+    ),
     "binomial": lambda: draw(
         "binomial",
         BINOMIAL,

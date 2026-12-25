@@ -53,6 +53,7 @@ EXPON = "#007a7a"  # Teal.
 CHI2 = "#b2182b"  # Crimson: vermillion shifted toward red and darkened.
 UNIFORM = "#857f00"  # Yellow, darkened to olive.
 CAUCHY = "#6a3d9a"  # Purple.
+STUDENT = "#4a7a96"  # Steel blue-grey.
 NEGBIN = "#8c564b"  # Brown: orange darkened toward red.
 CATEGORICAL = "#3a4a8a"  # Indigo.
 MIXTURE = "#c2185b"  # Deep pink.
@@ -567,6 +568,29 @@ def cauchy(loc=0.0, scale=1.0, ref=None):
     )
 
 
+def studentt(df, loc=0.0, scale=1.0, ref=None):
+    """Return a key-drawing function for a Student's t density over [-4.5, 4.5]."""
+    return lambda ax, a, b, y, h, c: curve(
+        ax, a, b, y, h, c, lambda t: stats.t.pdf(t, df, loc, scale), -4.5, 4.5, ref=ref
+    )
+
+
+def root_gamma(k, theta=1.0, ref=None):
+    """Return a key-drawing function for the density of the square root of a Gamma(`k`, `theta`)."""
+    return lambda ax, a, b, y, h, c: curve(
+        ax,
+        a,
+        b,
+        y,
+        h,
+        c,
+        lambda t: 2 * t * stats.gamma.pdf(t * t, k, scale=theta),
+        0.0,
+        3.2,
+        ref=ref,
+    )
+
+
 def uniform(lo_, hi_, ref=None):
     """Return a key-drawing function for a Uniform density on [`lo_`, `hi_`]."""
     return lambda ax, a, b, y, h, c: curve(
@@ -609,6 +633,7 @@ GREF = stats.gamma.pdf(0.8, 2, scale=0.8)
 UREF = stats.uniform.pdf(0.5, 0, 2)
 IREF = stats.uniform.pdf(0.5, 0, 1)
 CREF = stats.cauchy.pdf(0, 0, 0.6)
+TREF_T = stats.t.pdf(0, 3, 0, 0.8)
 LREF = stats.lognorm.pdf(np.linspace(0.01, 3, 2000), 0.4).max()
 
 
@@ -665,6 +690,7 @@ LABEL = {
     "U": r"$\mathrm{Unif}$",
     "IH": r"$\mathrm{IrwinHall}$",
     "Ca": r"$\mathrm{Cauchy}$",
+    "T": r"$\mathrm{t}$",
     "NB": r"$\mathrm{NegBin}$",
     "Cat": r"$\mathrm{Cat}$",
     "Mix": r"$\mathrm{Mix}$",
@@ -774,6 +800,14 @@ PRODUCTS = [
         OP_DIV,
         (NORMAL, normal(), r"$\mathcal{N}(0,\sigma^2)$"),
         (CAUCHY, cauchy(), LABEL["Ca"]),
+    ),
+    (
+        "op",
+        (NORMAL, normal(), r"$\mathcal{N}(0,s^2)$"),
+        r"$\div$",
+        OP_DIV,
+        (GAMMA, root_gamma(1.5, 1.0), r"$\sqrt{\mathrm{Gamma}(\frac{k}{2},\theta)}$"),
+        (STUDENT, studentt(3, 0, 0.8, TREF_T), r"$\mathrm{t}_k(0,s\sqrt{2/k\theta})$"),
     ),
     (
         "op",
@@ -939,6 +973,12 @@ SPECIAL = [
             r"$\mathrm{PoisBin}(p,\ldots,p)$",
         ),
     ),
+    (
+        "fn",
+        None,
+        (STUDENT, studentt(1, 0, 1.0, CREF * 0.6), r"$\mathrm{t}_1(\mu,\sigma)$"),
+        (CAUCHY, cauchy(0, 1.0, CREF * 0.6), r"$\mathrm{Cauchy}(\mu,\sigma)$"),
+    ),
 ]
 SAME = [
     (
@@ -988,6 +1028,14 @@ CONSTANT = [
         (CAUCHY, cauchy(0, 0.6, CREF), LABEL["Ca"]),
         None,
         (CAUCHY, cauchy(0, 1.6, CREF), LABEL["Ca"]),
+    ),
+    (
+        "const",
+        r"$a\,\times$",
+        (STUDENT, studentt(3, 0, 0.7, TREF_T), r"$\mathrm{t}_k$"),
+        r"$+\,b$",
+        (STUDENT, studentt(3, 0.8, 1.2, TREF_T), r"$\mathrm{t}_k$"),
+        r"$a \neq 0$",
     ),
     ("const", r"$1\,-$", (BETA, beta(2, 5), LABEL["G"]), None, (BETA, beta(5, 2), LABEL["G"])),
 ]

@@ -668,6 +668,47 @@ def _affine(ref: Any, depth: int = 0) -> tuple[float, float, Any] | None:
     return None
 
 
+def _as_gamma(ref: Any, depth: int = 0) -> Any:
+    """Return the stored operand `ref` as a `Gamma`, or None if it is not one.
+
+    Recognizes a named `Gamma` or `ChiSquared`, and one scaled by a positive number
+    (`ChiSquared(k) / k`, `2 * Gamma(...)`), since those scalings are Gamma again.
+    """
+    from distribution_algebra.chisquared import ChiSquared  # noqa: PLC0415 (circular import)
+    from distribution_algebra.gamma import Gamma  # noqa: PLC0415 (circular import)
+
+    if depth > _MAX_FOLD_DEPTH:
+        return None
+    match ref:
+        case Gamma():
+            return ref
+        case ChiSquared():
+            return ref.to_gamma()
+        case _Node(op_name=op_name, operands=(inner, number)) if (
+            _is_number(number) and number > 0 and op_name in ("__mul__", "__rmul__", "__truediv__")
+        ):
+            gamma = _as_gamma(inner, depth + 1)
+            if gamma is None:
+                return None
+            factor = 1 / number if op_name == "__truediv__" else number
+            return Gamma(shape=gamma.shape, scale=gamma.scale * factor)
+    return None
+
+
+def gamma_under_square_root(value: Any) -> Any:
+    """Return the `Gamma` `G` when `value` was computed as `G ** 0.5`, else None.
+
+    `G` may be a `Gamma`, a `ChiSquared`, or one of those multiplied or divided by a
+    positive number. Used for the rule `Normal / sqrt(Gamma)` = Student's t.
+    """
+    match _ref(value):
+        case _Node(op_name="__pow__", operands=(inner, power)) if (
+            _is_number(power) and power == 0.5
+        ):
+            return _as_gamma(inner)
+    return None
+
+
 def _tidy(number: float) -> float | int:
     """Return `number` as an int when it is a whole number, so integer rules still apply."""
     return int(number) if float(number).is_integer() else number

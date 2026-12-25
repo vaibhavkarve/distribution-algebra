@@ -69,6 +69,13 @@ EXPECTED: dict[str, dict[str, tuple[float, float]]] = {
         # Exact, not sampled: the average is the same Cauchy as one spot.
         "average == Cauchy(loc=0, scale=2)": (1, EXACT),
     },
+    "StudentT": {
+        "multiplier": (stats.t(4).ppf(0.975), EXACT),
+        "low": (170 + 3 * stats.t(4).ppf(0.025), EXACT),
+        "high": (170 + 3 * stats.t(4).ppf(0.975), EXACT),
+        # Exact, not sampled: the ratio is the StudentT itself.
+        "error == StudentT(df=4)": (1, EXACT),
+    },
     "Binomial": {"p_reject": (stats.binom(20, 0.15).sf(5), EXACT)},
     "PoissonBinomial": {
         "average": (4.6, EXACT),
