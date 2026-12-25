@@ -264,12 +264,6 @@ class Truncated(UnivariateDistribution[T_in]):
         if truncnorm is not None:
             return np.asarray(truncnorm.cdf(x), dtype=np.float64)
         points = np.asarray(x, dtype=np.float64)
-        table = self._discrete_table()
-        if table is not None:
-            values, probabilities = table
-            cumulative = np.concatenate(([0.0], np.cumsum(probabilities)))
-            index = np.searchsorted(values, points, side="right")
-            return np.asarray(np.clip(cumulative[index], 0.0, 1.0), dtype=np.float64)
         clipped = np.clip(points, self.low, self.high)
         if self._in_upper_tail:
             kept = self._sf_from - np.asarray(self.base._sf(clipped), dtype=np.float64)
