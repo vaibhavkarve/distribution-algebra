@@ -282,6 +282,60 @@ def test_beta4_fit_keeps_the_end_point_it_is_given() -> None:
     assert only_maximum.minimum < data.min()
 
 
+@pytest.mark.parametrize("minimum, maximum", [(10.0, None), (None, 20.0)])
+def test_beta4_fit_with_one_end_given_searches_for_the_other(
+    minimum: float | None, maximum: float | None
+) -> None:
+    data = draws(Beta4(alpha=3.0, beta=3.0, minimum=10.0, maximum=20.0), 1, 300)
+    gap = (data.max() - data.min()) / (len(data) + 1)
+    widened = Beta4.fit(
+        data,
+        data.min() - gap if minimum is None else minimum,
+        data.max() + gap if maximum is None else maximum,
+    )
+    fit = Beta4.fit(data, minimum, maximum)
+    assert fit.log_likelihood > widened.log_likelihood + 1e-3
+
+
+@given(
+    data=st.lists(st.floats(-1e3, 1e3), min_size=3, max_size=30, unique=True),
+    given_ends=st.sampled_from([(None, None), (-2e3, None), (None, 2e3), (-2e3, 2e3)]),
+)
+@example([0.0, 1.0, 5.0], (None, None))
+@example([0.0, 1.0, 5.0], (-2.0, None))
+@example([0.0, 1.0, 5.0], (None, 8.0))
+@example([0.0, 1.0, 5.0], (-2.0, 8.0))
+@settings(max_examples=max(10, settings().max_examples * 3 // 10))
+def test_beta4_moments_fit_only_widens_the_data_by_one_gap(
+    data: list[float], given_ends: tuple[float | None, float | None]
+) -> None:
+    assume(max(data) - min(data) > 1e-6)
+    gap = (max(data) - min(data)) / (len(data) + 1)
+    minimum, maximum = given_ends
+    low, high = Beta4.fit(data, minimum, maximum, method="moments").distribution.support
+    assert isclose(low, min(data) - gap if minimum is None else minimum)
+    assert isclose(high, max(data) + gap if maximum is None else maximum)
+
+
+@given(
+    st.lists(st.floats(0.01, 0.99), min_size=3, max_size=30, unique=True),
+    st.floats(-100.0, 100.0),
+    st.floats(0.5, 100.0),
+    st.sampled_from(["mle", "moments"]),
+)
+@example([0.1, 0.4, 0.5, 0.9], 0.0, 1.0, "mle")
+@example([0.1, 0.4, 0.5, 0.9], 0.0, 1.0, "moments")
+@settings(max_examples=max(10, settings().max_examples * 3 // 10))
+def test_beta4_fit_with_both_ends_given_is_a_beta_fit_of_the_rescaled_data(
+    unit: list[float], minimum: float, width: float, method: Any
+) -> None:
+    assume(max(unit) - min(unit) > 1e-3)
+    fit = Beta4.fit([minimum + width * u for u in unit], minimum, minimum + width, method=method)
+    reference = Beta.fit(unit, method=method).distribution
+    assert isclose(fit.distribution.alpha, reference.alpha, rel_tol=1e-6)
+    assert isclose(fit.distribution.beta, reference.beta, rel_tol=1e-6)
+
+
 def test_beta4_fit_falls_back_to_the_widened_data_when_the_likelihood_has_no_maximum() -> None:
     data = draws(Normal(mean=0.0, var=1.0), 0, 2_000)
     gap = (data.max() - data.min()) / (len(data) + 1)
