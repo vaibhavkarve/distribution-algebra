@@ -148,6 +148,30 @@ def test_truncated_normal_matches_scipy() -> None:
     assert t.mode == 185.0
 
 
+@given(
+    st.floats(min_value=-50.0, max_value=50.0),
+    st.floats(min_value=0.5, max_value=5.0),
+    st.floats(min_value=-45.0, max_value=45.0),
+    st.floats(min_value=0.1, max_value=3.0),
+    inner_probabilities,
+)
+@example(0.0, 1.0, -40.0, 2.0, 0.5)
+@example(0.0, 1.0, 38.0, 2.0, 0.5)
+def test_truncated_normal_cdf_is_exact_when_the_interval_has_no_base_mass(
+    mean: float, std: float, z_low: float, width: float, q: float
+) -> None:
+    # Beyond about 38 standard deviations the base's cdf rounds to 0 or 1, so only the
+    # truncated Normal's own formula still gives the right answer.
+    low, high = mean + z_low * std, mean + (z_low + width) * std
+    t = truncate(Normal(mean=mean, var=std**2), low=low, high=high)
+    reference = scipy.stats.truncnorm(z_low, z_low + width, loc=mean, scale=std)
+    x = float(reference.ppf(q))
+    assert isclose(float(t.cdf(x)), q, rel_tol=1e-9, abs_tol=1e-12)
+    np.testing.assert_allclose(
+        t.cdf([low, x, high]), reference.cdf([low, x, high]), rtol=1e-9, atol=1e-12
+    )
+
+
 def test_truncated_normal_far_in_the_tail_stays_exact() -> None:
     # P(Z > 40) underflows to 0, but the truncated Normal is still well defined.
     t = truncate(Normal(mean=0.0, var=1.0), low=40.0)
