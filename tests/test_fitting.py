@@ -274,13 +274,19 @@ def test_beta4_fit_keeps_the_end_point_it_is_given() -> None:
     assert only_maximum.minimum < data.min()
 
 
-@pytest.mark.parametrize("given_end", ["minimum", "maximum"])
-def test_beta4_fit_with_one_end_given_searches_for_the_other(given_end: str) -> None:
+@pytest.mark.parametrize("minimum, maximum", [(10.0, None), (None, 20.0)])
+def test_beta4_fit_with_one_end_given_searches_for_the_other(
+    minimum: float | None, maximum: float | None
+) -> None:
     data = draws(Beta4(alpha=3.0, beta=3.0, minimum=10.0, maximum=20.0), 1, 300)
     gap = (data.max() - data.min()) / (len(data) + 1)
-    ends = {"minimum": 10.0} if given_end == "minimum" else {"maximum": 20.0}
-    widened = {"minimum": data.min() - gap, "maximum": data.max() + gap} | ends
-    assert Beta4.fit(data, **ends).log_likelihood > Beta4.fit(data, **widened).log_likelihood + 1e-3
+    widened = Beta4.fit(
+        data,
+        data.min() - gap if minimum is None else minimum,
+        data.max() + gap if maximum is None else maximum,
+    )
+    fit = Beta4.fit(data, minimum, maximum)
+    assert fit.log_likelihood > widened.log_likelihood + 1e-3
 
 
 @given(
