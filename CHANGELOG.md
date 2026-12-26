@@ -3,6 +3,10 @@
 Each published version of `distribution-algebra` and what it added, newest first.
 Every merged pull request is released as a new patch version.
 
+## 0.1.112 (2026-12-26)
+
+- Seed the volatility-drag test ([#229](https://github.com/vaibhavkarve/distribution-algebra/pull/229)).
+
 ## 0.1.111 (2026-12-25)
 
 - Fix Cauchy.fit tolerance for data far from unit scale ([#222](https://github.com/vaibhavkarve/distribution-algebra/pull/222)).
