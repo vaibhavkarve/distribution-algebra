@@ -3,6 +3,10 @@
 Each published version of `distribution-algebra` and what it added, newest first.
 Every merged pull request is released as a new patch version.
 
+## 0.1.113 (2026-12-26)
+
+- Pin GitHub Actions to commit hashes and limit credentials in CI ([#231](https://github.com/vaibhavkarve/distribution-algebra/pull/231)).
+
 ## 0.1.112 (2026-12-26)
 
 - Seed the volatility-drag test ([#229](https://github.com/vaibhavkarve/distribution-algebra/pull/229)).
