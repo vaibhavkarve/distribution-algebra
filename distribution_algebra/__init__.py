@@ -49,6 +49,7 @@ from distribution_algebra.fitting import Fit
 from distribution_algebra.functions import cos, exp, log, maximum, minimum, sin
 from distribution_algebra.gamma import Gamma
 from distribution_algebra.geometric import Geometric
+from distribution_algebra.hypergeometric import Hypergeometric
 from distribution_algebra.irwinhall import IrwinHall
 from distribution_algebra.laplace import Laplace
 from distribution_algebra.lognormal import Lognormal
@@ -74,6 +75,7 @@ __all__ = [
     "Binomial",
     "NegativeBinomial",
     "Geometric",
+    "Hypergeometric",
     "IrwinHall",
     "Gamma",
     "Exponential",

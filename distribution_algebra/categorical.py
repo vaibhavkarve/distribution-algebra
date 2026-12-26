@@ -19,6 +19,7 @@ Exact rules, for independent operands:
   distribution on $2, \dots, 12$.
 * The minimum or maximum of two Categoricals, or of a Categorical and a whole
   number, is a Categorical (see `distribution_algebra.minimum`).
+* A `Hypergeometric` counts as the Categorical with its probabilities in all of these.
 * Adding or subtracting a whole number, multiplying by a whole number, negating
   and `abs` give a Categorical.
 
@@ -46,7 +47,7 @@ from distribution_algebra.fitting import (
 
 # Pairing every outcome of two Categoricals needs a table of this many entries. Beyond
 # it the operation is sampled instead of listed.
-_MAX_PAIRS = 1_000_000
+MAX_PAIRS = 1_000_000
 
 
 def _clean(pmf: Mapping[int, float]) -> tuple[tuple[int, float], ...]:
@@ -168,11 +169,16 @@ class Categorical(UnivariateDistribution[np.int_]):
     def _combine(self, other: Any, operation: Callable[[Any, Any], Any]) -> Any:
         """Return `operation(self, other)` for independent `self` and `other`, or None.
 
-        `other` is a Categorical or a whole number. Every pair of outcomes is listed,
+        `other` is a Categorical, a Hypergeometric or a whole number. Every pair of outcomes is listed,
         with the product of their probabilities, and equal results are merged. Returns
         None when `other` is anything else, or when the table of pairs would be too
         large to list.
         """
+        # Imported here because `hypergeometric` imports this module.
+        from distribution_algebra.hypergeometric import Hypergeometric
+
+        if isinstance(other, Hypergeometric):
+            other = other._as_categorical()
         match other:
             case Categorical():
                 pass
@@ -180,7 +186,7 @@ class Categorical(UnivariateDistribution[np.int_]):
                 other = Categorical({other: 1.0})
             case _:
                 return None
-        if len(self.pmf) * len(other.pmf) > _MAX_PAIRS:
+        if len(self.pmf) * len(other.pmf) > MAX_PAIRS:
             return None
         results = operation(
             np.asarray(self.values)[:, None], np.asarray(other.values)[None, :]

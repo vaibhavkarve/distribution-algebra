@@ -13,6 +13,7 @@ it.
 | A symmetric quantity centred on a typical value, with heavier tails than a Normal, such as a mean of few measurements with unknown spread | [StudentT](#studentt) | any real number |
 | A change or error that is usually tiny and now and then large, or the difference of two waiting times | [Laplace](#laplace) | any real number |
 | The number of successes out of a fixed number of tries | [Binomial](#binomial) | $0, 1, \dots, n$ |
+| The number of marked items in a sample taken without replacement, such as aces in a hand of cards | [Hypergeometric](#hypergeometric) | $0, 1, \dots, n$ |
 | The number of successes out of tries that each have their own probability | [PoissonBinomial](#poissonbinomial) | $0, 1, \dots, n$ |
 | A whole number from a short list with known odds, such as a die roll or a survey answer | [Categorical](#categorical) | the listed whole numbers |
 | The number of events in a stretch of time or space, with no fixed cap | [Poisson](#poisson) | $0, 1, 2, \dots$ |
@@ -233,6 +234,38 @@ defects = Binomial(n=20, p=0.15)
 # The batch is rejected with 6 or more defects: add up the probability of
 # 6, 7, ..., 20 defects. Exact, no sampling.
 p_reject = defects.pdf(np.arange(6, 21)).sum()  # About 0.067.
+```
+
+## Hypergeometric
+
+![Hypergeometric(52, 13, 13) and Hypergeometric(100, 60, 20)](assets/distributions/hypergeometric.png)
+
+`Hypergeometric(population, successes, draws)`: take `draws` items out of `population`
+without putting any back, and count how many of the `successes` marked ones you get.
+
+**Typical quantities.** Cards of one suit in a hand, defective parts in a batch sample,
+tagged animals in a second catch, and jurors from one group picked from a pool.
+
+**Theory.** [Probability mass function](mathematical-theory.md#probability-mass-function), [Variance and standard deviation](mathematical-theory.md#variance-and-standard-deviation).
+
+**Keep in mind.**
+
+* The draws are not independent: each one changes what is left. With replacement you
+  want a [Binomial](#binomial), which the Hypergeometric approaches when the sample is
+  a small share of the population.
+* Its variance is smaller than the Binomial's, by the factor $(N - n) / (N - 1)$.
+* Exact rules: it combines like the [Categorical](#categorical) with the same
+  probabilities, so sums, differences, products, minimum, maximum and conditioning are
+  exact.
+
+```python
+from distribution_algebra import Hypergeometric, P
+
+# A 13-card hand from a 52-card deck, which holds 13 hearts.
+hearts = Hypergeometric(population=52, successes=13, draws=13)
+
+average = hearts.mean  # 3.25 hearts.
+long_suit = P(hearts >= 6)  # About 6.3%.
 ```
 
 ## PoissonBinomial

@@ -95,6 +95,8 @@ docs, write it as `Bin(1, p)`, not `Bern(p)`.
   - `scipy.stats.binom.ppf` can be off by one far in a tail, so check it
     against the cdf.
   - `scipy.stats.binom.pmf` overflows for `0 < p < 1e-307`.
+  - `scipy.stats.hypergeom.cdf` and `sf` return `nan` between whole numbers, so
+    round down first.
 
 ## Infographic
 

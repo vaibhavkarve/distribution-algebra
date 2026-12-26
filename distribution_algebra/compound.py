@@ -29,7 +29,7 @@ Exact rules, for a `count` and a `summand` that are independent:
   probability $q$, is
   $\mathrm{Pois}(\lambda q)$, $\mathrm{Bin}(n, pq)$ or $\mathrm{NegBin}\bigl(r, p / (p + q(1 - p))\bigr)$.
 * **Finite counts of whole numbers.** When the count has a largest value, such as
-  `Binomial`, `PoissonBinomial` or `Categorical`, and the summand is a `Categorical`,
+  `Binomial`, `PoissonBinomial` or `Categorical`, and the summand is a `Categorical` or `Hypergeometric`,
   the sum is a `Categorical`, found by convolving the summand's mass function with
   itself $k$ times and weighting by $P(N = k)$. This is exact as long as the table of
   possible totals has at most 10 000 entries.
@@ -55,6 +55,7 @@ from distribution_algebra.binomial import Binomial
 from distribution_algebra.categorical import Categorical
 from distribution_algebra.config import Config
 from distribution_algebra.distribution import UnivariateDistribution, VectorizedDistribution
+from distribution_algebra.hypergeometric import Hypergeometric
 from distribution_algebra.negative_binomial import NegativeBinomial
 from distribution_algebra.poisson import Poisson
 
@@ -113,6 +114,8 @@ def _thinned(count: UnivariateDistribution[Any], summand: UnivariateDistribution
 
 def _convolved(count: UnivariateDistribution[Any], summand: UnivariateDistribution[Any]) -> Any:
     """Return the sum of `count` whole-number `summand`s as a `Categorical`, or None."""
+    if isinstance(summand, Hypergeometric):
+        summand = summand._as_categorical() or summand
     if not isinstance(summand, Categorical):
         return None
     largest_count = int(count.support[1])  # The largest integer if unbounded.

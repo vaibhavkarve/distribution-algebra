@@ -489,6 +489,14 @@ def _one_or_two(k):
     return ((k >= 1) & (k <= 2)) / 2
 
 
+def hypergeometric(population, successes, draws):
+    """Return a key-drawing function for a Hypergeometric mass function."""
+    return lambda ax, a, b, y, h, c: bars(
+        ax, a, b, y, h, c, lambda k: stats.hypergeom.pmf(k, population, successes, draws),
+        np.arange(0, draws + 1),
+    )
+
+
 def nbinom(r, p, ref=None):
     """Return a key-drawing function for a Negative Binomial mass function."""
     return lambda ax, a, b, y, h, c: bars(
@@ -982,6 +990,12 @@ SPECIAL = [
         None,
         (NEGBIN, nbinom(1, 0.4), r"$\mathrm{Geom}$"),
         (NEGBIN, nbinom(1, 0.4), r"$\mathrm{NegBin}(1,p)$"),
+    ),
+    (
+        "fn",
+        None,
+        (CATEGORICAL, hypergeometric(20, 8, 6), r"$\mathrm{HypGeom}(N,K,n)$"),
+        (CATEGORICAL, hypergeometric(20, 8, 6), LABEL["Cat"]),
     ),
     (
         "fn",

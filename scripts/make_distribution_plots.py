@@ -28,6 +28,7 @@ from distribution_algebra import (
     Exponential,
     Gamma,
     Geometric,
+    Hypergeometric,
     IrwinHall,
     Laplace,
     Lognormal,
@@ -61,6 +62,7 @@ CHI2 = "#b2182b"
 UNIFORM = "#857f00"
 CAUCHY = "#6a3d9a"
 LAPLACE = "#a3323d"
+HYPERGEOMETRIC = "#2e7d32"
 STUDENT = "#4a7a96"
 NEGBIN = "#8c564b"
 CATEGORICAL = "#3a4a8a"
@@ -168,6 +170,22 @@ PLOTS: dict[str, Callable[[], None]] = {
             (r"$\mathrm{StudentT}(10, 2, 0.5)$", StudentT(df=10, loc=2, scale=0.5)),
         ],
         xlim=(-6, 6),
+    ),
+    "hypergeometric": lambda: draw(
+        "hypergeometric",
+        HYPERGEOMETRIC,
+        [
+            (
+                r"$\mathrm{Hypergeometric}(52, 13, 13)$",
+                Hypergeometric(population=52, successes=13, draws=13),
+            ),
+            (
+                r"$\mathrm{Hypergeometric}(100, 60, 20)$",
+                Hypergeometric(population=100, successes=60, draws=20),
+            ),
+        ],
+        xlim=(-0.5, 20.5),
+        discrete=True,
     ),
     "binomial": lambda: draw(
         "binomial",
