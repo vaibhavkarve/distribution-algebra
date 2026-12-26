@@ -132,6 +132,16 @@ class Hypergeometric(UnivariateDistribution[np.int_]):
         """Return the probability mass $P(X = k)$ at each whole number $k$ in `arange`."""
         return scipy.stats.hypergeom.pmf(arange, **self._scipy_params())
 
+    # scipy's hypergeom returns nan between whole numbers, so round down first.
+
+    def cdf(self, x: Any) -> NDArray[np.float64]:
+        r"""Return the exact cumulative distribution function $P(X \le x)$ at each point of `x`."""
+        return super().cdf(np.floor(x))
+
+    def _sf(self, x: Any) -> NDArray[np.float64]:
+        """Return the exact survival function $P(X > x)$ at each point of `x`."""
+        return super()._sf(np.floor(x))
+
     def _as_categorical(self) -> Categorical | None:
         """Return the same distribution as a `Categorical`, or None if it has too many counts to list."""
         low, high = self.support

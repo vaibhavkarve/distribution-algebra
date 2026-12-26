@@ -88,6 +88,14 @@ def test_statistics_match_the_counted_law(x: Hypergeometric) -> None:
     assert (x.support[0], x.support[1]) == (min(p), max(p))
 
 
+@given(urns(), st.floats(min_value=-2.0, max_value=32.0))
+@example(ACES, 0.5)
+def test_cdf_between_whole_numbers(x: Hypergeometric, t: float) -> None:
+    below = sum(p for k, p in law(x).items() if k <= t)
+    assert float(x.cdf(t)) == pytest.approx(below, abs=1e-9)
+    assert float(P(x > t)) == pytest.approx(1 - below, abs=1e-9)
+
+
 @settings(max_examples=max(10, settings().max_examples * 3 // 10))
 @given(urns(), urns(), st.integers(min_value=-5, max_value=5))
 def test_arithmetic_lists_every_pair(x: Hypergeometric, y: Hypergeometric, c: int) -> None:
