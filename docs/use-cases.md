@@ -45,7 +45,7 @@ incidents_per_year = Poisson(lam=3.0)                  # About 3 a year.
 cost_per_incident = Lognormal(mean=20_000, var=15_000**2)  # Usually modest, sometimes huge.
 
 # Each incident has its own cost, so this is a random sum, not a product.
-annual_loss = random_sum(incidents_per_year, cost_per_incident)
+annual_loss = random_sum(count=incidents_per_year, summand=cost_per_incident)
 
 annual_loss.mean            # 60000, the expected annual loss, exact.
 annual_loss.quantile(0.95)  # A bad year: the 95th percentile.

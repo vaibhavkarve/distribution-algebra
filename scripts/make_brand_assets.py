@@ -477,7 +477,7 @@ def random_sum_of_coin_flips_and_faces():
     """Return a key-drawing function for the sum of a Binomial number of 1-or-2 faces."""
     from distribution_algebra import Binomial, Categorical, random_sum
 
-    dist = random_sum(Binomial(n=3, p=0.5), Categorical({1: 0.5, 2: 0.5}))
+    dist = random_sum(count=Binomial(n=3, p=0.5), summand=Categorical({1: 0.5, 2: 0.5}))
     return lambda ax, a, b, y, h, c: bars(
         ax, a, b, y, h, c, dist.pdf, np.arange(0, 13), ref=0.35
     )

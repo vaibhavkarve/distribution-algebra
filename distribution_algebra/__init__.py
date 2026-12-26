@@ -19,7 +19,7 @@ Comparisons give events, and `P` gives their probability:
 `exp(Normal(mean=0, var=1))` is a Lognormal. `minimum` and `maximum` give the
 smaller or larger of random variables: the minimum of Exponentials is Exponential.
 `Mixture` picks one of several distributions at random: `Mixture([X, Y], [0.3, 0.7])`.
-`random_sum(N, X)` adds up a random number `N` of independent copies of `X`.
+`random_sum(count=N, summand=X)` adds up a random number `N` of independent copies of `X`.
 `given` conditions a variable on events about variables it depends on, `correlation`
 measures the dependence. `abs` works too: `abs(Normal(mean=0, var=1))` is that Normal truncated to `[0, inf)`.
 

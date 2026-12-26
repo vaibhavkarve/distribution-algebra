@@ -393,7 +393,7 @@ def random_sum_figure() -> None:
     count = Poisson(lam=3)
     size = Gamma(shape=2, scale=1)
     with config_context(sample_size=200_000):
-        total = random_sum(count, size)
+        total = random_sum(count=count, summand=size)
     fig, (left, middle, right) = canvas(3, width=9.2, height=2.8)
     numbers = np.arange(0, 11)
     left.bar(numbers, count.pdf(numbers), color=BINOMIAL, width=0.6)

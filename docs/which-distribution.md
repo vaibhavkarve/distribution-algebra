@@ -185,7 +185,7 @@ votes for a candidate in a poll, servers that are up out of a cluster.
 * Exact rule: independent Binomials with the same $p$ add up,
   $\mathrm{Binomial}(n_1, p) + \mathrm{Binomial}(n_2, p) = \mathrm{Binomial}(n_1 + n_2, p)$.
 * Thinning: if each success is kept with probability $q$, independently, the number kept is
-  $\mathrm{Binomial}(n, pq)$, as `random_sum(Binomial(n, p), Binomial(n=1, p=q))` gives.
+  $\mathrm{Binomial}(n, pq)$, as `random_sum(count=Binomial(n, p), summand=Binomial(n=1, p=q))` gives.
 
 ```python
 import numpy as np
@@ -307,7 +307,7 @@ radioactive decays per second, goals in a football match.
 * Exact rule: independent Poissons add up,
   $\mathrm{Poisson}(\lambda_1) + \mathrm{Poisson}(\lambda_2) = \mathrm{Poisson}(\lambda_1 + \lambda_2)$.
 * Thinning: if each event counts with probability $q$, independently, the number counted is
-  $\mathrm{Poisson}(\lambda q)$, as `random_sum(Poisson(lam), Binomial(n=1, p=q))` gives.
+  $\mathrm{Poisson}(\lambda q)$, as `random_sum(count=Poisson(lam), summand=Binomial(n=1, p=q))` gives.
 
 ```python
 from distribution_algebra import Poisson
