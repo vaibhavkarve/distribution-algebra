@@ -43,11 +43,13 @@ jobs:
       version: ${{ steps.bump.outputs.version }}
       sha: ${{ steps.bump.outputs.sha }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           ref: main
           fetch-depth: 0  # git-cliff reads the commits since the last tag.
-      - uses: astral-sh/setup-uv@v7
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78  # v7.6.0
+        with:
+          enable-cache: false
       - id: bump
         run: |
           git config user.name "github-actions[bot]"
@@ -59,7 +61,7 @@ jobs:
             # Redraw the README infographic, whose footer shows the version.
             uv run --locked python scripts/make_brand_assets.py
             # Add the new version's section to CHANGELOG.md, below its intro.
-            uvx git-cliff --unreleased --tag "$version" --output "$RUNNER_TEMP/section.md"
+            uvx git-cliff@2.14.2 --unreleased --tag "$version" --output "$RUNNER_TEMP/section.md"
             sed -i '/./,$!d' "$RUNNER_TEMP/section.md"  # Drop leading blank lines.
             if [ -s "$RUNNER_TEMP/section.md" ]; then
               printf '\n' >> "$RUNNER_TEMP/section.md"
@@ -79,15 +81,18 @@ jobs:
     needs: bump
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           ref: ${{ needs.bump.outputs.sha }}
-      - uses: astral-sh/setup-uv@v7
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78  # v7.6.0
+        with:
+          enable-cache: false  # No cache can reach the published files.
       - name: Run tests
         run: uv run --locked pytest tests
       - name: Build sdist and wheel
         run: uv build
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: dist
           path: dist/
@@ -103,11 +108,11 @@ jobs:
     permissions:
       id-token: write  # Required for PyPI Trusted Publishing.
     steps:
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
         with:
           name: dist
           path: dist/
-      - uses: pypa/gh-action-pypi-publish@release/v1
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086  # v1.14.3
 
   tag:
     name: Tag the release
@@ -116,12 +121,14 @@ jobs:
     permissions:
       contents: write  # Push the version tag.
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           ref: ${{ needs.bump.outputs.sha }}
-      - run: |
-          git tag "${{ needs.bump.outputs.version }}"
-          git push origin "${{ needs.bump.outputs.version }}"
+      - env:
+          VERSION: ${{ needs.bump.outputs.version }}
+        run: |
+          git tag "$VERSION"
+          git push origin "$VERSION"
 
   docs:
     name: Deploy docs to GitHub Pages
@@ -130,14 +137,16 @@ jobs:
     permissions:
       contents: write  # mkdocs gh-deploy pushes to the gh-pages branch.
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           ref: ${{ needs.bump.outputs.sha }}
           fetch-depth: 0  # git-revision-date plugin needs full history.
-      - uses: astral-sh/setup-uv@v7
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78  # v7.6.0
         with:
-          enable-cache: true
-      - uses: extractions/setup-just@v4
+          enable-cache: false
+      - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3  # v4.0.0
+        with:
+          just-version: "1.60.0"
       - name: Install dependencies
         run: uv sync --locked
       - name: Configure git
