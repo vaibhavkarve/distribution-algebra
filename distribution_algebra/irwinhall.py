@@ -34,10 +34,11 @@ Every other operation falls back to Monte Carlo sampling.
 
 from __future__ import annotations
 
-from math import isclose
+from math import exp, isclose
 from typing import Any, cast
 
 import numpy as np
+import scipy.special
 import scipy.stats
 from attr import field, frozen, validators
 from numpy.typing import NDArray
@@ -98,6 +99,28 @@ class IrwinHall(UnivariateDistribution[np.float64]):
         """Draw `size` independent totals of `n` Uniforms."""
         steps = resolve_rng(rng).uniform(size=(self.n, size))
         return cast(NDArray[np.float64], self.low + self.width * steps.sum(axis=0))
+
+    def _lower_quantile(self, q: float) -> float:
+        r"""Return the `q`-quantile of the sum of `n` unit Uniforms, for `q` in $[0, 1/2]$.
+
+        Below 1 the cdf is $t^n / n!$, which inverts in closed form. scipy's `ppf` searches
+        for the root there, and fails to converge far in the tail.
+        """
+        with np.errstate(divide="ignore"):
+            log_t = float(np.log(q) + scipy.special.gammaln(self.n + 1)) / self.n
+        if log_t <= 0:
+            return exp(log_t)
+        return float(scipy.stats.irwinhall.ppf(q, self.n))
+
+    def _ppf(self, q: float) -> float:
+        """Return the inverse of the cumulative distribution function at `q`, using the symmetry above 1/2."""
+        steps = self._lower_quantile(q) if q <= 0.5 else self.n - self._lower_quantile(1 - q)
+        return self.low + self.width * steps
+
+    def _isf(self, q: float) -> float:
+        """Return the inverse of the survival function at `q`, accurate in the upper tail."""
+        steps = self.n - self._lower_quantile(q) if q <= 0.5 else self._lower_quantile(1 - q)
+        return self.low + self.width * steps
 
     def pdf(self, linspace: NDArray[np.float64]) -> NDArray[np.float64]:
         """Return the density at each point of `linspace`."""
