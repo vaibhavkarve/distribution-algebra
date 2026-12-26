@@ -3,6 +3,10 @@
 Each published version of `distribution-algebra` and what it added, newest first.
 Every merged pull request is released as a new patch version.
 
+## 0.1.119 (2026-12-26)
+
+- Add the Hypergeometric distribution ([#240](https://github.com/vaibhavkarve/distribution-algebra/pull/240)).
+
 ## 0.1.118 (2026-12-26)
 
 - Fix IrwinHall quantiles that failed to converge far in the tail ([#241](https://github.com/vaibhavkarve/distribution-algebra/pull/241)).
