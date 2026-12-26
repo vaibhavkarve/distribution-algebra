@@ -1374,7 +1374,7 @@ RANDOM_SUMS = [
         (POISSON, pois(5, 0.35), r"$N\sim\mathrm{Pois}(\lambda)$"),
         r"$\mathrm{of}$",
         OP_ADD,
-        (BINOMIAL, binom(1, 0.3, 0.7), r"$X\sim\mathrm{Bern}(q)$"),
+        (BINOMIAL, binom(1, 0.3, 0.7), r"$X\sim\mathrm{Bin}(1,q)$"),
         (POISSON, pois(1.5, 0.35), r"$S\sim\mathrm{Pois}(\lambda q)$"),
     ),
     (
@@ -1382,7 +1382,7 @@ RANDOM_SUMS = [
         (BINOMIAL, binom(10, 0.5, 0.35), r"$N\sim\mathrm{Bin}(n,p)$"),
         r"$\mathrm{of}$",
         OP_ADD,
-        (BINOMIAL, binom(1, 0.3, 0.7), r"$X\sim\mathrm{Bern}(q)$"),
+        (BINOMIAL, binom(1, 0.3, 0.7), r"$X\sim\mathrm{Bin}(1,q)$"),
         (BINOMIAL, binom(10, 0.15, 0.35), r"$S\sim\mathrm{Bin}(n,pq)$"),
     ),
     (
@@ -1390,7 +1390,7 @@ RANDOM_SUMS = [
         (NEGBIN, nbinom(2, 0.5, 0.6), r"$N\sim\mathrm{NegBin}(r,p)$"),
         r"$\mathrm{of}$",
         OP_ADD,
-        (BINOMIAL, binom(1, 0.3, 0.7), r"$X\sim\mathrm{Bern}(q)$"),
+        (BINOMIAL, binom(1, 0.3, 0.7), r"$X\sim\mathrm{Bin}(1,q)$"),
         (
             NEGBIN,
             nbinom(2, 0.5 / (0.5 + 0.3 * 0.5), 0.6),

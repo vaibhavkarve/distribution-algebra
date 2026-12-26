@@ -30,7 +30,9 @@ from distribution_algebra import (
     Gamma,
     Lognormal,
     Normal,
+    Poisson,
     config_context,
+    random_sum,
     seed,
     truncate,
 )
@@ -385,6 +387,37 @@ def convolution() -> None:
     save(fig, "convolution")
 
 
+def random_sum_figure() -> None:
+    """A random number of claims, each of a random size, and their total."""
+    seed(11)
+    count = Poisson(lam=3)
+    size = Gamma(shape=2, scale=1)
+    with config_context(sample_size=200_000):
+        total = random_sum(count, size)
+    fig, (left, middle, right) = canvas(3, width=9.2, height=2.8)
+    numbers = np.arange(0, 11)
+    left.bar(numbers, count.pdf(numbers), color=BINOMIAL, width=0.6)
+    left.set_title("number of claims $N$", fontsize=10, color=MUTED)
+    x = grid(0.001, 10)
+    middle.plot(x, size.pdf(x), color=GAMMA, linewidth=2)
+    middle.fill_between(x, size.pdf(x), color=GAMMA, alpha=0.3)
+    middle.set_title("size of one claim $X$", fontsize=10, color=MUTED)
+    sample = total.sample
+    positive = sample[sample > 0]
+    right.hist(
+        positive,
+        bins=60,
+        range=(0, 20),
+        weights=np.full(len(positive), 3.0 / len(sample)),
+        color=GAMMA,
+        alpha=0.6,
+    )
+    right.bar([0], [np.mean(sample == 0)], color=HIGHLIGHT, width=0.5, label="$P(S = 0)$")
+    right.legend(frameon=False, fontsize=9.5)
+    right.set_title("total $S$", fontsize=10, color=MUTED)
+    save(fig, "random-sum")
+
+
 def dependence() -> None:
     """The same coin three ways: independent copy, itself, and its opposite."""
     seed(7)
@@ -545,6 +578,7 @@ PLOTS: dict[str, Callable[[], None]] = {
     "joint": joint,
     "correlation": correlation,
     "convolution": convolution,
+    "random-sum": random_sum_figure,
     "dependence": dependence,
     "running-means": running_means,
     "central-limit": central_limit,

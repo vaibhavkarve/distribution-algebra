@@ -38,17 +38,21 @@ it does*. The same model applies to equipment failures, insurance claims,
 supply-chain disruptions, security incidents and fraud.
 
 ```python
-from distribution_algebra import Lognormal, Poisson, seed
+from distribution_algebra import Lognormal, Poisson, random_sum, seed
 
 seed(0)
 incidents_per_year = Poisson(lam=3.0)                  # About 3 a year.
 cost_per_incident = Lognormal(mean=20_000, var=15_000**2)  # Usually modest, sometimes huge.
 
-annual_loss = incidents_per_year * cost_per_incident
+# Each incident has its own cost, so this is a random sum, not a product.
+annual_loss = random_sum(incidents_per_year, cost_per_incident)
 
-annual_loss.mean            # Expected annual loss.
+annual_loss.mean            # 60000, the expected annual loss, exact.
 annual_loss.quantile(0.95)  # A bad year: the 95th percentile.
 ```
+
+See [random sums](mathematical-theory.md#random-sums) for why `incidents_per_year * cost_per_incident`
+would overstate the spread.
 
 The tail percentiles are what make this useful: two risks with the same expected
 loss can have very different worst cases.

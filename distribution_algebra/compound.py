@@ -38,6 +38,9 @@ Every other pair is sampled: draw $N$, then add up $N$ draws of the term. The re
 is a `VectorizedDistribution` that still reports the exact mean and variance. A count
 that can be zero has an atom at zero, so a `Geometric` number of `Exponential` terms is
 sampled, not `Exponential`.
+
+The mathematics is under
+[random sums](mathematical-theory.md#random-sums).
 """
 
 from __future__ import annotations
