@@ -157,6 +157,7 @@ def test_truncated_normal_matches_scipy() -> None:
 )
 @example(0.0, 1.0, -40.0, 2.0, 0.5)
 @example(0.0, 1.0, 38.0, 2.0, 0.5)
+@example(41.99999999999999, 0.5, 44.99999999999999, 1.0, 2.2250738585072014e-308)
 def test_truncated_normal_cdf_is_exact_when_the_interval_has_no_base_mass(
     mean: float, std: float, z_low: float, width: float, q: float
 ) -> None:
@@ -166,7 +167,10 @@ def test_truncated_normal_cdf_is_exact_when_the_interval_has_no_base_mass(
     t = truncate(Normal(mean=mean, var=std**2), low=low, high=high)
     reference = scipy.stats.truncnorm(z_low, z_low + width, loc=mean, scale=std)
     x = float(reference.ppf(q))
-    assert isclose(float(t.cdf(x)), q, rel_tol=1e-9, abs_tol=1e-12)
+    # x can only be a float, and the density is so high here that one unit in the last place
+    # of x moves the cdf by more than 1e-12.
+    slack = float(reference.pdf(x)) * rounding(t, x)
+    assert isclose(float(t.cdf(x)), q, rel_tol=1e-9, abs_tol=1e-12 + slack)
     np.testing.assert_allclose(
         t.cdf([low, x, high]), reference.cdf([low, x, high]), rtol=1e-9, atol=1e-12
     )
