@@ -122,7 +122,8 @@ def test_volatility_drag_written_naturally() -> None:
     wins: Binomial = Binomial(n=20, p=0.5)
     # Each round multiplies the fortune by 1.5 on a win and by 0.6 on a loss.
     fortune = 1.5**wins * 0.6 ** (20 - wins)
-    assert fortune.mean == pytest.approx(1.05**20, rel=0.05)
+    with config_context(rng=1):
+        assert fortune.mean == pytest.approx(1.05**20, rel=0.05)
 
 
 def test_expression_equal_to_itself_cancels() -> None:
