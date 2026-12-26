@@ -3,6 +3,10 @@
 Each published version of `distribution-algebra` and what it added, newest first.
 Every merged pull request is released as a new patch version.
 
+## 0.1.115 (2026-12-26)
+
+- Add random_sum for sums of a random number of independent terms ([#230](https://github.com/vaibhavkarve/distribution-algebra/pull/230)).
+
 ## 0.1.114 (2026-12-26)
 
 - Allow one ulp of rounding in the truncated Normal cdf test ([#233](https://github.com/vaibhavkarve/distribution-algebra/pull/233)).
