@@ -6,10 +6,10 @@ from typing import Any
 import numpy as np
 import pytest
 import scipy.stats
-from hypothesis import given
+from hypothesis import example, given
 from hypothesis import strategies as st
 
-from distribution_algebra import IrwinHall, Uniform
+from distribution_algebra import IrwinHall, Uniform, truncate
 from distribution_algebra.config import config_context
 from distribution_algebra.distribution import VectorizedDistribution
 from tests.conftest import locations, widths
@@ -138,3 +138,32 @@ def test_draws_stay_in_the_support_with_the_right_mean() -> None:
     assert sample.max() <= x.support[1]
     assert float(np.mean(sample)) == pytest.approx(x.mean, abs=0.02)
     assert float(np.var(sample)) == pytest.approx(x.var, rel=0.05)
+
+
+tails = st.floats(min_value=-300.0, max_value=np.log10(0.5)).map(lambda e: 10.0**e)
+
+
+@given(n=st.integers(min_value=2, max_value=60), q=tails)
+@example(n=22, q=1e-297)
+@example(n=20, q=0.5)
+@example(n=3, q=0.0)
+def test_quantile_inverts_the_cdf_far_in_the_tail(n: int, q: float) -> None:
+    x = IrwinHall(n=n, low=0.0, width=1.0)
+    t = float(x.quantile(q))
+    assert float(x.cdf(t)) == pytest.approx(q, rel=1e-8, abs=0.0)
+
+
+@given(n=counts, low=locations, width=widths, share=st.floats(0.01, 0.4), p=st.floats(0.01, 0.99))
+@example(n=22, low=-1.0, width=2.0, share=1e-30, p=0.3)
+def test_truncated_upper_tail_mirrors_the_lower_one(
+    n: int, low: float, width: float, share: float, p: float
+) -> None:
+    x = IrwinHall(n=n, low=low, width=width)
+    total = low + (low + n * width)
+    end = float(x.quantile(share))
+    lower = truncate(x, high=end)
+    upper = truncate(x, low=total - end)
+    slack = 1e-6 * n * width + 1e-9 * max(abs(low), abs(total))
+    assert float(upper.quantile(1 - p)) == pytest.approx(
+        total - float(lower.quantile(p)), abs=slack
+    )
