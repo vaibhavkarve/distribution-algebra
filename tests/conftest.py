@@ -210,9 +210,12 @@ def named_distributions(draw: st.DrawFn) -> tuple[UnivariateDistribution[Any], A
             return Beta(alpha=alpha, beta=beta), scipy.stats.beta(alpha, beta)
         case "Beta4":
             alpha, beta, low, width = draw(shapes), draw(shapes), draw(locations), draw(widths)
+            # The library only has the ends, and `high - low` differs from the drawn
+            # width by rounding, which shows in the cdf where it is steep.
+            high = low + width
             return (
-                Beta4(alpha=alpha, beta=beta, minimum=low, maximum=low + width),
-                scipy.stats.beta(alpha, beta, loc=low, scale=width),
+                Beta4(alpha=alpha, beta=beta, minimum=low, maximum=high),
+                scipy.stats.beta(alpha, beta, loc=low, scale=high - low),
             )
         case "Gamma":
             shape, scale = draw(shapes), draw(scales)
@@ -225,7 +228,8 @@ def named_distributions(draw: st.DrawFn) -> tuple[UnivariateDistribution[Any], A
             return ChiSquared(df=df), scipy.stats.chi2(df)
         case "Uniform":
             low, width = draw(locations), draw(widths)
-            return Uniform(low=low, high=low + width), scipy.stats.uniform(low, width)
+            high = low + width
+            return Uniform(low=low, high=high), scipy.stats.uniform(low, high - low)
         case "IrwinHall":
             n, low, width = draw(st.integers(min_value=2, max_value=40)), draw(locations), draw(widths)
             return IrwinHall(n=n, low=low, width=width), scipy.stats.irwinhall(n, loc=low, scale=width)
