@@ -30,6 +30,7 @@ from distribution_algebra import (
     Geometric,
     Hypergeometric,
     IrwinHall,
+    Laplace,
     Lognormal,
     NegativeBinomial,
     Normal,
@@ -60,6 +61,7 @@ EXPON = "#007a7a"
 CHI2 = "#b2182b"
 UNIFORM = "#857f00"
 CAUCHY = "#6a3d9a"
+LAPLACE = "#a3323d"
 HYPERGEOMETRIC = "#2e7d32"
 STUDENT = "#4a7a96"
 NEGBIN = "#8c564b"
@@ -151,6 +153,15 @@ PLOTS: dict[str, Callable[[], None]] = {
         xlim=(-5, 9),
     ),
     "cauchy": lambda: draw_cauchy(),
+    "laplace": lambda: draw(
+        "laplace",
+        LAPLACE,
+        [
+            (r"$\mathrm{Laplace}(0, 1)$", Laplace(loc=0, scale=1)),
+            (r"$\mathrm{Laplace}(2, 0.5)$", Laplace(loc=2, scale=0.5)),
+        ],
+        xlim=(-6, 6),
+    ),
     "studentt": lambda: draw(
         "studentt",
         STUDENT,

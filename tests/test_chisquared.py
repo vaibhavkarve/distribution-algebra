@@ -96,7 +96,7 @@ def test_times_zero_is_point_mass() -> None:
         pytest.param(lambda: ChiSquared(df=2.0) / -2.0, id="negative-divisor"),
         pytest.param(lambda: ChiSquared(df=2.0) + 1.0, id="shift"),
         pytest.param(lambda: ChiSquared(df=2.0) * ChiSquared(df=2.0), id="product"),
-        pytest.param(lambda: ChiSquared(df=2.0) - ChiSquared(df=2.0), id="difference"),
+        pytest.param(lambda: ChiSquared(df=3.0) - ChiSquared(df=2.0), id="difference"),
         pytest.param(lambda: Normal(mean=1.0, var=1.0) ** 2, id="noncentral-square"),
         pytest.param(lambda: Normal(mean=0.0, var=1.0) ** 3, id="cube"),
     ],

@@ -76,6 +76,7 @@ nav:
         - binomial: binomial.md
         - categorical: categorical.md
         - cauchy: cauchy.md
+        - laplace: laplace.md
         - chisquared: chisquared.md
         - compound: compound.md
         - conditioning: conditioning.md

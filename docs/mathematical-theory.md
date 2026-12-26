@@ -571,11 +571,17 @@ grouped in any order. Many named distributions are closed under it: the sum of
 two independent Normal variables is Normal, with the means and the variances
 added.
 
+The difference $X - Y = X + (-Y)$ is a convolution too. For two independent
+$\mathrm{Exponential}(\lambda)$ waiting times it has density
+$\frac{\lambda}{2} e^{-\lambda |z|}$, the
+[Laplace distribution](https://en.wikipedia.org/wiki/Laplace_distribution) with
+location $0$ and scale $1 / \lambda$.
+
 ![The distribution of one die and of the sum of two independent dice](assets/theory/convolution.png)
 
 See [Convolution of probability distributions](https://en.wikipedia.org/wiki/Convolution_of_probability_distributions).
 
-Related pages: [Sicherman dice](puzzles-and-paradoxes.md#sicherman-dice), [Highest of several dice](puzzles-and-paradoxes.md#highest-of-several-dice), [Counting events](use-cases.md#counting-events), [Growth and compounding](use-cases.md#growth-and-compounding).
+Related pages: [Laplace](which-distribution.md#laplace), [Sicherman dice](puzzles-and-paradoxes.md#sicherman-dice), [Highest of several dice](puzzles-and-paradoxes.md#highest-of-several-dice), [Counting events](use-cases.md#counting-events), [Growth and compounding](use-cases.md#growth-and-compounding).
 
 ### Random sums
 
