@@ -19,6 +19,9 @@ Exact rules, for independent operands:
 * $\mathrm{Gamma}(k_1, \theta) + \mathrm{Gamma}(k_2, \theta) = \mathrm{Gamma}(k_1 + k_2, \theta)$
   when both have the same scale. A `ChiSquared` with $\nu$ degrees of freedom counts
   as $\mathrm{Gamma}(\nu / 2, 2)$ here.
+* $\mathrm{Gamma}(1, \theta) - \mathrm{Gamma}(1, \theta) = \mathrm{Laplace}(0, \theta)$, the
+  difference of two Exponentials with the same rate. A `ChiSquared` with 2 degrees of
+  freedom counts as $\mathrm{Gamma}(1, 2)$ here.
 
 Every other operation falls back to Monte Carlo sampling.
 """
@@ -53,6 +56,7 @@ from distribution_algebra.fitting import (
     solve,
     summarize,
 )
+from distribution_algebra.laplace import Laplace
 
 
 @frozen(kw_only=True)
@@ -154,6 +158,25 @@ class Gamma(UnivariateDistribution[np.float64]):
                 return Gamma(shape=self.shape + other.df / 2, scale=self.scale)
             case _:
                 return super().__add__(other)
+
+    def __sub__(self, other: Any) -> Any:
+        r"""Return `self - other`.
+
+        The difference of two independent Exponentials with the same rate,
+        $\mathrm{Gamma}(1, \theta) - \mathrm{Gamma}(1, \theta)$, is
+        $\mathrm{Laplace}(0, \theta)$. A `ChiSquared` with 2 degrees of freedom is
+        $\mathrm{Gamma}(1, 2)$. Anything else falls back to sampling.
+        """
+        # Imported here because `chisquared` imports this module.
+        from distribution_algebra.chisquared import ChiSquared
+
+        match other:
+            case Gamma(shape=1) if self.shape == 1 and other.scale == self.scale:
+                return Laplace(loc=0.0, scale=self.scale)
+            case ChiSquared(df=2) if self.shape == 1 and self.scale == 2:
+                return Laplace(loc=0.0, scale=2.0)
+            case _:
+                return super().__sub__(other)
 
     def __mul__(self, other: Any) -> Any:
         r"""Return `self * other`.

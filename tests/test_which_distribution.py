@@ -69,6 +69,11 @@ EXPECTED: dict[str, dict[str, tuple[float, float]]] = {
         # Exact, not sampled: the average is the same Cauchy as one spot.
         "average == Cauchy(loc=0, scale=2)": (1, EXACT),
     },
+    "Laplace": {
+        "either_way[0]": (stats.laplace(scale=4).ppf(0.05), EXACT),
+        "either_way[1]": (stats.laplace(scale=4).ppf(0.95), EXACT),
+        "much_slower": (stats.laplace(scale=4).sf(8), EXACT),
+    },
     "StudentT": {
         "multiplier": (stats.t(4).ppf(0.975), EXACT),
         "low": (170 + 3 * stats.t(4).ppf(0.025), EXACT),

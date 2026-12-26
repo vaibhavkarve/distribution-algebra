@@ -21,6 +21,8 @@ Exact rules, for independent operands:
 * $c \cdot \chi^2(k) = \mathrm{Gamma}(k / 2, 2c)$ for $c > 0$, and so
   $\chi^2(k) / c = \mathrm{Gamma}(k / 2, 2 / c)$.
 * $Z^2 = \chi^2(1)$ for a standard Normal $Z$ (see `Normal.__pow__`).
+* $\chi^2(2) - \chi^2(2) = \mathrm{Laplace}(0, 2)$, and the same when one side is a
+  $\mathrm{Gamma}(1, 2)$.
 
 Every other operation falls back to Monte Carlo sampling.
 """
@@ -51,6 +53,7 @@ from distribution_algebra.fitting import (
     summarize,
 )
 from distribution_algebra.gamma import Gamma
+from distribution_algebra.laplace import Laplace
 
 
 @frozen(kw_only=True)
@@ -145,6 +148,19 @@ class ChiSquared(UnivariateDistribution[np.float64]):
                 return Gamma(shape=other.shape + self.df / 2, scale=2.0)
             case _:
                 return super().__add__(other)
+
+    def __sub__(self, other: Any) -> Any:
+        r"""Return `self - other`.
+
+        With 2 degrees of freedom this is an Exponential with rate $1 / 2$, so
+        subtracting an independent one of those, or another $\chi^2(2)$, gives
+        $\mathrm{Laplace}(0, 2)$. Anything else falls back to sampling.
+        """
+        if self.df == 2:
+            match other:
+                case ChiSquared(df=2) | Gamma(shape=1, scale=2):
+                    return Laplace(loc=0.0, scale=2.0)
+        return super().__sub__(other)
 
     def __mul__(self, other: Any) -> Any:
         r"""Return `self * other`.

@@ -53,6 +53,7 @@ EXPON = "#007a7a"  # Teal.
 CHI2 = "#b2182b"  # Crimson: vermillion shifted toward red and darkened.
 UNIFORM = "#857f00"  # Yellow, darkened to olive.
 CAUCHY = "#6a3d9a"  # Purple.
+LAPLACE = "#a3323d"  # Crimson.
 STUDENT = "#4a7a96"  # Steel blue-grey.
 NEGBIN = "#8c564b"  # Brown: orange darkened toward red.
 CATEGORICAL = "#3a4a8a"  # Indigo.
@@ -590,6 +591,13 @@ def studentt(df, loc=0.0, scale=1.0, ref=None):
     )
 
 
+def laplace(loc=0.0, scale=1.0, ref=None):
+    """Return a key-drawing function for a Laplace density over [-4.5, 4.5]."""
+    return lambda ax, a, b, y, h, c: curve(
+        ax, a, b, y, h, c, lambda t: stats.laplace.pdf(t, loc, scale), -4.5, 4.5, ref=ref
+    )
+
+
 def root_gamma(k, theta=1.0, ref=None):
     """Return a key-drawing function for the density of the square root of a Gamma(`k`, `theta`)."""
     return lambda ax, a, b, y, h, c: curve(
@@ -705,6 +713,7 @@ LABEL = {
     "U": r"$\mathrm{Unif}$",
     "IH": r"$\mathrm{IrwinHall}$",
     "Ca": r"$\mathrm{Cauchy}$",
+    "La": r"$\mathrm{Laplace}$",
     "T": r"$\mathrm{t}$",
     "NB": r"$\mathrm{NegBin}$",
     "Cat": r"$\mathrm{Cat}$",
@@ -774,6 +783,14 @@ SUMS = [
         OP_ADD,
         (GAMMA, gamma(3, 0.8, GREF), r"$\mathrm{Gamma}(k_2,\theta)$"),
         (GAMMA, gamma(5, 0.8, GREF), r"$\mathrm{Gamma}(k_1\!+\!k_2,\theta)$"),
+    ),
+    (
+        "op",
+        (EXPON, expon(1.0), r"$\mathrm{Exp}(\lambda)$"),
+        r"$-$",
+        OP_SUB,
+        (EXPON, expon(1.0), r"$\mathrm{Exp}(\lambda)$"),
+        (LAPLACE, laplace(0, 1.0), r"$\mathrm{Laplace}(0,1/\lambda)$"),
     ),
     (
         "op",
@@ -1050,6 +1067,14 @@ CONSTANT = [
         (STUDENT, studentt(3, 0, 0.7, TREF_T), r"$\mathrm{t}_k$"),
         r"$+\,b$",
         (STUDENT, studentt(3, 0.8, 1.2, TREF_T), r"$\mathrm{t}_k$"),
+        r"$a \neq 0$",
+    ),
+    (
+        "const",
+        r"$a\,\times$",
+        (LAPLACE, laplace(0, 0.7, 0.72), LABEL["La"]),
+        r"$+\,b$",
+        (LAPLACE, laplace(0.8, 1.2, 0.72), LABEL["La"]),
         r"$a \neq 0$",
     ),
     ("const", r"$1\,-$", (BETA, beta(2, 5), LABEL["G"]), None, (BETA, beta(5, 2), LABEL["G"])),

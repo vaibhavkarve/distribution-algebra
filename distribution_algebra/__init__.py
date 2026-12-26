@@ -50,6 +50,7 @@ from distribution_algebra.functions import cos, exp, log, maximum, minimum, sin
 from distribution_algebra.gamma import Gamma
 from distribution_algebra.geometric import Geometric
 from distribution_algebra.irwinhall import IrwinHall
+from distribution_algebra.laplace import Laplace
 from distribution_algebra.lognormal import Lognormal
 from distribution_algebra.mixture import Mixture
 from distribution_algebra.negative_binomial import NegativeBinomial
@@ -79,6 +80,7 @@ __all__ = [
     "ChiSquared",
     "Uniform",
     "Cauchy",
+    "Laplace",
     "StudentT",
     "Categorical",
     "Mixture",

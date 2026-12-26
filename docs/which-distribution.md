@@ -11,6 +11,7 @@ it.
 | A measurement that varies symmetrically around a typical value | [Normal](#normal) | any real number |
 | A symmetric quantity with extreme outliers, such as a ratio of two noisy readings | [Cauchy](#cauchy) | any real number |
 | A symmetric quantity centred on a typical value, with heavier tails than a Normal, such as a mean of few measurements with unknown spread | [StudentT](#studentt) | any real number |
+| A change or error that is usually tiny and now and then large, or the difference of two waiting times | [Laplace](#laplace) | any real number |
 | The number of successes out of a fixed number of tries | [Binomial](#binomial) | $0, 1, \dots, n$ |
 | The number of successes out of tries that each have their own probability | [PoissonBinomial](#poissonbinomial) | $0, 1, \dots, n$ |
 | A whole number from a short list with known odds, such as a die roll or a survey answer | [Categorical](#categorical) | the listed whole numbers |
@@ -116,6 +117,40 @@ middle = spot.ci(0.5)  # From -2 to 2 m.
 average = sum(Cauchy(loc=0, scale=2) for _ in range(10)) / 10
 
 far = P(average > 20)  # About 3%, the same as for a single spot.
+```
+
+## Laplace
+
+![Laplace(0, 1) and Laplace(2, 0.5)](assets/distributions/laplace.png)
+
+`Laplace(loc, scale)`: two exponential tails back to back, peaked at $\mu$ (`loc`),
+with an average distance of $b$ (`scale`) from it. Its variance is $2 b^2$.
+
+**Typical quantities.** The difference between two waiting times, daily changes in a
+price, errors that are usually tiny and now and then large, and the noise added to
+published statistics for differential privacy.
+
+**Theory.** [Distributions of functions and sums](mathematical-theory.md#distributions-of-functions-and-sums), [Probability density function](mathematical-theory.md#probability-density-function).
+
+**Keep in mind.**
+
+* Sharper at the centre and heavier in the tails than a Normal with the same mean and
+  variance.
+* Its tails are exponential, far lighter than a Cauchy's: the mean and variance exist,
+  and averages settle down.
+* Exact rules: adding or multiplying by a number gives a Laplace again, and the
+  difference of two independent Exponentials with rate $\lambda$ is
+  $\mathrm{Laplace}(0, 1 / \lambda)$. The sum of two Laplace variables is sampled.
+
+```python
+from distribution_algebra import Exponential, P
+
+# Two checkout lines each serve their next customer after an Exponential wait with a
+# mean of 4 minutes. How much longer does the first line take than the second?
+difference = Exponential(rate=0.25) - Exponential(rate=0.25)  # Exactly Laplace(0, 4).
+
+either_way = difference.ci(0.9)  # About -9.2 to 9.2 minutes.
+much_slower = P(difference > 8)  # About 6.8%.
 ```
 
 ## StudentT
