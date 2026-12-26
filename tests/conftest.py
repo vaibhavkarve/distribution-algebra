@@ -19,6 +19,7 @@ from distribution_algebra import (
     Exponential,
     Gamma,
     Geometric,
+    Hypergeometric,
     IrwinHall,
     Lognormal,
     NegativeBinomial,
@@ -180,6 +181,7 @@ def named_distributions(draw: st.DrawFn) -> tuple[UnivariateDistribution[Any], A
                 "Binomial",
                 "NegativeBinomial",
                 "Geometric",
+                "Hypergeometric",
                 "Poisson",
                 "PoissonBinomial",
                 "Categorical",
@@ -246,6 +248,16 @@ def named_distributions(draw: st.DrawFn) -> tuple[UnivariateDistribution[Any], A
         case "Geometric":
             p = draw(success_probabilities)
             return Geometric(p=p), scipy.stats.nbinom(1, p)
+        case "Hypergeometric":
+            # scipy divides by zero in the moments of a degenerate urn (nothing or
+            # everything marked or drawn) and of a population below 4.
+            population = draw(st.integers(min_value=4, max_value=2_000))
+            successes = draw(st.integers(min_value=1, max_value=population - 1))
+            draws = draw(st.integers(min_value=1, max_value=population - 1))
+            return (
+                Hypergeometric(population=population, successes=successes, draws=draws),
+                scipy.stats.hypergeom(population, successes, draws),
+            )
         case "PoissonBinomial":
             trials = PoissonBinomial(draw(st.lists(trial_probabilities, min_size=1, max_size=30)))
             counts = np.arange(len(trials.probabilities) + 1)
@@ -301,6 +313,10 @@ EVERY_NAMED: list[tuple[UnivariateDistribution[Any], Any]] = [
     (Binomial(n=20, p=0.3), scipy.stats.binom(20, 0.3)),
     (NegativeBinomial(r=3.5, p=0.4), scipy.stats.nbinom(3.5, 0.4)),
     (Geometric(p=0.25), scipy.stats.nbinom(1, 0.25)),
+    (
+        Hypergeometric(population=30, successes=12, draws=10),
+        scipy.stats.hypergeom(30, 12, 10),
+    ),
     (Poisson(lam=4.5), scipy.stats.poisson(4.5)),
     (
         _EXAMPLE_PB,

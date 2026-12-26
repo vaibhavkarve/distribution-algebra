@@ -77,6 +77,10 @@ EXPECTED: dict[str, dict[str, tuple[float, float]]] = {
         "error == StudentT(df=4)": (1, EXACT),
     },
     "Binomial": {"p_reject": (stats.binom(20, 0.15).sf(5), EXACT)},
+    "Hypergeometric": {
+        "average": (3.25, EXACT),
+        "long_suit": (stats.hypergeom(52, 13, 13).sf(5), EXACT),
+    },
     "PoissonBinomial": {
         "average": (4.6, EXACT),
         "at_least_eight": (_REDEVELOPED[8:].sum(), EXACT),

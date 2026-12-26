@@ -87,6 +87,7 @@ nav:
         - functions: functions.md
         - gamma: gamma.md
         - geometric: geometric.md
+        - hypergeometric: hypergeometric.md
         - irwinhall: irwinhall.md
         - lognormal: lognormal.md
         - mixture: mixture.md

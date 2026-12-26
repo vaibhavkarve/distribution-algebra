@@ -233,7 +233,15 @@ that jumps by $p_X(x)$ at each $x$.
 
 See [Probability mass function](https://en.wikipedia.org/wiki/Probability_mass_function).
 
-Related pages: [Binomial](which-distribution.md#binomial), [Categorical](which-distribution.md#categorical), [Poisson](which-distribution.md#poisson), [Geometric](which-distribution.md#geometric), [NegativeBinomial](which-distribution.md#negativebinomial).
+Drawing $n$ items without replacement from $N$, of which $K$ are marked, gives the
+**Hypergeometric** mass function
+
+$$p_X(k) = \frac{\binom{K}{k} \binom{N - K}{n - k}}{\binom{N}{n}}$$
+
+for the number $k$ of marked items drawn. See
+[Hypergeometric distribution](https://en.wikipedia.org/wiki/Hypergeometric_distribution).
+
+Related pages: [Hypergeometric](which-distribution.md#hypergeometric), [Binomial](which-distribution.md#binomial), [Categorical](which-distribution.md#categorical), [Poisson](which-distribution.md#poisson), [Geometric](which-distribution.md#geometric), [NegativeBinomial](which-distribution.md#negativebinomial).
 
 ### Probability density function
 

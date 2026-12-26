@@ -36,6 +36,7 @@ Exact rules:
 
 * The minimum or maximum of independent Categoricals (dice), or of a Categorical
   and a whole number, is a Categorical.
+* A `Hypergeometric` counts as a Categorical in that rule.
 * The minimum or maximum of a `PoissonBinomial` and another `PoissonBinomial` or
   a `Binomial` is a Categorical. For independent $X$ and $Y$,
   $P(\max = k) = P(X = k) P(Y \le k) + P(X < k) P(Y = k)$ and
@@ -67,6 +68,7 @@ from distribution_algebra.binomial import Binomial
 from distribution_algebra.categorical import Categorical
 from distribution_algebra.distribution import UnivariateDistribution, VectorizedDistribution
 from distribution_algebra.gamma import Gamma
+from distribution_algebra.hypergeometric import Hypergeometric
 from distribution_algebra.mixture import Mixture
 from distribution_algebra.negative_binomial import NegativeBinomial
 from distribution_algebra.poisson_binomial import PoissonBinomial
@@ -275,8 +277,10 @@ def _exact_extremum(kind: Extremum, x: UnivariateDistribution[Any], y: Any) -> A
     """
     if isinstance(x, Mixture) or isinstance(y, Mixture):
         return _extremum_of_mixture(kind, x, y)
+    if isinstance(x, Hypergeometric) and isinstance(y, Categorical | Hypergeometric | int):
+        x = x._as_categorical() or x
     match kind, x, y:
-        case _, Categorical(), Categorical() | int():
+        case _, Categorical(), Categorical() | Hypergeometric() | int():
             # Every pair of outcomes is listed (a whole number is a one-outcome Categorical).
             exact = x._combine(y, np.minimum if kind == "minimum" else np.maximum)
             if exact is not None:
