@@ -569,6 +569,43 @@ See [Convolution of probability distributions](https://en.wikipedia.org/wiki/Con
 
 Related pages: [Sicherman dice](puzzles-and-paradoxes.md#sicherman-dice), [Highest of several dice](puzzles-and-paradoxes.md#highest-of-several-dice), [Counting events](use-cases.md#counting-events), [Growth and compounding](use-cases.md#growth-and-compounding).
 
+### Random sums
+
+A **random sum** adds up a random number of terms,
+
+$$S = X_1 + X_2 + \dots + X_N,$$
+
+with $S = 0$ when $N = 0$. Here the count $N$ takes the values $0, 1, 2, \dots$ and the
+$X_i$ are independent copies of one variable $X$, independent of $N$. The yearly total
+of insurance claims is one: a random number of claims, each of a random size. The
+distribution of $S$ is called a **compound distribution**. Conditioning on $N = n$
+leaves an ordinary sum of $n$ terms, so by the
+[law of total probability](#total-probability-and-bayes-theorem) its mean and variance are
+
+$$E[S] = E[N] \cdot E[X], \qquad \operatorname{Var}(S) = E[N] \cdot \operatorname{Var}(X) + \operatorname{Var}(N) \cdot E[X]^2.$$
+
+The second variance term comes from not knowing how many terms there are. A random sum
+is not the product $N \cdot X$, which multiplies the count by a single draw and so has
+a larger spread. The same conditioning gives the whole distribution as a
+[mixture](https://en.wikipedia.org/wiki/Mixture_distribution) of sums:
+$P(S \le s) = \sum_n P(N = n) \cdot P(X_1 + \dots + X_n \le s)$.
+
+![A Poisson number of claims, the size of one claim, and their total](assets/theory/random-sum.png)
+
+Some pairs have a closed form. When each term is $1$ with probability $q$ and $0$
+otherwise, $S$ counts the events that survive an independent coin toss each, which is
+called **thinning**: a Poisson count with rate $\lambda$ becomes Poisson with rate
+$\lambda q$, a Binomial$(n, p)$ count becomes Binomial$(n, pq)$, and a Negative
+Binomial$(r, p)$ count becomes Negative Binomial$(r, p / (p + q(1 - p)))$. When $N$ can
+be $0$ and the terms are continuous, $S$ has both a point mass $P(S = 0) = P(N = 0)$ and
+a density, so it is neither discrete nor continuous. A Poisson number of Gamma terms is
+the [Tweedie](https://en.wikipedia.org/wiki/Tweedie_distribution) case of this.
+
+See [Compound probability distribution](https://en.wikipedia.org/wiki/Compound_probability_distribution)
+and [Compound Poisson distribution](https://en.wikipedia.org/wiki/Compound_Poisson_distribution).
+
+Related pages: [Risk estimation](use-cases.md#risk-estimation), [Counting events](use-cases.md#counting-events).
+
 ### Dependence changes the result
 
 The distribution of $X + Y$ is **not** determined by the distributions of $X$

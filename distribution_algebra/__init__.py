@@ -19,6 +19,7 @@ Comparisons give events, and `P` gives their probability:
 `exp(Normal(mean=0, var=1))` is a Lognormal. `minimum` and `maximum` give the
 smaller or larger of random variables: the minimum of Exponentials is Exponential.
 `Mixture` picks one of several distributions at random: `Mixture([X, Y], [0.3, 0.7])`.
+`random_sum(count=N, summand=X)` adds up a random number `N` of independent copies of `X`.
 `given` conditions a variable on events about variables it depends on, `correlation`
 measures the dependence. `abs` works too: `abs(Normal(mean=0, var=1))` is that Normal truncated to `[0, inf)`.
 
@@ -38,6 +39,7 @@ from distribution_algebra.binomial import Binomial
 from distribution_algebra.categorical import Categorical, Die
 from distribution_algebra.cauchy import Cauchy
 from distribution_algebra.chisquared import ChiSquared
+from distribution_algebra.compound import random_sum
 from distribution_algebra.conditioning import correlation, covariance, given
 from distribution_algebra.config import config_context, seed
 from distribution_algebra.distribution import UnivariateDistribution, VectorizedDistribution
@@ -101,6 +103,7 @@ __all__ = [
     "cos",
     "minimum",
     "maximum",
+    "random_sum",
 ]
 
 logging.getLogger("matplotlib").setLevel(logging.ERROR)

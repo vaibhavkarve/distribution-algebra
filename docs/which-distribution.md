@@ -172,7 +172,7 @@ succeed with probability $p$.
 patients who respond to a treatment, customers who convert out of $n$ visitors,
 votes for a candidate in a poll, servers that are up out of a cluster.
 
-**Theory.** [Probability mass function](mathematical-theory.md#probability-mass-function), [Distributions of functions and sums](mathematical-theory.md#distributions-of-functions-and-sums).
+**Theory.** [Probability mass function](mathematical-theory.md#probability-mass-function), [Distributions of functions and sums](mathematical-theory.md#distributions-of-functions-and-sums), [Random sums](mathematical-theory.md#random-sums).
 
 **Keep in mind.**
 
@@ -184,6 +184,8 @@ votes for a candidate in a poll, servers that are up out of a cluster.
   `Binomial(n=1, p=p)` is a single yes/no (Bernoulli) trial.
 * Exact rule: independent Binomials with the same $p$ add up,
   $\mathrm{Binomial}(n_1, p) + \mathrm{Binomial}(n_2, p) = \mathrm{Binomial}(n_1 + n_2, p)$.
+* Thinning: if each success is kept with probability $q$, independently, the number kept is
+  $\mathrm{Binomial}(n, pq)$, as `random_sum(count=Binomial(n, p), summand=Binomial(n=1, p=q))` gives.
 
 ```python
 import numpy as np
@@ -292,7 +294,7 @@ independently at an average rate of $\lambda$ per window.
 second, insurance claims or security incidents per year, typos per page,
 radioactive decays per second, goals in a football match.
 
-**Theory.** [Probability mass function](mathematical-theory.md#probability-mass-function), [Distributions of functions and sums](mathematical-theory.md#distributions-of-functions-and-sums).
+**Theory.** [Probability mass function](mathematical-theory.md#probability-mass-function), [Distributions of functions and sums](mathematical-theory.md#distributions-of-functions-and-sums), [Random sums](mathematical-theory.md#random-sums).
 
 **Keep in mind.**
 
@@ -304,6 +306,8 @@ radioactive decays per second, goals in a football match.
 * Skewed to the right for small $\lambda$, close to Normal for large $\lambda$.
 * Exact rule: independent Poissons add up,
   $\mathrm{Poisson}(\lambda_1) + \mathrm{Poisson}(\lambda_2) = \mathrm{Poisson}(\lambda_1 + \lambda_2)$.
+* Thinning: if each event counts with probability $q$, independently, the number counted is
+  $\mathrm{Poisson}(\lambda q)$, as `random_sum(count=Poisson(lam), summand=Binomial(n=1, p=q))` gives.
 
 ```python
 from distribution_algebra import Poisson
@@ -376,7 +380,7 @@ a shape $r$ that need not be a whole number, it is the usual model for counts
 that are more spread out than a Poisson: insurance claims per policy, accidents
 per driver, hospital visits per patient, bug reports per module.
 
-**Theory.** [Probability mass function](mathematical-theory.md#probability-mass-function).
+**Theory.** [Probability mass function](mathematical-theory.md#probability-mass-function), [Random sums](mathematical-theory.md#random-sums).
 
 **Keep in mind.**
 
@@ -386,6 +390,8 @@ per driver, hospital visits per patient, bug reports per module.
   tail. As $r$ grows with the mean held fixed, it gets closer to a Poisson.
 * Exact rule: independent Negative Binomials with the same $p$ add up,
   $\mathrm{NegativeBinomial}(r_1, p) + \mathrm{NegativeBinomial}(r_2, p) = \mathrm{NegativeBinomial}(r_1 + r_2, p)$.
+* Thinning: if each failure is counted with probability $q$, independently, the number counted is
+  $\mathrm{NegativeBinomial}(r, p / (p + q(1 - p)))$, by `random_sum`.
 
 ```python
 from distribution_algebra import NegativeBinomial

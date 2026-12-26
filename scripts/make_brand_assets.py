@@ -473,6 +473,21 @@ def count_extremum(kind):
     )
 
 
+def random_sum_of_coin_flips_and_faces():
+    """Return a key-drawing function for the sum of a Binomial number of 1-or-2 faces."""
+    from distribution_algebra import Binomial, Categorical, random_sum
+
+    dist = random_sum(count=Binomial(n=3, p=0.5), summand=Categorical({1: 0.5, 2: 0.5}))
+    return lambda ax, a, b, y, h, c: bars(
+        ax, a, b, y, h, c, dist.pdf, np.arange(0, 13), ref=0.35
+    )
+
+
+def _one_or_two(k):
+    """Return the mass function of a fair two-sided die with faces 1 and 2."""
+    return ((k >= 1) & (k <= 2)) / 2
+
+
 def nbinom(r, p, ref=None):
     """Return a key-drawing function for a Negative Binomial mass function."""
     return lambda ax, a, b, y, h, c: bars(
@@ -1351,6 +1366,46 @@ FITTING = [
         FN_QUERY,
     ),
 ]
+# A random number N of independent terms added up. Each row reads: the count, the
+# term, the total.
+RANDOM_SUMS = [
+    (
+        "op",
+        (POISSON, pois(5, 0.35), r"$N\sim\mathrm{Pois}(\lambda)$"),
+        r"$\mathrm{of}$",
+        OP_ADD,
+        (BINOMIAL, binom(1, 0.3, 0.7), r"$X\sim\mathrm{Bin}(1,q)$"),
+        (POISSON, pois(1.5, 0.35), r"$S\sim\mathrm{Pois}(\lambda q)$"),
+    ),
+    (
+        "op",
+        (BINOMIAL, binom(10, 0.5, 0.35), r"$N\sim\mathrm{Bin}(n,p)$"),
+        r"$\mathrm{of}$",
+        OP_ADD,
+        (BINOMIAL, binom(1, 0.3, 0.7), r"$X\sim\mathrm{Bin}(1,q)$"),
+        (BINOMIAL, binom(10, 0.15, 0.35), r"$S\sim\mathrm{Bin}(n,pq)$"),
+    ),
+    (
+        "op",
+        (NEGBIN, nbinom(2, 0.5, 0.6), r"$N\sim\mathrm{NegBin}(r,p)$"),
+        r"$\mathrm{of}$",
+        OP_ADD,
+        (BINOMIAL, binom(1, 0.3, 0.7), r"$X\sim\mathrm{Bin}(1,q)$"),
+        (
+            NEGBIN,
+            nbinom(2, 0.5 / (0.5 + 0.3 * 0.5), 0.6),
+            r"$S\sim\mathrm{NegBin}(r,p^{\prime})$",
+        ),
+    ),
+    (
+        "op",
+        (BINOMIAL, binom(3, 0.5, 0.35), r"$N\sim\mathrm{Bin}(n,p)$"),
+        r"$\mathrm{of}$",
+        OP_ADD,
+        (CATEGORICAL, dice(_one_or_two, 0.5), r"$X\sim\mathrm{Cat}$"),
+        (CATEGORICAL, random_sum_of_coin_flips_and_faces(), r"$S\sim\mathrm{Cat}$"),
+    ),
+]
 FALLBACK = [
     (
         "op",
@@ -1388,6 +1443,15 @@ INFOGRAPHICS = {
             [
                 r"Also for $-$, $\div$ and powers. A mixture stays exact only when",
                 "every component has an exact rule for the operation.",
+            ],
+        ),
+        (
+            "Random sums",
+            RANDOM_SUMS,
+            [
+                r"$S=X_1+\cdots+X_N$ adds up a random number $N$ of independent copies of $X$.",
+                r"Read each row as: $N$ copies of $X$ add up to $S$.",
+                r"$p^{\prime}=p/(p+q(1-p))$. The last row also holds for a PoisBin or Cat $N$.",
             ],
         ),
         ("Fitting to data", FITTING, [r"$X$ is whichever family you choose."]),

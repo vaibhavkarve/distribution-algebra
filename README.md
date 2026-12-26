@@ -73,7 +73,7 @@ z.mean, z.quantile(0.95)
 <summary><b>Conditioning, mixtures and fitting</b></summary>
 <p align="center">
   <img src="https://github.com/vaibhavkarve/distribution-algebra/raw/main/docs/assets/algebra-inference.png"
-       alt="Exact rules for conditioning, mixtures and fitting. Truncating any distribution to an interval is exact; the probability P(X > c) is an exact number; a Normal given an observed value of a jointly Normal variable is Normal; a variable with finitely many values given an event about such variables is a Categorical. A mixture stays a mixture under a sum, difference, product, quotient, power, minimum or maximum with a variable, and under exp, log and absolute value, when every component has an exact rule for the operation. A distribution can be fitted to data: fit to observed values, fit_brackets to counts in value ranges, and from_quantiles to two quantiles. Anything else becomes Monte Carlo samples"
+       alt="Exact rules for conditioning, mixtures and fitting. Truncating any distribution to an interval is exact; the probability P(X > c) is an exact number; a Normal given an observed value of a jointly Normal variable is Normal; a variable with finitely many values given an event about such variables is a Categorical. A mixture stays a mixture under a sum, difference, product, quotient, power, minimum or maximum with a variable, and under exp, log and absolute value, when every component has an exact rule for the operation. A random sum of independent terms keeps its exact mean and variance, and is exact for a Poisson, Binomial or Negative Binomial count of Bernoulli terms (thinning) and for a finite count of Categorical terms. A distribution can be fitted to data: fit to observed values, fit_brackets to counts in value ranges, and from_quantiles to two quantiles. Anything else becomes Monte Carlo samples"
        width="600">
 </p>
 </details>
@@ -175,6 +175,11 @@ For the definitions and results behind the library, see
   reweights them), wherever the components have an exact rule. `Mixture.fit(data, Lognormal, components=2)` and `Mixture.fit_brackets` fit two
   clusters by expectation-maximization; `components=range(1, 4)` lets the data choose, and
   `Mixture.fit(data, [Normal, Cauchy])` gives each cluster its own family.
+- **Random sums:** `random_sum(count=N, summand=X)` is the total of a random number `N` of independent
+  copies of `X`, such as the claims in a year. Its mean and variance are always exact. A Poisson,
+  Binomial or Negative Binomial `N` of Bernoulli terms (`Binomial(1, q)`) is again a Poisson,
+  Binomial or Negative Binomial, and a finite `N` (Binomial, Poisson-binomial, Categorical)
+  of Categorical terms is a Categorical; the rest is sampled.
 - **Truncation:** `truncate(X, low, high)` is X given that it lies in `[low, high]`,
   with an exact pdf, cdf, quantiles, mean and variance (closed form for a truncated
   Normal).

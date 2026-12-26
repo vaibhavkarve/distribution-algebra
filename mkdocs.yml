@@ -77,6 +77,7 @@ nav:
         - categorical: categorical.md
         - cauchy: cauchy.md
         - chisquared: chisquared.md
+        - compound: compound.md
         - conditioning: conditioning.md
         - config: config.md
         - distribution: distribution.md
