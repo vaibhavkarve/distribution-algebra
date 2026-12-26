@@ -8,7 +8,7 @@ from typing import Any
 import numpy as np
 import pytest
 import scipy
-from hypothesis import assume, example, given
+from hypothesis import assume, example, given, settings
 from hypothesis import strategies as st
 
 from distribution_algebra import Cauchy, ChiSquared, Gamma, Lognormal, Normal, P, StudentT, truncate
@@ -256,3 +256,32 @@ def test_quantile_and_cdf_agree_far_into_the_tails(df: float, exponent: float) -
 @example(StudentT(df=4.0, loc=1.0, scale=2.0), 0.5)
 def test_survival_function_complements_the_cdf(x: StudentT, point: float) -> None:
     assert isclose(float(x.cdf(point)) + P(x > point), 1.0, rel_tol=1e-12)
+
+
+# The two sides of a cut put the whole distribution back together, whose variance
+# is known. This pins the moments where the tail is too heavy to integrate.
+@given(st.floats(min_value=2.000001, max_value=30.0), locations, scales, st.floats(-20.0, 20.0))
+@example(2.00001, 2.00001, 2.00001, 0.0)
+@example(2.5, 1.0, 2.0, 3.0)
+@example(20.0, 1.0, 2.0, -1.0)
+@settings(max_examples=max(10, settings().max_examples * 3 // 10))
+def test_truncated_halves_add_up_to_the_variance(
+    df: float, loc: float, scale: float, a: float
+) -> None:
+    x = StudentT(df=df, loc=loc, scale=scale)
+    cut = loc + scale * a
+    below, above = truncate(x, high=cut), truncate(x, low=cut)
+    p = float(x.cdf(cut))
+    mean = p * below.mean + (1 - p) * above.mean
+    assert mean == pytest.approx(x.mean, abs=1e-6 * scale + 1e-12 * abs(loc))
+    spread = p * (below.var + (below.mean - x.mean) ** 2)
+    spread += (1 - p) * (above.var + (above.mean - x.mean) ** 2)
+    assert spread == pytest.approx(x.var, rel=1e-5)
+
+
+def test_truncating_a_barely_finite_variance_to_the_whole_line() -> None:
+    x = StudentT(df=2.00001)
+    whole = truncate(x, low=x.support[0], high=x.support[1])
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        assert (whole.mean, whole.var) == (x.mean, x.var)

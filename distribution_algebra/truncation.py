@@ -51,27 +51,39 @@ _MIN_REJECTION_MASS = 1e-3
 _MAX_DISCRETE_VALUES = 1_000_000
 # Discrete upper tails beyond this probability are ignored when summing.
 _DISCRETE_TAIL = 1e-15
+# Below this many degrees of freedom, a Student's t truncated to an unbounded interval
+# takes its moments from a closed form. Above it, numerical integration is accurate, and
+# the closed form would lose digits subtracting two nearly equal numbers.
+_CLOSED_FORM_T_DF = 10
 
 
-def _heavy_t_moments(base: StudentT, low: float, high: float) -> tuple[float, float]:
-    r"""Return the `(mean, variance)` of a Student's t with $\nu \le 2$ truncated to `[low, high]`.
+def _t_tail_moments(base: StudentT, low: float, high: float) -> tuple[float, float]:
+    r"""Return the `(mean, variance)` of a Student's t truncated to an interval with an unbounded side.
 
-    Its tails are too heavy for numerical integration. With an unbounded side the
-    variance is infinite. The mean is infinite when $\nu \le 1$, and otherwise
-    $\mu + \sigma (\nu + a^2) f_\nu(a) / ((\nu - 1)\, S_\nu(a))$ for the standard
-    density $f_\nu$ and survival function $S_\nu$ at the finite end $a$, reflected for
-    an interval that is unbounded on the left. With both sides unbounded this is the
+    With few degrees of freedom the tail is too heavy for numerical integration. The
+    mean is infinite when $\nu \le 1$, and otherwise $\mu + \sigma m$ with
+    $m = (\nu + a^2) f_\nu(a) / ((\nu - 1)\, S_\nu(a))$, for the standard density
+    $f_\nu$ and survival function $S_\nu$ at the finite end $a$, reflected for an
+    interval that is unbounded on the left. The variance is infinite when
+    $\nu \le 2$, and otherwise $\sigma^2 (s - m^2)$ with
+    $s = (\nu + a (\nu - 1) m) / (\nu - 2)$. With both sides unbounded this is the
     untruncated distribution.
     """
     if not (isfinite(low) or isfinite(high)):
         return base.mean, base.var
     sign = 1.0 if isfinite(low) else -1.0
-    if base.df <= 1:
+    nu = base.df
+    if nu <= 1:
         return sign * inf, inf
     a = (low - base.loc) / base.scale if isfinite(low) else (base.loc - high) / base.scale
-    standard = scipy.stats.t(base.df)
-    ratio = (base.df + a * a) / (base.df - 1) * standard.pdf(a) / standard.sf(a)
-    return base.loc + sign * base.scale * float(ratio), inf
+    standard = scipy.stats.t(nu)
+    edge = float((nu + a * a) * standard.pdf(a) / standard.sf(a))
+    m = edge / (nu - 1)
+    mean = base.loc + sign * base.scale * m
+    if nu <= 2:
+        return mean, inf
+    second = (nu + a * edge) / (nu - 2)
+    return mean, base.scale**2 * (second - m * m)
 
 
 def _as_infinite(value: float) -> float:
@@ -379,8 +391,8 @@ class Truncated(UnivariateDistribution[T_in]):
         """Return the exact `(mean, variance)` of the truncated distribution.
 
         Truncated Normals use scipy's closed form. A Cauchy truncated to an unbounded
-        interval has an infinite or undefined mean, and so does a Student's t with at
-        most 2 degrees of freedom (see `_heavy_t_moments`). Discrete bases sum over their
+        interval has an infinite or undefined mean. A Student's t with few degrees of
+        freedom has a closed form there (see `_t_tail_moments`). Discrete bases sum over their
         probability mass table. Other continuous bases integrate the density
         numerically between quantiles.
         """
@@ -400,10 +412,10 @@ class Truncated(UnivariateDistribution[T_in]):
             return nan, nan
         if (
             isinstance(self.base, StudentT)
-            and self.base.df <= 2
+            and self.base.df < _CLOSED_FORM_T_DF
             and not (isfinite(low) and isfinite(high))
         ):
-            return _heavy_t_moments(self.base, low, high)
+            return _t_tail_moments(self.base, low, high)
         if not self.is_continuous:
             table = self._discrete_table()
             if table is not None:
