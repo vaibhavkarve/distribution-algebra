@@ -3,6 +3,10 @@
 Each published version of `distribution-algebra` and what it added, newest first.
 Every merged pull request is released as a new patch version.
 
+## 0.1.117 (2026-12-26)
+
+- Add the Laplace distribution ([#238](https://github.com/vaibhavkarve/distribution-algebra/pull/238)).
+
 ## 0.1.116 (2026-12-26)
 
 - Add agent rules on failing-test issues and Bernoulli ([#235](https://github.com/vaibhavkarve/distribution-algebra/pull/235)).
