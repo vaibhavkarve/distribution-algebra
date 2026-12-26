@@ -21,6 +21,9 @@ whoever or whatever makes it.
 - To run a subset of tests, pass `--no-cov`, for example
   `uv run pytest tests/test_normal.py --no-cov`.
 - Every merge to `main` releases a new patch version automatically.
+- In `.github/workflows`, pin every action to a full commit hash with its
+  version in a comment, and set `persist-credentials: false` on checkouts in
+  jobs that don't push.
 - `CHANGELOG.md` is written by the release workflow (git-cliff, `cliff.toml`):
   each merged PR's squash-commit title becomes a line, linked to its PR, in the
   new version's section. Write PR titles as changelog lines and don't edit the
