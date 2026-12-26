@@ -71,6 +71,9 @@ whoever or whatever makes it.
 
 ## Adding a named distribution
 
+Don't add a `Bernoulli` distribution: `Binomial(1, p)` covers it. In labels and
+docs, write it as `Bin(1, p)`, not `Bern(p)`.
+
 1. Implement `draw`, `pdf`, `mean`, `var`, `median`, `mode` and `support`, plus any
    exact algebra rules. For `cdf`, `_sf`, `_isf` and `_ppf`, set `_scipy` to the
    matching `scipy.stats` distribution and implement `_scipy_params`, which returns
@@ -140,6 +143,10 @@ whoever or whatever makes it.
   tags.
 
 ## Issues
+
+Always open an issue for a failing test, including a flaky one that passes when
+run again. Do this even if you fix it straight away. Check first that no open
+issue already covers it.
 
 Every issue you open gets exactly one effort label, set when you open it:
 
