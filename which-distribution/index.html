@@ -942,6 +942,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../compound/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    compound
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../conditioning/" class="md-nav__link">
         
   
@@ -2024,7 +2052,7 @@ succeed with probability <span class="arithmatex">\(p\)</span>.</p>
 <p><strong>Typical quantities.</strong> Heads in <span class="arithmatex">\(n\)</span> coin flips, defective items in a batch,
 patients who respond to a treatment, customers who convert out of <span class="arithmatex">\(n\)</span> visitors,
 votes for a candidate in a poll, servers that are up out of a cluster.</p>
-<p><strong>Theory.</strong> <a href="../mathematical-theory/#probability-mass-function">Probability mass function</a>, <a href="../mathematical-theory/#distributions-of-functions-and-sums">Distributions of functions and sums</a>.</p>
+<p><strong>Theory.</strong> <a href="../mathematical-theory/#probability-mass-function">Probability mass function</a>, <a href="../mathematical-theory/#distributions-of-functions-and-sums">Distributions of functions and sums</a>, <a href="../mathematical-theory/#random-sums">Random sums</a>.</p>
 <p><strong>Keep in mind.</strong></p>
 <ul>
 <li>Discrete: whole numbers from <span class="arithmatex">\(0\)</span> to <span class="arithmatex">\(n\)</span> only, never more than <span class="arithmatex">\(n\)</span>.</li>
@@ -2035,6 +2063,8 @@ votes for a candidate in a poll, servers that are up out of a cluster.</p>
   <code>Binomial(n=1, p=p)</code> is a single yes/no (Bernoulli) trial.</li>
 <li>Exact rule: independent Binomials with the same <span class="arithmatex">\(p\)</span> add up,
   <span class="arithmatex">\(\mathrm{Binomial}(n_1, p) + \mathrm{Binomial}(n_2, p) = \mathrm{Binomial}(n_1 + n_2, p)\)</span>.</li>
+<li>Thinning: if each success is kept with probability <span class="arithmatex">\(q\)</span>, independently, the number kept is
+  <span class="arithmatex">\(\mathrm{Binomial}(n, pq)\)</span>, as <code>random_sum(count=Binomial(n, p), summand=Binomial(n=1, p=q))</code> gives.</li>
 </ul>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
@@ -2123,7 +2153,7 @@ independently at an average rate of <span class="arithmatex">\(\lambda\)</span> 
 <p><strong>Typical quantities.</strong> Calls to a support line per hour, website requests per
 second, insurance claims or security incidents per year, typos per page,
 radioactive decays per second, goals in a football match.</p>
-<p><strong>Theory.</strong> <a href="../mathematical-theory/#probability-mass-function">Probability mass function</a>, <a href="../mathematical-theory/#distributions-of-functions-and-sums">Distributions of functions and sums</a>.</p>
+<p><strong>Theory.</strong> <a href="../mathematical-theory/#probability-mass-function">Probability mass function</a>, <a href="../mathematical-theory/#distributions-of-functions-and-sums">Distributions of functions and sums</a>, <a href="../mathematical-theory/#random-sums">Random sums</a>.</p>
 <p><strong>Keep in mind.</strong></p>
 <ul>
 <li>Discrete: <span class="arithmatex">\(0, 1, 2, \dots\)</span> with no upper limit.</li>
@@ -2134,6 +2164,8 @@ radioactive decays per second, goals in a football match.</p>
 <li>Skewed to the right for small <span class="arithmatex">\(\lambda\)</span>, close to Normal for large <span class="arithmatex">\(\lambda\)</span>.</li>
 <li>Exact rule: independent Poissons add up,
   <span class="arithmatex">\(\mathrm{Poisson}(\lambda_1) + \mathrm{Poisson}(\lambda_2) = \mathrm{Poisson}(\lambda_1 + \lambda_2)\)</span>.</li>
+<li>Thinning: if each event counts with probability <span class="arithmatex">\(q\)</span>, independently, the number counted is
+  <span class="arithmatex">\(\mathrm{Poisson}(\lambda q)\)</span>, as <code>random_sum(count=Poisson(lam), summand=Binomial(n=1, p=q))</code> gives.</li>
 </ul>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Poisson</span>
 <a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>
@@ -2193,7 +2225,7 @@ lost before a team's <span class="arithmatex">\(r\)</span>-th win, defective par
 a shape <span class="arithmatex">\(r\)</span> that need not be a whole number, it is the usual model for counts
 that are more spread out than a Poisson: insurance claims per policy, accidents
 per driver, hospital visits per patient, bug reports per module.</p>
-<p><strong>Theory.</strong> <a href="../mathematical-theory/#probability-mass-function">Probability mass function</a>.</p>
+<p><strong>Theory.</strong> <a href="../mathematical-theory/#probability-mass-function">Probability mass function</a>, <a href="../mathematical-theory/#random-sums">Random sums</a>.</p>
 <p><strong>Keep in mind.</strong></p>
 <ul>
 <li>Discrete: <span class="arithmatex">\(0, 1, 2, \dots\)</span> with no upper limit. It counts failures, not
@@ -2202,6 +2234,8 @@ per driver, hospital visits per patient, bug reports per module.</p>
   tail. As <span class="arithmatex">\(r\)</span> grows with the mean held fixed, it gets closer to a Poisson.</li>
 <li>Exact rule: independent Negative Binomials with the same <span class="arithmatex">\(p\)</span> add up,
   <span class="arithmatex">\(\mathrm{NegativeBinomial}(r_1, p) + \mathrm{NegativeBinomial}(r_2, p) = \mathrm{NegativeBinomial}(r_1 + r_2, p)\)</span>.</li>
+<li>Thinning: if each failure is counted with probability <span class="arithmatex">\(q\)</span>, independently, the number counted is
+  <span class="arithmatex">\(\mathrm{NegativeBinomial}(r, p / (p + q(1 - p)))\)</span>, by <code>random_sum</code>.</li>
 </ul>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">NegativeBinomial</span>
 <a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>
@@ -2530,7 +2564,7 @@ practical floor and ceiling values.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 25, 2026 14:09:50 UTC">December 25, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 26, 2026 14:17:47 UTC">December 26, 2026</span>
   </span>
 
     

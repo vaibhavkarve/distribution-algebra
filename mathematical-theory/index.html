@@ -834,6 +834,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#random-sums" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Random sums
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#dependence-changes-the-result" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1283,6 +1294,34 @@
     
   
     chisquared
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../compound/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    compound
   
 
     
@@ -2323,6 +2362,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#random-sums" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Random sums
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#dependence-changes-the-result" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2903,6 +2953,33 @@ added.</p>
 <p><img alt="The distribution of one die and of the sum of two independent dice" src="../assets/theory/convolution.png" /></p>
 <p>See <a href="https://en.wikipedia.org/wiki/Convolution_of_probability_distributions">Convolution of probability distributions</a>.</p>
 <p>Related pages: <a href="../puzzles-and-paradoxes/#sicherman-dice">Sicherman dice</a>, <a href="../puzzles-and-paradoxes/#highest-of-several-dice">Highest of several dice</a>, <a href="../use-cases/#counting-events">Counting events</a>, <a href="../use-cases/#growth-and-compounding">Growth and compounding</a>.</p>
+<h3 id="random-sums">Random sums</h3>
+<p>A <strong>random sum</strong> adds up a random number of terms,</p>
+<div class="arithmatex">\[S = X_1 + X_2 + \dots + X_N,\]</div>
+<p>with <span class="arithmatex">\(S = 0\)</span> when <span class="arithmatex">\(N = 0\)</span>. Here the count <span class="arithmatex">\(N\)</span> takes the values <span class="arithmatex">\(0, 1, 2, \dots\)</span> and the
+<span class="arithmatex">\(X_i\)</span> are independent copies of one variable <span class="arithmatex">\(X\)</span>, independent of <span class="arithmatex">\(N\)</span>. The yearly total
+of insurance claims is one: a random number of claims, each of a random size. The
+distribution of <span class="arithmatex">\(S\)</span> is called a <strong>compound distribution</strong>. Conditioning on <span class="arithmatex">\(N = n\)</span>
+leaves an ordinary sum of <span class="arithmatex">\(n\)</span> terms, so by the
+<a href="#total-probability-and-bayes-theorem">law of total probability</a> its mean and variance are</p>
+<div class="arithmatex">\[E[S] = E[N] \cdot E[X], \qquad \operatorname{Var}(S) = E[N] \cdot \operatorname{Var}(X) + \operatorname{Var}(N) \cdot E[X]^2.\]</div>
+<p>The second variance term comes from not knowing how many terms there are. A random sum
+is not the product <span class="arithmatex">\(N \cdot X\)</span>, which multiplies the count by a single draw and so has
+a larger spread. The same conditioning gives the whole distribution as a
+<a href="https://en.wikipedia.org/wiki/Mixture_distribution">mixture</a> of sums:
+<span class="arithmatex">\(P(S \le s) = \sum_n P(N = n) \cdot P(X_1 + \dots + X_n \le s)\)</span>.</p>
+<p><img alt="A Poisson number of claims, the size of one claim, and their total" src="../assets/theory/random-sum.png" /></p>
+<p>Some pairs have a closed form. When each term is <span class="arithmatex">\(1\)</span> with probability <span class="arithmatex">\(q\)</span> and <span class="arithmatex">\(0\)</span>
+otherwise, <span class="arithmatex">\(S\)</span> counts the events that survive an independent coin toss each, which is
+called <strong>thinning</strong>: a Poisson count with rate <span class="arithmatex">\(\lambda\)</span> becomes Poisson with rate
+<span class="arithmatex">\(\lambda q\)</span>, a Binomial<span class="arithmatex">\((n, p)\)</span> count becomes Binomial<span class="arithmatex">\((n, pq)\)</span>, and a Negative
+Binomial<span class="arithmatex">\((r, p)\)</span> count becomes Negative Binomial<span class="arithmatex">\((r, p / (p + q(1 - p)))\)</span>. When <span class="arithmatex">\(N\)</span> can
+be <span class="arithmatex">\(0\)</span> and the terms are continuous, <span class="arithmatex">\(S\)</span> has both a point mass <span class="arithmatex">\(P(S = 0) = P(N = 0)\)</span> and
+a density, so it is neither discrete nor continuous. A Poisson number of Gamma terms is
+the <a href="https://en.wikipedia.org/wiki/Tweedie_distribution">Tweedie</a> case of this.</p>
+<p>See <a href="https://en.wikipedia.org/wiki/Compound_probability_distribution">Compound probability distribution</a>
+and <a href="https://en.wikipedia.org/wiki/Compound_Poisson_distribution">Compound Poisson distribution</a>.</p>
+<p>Related pages: <a href="../use-cases/#risk-estimation">Risk estimation</a>, <a href="../use-cases/#counting-events">Counting events</a>.</p>
 <h3 id="dependence-changes-the-result">Dependence changes the result</h3>
 <p>The distribution of <span class="arithmatex">\(X + Y\)</span> is <strong>not</strong> determined by the distributions of <span class="arithmatex">\(X\)</span>
 and <span class="arithmatex">\(Y\)</span> separately. Take <span class="arithmatex">\(X\)</span> with <span class="arithmatex">\(P(X = 0) = P(X = 1) = \tfrac12\)</span>. For <span class="arithmatex">\(X'\)</span>
@@ -3132,7 +3209,7 @@ Kolmogorov–Smirnov statistic or a plot.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 25, 2026 14:09:50 UTC">December 25, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 26, 2026 14:17:47 UTC">December 26, 2026</span>
   </span>
 
     
