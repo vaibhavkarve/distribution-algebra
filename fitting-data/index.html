@@ -502,6 +502,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#fitting-versus-approximating" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fitting versus approximating
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#when-the-data-are-not-usable" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -666,6 +677,34 @@
     
   
     altair_plotting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../approximation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    approximation
   
 
     
@@ -1680,6 +1719,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#fitting-versus-approximating" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fitting versus approximating
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#when-the-data-are-not-usable" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2106,6 +2156,60 @@ scaling it, or adding an independent distribution, gives another mixture.</p>
 <h2 id="looking-at-a-fit">Looking at a fit</h2>
 <p>Pass a <code>Fit</code> to <code>plot</code> to see the data with the fitted density on top, with
 <a href="../plotting/">matplotlib</a> or <a href="../altair_plotting/">Altair</a>.</p>
+<h2 id="fitting-versus-approximating">Fitting versus approximating</h2>
+<p><code>normal_approx(X)</code> also returns a Normal, but it starts from a distribution rather
+than from data: it is the Normal with the mean and variance of <code>X</code>.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Fit: <code>Normal.fit(data)</code></th>
+<th>Approximation: <code>normal_approx(X)</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Input</td>
+<td>observed data</td>
+<td>a distribution in the library</td>
+</tr>
+<tr>
+<td>Output</td>
+<td>a <code>Fit</code>: the distribution, <code>n</code>, <code>log_likelihood</code> and <code>ks</code></td>
+<td>a plain distribution</td>
+</tr>
+<tr>
+<td>Sampling noise</td>
+<td>yes, from the finite sample</td>
+<td>none, computed from <code>X.mean</code> and <code>X.var</code></td>
+</tr>
+<tr>
+<td>Criterion</td>
+<td>maximum likelihood or moments, chosen by <code>method</code></td>
+<td>matching the mean and variance</td>
+</tr>
+<tr>
+<td>Question answered</td>
+<td>which parameters explain this data?</td>
+<td>what simple distribution can stand in for this one?</td>
+</tr>
+</tbody>
+</table>
+<p>As <code>n</code> grows, <code>Normal.fit(X.draw(n), method="moments")</code> approaches
+<code>normal_approx(X)</code>. The approximation is not exact: its quantiles and tails are only
+as good as the central limit theorem allows. <code>ks_distance</code> measures the gap, the
+same quantity that a <code>Fit</code> reports as <code>ks</code>.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Poisson</span><span class="p">,</span> <span class="n">ks_distance</span><span class="p">,</span> <span class="n">normal_approx</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="n">calls</span> <span class="o">=</span> <span class="n">Poisson</span><span class="p">(</span><span class="n">lam</span><span class="o">=</span><span class="mi">400</span><span class="p">)</span>            <span class="c1"># Calls in a day.</span>
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="n">approx</span> <span class="o">=</span> <span class="n">normal_approx</span><span class="p">(</span><span class="n">calls</span><span class="p">)</span>       <span class="c1"># Normal(mean=400, var=400).</span>
+<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="n">gap</span> <span class="o">=</span> <span class="n">ks_distance</span><span class="p">(</span><span class="n">calls</span><span class="p">,</span> <span class="n">approx</span><span class="p">)</span>    <span class="c1"># About 0.013.</span>
+<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>
+<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="n">exact</span> <span class="o">=</span> <span class="n">calls</span><span class="o">.</span><span class="n">cdf</span><span class="p">(</span><span class="mi">420</span><span class="p">)</span>              <span class="c1"># P(at most 420 calls).</span>
+<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="n">corrected</span> <span class="o">=</span> <span class="n">approx</span><span class="o">.</span><span class="n">cdf</span><span class="p">(</span><span class="mf">420.5</span><span class="p">)</span>       <span class="c1"># Close to it, with the continuity correction.</span>
+</code></pre></div>
+<p>Theory: <a href="../mathematical-theory/#normal-approximation">Normal approximation</a>,
+<a href="../mathematical-theory/#central-limit-theorem">Central limit theorem</a>.</p>
 <h2 id="when-the-data-are-not-usable">When the data are not usable</h2>
 <p><code>fit</code> raises a <code>ValueError</code> with the reason when the data are empty, contain
 infinite or missing values, lie outside what the distribution allows (for example
@@ -2131,7 +2235,7 @@ invalid.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 23, 2026 15:25:44 UTC">December 23, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 27, 2026 10:16:51 UTC">December 27, 2026</span>
   </span>
 
     
