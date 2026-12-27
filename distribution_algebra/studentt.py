@@ -125,7 +125,7 @@ class StudentT(UnivariateDistribution[np.float64]):
             return -sqrt(self.df * w / (1 - w))
 
     def _lower_tail(self, x: Any) -> NDArray[np.float64]:
-        r"""Return $P(X \le \mu - |x - \mu|)$ at each point of `x`: the tail on the far side of the centre.
+        r"""Return $P(X \le \mu - |x - \mu|)$ at each point of `x`: the tail on the far side of the center.
 
         scipy's `t.cdf` underflows to 0 once $\nu / (\nu + t^2)$ does, which is for
         $|t|$ beyond about $10^{154}$, long before the probability itself does when $\nu$ is

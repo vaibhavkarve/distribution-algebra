@@ -127,7 +127,7 @@ def _deeply_scaled_chi_squared() -> Any:
         lambda: Normal(mean=0.0, var=1.0) / (2 * Lognormal(mean=1.0, var=1.0)) ** 0.5,
         lambda: Normal(mean=0.0, var=1.0) / _deeply_scaled_chi_squared() ** 0.5,
     ],
-    ids=["off-centre", "square", "shifted", "negative scale", "not a Gamma", "scaled non-Gamma", "too deep"],
+    ids=["off-center", "square", "shifted", "negative scale", "not a Gamma", "scaled non-Gamma", "too deep"],
 )
 def test_other_ratios_are_sampled(make: Any) -> None:
     with warnings.catch_warnings(), np.errstate(invalid="ignore"):

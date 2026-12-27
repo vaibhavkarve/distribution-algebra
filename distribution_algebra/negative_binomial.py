@@ -142,7 +142,7 @@ class NegativeBinomial(UnivariateDistribution[np.int_]):
     ) -> Fit[NegativeBinomial]:
         """Fit a Negative Binomial to counts that vary more than a Poisson would allow.
 
-        Maximum likelihood searches for the `r` that maximises the likelihood, with
+        Maximum likelihood searches for the `r` that maximizes the likelihood, with
         `p` set so that the mean matches the data's. The method of moments matches
         the mean and variance.
 

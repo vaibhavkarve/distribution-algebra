@@ -155,5 +155,5 @@ def test_mode_is_a_peak(named: tuple[Any, Any]) -> None:
         others = [x for x in quantiles if abs(x - mode) > 2 * step]
         assert all(reference.pdf(inside) >= reference.pdf(x) * (1 - 1e-9) for x in others)
     else:
-        neighbours = reference.pmf([mode - 1, mode + 1])
-        assert reference.pmf(mode) >= max(neighbours) * (1 - 1e-9)
+        neighbors = reference.pmf([mode - 1, mode + 1])
+        assert reference.pmf(mode) >= max(neighbors) * (1 - 1e-9)

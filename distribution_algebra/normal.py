@@ -75,7 +75,7 @@ class Normal(UnivariateDistribution[np.float64]):
        # Two independent measurement errors add up exactly: Normal(0, 5).
        error = Normal(mean=0, var=1) + Normal(mean=0, var=4)
 
-       # Converting centimetres to millimetres scales the variance by 10**2: Normal(0, 500).
+       # Converting centimeters to millimeters scales the variance by 10**2: Normal(0, 500).
        error_mm = 10 * error
        ```
     """
@@ -156,9 +156,9 @@ class Normal(UnivariateDistribution[np.float64]):
         r"""Return `self / other`.
 
         Dividing by a number $c$ gives $\mathcal{N}(\mu / c, \sigma^2 / c^2)$. The ratio
-        of two independent centred Normals is Cauchy,
+        of two independent centered Normals is Cauchy,
         $\mathcal{N}(0, \sigma_1^2) / \mathcal{N}(0, \sigma_2^2) = \mathrm{Cauchy}(0, \sigma_1 / \sigma_2)$.
-        A centred Normal over the square root of an independent Gamma is Student's t,
+        A centered Normal over the square root of an independent Gamma is Student's t,
         $\mathcal{N}(0, s^2) / \sqrt{\mathrm{Gamma}(k/2, \theta)} =
         \mathrm{t}_k(0, s\sqrt{2 / (k\theta)})$, and likewise for a $\chi^2$ (a
         Gamma with scale $2$) or either one scaled by a positive number.
@@ -183,7 +183,7 @@ class Normal(UnivariateDistribution[np.float64]):
         r"""Return `self ** other`.
 
         The square of a standard Normal is Chi-squared with one degree of freedom,
-        $\mathcal{N}(0, 1)^2 = \chi^2(1)$. More generally a centred Normal squares to
+        $\mathcal{N}(0, 1)^2 = \chi^2(1)$. More generally a centered Normal squares to
         $\mathcal{N}(0, \sigma^2)^2 = \sigma^2 \chi^2(1) = \mathrm{Gamma}(1/2, 2\sigma^2)$.
         Other powers, and squares of Normals with a nonzero mean, fall back to sampling.
         """
@@ -235,7 +235,7 @@ class Normal(UnivariateDistribution[np.float64]):
     def __abs__(self) -> Any:
         r"""Return `abs(self)`.
 
-        A centred Normal folds onto its upper half, so
+        A centered Normal folds onto its upper half, so
         $|\mathcal{N}(0, \sigma^2)|$ is $\mathcal{N}(0, \sigma^2)$ truncated to
         $[0, \infty)$, an exact `Truncated`. A Normal with a nonzero mean falls back
         to sampling.

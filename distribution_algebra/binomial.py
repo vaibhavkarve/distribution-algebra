@@ -212,7 +212,7 @@ _DECISIVE = 50.0
 
 
 def _estimate_tries(x: NDArray[np.float64], w: NDArray[np.float64], max_tries: int) -> int:
-    """Return the number of tries that maximises the likelihood of the counts `x`.
+    """Return the number of tries that maximizes the likelihood of the counts `x`.
 
     Params:
        x: the observed counts.

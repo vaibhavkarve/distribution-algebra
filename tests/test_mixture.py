@@ -224,7 +224,7 @@ def test_a_mixture_of_one_component_is_that_component() -> None:
     assert mix.var == pytest.approx(normal.var)
 
 
-def test_scenario_modelling_example() -> None:
+def test_scenario_modeling_example() -> None:
     duration = Mixture([Normal(mean=10, var=4), Normal(mean=25, var=9)], [0.8, 0.2])
     assert duration.mean == pytest.approx(13.0)
     assert duration.var == pytest.approx(0.8 * 4 + 0.2 * 9 + 0.8 * 9 + 0.2 * 144)

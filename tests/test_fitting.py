@@ -622,7 +622,7 @@ def test_a_uniform_cannot_be_fitted_to_an_open_ended_bracket() -> None:
         Uniform.fit_brackets([-inf, 1, 2, 3], [5, 5, 5])
 
 
-def test_a_uniform_fitted_to_two_neighbouring_brackets_keeps_their_ratio() -> None:
+def test_a_uniform_fitted_to_two_neighboring_brackets_keeps_their_ratio() -> None:
     fit = Uniform.fit_brackets([0, 1, 2, 3, 4], [0, 30, 10, 0])
     low, high = fit.distribution.low, fit.distribution.high
     assert 1 <= low < 2 < high <= 3

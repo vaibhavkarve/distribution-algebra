@@ -40,7 +40,7 @@ def test_standard_normal_squared_is_chi_squared_one() -> None:
 
 
 @given(var=positive.filter(lambda v: v != 1))
-def test_centred_normal_squared_is_scaled_chi_squared(var: float) -> None:
+def test_centered_normal_squared_is_scaled_chi_squared(var: float) -> None:
     # N(0, s^2)^2 = s^2 * ChiSquared(1) = Gamma(1/2, 2 s^2).
     assert Normal(mean=0.0, var=var) ** 2 == Gamma(shape=0.5, scale=2 * var)
 

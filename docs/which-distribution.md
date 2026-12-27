@@ -10,7 +10,7 @@ it.
 | --- | --- | --- |
 | A measurement that varies symmetrically around a typical value | [Normal](#normal) | any real number |
 | A symmetric quantity with extreme outliers, such as a ratio of two noisy readings | [Cauchy](#cauchy) | any real number |
-| A symmetric quantity centred on a typical value, with heavier tails than a Normal, such as a mean of few measurements with unknown spread | [StudentT](#studentt) | any real number |
+| A symmetric quantity centered on a typical value, with heavier tails than a Normal, such as a mean of few measurements with unknown spread | [StudentT](#studentt) | any real number |
 | A change or error that is usually tiny and now and then large, or the difference of two waiting times | [Laplace](#laplace) | any real number |
 | The number of successes out of a fixed number of tries | [Binomial](#binomial) | $0, 1, \dots, n$ |
 | The number of marked items in a sample taken without replacement, such as aces in a hand of cards | [Hypergeometric](#hypergeometric) | $0, 1, \dots, n$ |
@@ -75,12 +75,12 @@ low, high = average.ci(0.95)  # About 69.31 to 70.69 kg.
 
 ![Cauchy(0, 1) and Cauchy(2, 0.5)](assets/distributions/cauchy.png)
 
-`Cauchy(loc, scale)`: a bell-shaped curve centred on $x_0$ (`loc`), half of
-whose probability lies within $\gamma$ (`scale`) of the centre, but with tails
+`Cauchy(loc, scale)`: a bell-shaped curve centered on $x_0$ (`loc`), half of
+whose probability lies within $\gamma$ (`scale`) of the center, but with tails
 so heavy that it has no mean and no variance.
 
 **Typical quantities.** The ratio of two independent measurement errors
-centred on zero, the point where a beam from a randomly turned lamp hits a
+centered on zero, the point where a beam from a randomly turned lamp hits a
 wall, the shape of a spectral line (where physicists call it a Lorentzian),
 and noise with occasional huge outliers, used to stress-test methods that
 assume a Normal.
@@ -96,12 +96,12 @@ assume a Normal.
 * Averaging doesn't help: the average of $n$ independent
   $\mathrm{Cauchy}(x_0, \gamma)$ variables is $\mathrm{Cauchy}(x_0, \gamma)$ again,
   as spread out as one of them.
-* Far heavier tails than a Normal: a value more than 10 scales from the centre
+* Far heavier tails than a Normal: a value more than 10 scales from the center
   has probability about $6\%$, against essentially none for a Normal with the
   same middle 50%.
 * Exact rules: sums and differences of independent Cauchys, adding or
   multiplying by a number, and dividing a number by a Cauchy all give a Cauchy
-  again. The ratio of two independent centred Normals is Cauchy,
+  again. The ratio of two independent centered Normals is Cauchy,
   $\mathcal{N}(0, \sigma_1^2) / \mathcal{N}(0, \sigma_2^2) = \mathrm{Cauchy}(0, \sigma_1 / \sigma_2)$.
 
 ```python
@@ -111,7 +111,7 @@ from distribution_algebra import Cauchy, P
 # its beam hits, measured from the point nearest the lamp, is Cauchy(0, 2) in m.
 spot = Cauchy(loc=0, scale=2)
 
-# Half the spots land within 2 m of the centre. Exact, no sampling.
+# Half the spots land within 2 m of the center. Exact, no sampling.
 middle = spot.ci(0.5)  # From -2 to 2 m.
 
 # Average 10 independent spots: exactly Cauchy(0, 2) again, no narrower.
@@ -135,7 +135,7 @@ published statistics for differential privacy.
 
 **Keep in mind.**
 
-* Sharper at the centre and heavier in the tails than a Normal with the same mean and
+* Sharper at the center and heavier in the tails than a Normal with the same mean and
   variance.
 * Its tails are exponential, far lighter than a Cauchy's: the mean and variance exist,
   and averages settle down.
@@ -158,7 +158,7 @@ much_slower = P(difference > 8)  # About 6.8%.
 
 ![StudentT(3) and StudentT(10, 2, 0.5)](assets/distributions/studentt.png)
 
-`StudentT(df, loc=0, scale=1)`: a bell-shaped curve centred on $\mu$ (`loc`)
+`StudentT(df, loc=0, scale=1)`: a bell-shaped curve centered on $\mu$ (`loc`)
 with heavier tails than a Normal. The smaller the degrees of freedom `df`, the
 heavier the tails, and for large `df` it is nearly a Normal. With `df=1` it is a
 Cauchy, so `StudentT(df=1)` returns a `Cauchy`.
@@ -176,7 +176,7 @@ that a Normal would call impossible.
   and only exists for $\nu > 2$. For $1 < \nu \le 2$ the variance is infinite, and
   for $\nu \le 1$ the mean and variance are `nan`.
 * Adding two independent Student's t variables is not Student's t, so sums are sampled.
-* Exact rules: `a * T + b` stays Student's t, and a centred Normal divided by the
+* Exact rules: `a * T + b` stays Student's t, and a centered Normal divided by the
   square root of an independent Gamma (a `ChiSquared` divided by its degrees of
   freedom, say) is Student's t,
   $\mathcal{N}(0, s^2) / \sqrt{\mathrm{Gamma}(k/2, \theta)} = \mathrm{t}_k(0, s\sqrt{2 / (k\theta)})$.
@@ -192,7 +192,7 @@ error = Normal(mean=0, var=1) / (ChiSquared(df=4) / 4) ** 0.5
 # The multiplier for a 95% interval, wider than the Normal's 1.96.
 multiplier = error.quantile(0.975)  # About 2.78.
 
-# The same distribution, built directly, and scaled to centimetres around 170.
+# The same distribution, built directly, and scaled to centimeters around 170.
 height = 170 + 3 * StudentT(df=4)
 low, high = height.ci(0.95)  # About 161.7 to 178.3 cm.
 ```
