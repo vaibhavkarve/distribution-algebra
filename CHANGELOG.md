@@ -3,6 +3,10 @@
 Each published version of `distribution-algebra` and what it added, newest first.
 Every merged pull request is released as a new patch version.
 
+## 0.1.121 (2026-12-27)
+
+- Fix a flaky cdf test next to a steep Beta4 or Uniform end ([#243](https://github.com/vaibhavkarve/distribution-algebra/pull/243)).
+
 ## 0.1.120 (2026-12-26)
 
 - Fix truncated StudentT moments that did not converge ([#242](https://github.com/vaibhavkarve/distribution-algebra/pull/242)).
