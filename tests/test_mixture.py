@@ -139,6 +139,13 @@ def test_mean_and_variance_follow_the_total_variance_law(mixed: Mixed) -> None:
         assert isclose(mix.var, var, rel_tol=1e-9, abs_tol=1e-12)
 
 
+def test_variance_is_infinite_when_a_component_mean_is() -> None:
+    half = truncate(Cauchy(loc=0, scale=1), low=0)
+    mix = Mixture([half], [1.0])
+    assert isinf(mix.mean)
+    assert mix.var == inf
+
+
 @given(mixtures(), inner_probabilities)
 @example(CONTINUOUS, 0.4)
 @example(DISCRETE, 0.4)

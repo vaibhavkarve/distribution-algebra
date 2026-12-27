@@ -3,6 +3,10 @@
 Each published version of `distribution-algebra` and what it added, newest first.
 Every merged pull request is released as a new patch version.
 
+## 0.1.124 (2026-12-27)
+
+- Give a Mixture with an infinite mean an infinite variance ([#251](https://github.com/vaibhavkarve/distribution-algebra/pull/251)).
+
 ## 0.1.123 (2026-12-27)
 
 - Add normal_approx and ks_distance ([#245](https://github.com/vaibhavkarve/distribution-algebra/pull/245)).
