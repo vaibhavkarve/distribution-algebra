@@ -392,6 +392,12 @@ Bug reports, feature requests, and problem ideas are welcome as
 Pull requests are limited to the project's collaborators. See
 [CONTRIBUTING.md](https://github.com/vaibhavkarve/distribution-algebra/blob/main/CONTRIBUTING.md).
 
+## Contributors
+
+Thank you to all the contributors who have helped improve `distribution-algebra`!
+
+[![paarthjawalkar](https://avatars.githubusercontent.com/u/334091017?s=64&v=4)](https://github.com/paarthjawalkar "paarthjawalkar")
+
 ## License
 
 `distribution-algebra` is written by [Vaibhav Karve](https://vaibhavkarve.github.io)
