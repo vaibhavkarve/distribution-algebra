@@ -6,6 +6,11 @@ whoever or whatever makes it.
 ## Workflow
 
 - One pull request per change.
+- Use American English spelling everywhere: code, identifiers, comments,
+  docstrings, docs, images, commit messages, pull requests and issues (for
+  example "centered", "behavior", "maximize" and "labeled", with "toward"
+  rather than "towards"). Keep the spelling that a third-party name or setting
+  requires, such as the `blue grey` theme color in `mkdocs.yml`.
 - After every change, run these three in this order, and fix each before moving on:
 
   ```shell
@@ -42,7 +47,7 @@ whoever or whatever makes it.
 
 ## Tests
 
-- Test public behaviour and invariants only, never private helpers or internal
+- Test public behavior and invariants only, never private helpers or internal
   state.
 - 100% line and branch coverage is enforced on every run. New code needs a
   test for every branch, and coverage must never depend on random draws.
@@ -158,7 +163,7 @@ Every issue you open gets exactly one effort label, set when you open it:
 - `effort: XL`: a week or more, or needs design first.
 
 Judge it from the scope of the issue, and match how older issues were
-labelled.
+labeled.
 
 ## Contributions
 

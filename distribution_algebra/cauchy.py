@@ -10,7 +10,7 @@ $$
 It looks like a Normal curve, but its tails fall off so slowly that the integral
 for its mean does not converge, so it has no mean and no variance: `mean` and
 `var` are `nan`. Its median and mode are $x_0$, and half of its probability lies
-within $\gamma$ of $x_0$. The ratio of two independent centred Normals is Cauchy.
+within $\gamma$ of $x_0$. The ratio of two independent centered Normals is Cauchy.
 
 Exact rules, for independent operands and numbers $a \ne 0$, $b$, $c \ne 0$:
 
@@ -234,7 +234,7 @@ class Cauchy(UnivariateDistribution[np.float64]):
                 value = -np.sum(w * (-np.log(scale) - np.log1p(((x - loc) / scale) ** 2)))
             return float(value) if np.isfinite(value) else float("inf")
 
-        # The location is searched in units of the starting scale, so the optimiser's
+        # The location is searched in units of the starting scale, so the optimizer's
         # tolerance means the same thing for data of any size.
         shift, log_scale = maximize(neg_log_likelihood, [0.0, float(np.log(start.scale))])
         loc, scale = float(start.loc + start.scale * shift), float(np.exp(log_scale))

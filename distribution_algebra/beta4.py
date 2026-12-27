@@ -161,8 +161,8 @@ class Beta4(UnivariateDistribution[np.float64]):
         Maximum likelihood with free end points is unbounded: an end point on a data
         point with a shape below 1 gives an infinite likelihood. So an estimated end
         point is kept outside the data by at least $g = (x_{\max} - x_{\min}) / (n + 1)$,
-        the typical gap between neighbouring observations, and the likelihood is
-        maximised over the end points and the shapes under that constraint. When the
+        the typical gap between neighboring observations, and the likelihood is
+        maximized over the end points and the shapes under that constraint. When the
         likelihood has no maximum there (it keeps rising as an end point moves away),
         or the end points at distance $g$ fit better, the end points are
         $x_{\min} - g$ and $x_{\max} + g$, and the shapes are fitted to the data
@@ -241,7 +241,7 @@ def _fit_free_ends(
     maximum: float | None,
     start: tuple[float, float, float, float, float],
 ) -> tuple[float, float, float, float, float]:
-    """Return `(log_likelihood, alpha, beta, low, high)` maximised with the free ends kept `gap` outside `x`.
+    """Return `(log_likelihood, alpha, beta, low, high)` maximized with the free ends kept `gap` outside `x`.
 
     Params:
        x: the observations.

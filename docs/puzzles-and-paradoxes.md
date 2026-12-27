@@ -56,7 +56,7 @@ The Chevalier de Méré won money betting on at least one six in 4 rolls of a di
 and lost it betting on at least one double six in 24 rolls of two dice, though
 he reasoned the two bets were equal. Each bet counts successes over independent
 rolls, so each is a `Binomial`, and "at least one" is the sum of its
-probability mass from 1 upwards. Both answers are exact, with no sampling.
+probability mass from 1 upward. Both answers are exact, with no sampling.
 
 ```python
 import numpy as np
@@ -801,7 +801,7 @@ for a good combined score. Given that the sum is large, a low value of one trait
 means the other must be high. With standard Normal traits and selection on a
 positive sum, the correlation is exactly $-1/(\pi - 1) \approx -0.47$. The conditioned
 variables are samples whose entries line up, so `correlation` reads
-their joint behaviour.
+their joint behavior.
 
 ```python
 from distribution_algebra import Normal, correlation, given, seed
@@ -901,7 +901,7 @@ where they started, yet their typical distance from the start grows like
 $\sqrt{n}$, not $n$. After $n$ steps with $U$ of them up, the position is
 $2U - n$ and the distance is its absolute value, which is sampled. For large
 $n$ the position is close to a Normal with variance $n$, and the absolute value
-of a centred Normal is an exact truncated Normal, with mean $\sqrt{2n/\pi}$.
+of a centered Normal is an exact truncated Normal, with mean $\sqrt{2n/\pi}$.
 
 ```python
 from distribution_algebra import Binomial, Normal, seed

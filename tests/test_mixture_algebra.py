@@ -41,7 +41,7 @@ SAMPLE = 20_000
 EXAMPLES = [CONTINUOUS, DISCRETE]
 
 LOGNORMALS = Mixture([Lognormal(mean=1.0, var=0.5), Lognormal(mean=3.0, var=1.0)], [0.3, 0.7])
-CENTRED = Mixture([Normal(mean=0.0, var=1.0), Normal(mean=0.0, var=4.0)], [0.4, 0.6])
+CENTERED = Mixture([Normal(mean=0.0, var=1.0), Normal(mean=0.0, var=4.0)], [0.4, 0.6])
 EXPONENTIALS = Mixture([Exponential(rate=1.0), Exponential(rate=4.0)], [0.4, 0.6])
 DICE = Mixture([Categorical({1: 0.5, 2: 0.5}), Categorical({3: 0.25, 6: 0.75})], [0.5, 0.5])
 
@@ -92,20 +92,20 @@ def test_a_mixture_to_a_power_is_exact() -> None:
     assert isinstance(squared, Mixture)
     assert squared.components == tuple(c**2 for c in LOGNORMALS.components)
     assert float(squared.cdf(3.0)) == pytest.approx(float(LOGNORMALS.cdf(3.0**0.5)))
-    assert isinstance(2**CENTRED, Mixture)
+    assert isinstance(2**CENTERED, Mixture)
     assert isinstance(6 / LOGNORMALS, Mixture)
     assert isinstance(LOGNORMALS ** Lognormal(mean=1.0, var=0.1), VectorizedDistribution)
 
 
-def test_the_square_of_a_centred_mixture_is_a_mixture_of_chi_squared() -> None:
-    assert isinstance(CENTRED * CENTRED, Mixture)  # The same variable twice is its square.
-    squared = CENTRED**2
+def test_the_square_of_a_centered_mixture_is_a_mixture_of_chi_squared() -> None:
+    assert isinstance(CENTERED * CENTERED, Mixture)  # The same variable twice is its square.
+    squared = CENTERED**2
     assert isinstance(squared, Mixture)
-    assert squared.mean == pytest.approx(CENTRED.var)
+    assert squared.mean == pytest.approx(CENTERED.var)
 
 
 def test_the_absolute_value_exp_and_log_of_a_mixture_are_exact() -> None:
-    folded = abs(CENTRED)
+    folded = abs(CENTERED)
     assert isinstance(folded, Mixture)
     assert folded.mean == pytest.approx(0.4 * (2 / np.pi) ** 0.5 + 0.6 * 2 * (2 / np.pi) ** 0.5)
     lognormal = exp(Mixture([Normal(mean=0.0, var=1.0), Normal(mean=1.0, var=2.0)], [0.5, 0.5]))
@@ -233,12 +233,12 @@ def test_given_an_event_about_a_mixture_is_exact() -> None:
 
 
 def test_truncated_components_truncate_again_exactly() -> None:
-    once = truncate(CENTRED, low=-1.0)
+    once = truncate(CENTERED, low=-1.0)
     twice = truncate(once, high=1.0)
     assert isinstance(twice, Mixture)
     assert sum(twice.weights) == pytest.approx(1.0)
     assert float(twice.quantile(1.0)) <= 1.0
-    direct = truncate(CENTRED, low=-1.0, high=1.0)
+    direct = truncate(CENTERED, low=-1.0, high=1.0)
     assert float(twice.cdf(0.3)) == pytest.approx(float(direct.cdf(0.3)))
 
 

@@ -79,9 +79,9 @@ class Beta(UnivariateDistribution[np.float64]):
 
     Params:
        alpha: the first shape parameter $\alpha > 0$. Larger values push mass
-          towards 1.
+          toward 1.
        beta: the second shape parameter $\beta > 0$. Larger values push mass
-          towards 0.
+          toward 0.
 
     Example:
        ```python
@@ -240,7 +240,7 @@ class Beta(UnivariateDistribution[np.float64]):
     ) -> Fit[Beta]:
         """Fit a Beta to `data` strictly between 0 and 1.
 
-        Maximum likelihood searches for the shapes that maximise the likelihood. The
+        Maximum likelihood searches for the shapes that maximize the likelihood. The
         method of moments matches the mean and variance.
 
         Params:

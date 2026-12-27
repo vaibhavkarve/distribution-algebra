@@ -230,7 +230,7 @@ class Uniform(UnivariateDistribution[np.float64]):
     def __abs__(self) -> Any:
         r"""Return `abs(self)`.
 
-        An interval centred on 0 folds onto its upper half,
+        An interval centered on 0 folds onto its upper half,
         $|\mathrm{Uniform}(-h, h)| = \mathrm{Uniform}(0, h)$. An interval on one side
         of 0 gives `self` or `-self`. Any other interval falls back to sampling.
         """
@@ -269,7 +269,7 @@ class Uniform(UnivariateDistribution[np.float64]):
 
         The low end lies in the lowest range that holds observations and the high end
         in the highest, so both of those ranges must have finite edges. When only two
-        neighbouring ranges hold observations, every width that keeps their ratio fits
+        neighboring ranges hold observations, every width that keeps their ratio fits
         equally well, and the result is one of them.
 
         Params:

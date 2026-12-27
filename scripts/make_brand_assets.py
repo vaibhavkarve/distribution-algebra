@@ -54,7 +54,7 @@ CHI2 = "#b2182b"  # Crimson: vermillion shifted toward red and darkened.
 UNIFORM = "#857f00"  # Yellow, darkened to olive.
 CAUCHY = "#6a3d9a"  # Purple.
 LAPLACE = "#a3323d"  # Crimson.
-STUDENT = "#4a7a96"  # Steel blue-grey.
+STUDENT = "#4a7a96"  # Steel blue-gray.
 NEGBIN = "#8c564b"  # Brown: orange darkened toward red.
 CATEGORICAL = "#3a4a8a"  # Indigo.
 MIXTURE = "#c2185b"  # Deep pink.
@@ -1106,7 +1106,7 @@ def folded_normal(ax, a, b, y, h, c):
 
 
 # Functions of one variable: exp and log undo each other, and |X| folds a
-# centred Normal onto its truncation to x >= 0.
+# centered Normal onto its truncation to x >= 0.
 FUNCTIONS = [
     (
         "fn",

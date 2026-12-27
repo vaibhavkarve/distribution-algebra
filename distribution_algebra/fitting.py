@@ -199,7 +199,7 @@ def check_quantiles(low: Quantile, high: Quantile, *, positive: bool = False) ->
 def maximize(
     neg_log_likelihood: Callable[[NDArray[np.float64]], float], start: Sequence[float]
 ) -> NDArray[np.float64]:
-    """Return the parameters minimising `neg_log_likelihood`, searching from `start`."""
+    """Return the parameters minimizing `neg_log_likelihood`, searching from `start`."""
     result = scipy.optimize.minimize(
         neg_log_likelihood,
         np.asarray(start, dtype=np.float64),

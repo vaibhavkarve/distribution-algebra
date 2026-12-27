@@ -181,7 +181,7 @@ Z: Any = Normal(mean=0.0, var=1.0)
 Z3: Any = Normal(mean=0.0, var=3.0)
 X0: Any = Normal(mean=0.0, var=0.5)
 U: Any = Uniform(low=-1.5, high=4.0)
-U0: Any = Uniform(low=-2.0, high=2.0)  # Centred on 0.
+U0: Any = Uniform(low=-2.0, high=2.0)  # Centered on 0.
 U2: Any = Uniform(low=0.5, high=6.0)  # Same width as U.
 U3: Any = Uniform(low=-3.0, high=2.5)  # Same width as U.
 CY: Any = Cauchy(loc=1.5, scale=0.5)

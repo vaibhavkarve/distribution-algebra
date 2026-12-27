@@ -8,7 +8,7 @@ pip install "distribution-algebra[plot]"
 ```
 
 `plot` draws on a matplotlib axis (`ax=`, or the current one) and returns the
-artists it drew, so you can style or label them afterwards.
+artists it drew, so you can style or label them afterward.
 
 ```python
 import matplotlib.pyplot as plt

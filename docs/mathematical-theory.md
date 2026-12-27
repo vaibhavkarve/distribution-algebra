@@ -271,7 +271,7 @@ Related pages: [Normal](which-distribution.md#normal), [Lognormal](which-distrib
 ### Quantile function
 
 The **quantile function** (or **percent point function**, ppf) of $X$ is the
-generalised inverse of its cdf,
+generalized inverse of its cdf,
 
 $$F_X^{-1}(q) = \inf\lbrace x \in \mathbb{R} : F_X(x) \ge q \rbrace, \qquad 0 < q < 1.$$
 
@@ -361,7 +361,7 @@ Related pages: [Why sample variance divides by n - 1](puzzles-and-paradoxes.md#w
 A **median** of $X$ is a number $m$ with $P(X \le m) \ge \tfrac12$ and
 $P(X \ge m) \ge \tfrac12$. The number
 $F_X^{-1}(\tfrac12)$, the $\tfrac12$-quantile, is always a median, and we call
-it *the* median when several numbers qualify. A **mode** is a maximiser of the pmf (for a
+it *the* median when several numbers qualify. A **mode** is a maximizer of the pmf (for a
 discrete variable) or of the pdf (for a continuous one); it need not be unique.
 
 The median splits the probability in half, and unlike the mean it always
@@ -382,7 +382,7 @@ $E\big[(X - E[X])^k\big]$. The mean is the first moment and the variance is the
 second central moment. If the $k$-th moment exists then so does every moment of
 lower order.
 
-Higher moments describe shape. The third standardised central moment,
+Higher moments describe shape. The third standardized central moment,
 $E[(X - E[X])^3]/\sigma_X^3$, measures lopsidedness, and the fourth measures how
 heavy the tails are.
 
@@ -726,7 +726,7 @@ Related pages: [Monte Carlo simulation, minus the loops](use-cases.md#monte-carl
 ### Central limit theorem
 
 Let $X_1, X_2, \dots$ be i.i.d. with mean $\mu$ and finite variance
-$\sigma^2 > 0$. Then the standardised sample mean converges in distribution to
+$\sigma^2 > 0$. Then the standardized sample mean converges in distribution to
 the standard Normal:
 
 $$\frac{\bar X_n - \mu}{\sigma/\sqrt n} \longrightarrow N(0, 1) \quad\text{in distribution},$$
@@ -783,7 +783,7 @@ $$L(\theta) = \prod_{i=1}^n f(x_i; \theta),$$
 
 and the **log-likelihood** is $\ell(\theta) = \sum_{i=1}^n \log f(x_i; \theta)$.
 The **maximum likelihood estimate** $\hat\theta$ is the value of $\theta$ that
-maximises $L$, equivalently $\ell$.
+maximizes $L$, equivalently $\ell$.
 
 The likelihood scores each candidate parameter by how probable the observed
 values would be under it, and the estimate is the candidate that makes the data
@@ -852,7 +852,7 @@ log-likelihood of the counts is
 
 $$\ell(\theta) = \sum_j c_j \log\big(F(a_j; \theta) - F(a_{j-1}; \theta)\big).$$
 
-Maximising it is maximum likelihood on the counts. Since only the cumulative
+Maximizing it is maximum likelihood on the counts. Since only the cumulative
 distribution function enters, an open top range needs no upper edge.
 
 See [Grouped data](https://en.wikipedia.org/wiki/Data_binning) and
@@ -887,7 +887,7 @@ Related pages: [Fitting distributions to data](fitting-data.md).
 ### Comparing models: AIC
 
 A family with more parameters can always match the data at least as well as one
-with fewer, so the maximised log-likelihood $\ell(\hat\theta)$ alone favours the
+with fewer, so the maximized log-likelihood $\ell(\hat\theta)$ alone favors the
 richer family even when it has only learned the noise. The **Akaike information
 criterion** corrects for this:
 
@@ -908,7 +908,7 @@ curve follows the data. Three cautions apply. Candidates must be fitted to the
 same data: a discrete family's mass function and a continuous family's
 density are on different scales, so their likelihoods cannot be compared. For
 small $n$ the corrected criterion $\mathrm{AIC} + \frac{2k(k+1)}{n-k-1}$ (AICc)
-penalises more heavily, and the library does not apply it. And AIC only ranks
+penalizes more heavily, and the library does not apply it. And AIC only ranks
 the candidates: the winner may still fit badly, so check it with the
 Kolmogorov–Smirnov statistic or a plot.
 
