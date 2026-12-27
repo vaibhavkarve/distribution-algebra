@@ -2812,7 +2812,7 @@ and <a href="https://mathworld.wolfram.com/ProbabilityDensityFunction.html">Prob
 <p>Related pages: <a href="../which-distribution/#normal">Normal</a>, <a href="../which-distribution/#lognormal">Lognormal</a>, <a href="../which-distribution/#gamma">Gamma</a>, <a href="../which-distribution/#beta">Beta</a>, <a href="../which-distribution/#uniform">Uniform</a>.</p>
 <h3 id="quantile-function">Quantile function</h3>
 <p>The <strong>quantile function</strong> (or <strong>percent point function</strong>, ppf) of <span class="arithmatex">\(X\)</span> is the
-generalised inverse of its cdf,</p>
+generalized inverse of its cdf,</p>
 <div class="arithmatex">\[F_X^{-1}(q) = \inf\lbrace x \in \mathbb{R} : F_X(x) \ge q \rbrace, \qquad 0 &lt; q &lt; 1.\]</div>
 <p>The number <span class="arithmatex">\(F_X^{-1}(q)\)</span> is the <strong><span class="arithmatex">\(q\)</span>-quantile</strong> of <span class="arithmatex">\(X\)</span>: the smallest <span class="arithmatex">\(x\)</span> such
 that <span class="arithmatex">\(X \le x\)</span> with probability at least <span class="arithmatex">\(q\)</span>. When <span class="arithmatex">\(F_X\)</span> is continuous and
@@ -2870,7 +2870,7 @@ exactly when <span class="arithmatex">\(X\)</span> equals a constant with probab
 <p>A <strong>median</strong> of <span class="arithmatex">\(X\)</span> is a number <span class="arithmatex">\(m\)</span> with <span class="arithmatex">\(P(X \le m) \ge \tfrac12\)</span> and
 <span class="arithmatex">\(P(X \ge m) \ge \tfrac12\)</span>. The number
 <span class="arithmatex">\(F_X^{-1}(\tfrac12)\)</span>, the <span class="arithmatex">\(\tfrac12\)</span>-quantile, is always a median, and we call
-it <em>the</em> median when several numbers qualify. A <strong>mode</strong> is a maximiser of the pmf (for a
+it <em>the</em> median when several numbers qualify. A <strong>mode</strong> is a maximizer of the pmf (for a
 discrete variable) or of the pdf (for a continuous one); it need not be unique.</p>
 <p>The median splits the probability in half, and unlike the mean it always
 exists and is not pulled around by rare extreme values. The mode is the single
@@ -2884,7 +2884,7 @@ most likely value, or the point of highest density.</p>
 <span class="arithmatex">\(E\big[(X - E[X])^k\big]\)</span>. The mean is the first moment and the variance is the
 second central moment. If the <span class="arithmatex">\(k\)</span>-th moment exists then so does every moment of
 lower order.</p>
-<p>Higher moments describe shape. The third standardised central moment,
+<p>Higher moments describe shape. The third standardized central moment,
 <span class="arithmatex">\(E[(X - E[X])^3]/\sigma_X^3\)</span>, measures lopsidedness, and the fourth measures how
 heavy the tails are.</p>
 <p>See <a href="https://en.wikipedia.org/wiki/Moment_(mathematics)">Moment</a>.</p>
@@ -3120,7 +3120,7 @@ and <a href="https://mathworld.wolfram.com/LawofLargeNumbers.html">Law of Large 
 <p>Related pages: <a href="../use-cases/#monte-carlo-simulation-minus-the-loops">Monte Carlo simulation, minus the loops</a>, <a href="../puzzles-and-paradoxes/#is-this-coin-fair">Is this coin fair?</a>.</p>
 <h3 id="central-limit-theorem">Central limit theorem</h3>
 <p>Let <span class="arithmatex">\(X_1, X_2, \dots\)</span> be i.i.d. with mean <span class="arithmatex">\(\mu\)</span> and finite variance
-<span class="arithmatex">\(\sigma^2 &gt; 0\)</span>. Then the standardised sample mean converges in distribution to
+<span class="arithmatex">\(\sigma^2 &gt; 0\)</span>. Then the standardized sample mean converges in distribution to
 the standard Normal:</p>
 <div class="arithmatex">\[\frac{\bar X_n - \mu}{\sigma/\sqrt n} \longrightarrow N(0, 1) \quad\text{in distribution},\]</div>
 <p>that is, <span class="arithmatex">\(P\big((\bar X_n - \mu)\sqrt n/\sigma \le x\big) \to \Phi(x)\)</span> for every <span class="arithmatex">\(x\)</span>.</p>
@@ -3159,7 +3159,7 @@ parameter <span class="arithmatex">\(\theta\)</span>. The <strong>likelihood</st
 <div class="arithmatex">\[L(\theta) = \prod_{i=1}^n f(x_i; \theta),\]</div>
 <p>and the <strong>log-likelihood</strong> is <span class="arithmatex">\(\ell(\theta) = \sum_{i=1}^n \log f(x_i; \theta)\)</span>.
 The <strong>maximum likelihood estimate</strong> <span class="arithmatex">\(\hat\theta\)</span> is the value of <span class="arithmatex">\(\theta\)</span> that
-maximises <span class="arithmatex">\(L\)</span>, equivalently <span class="arithmatex">\(\ell\)</span>.</p>
+maximizes <span class="arithmatex">\(L\)</span>, equivalently <span class="arithmatex">\(\ell\)</span>.</p>
 <p>The likelihood scores each candidate parameter by how probable the observed
 values would be under it, and the estimate is the candidate that makes the data
 least surprising. Taking logarithms turns the product into a sum and does not
@@ -3208,7 +3208,7 @@ open-ended. The probability of range <span class="arithmatex">\(j\)</span> under
 <span class="arithmatex">\(F(a_j; \theta) - F(a_{j-1}; \theta)\)</span>, with <span class="arithmatex">\(F(\infty; \theta) = 1\)</span>, and the
 log-likelihood of the counts is</p>
 <div class="arithmatex">\[\ell(\theta) = \sum_j c_j \log\big(F(a_j; \theta) - F(a_{j-1}; \theta)\big).\]</div>
-<p>Maximising it is maximum likelihood on the counts. Since only the cumulative
+<p>Maximizing it is maximum likelihood on the counts. Since only the cumulative
 distribution function enters, an open top range needs no upper edge.</p>
 <p>See <a href="https://en.wikipedia.org/wiki/Data_binning">Grouped data</a> and
 <a href="https://en.wikipedia.org/wiki/Maximum_likelihood_estimation">Maximum likelihood estimation</a>.</p>
@@ -3231,7 +3231,7 @@ data better.</p>
 <p>Related pages: <a href="../fitting-data/">Fitting distributions to data</a>.</p>
 <h3 id="comparing-models-aic">Comparing models: AIC</h3>
 <p>A family with more parameters can always match the data at least as well as one
-with fewer, so the maximised log-likelihood <span class="arithmatex">\(\ell(\hat\theta)\)</span> alone favours the
+with fewer, so the maximized log-likelihood <span class="arithmatex">\(\ell(\hat\theta)\)</span> alone favors the
 richer family even when it has only learned the noise. The <strong>Akaike information
 criterion</strong> corrects for this:</p>
 <div class="arithmatex">\[\mathrm{AIC} = 2k - 2\ell(\hat\theta),\]</div>
@@ -3249,7 +3249,7 @@ curve follows the data. Three cautions apply. Candidates must be fitted to the
 same data: a discrete family's mass function and a continuous family's
 density are on different scales, so their likelihoods cannot be compared. For
 small <span class="arithmatex">\(n\)</span> the corrected criterion <span class="arithmatex">\(\mathrm{AIC} + \frac{2k(k+1)}{n-k-1}\)</span> (AICc)
-penalises more heavily, and the library does not apply it. And AIC only ranks
+penalizes more heavily, and the library does not apply it. And AIC only ranks
 the candidates: the winner may still fit badly, so check it with the
 Kolmogorov–Smirnov statistic or a plot.</p>
 <p>See <a href="https://en.wikipedia.org/wiki/Akaike_information_criterion">Akaike information criterion</a> and
@@ -3275,7 +3275,7 @@ Kolmogorov–Smirnov statistic or a plot.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 26, 2026 18:42:42 UTC">December 26, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 27, 2026 02:36:45 UTC">December 27, 2026</span>
   </span>
 
     

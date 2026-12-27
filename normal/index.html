@@ -2037,7 +2037,7 @@ the variance, not the standard deviation.</p>
 <a id="distribution_algebra.normal.Normal--__codelineno-0-3" name="distribution_algebra.normal.Normal--__codelineno-0-3" href="#distribution_algebra.normal.Normal--__codelineno-0-3"></a><span class="c1"># Two independent measurement errors add up exactly: Normal(0, 5).</span>
 <a id="distribution_algebra.normal.Normal--__codelineno-0-4" name="distribution_algebra.normal.Normal--__codelineno-0-4" href="#distribution_algebra.normal.Normal--__codelineno-0-4"></a><span class="n">error</span> <span class="o">=</span> <span class="n">Normal</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">var</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="o">+</span> <span class="n">Normal</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">var</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
 <a id="distribution_algebra.normal.Normal--__codelineno-0-5" name="distribution_algebra.normal.Normal--__codelineno-0-5" href="#distribution_algebra.normal.Normal--__codelineno-0-5"></a>
-<a id="distribution_algebra.normal.Normal--__codelineno-0-6" name="distribution_algebra.normal.Normal--__codelineno-0-6" href="#distribution_algebra.normal.Normal--__codelineno-0-6"></a><span class="c1"># Converting centimetres to millimetres scales the variance by 10**2: Normal(0, 500).</span>
+<a id="distribution_algebra.normal.Normal--__codelineno-0-6" name="distribution_algebra.normal.Normal--__codelineno-0-6" href="#distribution_algebra.normal.Normal--__codelineno-0-6"></a><span class="c1"># Converting centimeters to millimeters scales the variance by 10**2: Normal(0, 500).</span>
 <a id="distribution_algebra.normal.Normal--__codelineno-0-7" name="distribution_algebra.normal.Normal--__codelineno-0-7" href="#distribution_algebra.normal.Normal--__codelineno-0-7"></a><span class="n">error_mm</span> <span class="o">=</span> <span class="mi">10</span> <span class="o">*</span> <span class="n">error</span>
 </code></pre></div>
 </details>
@@ -2348,7 +2348,7 @@ the variance, not the standard deviation.</p>
 <a id="distribution_algebra.normal.Normal--source--__codelineno-0-75" name="distribution_algebra.normal.Normal--source--__codelineno-0-75"></a><span class="sd">       # Two independent measurement errors add up exactly: Normal(0, 5).</span>
 <a id="distribution_algebra.normal.Normal--source--__codelineno-0-76" name="distribution_algebra.normal.Normal--source--__codelineno-0-76"></a><span class="sd">       error = Normal(mean=0, var=1) + Normal(mean=0, var=4)</span>
 <a id="distribution_algebra.normal.Normal--source--__codelineno-0-77" name="distribution_algebra.normal.Normal--source--__codelineno-0-77"></a>
-<a id="distribution_algebra.normal.Normal--source--__codelineno-0-78" name="distribution_algebra.normal.Normal--source--__codelineno-0-78"></a><span class="sd">       # Converting centimetres to millimetres scales the variance by 10**2: Normal(0, 500).</span>
+<a id="distribution_algebra.normal.Normal--source--__codelineno-0-78" name="distribution_algebra.normal.Normal--source--__codelineno-0-78"></a><span class="sd">       # Converting centimeters to millimeters scales the variance by 10**2: Normal(0, 500).</span>
 <a id="distribution_algebra.normal.Normal--source--__codelineno-0-79" name="distribution_algebra.normal.Normal--source--__codelineno-0-79"></a><span class="sd">       error_mm = 10 * error</span>
 <a id="distribution_algebra.normal.Normal--source--__codelineno-0-80" name="distribution_algebra.normal.Normal--source--__codelineno-0-80"></a><span class="sd">       ```</span>
 <a id="distribution_algebra.normal.Normal--source--__codelineno-0-81" name="distribution_algebra.normal.Normal--source--__codelineno-0-81"></a><span class="sd">    &quot;&quot;&quot;</span>
@@ -2429,9 +2429,9 @@ the variance, not the standard deviation.</p>
 <a id="distribution_algebra.normal.Normal--source--__codelineno-0-156" name="distribution_algebra.normal.Normal--source--__codelineno-0-156"></a><span class="w">        </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;Return `self / other`.</span>
 <a id="distribution_algebra.normal.Normal--source--__codelineno-0-157" name="distribution_algebra.normal.Normal--source--__codelineno-0-157"></a>
 <a id="distribution_algebra.normal.Normal--source--__codelineno-0-158" name="distribution_algebra.normal.Normal--source--__codelineno-0-158"></a><span class="sd">        Dividing by a number $c$ gives $\mathcal{N}(\mu / c, \sigma^2 / c^2)$. The ratio</span>
-<a id="distribution_algebra.normal.Normal--source--__codelineno-0-159" name="distribution_algebra.normal.Normal--source--__codelineno-0-159"></a><span class="sd">        of two independent centred Normals is Cauchy,</span>
+<a id="distribution_algebra.normal.Normal--source--__codelineno-0-159" name="distribution_algebra.normal.Normal--source--__codelineno-0-159"></a><span class="sd">        of two independent centered Normals is Cauchy,</span>
 <a id="distribution_algebra.normal.Normal--source--__codelineno-0-160" name="distribution_algebra.normal.Normal--source--__codelineno-0-160"></a><span class="sd">        $\mathcal{N}(0, \sigma_1^2) / \mathcal{N}(0, \sigma_2^2) = \mathrm{Cauchy}(0, \sigma_1 / \sigma_2)$.</span>
-<a id="distribution_algebra.normal.Normal--source--__codelineno-0-161" name="distribution_algebra.normal.Normal--source--__codelineno-0-161"></a><span class="sd">        A centred Normal over the square root of an independent Gamma is Student&#39;s t,</span>
+<a id="distribution_algebra.normal.Normal--source--__codelineno-0-161" name="distribution_algebra.normal.Normal--source--__codelineno-0-161"></a><span class="sd">        A centered Normal over the square root of an independent Gamma is Student&#39;s t,</span>
 <a id="distribution_algebra.normal.Normal--source--__codelineno-0-162" name="distribution_algebra.normal.Normal--source--__codelineno-0-162"></a><span class="sd">        $\mathcal{N}(0, s^2) / \sqrt{\mathrm{Gamma}(k/2, \theta)} =</span>
 <a id="distribution_algebra.normal.Normal--source--__codelineno-0-163" name="distribution_algebra.normal.Normal--source--__codelineno-0-163"></a><span class="sd">        \mathrm{t}_k(0, s\sqrt{2 / (k\theta)})$, and likewise for a $\chi^2$ (a</span>
 <a id="distribution_algebra.normal.Normal--source--__codelineno-0-164" name="distribution_algebra.normal.Normal--source--__codelineno-0-164"></a><span class="sd">        Gamma with scale $2$) or either one scaled by a positive number.</span>
@@ -2456,7 +2456,7 @@ the variance, not the standard deviation.</p>
 <a id="distribution_algebra.normal.Normal--source--__codelineno-0-183" name="distribution_algebra.normal.Normal--source--__codelineno-0-183"></a><span class="w">        </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;Return `self ** other`.</span>
 <a id="distribution_algebra.normal.Normal--source--__codelineno-0-184" name="distribution_algebra.normal.Normal--source--__codelineno-0-184"></a>
 <a id="distribution_algebra.normal.Normal--source--__codelineno-0-185" name="distribution_algebra.normal.Normal--source--__codelineno-0-185"></a><span class="sd">        The square of a standard Normal is Chi-squared with one degree of freedom,</span>
-<a id="distribution_algebra.normal.Normal--source--__codelineno-0-186" name="distribution_algebra.normal.Normal--source--__codelineno-0-186"></a><span class="sd">        $\mathcal{N}(0, 1)^2 = \chi^2(1)$. More generally a centred Normal squares to</span>
+<a id="distribution_algebra.normal.Normal--source--__codelineno-0-186" name="distribution_algebra.normal.Normal--source--__codelineno-0-186"></a><span class="sd">        $\mathcal{N}(0, 1)^2 = \chi^2(1)$. More generally a centered Normal squares to</span>
 <a id="distribution_algebra.normal.Normal--source--__codelineno-0-187" name="distribution_algebra.normal.Normal--source--__codelineno-0-187"></a><span class="sd">        $\mathcal{N}(0, \sigma^2)^2 = \sigma^2 \chi^2(1) = \mathrm{Gamma}(1/2, 2\sigma^2)$.</span>
 <a id="distribution_algebra.normal.Normal--source--__codelineno-0-188" name="distribution_algebra.normal.Normal--source--__codelineno-0-188"></a><span class="sd">        Other powers, and squares of Normals with a nonzero mean, fall back to sampling.</span>
 <a id="distribution_algebra.normal.Normal--source--__codelineno-0-189" name="distribution_algebra.normal.Normal--source--__codelineno-0-189"></a><span class="sd">        &quot;&quot;&quot;</span>
@@ -2508,7 +2508,7 @@ the variance, not the standard deviation.</p>
 <a id="distribution_algebra.normal.Normal--source--__codelineno-0-235" name="distribution_algebra.normal.Normal--source--__codelineno-0-235"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__abs__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
 <a id="distribution_algebra.normal.Normal--source--__codelineno-0-236" name="distribution_algebra.normal.Normal--source--__codelineno-0-236"></a><span class="w">        </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;Return `abs(self)`.</span>
 <a id="distribution_algebra.normal.Normal--source--__codelineno-0-237" name="distribution_algebra.normal.Normal--source--__codelineno-0-237"></a>
-<a id="distribution_algebra.normal.Normal--source--__codelineno-0-238" name="distribution_algebra.normal.Normal--source--__codelineno-0-238"></a><span class="sd">        A centred Normal folds onto its upper half, so</span>
+<a id="distribution_algebra.normal.Normal--source--__codelineno-0-238" name="distribution_algebra.normal.Normal--source--__codelineno-0-238"></a><span class="sd">        A centered Normal folds onto its upper half, so</span>
 <a id="distribution_algebra.normal.Normal--source--__codelineno-0-239" name="distribution_algebra.normal.Normal--source--__codelineno-0-239"></a><span class="sd">        $|\mathcal{N}(0, \sigma^2)|$ is $\mathcal{N}(0, \sigma^2)$ truncated to</span>
 <a id="distribution_algebra.normal.Normal--source--__codelineno-0-240" name="distribution_algebra.normal.Normal--source--__codelineno-0-240"></a><span class="sd">        $[0, \infty)$, an exact `Truncated`. A Normal with a nonzero mean falls back</span>
 <a id="distribution_algebra.normal.Normal--source--__codelineno-0-241" name="distribution_algebra.normal.Normal--source--__codelineno-0-241"></a><span class="sd">        to sampling.</span>
@@ -2717,7 +2717,7 @@ the variance, not the standard deviation.</p>
     <div class="doc doc-contents ">
 
         <p>Return <code>abs(self)</code>.</p>
-<p>A centred Normal folds onto its upper half, so
+<p>A centered Normal folds onto its upper half, so
 <span class="arithmatex">\(|\mathcal{N}(0, \sigma^2)|\)</span> is <span class="arithmatex">\(\mathcal{N}(0, \sigma^2)\)</span> truncated to
 <span class="arithmatex">\([0, \infty)\)</span>, an exact <code>Truncated</code>. A Normal with a nonzero mean falls back
 to sampling.</p>
@@ -2740,7 +2740,7 @@ to sampling.</p>
 <span class="normal"><a href="#distribution_algebra.normal.Normal.__abs__--source--__codelineno-0-247">247</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="distribution_algebra.normal.Normal.__abs__--source--__codelineno-0-235" name="distribution_algebra.normal.Normal.__abs__--source--__codelineno-0-235"></a><span class="k">def</span><span class="w"> </span><span class="fm">__abs__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
 <a id="distribution_algebra.normal.Normal.__abs__--source--__codelineno-0-236" name="distribution_algebra.normal.Normal.__abs__--source--__codelineno-0-236"></a><span class="w">    </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;Return `abs(self)`.</span>
 <a id="distribution_algebra.normal.Normal.__abs__--source--__codelineno-0-237" name="distribution_algebra.normal.Normal.__abs__--source--__codelineno-0-237"></a>
-<a id="distribution_algebra.normal.Normal.__abs__--source--__codelineno-0-238" name="distribution_algebra.normal.Normal.__abs__--source--__codelineno-0-238"></a><span class="sd">    A centred Normal folds onto its upper half, so</span>
+<a id="distribution_algebra.normal.Normal.__abs__--source--__codelineno-0-238" name="distribution_algebra.normal.Normal.__abs__--source--__codelineno-0-238"></a><span class="sd">    A centered Normal folds onto its upper half, so</span>
 <a id="distribution_algebra.normal.Normal.__abs__--source--__codelineno-0-239" name="distribution_algebra.normal.Normal.__abs__--source--__codelineno-0-239"></a><span class="sd">    $|\mathcal{N}(0, \sigma^2)|$ is $\mathcal{N}(0, \sigma^2)$ truncated to</span>
 <a id="distribution_algebra.normal.Normal.__abs__--source--__codelineno-0-240" name="distribution_algebra.normal.Normal.__abs__--source--__codelineno-0-240"></a><span class="sd">    $[0, \infty)$, an exact `Truncated`. A Normal with a nonzero mean falls back</span>
 <a id="distribution_algebra.normal.Normal.__abs__--source--__codelineno-0-241" name="distribution_algebra.normal.Normal.__abs__--source--__codelineno-0-241"></a><span class="sd">    to sampling.</span>
@@ -2913,7 +2913,7 @@ product of two Normals, falls back to sampling.</p>
 
         <p>Return <code>self ** other</code>.</p>
 <p>The square of a standard Normal is Chi-squared with one degree of freedom,
-<span class="arithmatex">\(\mathcal{N}(0, 1)^2 = \chi^2(1)\)</span>. More generally a centred Normal squares to
+<span class="arithmatex">\(\mathcal{N}(0, 1)^2 = \chi^2(1)\)</span>. More generally a centered Normal squares to
 <span class="arithmatex">\(\mathcal{N}(0, \sigma^2)^2 = \sigma^2 \chi^2(1) = \mathrm{Gamma}(1/2, 2\sigma^2)\)</span>.
 Other powers, and squares of Normals with a nonzero mean, fall back to sampling.</p>
 
@@ -2938,7 +2938,7 @@ Other powers, and squares of Normals with a nonzero mean, fall back to sampling.
 <a id="distribution_algebra.normal.Normal.__pow__--source--__codelineno-0-183" name="distribution_algebra.normal.Normal.__pow__--source--__codelineno-0-183"></a><span class="w">    </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;Return `self ** other`.</span>
 <a id="distribution_algebra.normal.Normal.__pow__--source--__codelineno-0-184" name="distribution_algebra.normal.Normal.__pow__--source--__codelineno-0-184"></a>
 <a id="distribution_algebra.normal.Normal.__pow__--source--__codelineno-0-185" name="distribution_algebra.normal.Normal.__pow__--source--__codelineno-0-185"></a><span class="sd">    The square of a standard Normal is Chi-squared with one degree of freedom,</span>
-<a id="distribution_algebra.normal.Normal.__pow__--source--__codelineno-0-186" name="distribution_algebra.normal.Normal.__pow__--source--__codelineno-0-186"></a><span class="sd">    $\mathcal{N}(0, 1)^2 = \chi^2(1)$. More generally a centred Normal squares to</span>
+<a id="distribution_algebra.normal.Normal.__pow__--source--__codelineno-0-186" name="distribution_algebra.normal.Normal.__pow__--source--__codelineno-0-186"></a><span class="sd">    $\mathcal{N}(0, 1)^2 = \chi^2(1)$. More generally a centered Normal squares to</span>
 <a id="distribution_algebra.normal.Normal.__pow__--source--__codelineno-0-187" name="distribution_algebra.normal.Normal.__pow__--source--__codelineno-0-187"></a><span class="sd">    $\mathcal{N}(0, \sigma^2)^2 = \sigma^2 \chi^2(1) = \mathrm{Gamma}(1/2, 2\sigma^2)$.</span>
 <a id="distribution_algebra.normal.Normal.__pow__--source--__codelineno-0-188" name="distribution_algebra.normal.Normal.__pow__--source--__codelineno-0-188"></a><span class="sd">    Other powers, and squares of Normals with a nonzero mean, fall back to sampling.</span>
 <a id="distribution_algebra.normal.Normal.__pow__--source--__codelineno-0-189" name="distribution_algebra.normal.Normal.__pow__--source--__codelineno-0-189"></a><span class="sd">    &quot;&quot;&quot;</span>
@@ -3097,9 +3097,9 @@ Anything else falls back to sampling.</p>
 
         <p>Return <code>self / other</code>.</p>
 <p>Dividing by a number <span class="arithmatex">\(c\)</span> gives <span class="arithmatex">\(\mathcal{N}(\mu / c, \sigma^2 / c^2)\)</span>. The ratio
-of two independent centred Normals is Cauchy,
+of two independent centered Normals is Cauchy,
 <span class="arithmatex">\(\mathcal{N}(0, \sigma_1^2) / \mathcal{N}(0, \sigma_2^2) = \mathrm{Cauchy}(0, \sigma_1 / \sigma_2)\)</span>.
-A centred Normal over the square root of an independent Gamma is Student's t,
+A centered Normal over the square root of an independent Gamma is Student's t,
 <span class="arithmatex">\(\mathcal{N}(0, s^2) / \sqrt{\mathrm{Gamma}(k/2, \theta)} =
 \mathrm{t}_k(0, s\sqrt{2 / (k\theta)})\)</span>, and likewise for a <span class="arithmatex">\(\chi^2\)</span> (a
 Gamma with scale <span class="arithmatex">\(2\)</span>) or either one scaled by a positive number.
@@ -3138,9 +3138,9 @@ to sampling.</p>
 <a id="distribution_algebra.normal.Normal.__truediv__--source--__codelineno-0-156" name="distribution_algebra.normal.Normal.__truediv__--source--__codelineno-0-156"></a><span class="w">    </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;Return `self / other`.</span>
 <a id="distribution_algebra.normal.Normal.__truediv__--source--__codelineno-0-157" name="distribution_algebra.normal.Normal.__truediv__--source--__codelineno-0-157"></a>
 <a id="distribution_algebra.normal.Normal.__truediv__--source--__codelineno-0-158" name="distribution_algebra.normal.Normal.__truediv__--source--__codelineno-0-158"></a><span class="sd">    Dividing by a number $c$ gives $\mathcal{N}(\mu / c, \sigma^2 / c^2)$. The ratio</span>
-<a id="distribution_algebra.normal.Normal.__truediv__--source--__codelineno-0-159" name="distribution_algebra.normal.Normal.__truediv__--source--__codelineno-0-159"></a><span class="sd">    of two independent centred Normals is Cauchy,</span>
+<a id="distribution_algebra.normal.Normal.__truediv__--source--__codelineno-0-159" name="distribution_algebra.normal.Normal.__truediv__--source--__codelineno-0-159"></a><span class="sd">    of two independent centered Normals is Cauchy,</span>
 <a id="distribution_algebra.normal.Normal.__truediv__--source--__codelineno-0-160" name="distribution_algebra.normal.Normal.__truediv__--source--__codelineno-0-160"></a><span class="sd">    $\mathcal{N}(0, \sigma_1^2) / \mathcal{N}(0, \sigma_2^2) = \mathrm{Cauchy}(0, \sigma_1 / \sigma_2)$.</span>
-<a id="distribution_algebra.normal.Normal.__truediv__--source--__codelineno-0-161" name="distribution_algebra.normal.Normal.__truediv__--source--__codelineno-0-161"></a><span class="sd">    A centred Normal over the square root of an independent Gamma is Student&#39;s t,</span>
+<a id="distribution_algebra.normal.Normal.__truediv__--source--__codelineno-0-161" name="distribution_algebra.normal.Normal.__truediv__--source--__codelineno-0-161"></a><span class="sd">    A centered Normal over the square root of an independent Gamma is Student&#39;s t,</span>
 <a id="distribution_algebra.normal.Normal.__truediv__--source--__codelineno-0-162" name="distribution_algebra.normal.Normal.__truediv__--source--__codelineno-0-162"></a><span class="sd">    $\mathcal{N}(0, s^2) / \sqrt{\mathrm{Gamma}(k/2, \theta)} =</span>
 <a id="distribution_algebra.normal.Normal.__truediv__--source--__codelineno-0-163" name="distribution_algebra.normal.Normal.__truediv__--source--__codelineno-0-163"></a><span class="sd">    \mathrm{t}_k(0, s\sqrt{2 / (k\theta)})$, and likewise for a $\chi^2$ (a</span>
 <a id="distribution_algebra.normal.Normal.__truediv__--source--__codelineno-0-164" name="distribution_algebra.normal.Normal.__truediv__--source--__codelineno-0-164"></a><span class="sd">    Gamma with scale $2$) or either one scaled by a positive number.</span>
