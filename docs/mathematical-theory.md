@@ -767,6 +767,31 @@ and [Central Limit Theorem, MathWorld](https://mathworld.wolfram.com/CentralLimi
 
 Related pages: [Central limit theorem](puzzles-and-paradoxes.md#central-limit-theorem), [Brownian motion as the limit of small steps](puzzles-and-paradoxes.md#brownian-motion-as-the-limit-of-small-steps), [Normal](which-distribution.md#normal).
 
+### Normal approximation
+
+The central limit theorem suggests replacing a sum $S$ of many independent terms
+by the Normal with the same mean and variance,
+
+$$S \approx \mathcal{N}\big(E[S], \mathrm{Var}(S)\big).$$
+
+This is an approximation and not an identity. Its error is measured by the
+[Kolmogorov–Smirnov distance](#goodness-of-fit) $\sup_x |F_S(x) - \Phi_S(x)|$
+between the cdf of $S$ and that of the Normal, the largest amount by which any
+probability $P(S \le x)$ can be off. For a sum of i.i.d. terms with a finite third
+moment, the Berry–Esseen theorem says it shrinks at least as fast as $1/\sqrt n$.
+
+A whole-number $S$ has a cdf with jumps, which no continuous curve can follow. The
+**continuity correction** compares $P(S \le k)$ with the Normal cdf at
+$k + \tfrac12$.
+
+Unlike [fitting](#method-of-moments), which estimates parameters from observed
+data, an approximation starts from a known distribution and has no sampling noise.
+
+See [Berry–Esseen theorem](https://en.wikipedia.org/wiki/Berry%E2%80%93Esseen_theorem)
+and [Continuity correction](https://en.wikipedia.org/wiki/Continuity_correction).
+
+Related pages: [Central limit theorem](puzzles-and-paradoxes.md#central-limit-theorem), [Fitting versus approximating](fitting-data.md#fitting-versus-approximating), [Normal](which-distribution.md#normal).
+
 ### When the theorems do not apply
 
 The **Cauchy distribution** has density $f(x) = \dfrac{1}{\pi(1 + x^2)}$. The
