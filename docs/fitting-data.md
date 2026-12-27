@@ -281,6 +281,38 @@ scaling it, or adding an independent distribution, gives another mixture.
 Pass a `Fit` to `plot` to see the data with the fitted density on top, with
 [matplotlib](plotting.md) or [Altair](altair_plotting.md).
 
+## Fitting versus approximating
+
+`normal_approx(X)` also returns a Normal, but it starts from a distribution rather
+than from data: it is the Normal with the mean and variance of `X`.
+
+| | Fit: `Normal.fit(data)` | Approximation: `normal_approx(X)` |
+|---|---|---|
+| Input | observed data | a distribution in the library |
+| Output | a `Fit`: the distribution, `n`, `log_likelihood` and `ks` | a plain distribution |
+| Sampling noise | yes, from the finite sample | none, computed from `X.mean` and `X.var` |
+| Criterion | maximum likelihood or moments, chosen by `method` | matching the mean and variance |
+| Question answered | which parameters explain this data? | what simple distribution can stand in for this one? |
+
+As `n` grows, `Normal.fit(X.draw(n), method="moments")` approaches
+`normal_approx(X)`. The approximation is not exact: its quantiles and tails are only
+as good as the central limit theorem allows. `ks_distance` measures the gap, the
+same quantity that a `Fit` reports as `ks`.
+
+```python
+from distribution_algebra import Poisson, ks_distance, normal_approx
+
+calls = Poisson(lam=400)            # Calls in a day.
+approx = normal_approx(calls)       # Normal(mean=400, var=400).
+gap = ks_distance(calls, approx)    # About 0.013.
+
+exact = calls.cdf(420)              # P(at most 420 calls).
+corrected = approx.cdf(420.5)       # Close to it, with the continuity correction.
+```
+
+Theory: [Normal approximation](mathematical-theory.md#normal-approximation),
+[Central limit theorem](mathematical-theory.md#central-limit-theorem).
+
 ## When the data are not usable
 
 `fit` raises a `ValueError` with the reason when the data are empty, contain

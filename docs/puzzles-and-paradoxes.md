@@ -402,17 +402,19 @@ p_more_than_18 = P(rolls > 18)  # About 0.22, sampled.
 
 Reference: [Central Limit Theorem, Wolfram MathWorld](https://mathworld.wolfram.com/CentralLimitTheorem.html)
 
-Theory: [Central limit theorem](mathematical-theory.md#central-limit-theorem).
+Theory: [Central limit theorem](mathematical-theory.md#central-limit-theorem), [Normal approximation](mathematical-theory.md#normal-approximation).
 
 Adding up many independent random numbers gives something close to a bell
 curve, whatever their own shape. The classic demonstration adds 12 uniform
 numbers on $[0, 1]$ and subtracts 6, which has mean 0 and variance
 $12 \cdot \tfrac{1}{12} = 1$. Independent `Uniform` distributions of the same
 width add up to an exact `IrwinHall`, so the answers are exact and close to,
-not equal to, the standard normal's.
+not equal to, the standard normal's. `normal_approx` gives the Normal with the
+same mean and variance, and `ks_distance` the largest gap between the two
+cumulative distributions.
 
 ```python
-from distribution_algebra import Normal, Uniform
+from distribution_algebra import Uniform, ks_distance, normal_approx
 
 # Uniform(0, 1) is flat, nothing like a bell curve. It has mean 1/2 and
 # variance 1/12.
@@ -425,8 +427,12 @@ var = total.var    # About 1.
 
 # The CLT says the shape is close to a standard Normal too, not just the mean
 # and variance. Compare a tail quantile: 97.5% of a standard Normal lies below 1.96.
-upper = total.quantile(0.975)                         # 1.953 ...
-normal_upper = Normal(mean=0, var=1).quantile(0.975)  # ... against 1.960 for a true Normal.
+approx = normal_approx(total)           # The Normal(mean=0, var=1).
+upper = total.quantile(0.975)           # 1.953 ...
+normal_upper = approx.quantile(0.975)   # ... against 1.960 for a true Normal.
+
+# No probability P(total <= t) is off by more than this.
+gap = ks_distance(total, approx)        # About 0.0023.
 ```
 
 ### Brownian motion as the limit of small steps
