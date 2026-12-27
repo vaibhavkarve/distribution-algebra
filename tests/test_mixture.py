@@ -2,7 +2,7 @@
 """Tests for `Mixture`: exact pdf, cdf, moments and quantiles, sampling and validation."""
 
 from collections.abc import Iterator
-from math import isclose, isnan
+from math import inf, isclose, isinf, isnan
 from typing import Any
 
 import numpy as np
@@ -126,6 +126,13 @@ def test_mean_and_variance_follow_the_total_variance_law(mixed: Mixed) -> None:
     else:
         assert isclose(mix.mean, mean, rel_tol=1e-9, abs_tol=1e-12)
         assert isclose(mix.var, var, rel_tol=1e-9, abs_tol=1e-12)
+
+
+def test_variance_is_infinite_when_a_component_mean_is() -> None:
+    half = truncate(Cauchy(loc=0, scale=1), low=0)
+    mix = Mixture([half], [1.0])
+    assert isinf(mix.mean)
+    assert mix.var == inf
 
 
 @given(mixtures(), inner_probabilities)
