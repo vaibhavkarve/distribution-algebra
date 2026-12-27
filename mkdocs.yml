@@ -71,6 +71,7 @@ nav:
     - API Reference:
         - algebra: algebra.md
         - altair_plotting: altair_plotting.md
+        - approximation: approximation.md
         - beta4: beta4.md
         - beta: beta.md
         - binomial: binomial.md

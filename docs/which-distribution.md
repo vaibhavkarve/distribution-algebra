@@ -55,6 +55,9 @@ shows up so often).
   multiplying by a number, are Normal again. $e^{X}$ (or `c ** X`) of a Normal
   $X$ is Lognormal, and the square of a standard Normal is Chi-squared,
   $\mathcal{N}(0, 1)^2 = \chi^2(1)$.
+* To stand a Normal in for another distribution, `normal_approx(X)` matches its mean
+  and variance, and `ks_distance` says how far off that is
+  ([Normal approximation](mathematical-theory.md#normal-approximation)).
 
 ```python
 from distribution_algebra import Normal

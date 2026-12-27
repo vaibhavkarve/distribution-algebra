@@ -26,6 +26,8 @@ measures the dependence. `abs` works too: `abs(Normal(mean=0, var=1))` is that N
 Call `fit` on a class, such as `Lognormal.fit(data)`, to estimate its parameters from
 observations; it returns a `Fit` that also reports how well the distribution matches.
 `best_fit(data, [Lognormal, Gamma])` fits several families and ranks them.
+`normal_approx(X)` gives the Normal with the mean and variance of `X`, and `ks_distance`
+measures how far it is from `X`.
 
 Call `seed` to make sampled results reproducible, and `config_context` to change
 settings such as the sample size for one block of code.
@@ -33,6 +35,7 @@ settings such as the sample size for one block of code.
 
 import logging
 
+from distribution_algebra.approximation import ks_distance, normal_approx
 from distribution_algebra.beta import Beta
 from distribution_algebra.beta4 import Beta4
 from distribution_algebra.binomial import Binomial
@@ -108,6 +111,8 @@ __all__ = [
     "minimum",
     "maximum",
     "random_sum",
+    "normal_approx",
+    "ks_distance",
 ]
 
 logging.getLogger("matplotlib").setLevel(logging.ERROR)

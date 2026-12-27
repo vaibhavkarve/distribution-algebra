@@ -192,6 +192,8 @@ For the definitions and results behind the library, see
   for observed Normals, and sampled otherwise. `P(A, given=B)` is a conditional
   probability, and `correlation` and `covariance` measure dependence (see
   [Conditioning](#conditioning)).
+- **Normal approximation:** `normal_approx(X)` is the Normal with the mean and variance
+  of `X`, and `ks_distance(X, Y)` is the largest gap between two cumulative distributions.
 - **Probabilities of events:** `P(X > 3)`, `P(X <= Y)` and so on, exact from the cdf
   for named distributions and for differences with a closed form (see
   [Probabilities](#probabilities)).
