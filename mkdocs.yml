@@ -94,6 +94,7 @@ nav:
         - mixture: mixture.md
         - negative_binomial: negative_binomial.md
         - normal: normal.md
+        - pareto: pareto.md
         - plotting: plotting.md
         - poisson: poisson.md
         - poisson_binomial: poisson_binomial.md

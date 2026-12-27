@@ -41,6 +41,7 @@ from distribution_algebra.distribution import (
 )
 from distribution_algebra.mixture import Mixture
 from distribution_algebra.normal import Normal
+from distribution_algebra.pareto import Pareto
 from distribution_algebra.studentt import StudentT
 
 # Rejection sampling keeps one draw in every 1 / mass. Below this mass it is too
@@ -410,6 +411,10 @@ class Truncated(UnivariateDistribution[T_in]):
             if isfinite(high):
                 return -inf, inf
             return nan, nan
+        if isinstance(self.base, Pareto) and not isfinite(high):
+            # Above any point a Pareto is a Pareto again, starting there.
+            tail = Pareto(shape=self.base.shape, scale=low - self.base.loc, loc=self.base.loc)
+            return tail.mean, tail.var
         if (
             isinstance(self.base, StudentT)
             and self.base.df < _CLOSED_FORM_T_DF

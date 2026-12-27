@@ -84,6 +84,8 @@ raises an `AttributeError`. Use the alternative in the right-hand column.
 | What | Why there is no `fit` | What to do instead |
 | --- | --- | --- |
 | `Exponential` | a constructor that returns a `Gamma`, not a class | `Exponential(rate=1 / mean)` with the sample mean, or `Gamma.fit` and check that the shape is near 1 |
+| `Lomax` | a constructor that returns a `Pareto`, not a class | choose the shape and scale yourself |
+| `Pareto` | no estimator yet | choose the shape and scale yourself |
 | `Geometric` | a constructor that returns a `NegativeBinomial`, not a class | `Geometric(p=1 / (1 + mean))` with the sample mean, or `NegativeBinomial.fit` |
 | `Die` | a constructor that returns a `Categorical`, not a class | `Categorical.fit(data)` |
 | `truncate(...)` results | a truncated distribution is its base distribution restricted to a range | fit the base distribution to data that has not been cut, then truncate it |

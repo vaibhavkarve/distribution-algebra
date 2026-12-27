@@ -34,6 +34,7 @@ from distribution_algebra import (
     Lognormal,
     NegativeBinomial,
     Normal,
+    Pareto,
     Poisson,
     PoissonBinomial,
     StudentT,
@@ -66,6 +67,7 @@ HYPERGEOMETRIC = "#2e7d32"
 STUDENT = "#4a7a96"
 NEGBIN = "#8c564b"
 CATEGORICAL = "#3a4a8a"
+PARETO = "#9d4edd"
 
 STYLES = ["-", "--", ":"]
 MARKERS = ["o", "s", "^"]
@@ -258,6 +260,16 @@ PLOTS: dict[str, Callable[[], None]] = {
             (r"mean $1$, variance $0.5$", Lognormal(mean=1, var=0.5)),
         ],
         xlim=(0, 4),
+    ),
+    "pareto": lambda: draw(
+        "pareto",
+        PARETO,
+        [
+            (r"$\mathrm{Pareto}(1, 1)$", Pareto(shape=1)),
+            (r"$\mathrm{Pareto}(2, 1)$", Pareto(shape=2)),
+            (r"$\mathrm{Pareto}(4, 1)$", Pareto(shape=4)),
+        ],
+        xlim=(0, 6),
     ),
     "exponential": lambda: draw(
         "exponential",

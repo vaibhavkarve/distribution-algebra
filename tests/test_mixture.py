@@ -2,7 +2,7 @@
 """Tests for `Mixture`: exact pdf, cdf, moments and quantiles, sampling and validation."""
 
 from collections.abc import Iterator
-from math import isclose, isnan
+from math import inf, isclose, isinf, isnan, ulp
 from typing import Any
 
 import numpy as np
@@ -92,7 +92,15 @@ def test_cdf_is_the_weighted_sum(mixed: Mixed, q: float) -> None:
         x = round(x)
     with np.errstate(over="ignore"):  # A tail value far out can overflow scipy's division.
         expected = sum(w * float(ref.cdf(x)) for w, (_, ref) in zip(weights, named, strict=True))
-    assert isclose(float(mix.cdf(x)), expected, rel_tol=1e-9, abs_tol=1e-12)
+        # scipy rounds `(x - loc) / scale` on its own, so allow what the cdf changes
+        # within a few floats of x. A Pareto's cdf is steep at its smallest value.
+        step = 4 * ulp(x)
+        slack = sum(
+            w * float(ref.cdf(x + step) - ref.cdf(x - step))
+            for w, (_, ref) in zip(weights, named, strict=True)
+            if mix.is_continuous
+        )
+    assert isclose(float(mix.cdf(x)), expected, rel_tol=1e-9, abs_tol=1e-12 + slack)
 
 
 # Away from the extreme tails, where scipy's own densities overflow.
@@ -123,6 +131,9 @@ def test_mean_and_variance_follow_the_total_variance_law(mixed: Mixed) -> None:
     if isnan(mean):  # A Cauchy among the components has no mean.
         assert isnan(mix.mean)
         assert isnan(mix.var)
+    elif isinf(mean):  # A heavy Pareto among the components.
+        assert mix.mean == mean
+        assert mix.var == inf
     else:
         assert isclose(mix.mean, mean, rel_tol=1e-9, abs_tol=1e-12)
         assert isclose(mix.var, var, rel_tol=1e-9, abs_tol=1e-12)

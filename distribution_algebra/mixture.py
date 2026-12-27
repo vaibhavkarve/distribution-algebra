@@ -46,7 +46,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Sequence
 from itertools import permutations
-from math import ceil, floor, log
+from math import ceil, floor, inf, isinf, log
 from typing import Any, cast
 
 import attr
@@ -171,6 +171,9 @@ class Mixture(UnivariateDistribution[T_in]):
     def var(self) -> float:
         r"""Variance $\sum_i w_i (\sigma_i^2 + (\mu_i - \mu)^2)$, by the law of total variance."""
         mean = self.mean
+        if isinf(mean):
+            # A component with an infinite mean is infinitely far from every other.
+            return inf
         return float(
             sum(w * (c.var + (c.mean - mean) ** 2) for w, c in self._live())  # ty: ignore[missing-attribute]
         )

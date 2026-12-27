@@ -2,7 +2,7 @@
 """Check `truncate`, the `Truncated` distribution and every `cdf`."""
 
 from collections.abc import Iterator
-from math import exp, inf, isclose, isnan, sqrt
+from math import exp, inf, isclose, isinf, isnan, sqrt
 from typing import Any
 
 import numpy as np
@@ -94,6 +94,9 @@ def test_truncating_to_the_whole_support_changes_nothing(named: tuple[Any, Any])
     if isnan(dist.mean):  # A Cauchy has neither a mean nor a variance, truncated or not.
         assert isnan(whole.mean)
         assert isnan(whole.var)
+        return
+    if isinf(dist.mean):  # A heavy Pareto has neither one finite.
+        assert (whole.mean, whole.var) == (dist.mean, dist.var)
         return
     std = sqrt(dist.var)
     assert abs(whole.mean - dist.mean) <= 1e-5 * std

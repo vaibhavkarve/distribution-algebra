@@ -108,6 +108,11 @@ EXPECTED: dict[str, dict[str, tuple[float, float]]] = {
         "average": (_REPAIR.mean(), 1e-6),
         "bad_case": (_REPAIR.ppf(0.95), 1e-6),
     },
+    "Pareto": {
+        "average": (stats.pareto(2.5, scale=10).mean(), EXACT),
+        "typical": (stats.pareto(2.5, scale=10).median(), EXACT),
+        "huge": (stats.pareto(2.5, scale=10).sf(100), EXACT),
+    },
     "Exponential": {
         "average": (_WAIT.mean(), EXACT),
         "typical": (_WAIT.median(), EXACT),

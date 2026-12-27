@@ -19,6 +19,7 @@ it.
 | The number of events in a stretch of time or space, with no fixed cap | [Poisson](#poisson) | $0, 1, 2, \dots$ |
 | The number of failed tries before the first success | [Geometric](#geometric) | $0, 1, 2, \dots$ |
 | The number of failed tries before the $r$-th success, or a count more spread out than Poisson | [NegativeBinomial](#negativebinomial) | $0, 1, 2, \dots$ |
+| A size with a power-law tail, where a few values dwarf the rest, such as incomes or losses | [Pareto](#pareto) | $x \ge \mu + x_m$ |
 | A positive amount with a long right tail, built up by multiplying factors | [Lognormal](#lognormal) | $x > 0$ |
 | The waiting time until the next random event | [Exponential](#exponential) | $x \ge 0$ |
 | A total of several waiting times, or a skewed positive amount | [Gamma](#gamma) | $x > 0$ |
@@ -517,6 +518,41 @@ next_year = cost * inflation
 typical = next_year.median  # About 1,760: less than the mean.
 average = next_year.mean    # 2,200.
 bad_case = next_year.quantile(0.95)  # About 5,300: the heavy right tail.
+```
+
+## Pareto
+
+![Pareto(1, 1), Pareto(2, 1) and Pareto(4, 1)](assets/distributions/pareto.png)
+
+`Pareto(shape, scale=1, loc=0)`: with shape $\alpha$ and scale $x_m$, a variable of at
+least $x_m$ with $P(X > x) = (x / x_m)^{-\alpha}$, a power law. `loc` shifts it, and
+`Lomax(shape, scale)` returns the Pareto shifted to start at 0.
+
+**Typical quantities.** Incomes and wealth above a threshold, city sizes, file sizes,
+and large insurance losses: anything where a few values dwarf the rest.
+
+**Theory.** [Power laws and the Pareto distribution](mathematical-theory.md#power-laws-and-the-pareto-distribution), [When the theorems do not apply](mathematical-theory.md#when-the-theorems-do-not-apply).
+
+**Keep in mind.**
+
+* The tail is far heavier than a Lognormal's. The mean is infinite for
+  $\alpha \le 1$ and the variance for $\alpha \le 2$, so averages of samples can
+  jump around however many you take.
+* The default starts at `scale`, not at 0. Use `Lomax` for a quantity that starts at 0.
+* Exact rules: multiplying by a positive number and adding a number give a Pareto, a
+  positive power of a Pareto with `loc=0` is Pareto, and the `minimum` of independent
+  Paretos with the same scale and location is Pareto. `exp` of an Exponential is
+  Pareto. Sums of Paretos are sampled.
+
+```python
+from distribution_algebra import P, Pareto
+
+# Claims of at least 10 thousand dollars, with a power-law tail.
+claim = Pareto(shape=2.5, scale=10)
+
+average = claim.mean            # About 16.7 thousand.
+typical = claim.median          # About 13.2 thousand.
+huge = P(claim > 100)           # About 0.32% exceed 100 thousand.
 ```
 
 ## Exponential

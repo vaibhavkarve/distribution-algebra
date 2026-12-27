@@ -57,6 +57,10 @@ would overstate the spread.
 The tail percentiles are what make this useful: two risks with the same expected
 loss can have very different worst cases.
 
+When rare huge losses matter most, a `Pareto` has the heavy power-law tail that a
+`Lognormal` lacks. See
+[power laws](mathematical-theory.md#power-laws-and-the-pareto-distribution).
+
 ## Conditioning on what you observe
 
 Sometimes you only see an outcome when it crosses a threshold. Losses under an

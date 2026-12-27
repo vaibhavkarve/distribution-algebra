@@ -23,6 +23,7 @@ Exact rules, for independent operands:
 * $Z^2 = \chi^2(1)$ for a standard Normal $Z$ (see `Normal.__pow__`).
 * $\chi^2(2) - \chi^2(2) = \mathrm{Laplace}(0, 2)$, and the same when one side is a
   $\mathrm{Gamma}(1, 2)$.
+* $e^{\chi^2(2)} = \mathrm{Pareto}(1 / 2, 1)$.
 
 Every other operation falls back to Monte Carlo sampling.
 """
@@ -54,6 +55,7 @@ from distribution_algebra.fitting import (
 )
 from distribution_algebra.gamma import Gamma
 from distribution_algebra.laplace import Laplace
+from distribution_algebra.pareto import Pareto
 
 
 @frozen(kw_only=True)
@@ -188,6 +190,15 @@ class ChiSquared(UnivariateDistribution[np.float64]):
                 return Gamma(shape=self.df / 2, scale=2.0 / other)
             case _:
                 return super().__truediv__(other)
+
+    def _exp(self) -> Any:
+        r"""Return $e^X$: with 2 degrees of freedom, an Exponential, this is $\mathrm{Pareto}(1 / 2, 1)$.
+
+        Other degrees of freedom are sampled.
+        """
+        if self.df == 2:
+            return Pareto(shape=0.5)
+        return super()._exp()
 
     @classmethod
     def fit(

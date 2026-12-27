@@ -21,6 +21,11 @@ Exact rules:
 * The minimum of independent Exponentials is Exponential, with the rates added:
   $\min\bigl(\mathrm{Exp}(\lambda_1), \mathrm{Exp}(\lambda_2)\bigr) = \mathrm{Exp}(\lambda_1 + \lambda_2)$.
   The first of several independent waits ends at the combined rate.
+* $e^{\mathrm{Exp}(\lambda)} = \mathrm{Pareto}(\lambda, 1)$, and $\log$ of that Pareto is
+  the Exponential again.
+* The minimum of independent Paretos with the same scale and location is Pareto, with
+  the shapes added: $\min\bigl(\mathrm{Pareto}(\alpha_1, x_m), \mathrm{Pareto}(\alpha_2, x_m)\bigr)
+  = \mathrm{Pareto}(\alpha_1 + \alpha_2, x_m)$.
 * The minimum of independent Geometrics, `NegativeBinomial(1, p)`, is Geometric:
   $\min\bigl(\mathrm{Geom}(p_1), \mathrm{Geom}(p_2)\bigr) = \mathrm{Geom}\bigl(1 - (1 - p_1)(1 - p_2)\bigr)$.
   Running both trials each round, the first success of either comes when
@@ -71,6 +76,7 @@ from distribution_algebra.gamma import Gamma
 from distribution_algebra.hypergeometric import Hypergeometric
 from distribution_algebra.mixture import Mixture
 from distribution_algebra.negative_binomial import NegativeBinomial
+from distribution_algebra.pareto import Pareto
 from distribution_algebra.poisson_binomial import PoissonBinomial
 from distribution_algebra.uniform import Uniform
 
@@ -288,6 +294,9 @@ def _exact_extremum(kind: Extremum, x: UnivariateDistribution[Any], y: Any) -> A
         case "minimum", Gamma(shape=1), Gamma(shape=1):
             # Exponentials: the rates 1 / scale add up.
             return Gamma(shape=1.0, scale=1 / (1 / x.scale + 1 / y.scale))
+        case "minimum", Pareto(), Pareto() if (x.scale, x.loc) == (y.scale, y.loc):
+            # P(min > t) multiplies, so the exponents of the same power law add.
+            return Pareto(shape=x.shape + y.shape, scale=x.scale, loc=x.loc)
         case "minimum", NegativeBinomial(r=1), NegativeBinomial(r=1):
             # Geometrics: a round fails only when both trials fail.
             return NegativeBinomial(r=1.0, p=1 - (1 - x.p) * (1 - y.p))

@@ -23,8 +23,10 @@ from distribution_algebra import (
     IrwinHall,
     Laplace,
     Lognormal,
+    Lomax,
     NegativeBinomial,
     Normal,
+    Pareto,
     Poisson,
     PoissonBinomial,
     StudentT,
@@ -174,6 +176,7 @@ def named_distributions(draw: st.DrawFn) -> tuple[UnivariateDistribution[Any], A
                 "Beta4",
                 "Gamma",
                 "Exponential",
+                "Pareto",
                 "ChiSquared",
                 "Uniform",
                 "IrwinHall",
@@ -223,6 +226,11 @@ def named_distributions(draw: st.DrawFn) -> tuple[UnivariateDistribution[Any], A
         case "Exponential":
             rate = draw(scales)
             return Exponential(rate=rate), scipy.stats.expon(scale=1 / rate)
+        case "Pareto":
+            # A location of 0 is the classic Pareto, which has rules of its own.
+            shape, scale = draw(shapes), draw(scales)
+            loc = draw(st.one_of(st.just(0.0), st.just(-scale), locations))
+            return Pareto(shape=shape, scale=scale, loc=loc), scipy.stats.pareto(shape, loc=loc, scale=scale)
         case "ChiSquared":
             df = draw(shapes)
             return ChiSquared(df=df), scipy.stats.chi2(df)
@@ -310,6 +318,8 @@ EVERY_NAMED: list[tuple[UnivariateDistribution[Any], Any]] = [
     ),
     (Gamma(shape=2.0, scale=1.5), scipy.stats.gamma(2.0, scale=1.5)),
     (ChiSquared(df=3), scipy.stats.chi2(3)),
+    (Pareto(shape=2.5, scale=1.5), scipy.stats.pareto(2.5, scale=1.5)),
+    (Lomax(shape=0.8, scale=2.0), scipy.stats.pareto(0.8, loc=-2.0, scale=2.0)),
     (Exponential(rate=0.5), scipy.stats.expon(scale=2.0)),
     (Uniform(low=-1.0, high=3.0), scipy.stats.uniform(loc=-1.0, scale=4.0)),
     (

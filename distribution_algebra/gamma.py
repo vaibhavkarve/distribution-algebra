@@ -22,6 +22,9 @@ Exact rules, for independent operands:
 * $\mathrm{Gamma}(1, \theta) - \mathrm{Gamma}(1, \theta) = \mathrm{Laplace}(0, \theta)$, the
   difference of two Exponentials with the same rate. A `ChiSquared` with 2 degrees of
   freedom counts as $\mathrm{Gamma}(1, 2)$ here.
+* $e^{\mathrm{Gamma}(1, \theta)} = \mathrm{Pareto}(1 / \theta, 1)$: the exponential of an
+  Exponential is a Pareto. A `ChiSquared` with 2 degrees of freedom counts as
+  $\mathrm{Gamma}(1, 2)$ here.
 
 Every other operation falls back to Monte Carlo sampling.
 """
@@ -57,6 +60,7 @@ from distribution_algebra.fitting import (
     summarize,
 )
 from distribution_algebra.laplace import Laplace
+from distribution_algebra.pareto import Pareto
 
 
 @frozen(kw_only=True)
@@ -203,6 +207,15 @@ class Gamma(UnivariateDistribution[np.float64]):
                 return Gamma(shape=self.shape, scale=self.scale / other)
             case _:
                 return super().__truediv__(other)
+
+    def _exp(self) -> Any:
+        r"""Return $e^X$: the Pareto with shape $1 / \theta$ for an Exponential, $k = 1$.
+
+        Other shapes are sampled.
+        """
+        if self.shape == 1:
+            return Pareto(shape=1 / self.scale)
+        return super()._exp()
 
     @classmethod
     def fit(
