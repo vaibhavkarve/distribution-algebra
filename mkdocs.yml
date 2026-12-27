@@ -102,6 +102,7 @@ nav:
         - selection: selection.md
         - truncation: truncation.md
         - uniform: uniform.md
+        - weibull: weibull.md
 
 
 extra_css:

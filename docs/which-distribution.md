@@ -19,6 +19,7 @@ it.
 | The number of events in a stretch of time or space, with no fixed cap | [Poisson](#poisson) | $0, 1, 2, \dots$ |
 | The number of failed tries before the first success | [Geometric](#geometric) | $0, 1, 2, \dots$ |
 | The number of failed tries before the $r$-th success, or a count more spread out than Poisson | [NegativeBinomial](#negativebinomial) | $0, 1, 2, \dots$ |
+| A time to failure or a lifetime, where the failure rate changes with age | [Weibull](#weibull) | $x \ge 0$ |
 | A positive amount with a long right tail, built up by multiplying factors | [Lognormal](#lognormal) | $x > 0$ |
 | The waiting time until the next random event | [Exponential](#exponential) | $x \ge 0$ |
 | A total of several waiting times, or a skewed positive amount | [Gamma](#gamma) | $x > 0$ |
@@ -613,6 +614,47 @@ third_arrival = first_gap + second_gap + third_gap
 
 average = third_arrival.mean         # 6 minutes.
 slow = third_arrival.quantile(0.95)  # About 12.6 minutes.
+```
+
+## Weibull
+
+![Weibull(0.8, 1), Weibull(2, 1) and Weibull(5, 1)](assets/distributions/weibull.png)
+
+`Weibull(shape, scale)`: with shape $k$ and scale $\lambda$, a positive variable
+with $P(X > x) = e^{-(x / \lambda)^k}$. The shape says how the failure rate changes
+with age: below 1 it falls, at 1 it is constant (the Exponential), above 1 it rises.
+`Rayleigh(scale)` returns the Weibull with shape 2.
+
+**Typical quantities.** Lifetimes of parts that wear out or fail early, the strength
+of the weakest link in a chain, wind speeds, and the distance of a dart from the
+center (Rayleigh).
+
+**Theory.** [Weibull distribution and weakest links](mathematical-theory.md#weibull-distribution-and-weakest-links), [Survival function](mathematical-theory.md#survival-function).
+
+**Keep in mind.**
+
+* Positive values only.
+* `scale` is not the mean, which is $\lambda\,\Gamma(1 + 1/k)$. It is the age by
+  which about 63% have failed.
+* A shape far below 1 gives a very long tail; a large shape gives a sharp peak near
+  `scale`.
+* Exact rules: multiplying by a positive number scales `scale`, a positive power
+  stays Weibull (so does a power of an Exponential), and the `minimum` of
+  independent Weibulls with the same shape is Weibull. Sums are sampled, except that
+  a shape of 1 adds like an Exponential.
+
+```python
+from distribution_algebra import P, Weibull, minimum
+
+# A pump has two bearings that wear out: Weibull with shape 2 and a scale of 10 years.
+left = Weibull(shape=2, scale=10)
+right = Weibull(shape=2, scale=10)
+
+# The pump stops at the first failure, exactly Weibull(2, 10 / sqrt(2)).
+pump = minimum(left, right)
+
+average = pump.mean         # About 6.27 years.
+early = P(pump < 2)         # About 7.7% fail within 2 years.
 ```
 
 ## ChiSquared

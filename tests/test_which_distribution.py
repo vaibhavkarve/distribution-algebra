@@ -117,6 +117,10 @@ EXPECTED: dict[str, dict[str, tuple[float, float]]] = {
         "average": (_GAMMA.mean(), EXACT),
         "slow": (_GAMMA.ppf(0.95), EXACT),
     },
+    "Weibull": {
+        "average": (stats.weibull_min(2, scale=10 / sqrt(2)).mean(), EXACT),
+        "early": (stats.weibull_min(2, scale=10 / sqrt(2)).cdf(2), EXACT),
+    },
     "ChiSquared": {
         "average": (_SQUARED_DISTANCE.mean(), EXACT),
         "cutoff": (_SQUARED_DISTANCE.ppf(0.99), EXACT),

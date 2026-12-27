@@ -57,6 +57,10 @@ would overstate the spread.
 The tail percentiles are what make this useful: two risks with the same expected
 loss can have very different worst cases.
 
+For reliability questions, lifetimes are often `Weibull`, and `minimum` gives the
+lifetime of a system that stops at its first failure. See
+[weakest links](mathematical-theory.md#weibull-distribution-and-weakest-links).
+
 ## Conditioning on what you observe
 
 Sometimes you only see an outcome when it crosses a threshold. Losses under an

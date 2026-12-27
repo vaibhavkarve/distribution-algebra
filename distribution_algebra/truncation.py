@@ -30,6 +30,7 @@ from typing import Any, cast
 import attr
 import numpy as np
 import scipy
+import scipy.special
 from numpy.typing import NDArray
 
 from distribution_algebra.cauchy import Cauchy
@@ -42,6 +43,7 @@ from distribution_algebra.distribution import (
 from distribution_algebra.mixture import Mixture
 from distribution_algebra.normal import Normal
 from distribution_algebra.studentt import StudentT
+from distribution_algebra.weibull import Weibull
 
 # Rejection sampling keeps one draw in every 1 / mass. Below this mass it is too
 # wasteful, so `Truncated.draw` samples the inverse cdf instead.
@@ -55,6 +57,28 @@ _DISCRETE_TAIL = 1e-15
 # takes its moments from a closed form. Above it, numerical integration is accurate, and
 # the closed form would lose digits subtracting two nearly equal numbers.
 _CLOSED_FORM_T_DF = 10
+
+
+def _weibull_tail_moments(base: Weibull, low: float) -> tuple[float, float]:
+    r"""Return the `(mean, variance)` of a Weibull conditioned to be above `low`.
+
+    With a shape below 1 the tail is too long for numerical integration. With
+    $z = (a / \lambda)^k$ at the cut $a$, the moments are $E[X^n \mid X > a] =
+    \lambda^n e^{z}\, \Gamma(1 + n / k, z)$, where $\Gamma(s, z)$ is the upper
+    incomplete gamma function. Moments beyond the float range are infinite.
+    """
+    z = (low / base.scale) ** base.shape
+
+    def moment(n: int) -> float:
+        """Return the `n`-th moment in units of the scale, computed through logarithms."""
+        order = 1 + n / base.shape
+        log_upper = scipy.special.gammaln(order) + np.log(scipy.special.gammaincc(order, z))
+        with np.errstate(over="ignore"):
+            return float(np.exp(log_upper + z))
+
+    first, second = moment(1), moment(2)
+    var = inf if second == inf else second - first * first
+    return base.scale * first, base.scale * base.scale * var
 
 
 def _t_tail_moments(base: StudentT, low: float, high: float) -> tuple[float, float]:
@@ -410,6 +434,8 @@ class Truncated(UnivariateDistribution[T_in]):
             if isfinite(high):
                 return -inf, inf
             return nan, nan
+        if isinstance(self.base, Weibull) and self.base.shape < 1 and not isfinite(high):
+            return _weibull_tail_moments(self.base, low)
         if (
             isinstance(self.base, StudentT)
             and self.base.df < _CLOSED_FORM_T_DF
