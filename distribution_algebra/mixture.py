@@ -46,7 +46,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Sequence
 from itertools import permutations
-from math import ceil, floor, log
+from math import ceil, floor, inf, isinf, log
 from typing import Any, cast
 
 import attr
@@ -169,8 +169,16 @@ class Mixture(UnivariateDistribution[T_in]):
 
     @property
     def var(self) -> float:
-        r"""Variance $\sum_i w_i (\sigma_i^2 + (\mu_i - \mu)^2)$, by the law of total variance."""
+        r"""Variance $\sum_i w_i (\sigma_i^2 + (\mu_i - \mu)^2)$, by the law of total variance.
+
+        A mixture whose mean is infinite has an infinite variance.
+        """
         mean = self.mean
+        if isinf(mean):
+            # (inf - inf) ** 2 is nan, so a component with an infinite mean would
+            # make the sum nan. The mixture is at least as spread out as that
+            # component, so its variance is infinite.
+            return inf
         return float(
             sum(w * (c.var + (c.mean - mean) ** 2) for w, c in self._live())  # ty: ignore[missing-attribute]
         )
