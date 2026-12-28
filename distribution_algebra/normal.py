@@ -322,6 +322,15 @@ class Normal(UnivariateDistribution[np.float64]):
         sd = (x2 - x1) / (z2 - z1)
         return cls(mean=x1 - sd * z1, var=sd**2)
 
+    def _unconstrained(self) -> list[float]:
+        """Return the parameters as unbounded numbers, for a likelihood search to move."""
+        return [self.mean, log(self.var)]
+
+    @classmethod
+    def _from_unconstrained(cls, theta: NDArray[np.float64]) -> Normal:
+        """Return the Normal with the unbounded parameters `theta`."""
+        return cls(mean=float(theta[0]), var=exp(float(theta[1])))
+
     @classmethod
     def fit_brackets(cls, edges: ArrayLike, counts: ArrayLike) -> Fit[Normal]:
         """Fit a Normal to counts of observations in value ranges, by maximum likelihood.
@@ -337,8 +346,4 @@ class Normal(UnivariateDistribution[np.float64]):
         e, c = check_brackets(edges, counts)
         start = cls.from_quantiles(*bracket_quantiles(e, c))
 
-        def make(theta: NDArray[np.float64]) -> Normal:
-            """Return the Normal with mean `theta[0]` and variance `exp(theta[1])`."""
-            return cls(mean=float(theta[0]), var=exp(float(theta[1])))
-
-        return fit_grouped(make, [start.mean, log(start.var)], e, c)
+        return fit_grouped(cls._from_unconstrained, start._unconstrained(), e, c)

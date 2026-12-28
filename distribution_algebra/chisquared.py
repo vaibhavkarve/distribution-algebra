@@ -249,6 +249,15 @@ class ChiSquared(UnivariateDistribution[np.float64]):
 
         return summarize(cls(df=solve(df_equation, 1e-10, 1e12, "degrees of freedom")), x, w)
 
+    def _unconstrained(self) -> list[float]:
+        """Return the parameters as unbounded numbers, for a likelihood search to move."""
+        return [log(self.df)]
+
+    @classmethod
+    def _from_unconstrained(cls, theta: NDArray[np.float64]) -> ChiSquared:
+        """Return the ChiSquared with the unbounded parameters `theta`."""
+        return cls(df=exp(float(theta[0])))
+
     @classmethod
     def fit_brackets(cls, edges: ArrayLike, counts: ArrayLike) -> Fit[ChiSquared]:
         """Fit a Chi-squared to counts of observations in value ranges, by maximum likelihood.
@@ -264,8 +273,4 @@ class ChiSquared(UnivariateDistribution[np.float64]):
         e, c = check_brackets(edges, counts)
         (_, x1), (_, x2) = bracket_quantiles(e, c)
 
-        def make(theta: NDArray[np.float64]) -> ChiSquared:
-            """Return the Chi-squared with `exp(theta[0])` degrees of freedom."""
-            return cls(df=exp(float(theta[0])))
-
-        return fit_grouped(make, [log(max((x1 + x2) / 2, 1e-3))], e, c)
+        return fit_grouped(cls._from_unconstrained, [log(max((x1 + x2) / 2, 1e-3))], e, c)

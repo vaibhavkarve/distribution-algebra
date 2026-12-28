@@ -304,6 +304,15 @@ class Lognormal(UnivariateDistribution[np.float64]):
         sigma = (log(x2) - log(x1)) / (z2 - z1)
         return cls.from_normal_mean_var(log(x1) - sigma * z1, sigma**2)
 
+    def _unconstrained(self) -> list[float]:
+        """Return the parameters as unbounded numbers, for a likelihood search to move."""
+        return [self.normal_mean, log(self.normal_var)]
+
+    @classmethod
+    def _from_unconstrained(cls, theta: NDArray[np.float64]) -> Lognormal:
+        """Return the Lognormal with the unbounded parameters `theta`."""
+        return cls.from_normal_mean_var(float(theta[0]), exp(float(theta[1])))
+
     @classmethod
     def fit_brackets(cls, edges: ArrayLike, counts: ArrayLike) -> Fit[Lognormal]:
         """Fit a Lognormal to counts of observations in value ranges, by maximum likelihood.
@@ -334,8 +343,4 @@ class Lognormal(UnivariateDistribution[np.float64]):
         e, c = check_brackets(edges, counts)
         start = cls.from_quantiles(*bracket_quantiles(e, c))
 
-        def make(theta: NDArray[np.float64]) -> Lognormal:
-            """Return the Lognormal whose log has mean `theta[0]` and variance `exp(theta[1])`."""
-            return cls.from_normal_mean_var(float(theta[0]), exp(float(theta[1])))
-
-        return fit_grouped(make, [start.normal_mean, log(start.normal_var)], e, c)
+        return fit_grouped(cls._from_unconstrained, start._unconstrained(), e, c)

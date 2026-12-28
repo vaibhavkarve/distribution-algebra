@@ -320,6 +320,15 @@ class Gamma(UnivariateDistribution[np.float64]):
         shape = solve(ratio_gap, 1e-2, 1e5, "shape")
         return cls(shape=shape, scale=x2 / float(scipy.stats.gamma.ppf(p2, shape)))
 
+    def _unconstrained(self) -> list[float]:
+        """Return the parameters as unbounded numbers, for a likelihood search to move."""
+        return [log(self.shape), log(self.scale)]
+
+    @classmethod
+    def _from_unconstrained(cls, theta: NDArray[np.float64]) -> Gamma:
+        """Return the Gamma with the unbounded parameters `theta`."""
+        return cls(shape=exp(float(theta[0])), scale=exp(float(theta[1])))
+
     @classmethod
     def fit_brackets(cls, edges: ArrayLike, counts: ArrayLike) -> Fit[Gamma]:
         """Fit a Gamma to counts of observations in value ranges, by maximum likelihood.
@@ -335,8 +344,4 @@ class Gamma(UnivariateDistribution[np.float64]):
         e, c = check_brackets(edges, counts)
         start = cls.from_quantiles(*bracket_quantiles(e, c))
 
-        def make(theta: NDArray[np.float64]) -> Gamma:
-            """Return the Gamma with shape `exp(theta[0])` and scale `exp(theta[1])`."""
-            return cls(shape=exp(float(theta[0])), scale=exp(float(theta[1])))
-
-        return fit_grouped(make, [log(start.shape), log(start.scale)], e, c)
+        return fit_grouped(cls._from_unconstrained, start._unconstrained(), e, c)
