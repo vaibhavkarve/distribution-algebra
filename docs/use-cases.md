@@ -61,6 +61,10 @@ For a quick bell-curve summary of a total, `normal_approx` gives the Normal with
 same mean and variance, and `ks_distance` says how much any probability can be off.
 See [Normal approximation](mathematical-theory.md#normal-approximation).
 
+For reliability questions, lifetimes are often `Weibull`, and `minimum` gives the
+lifetime of a system that stops at its first failure. See
+[weakest links](mathematical-theory.md#weibull-distribution-and-weakest-links).
+
 When rare huge losses matter most, a `Pareto` has the heavy power-law tail that a
 `Lognormal` lacks. See
 [power laws](mathematical-theory.md#power-laws-and-the-pareto-distribution).

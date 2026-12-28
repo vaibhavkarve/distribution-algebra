@@ -29,9 +29,11 @@ from distribution_algebra import (
     Pareto,
     Poisson,
     PoissonBinomial,
+    Rayleigh,
     StudentT,
     Uniform,
     UnivariateDistribution,
+    Weibull,
 )
 
 # Some properties integrate or invert a distribution numerically, which can take
@@ -176,6 +178,7 @@ def named_distributions(draw: st.DrawFn) -> tuple[UnivariateDistribution[Any], A
                 "Beta4",
                 "Gamma",
                 "Exponential",
+                "Weibull",
                 "Pareto",
                 "ChiSquared",
                 "Uniform",
@@ -226,6 +229,9 @@ def named_distributions(draw: st.DrawFn) -> tuple[UnivariateDistribution[Any], A
         case "Exponential":
             rate = draw(scales)
             return Exponential(rate=rate), scipy.stats.expon(scale=1 / rate)
+        case "Weibull":
+            shape, scale = draw(shapes), draw(scales)
+            return Weibull(shape=shape, scale=scale), scipy.stats.weibull_min(shape, scale=scale)
         case "Pareto":
             # A location of 0 is the classic Pareto, which has rules of its own.
             shape, scale = draw(shapes), draw(scales)
@@ -318,6 +324,8 @@ EVERY_NAMED: list[tuple[UnivariateDistribution[Any], Any]] = [
     ),
     (Gamma(shape=2.0, scale=1.5), scipy.stats.gamma(2.0, scale=1.5)),
     (ChiSquared(df=3), scipy.stats.chi2(3)),
+    (Weibull(shape=1.5, scale=2.0), scipy.stats.weibull_min(1.5, scale=2.0)),
+    (Rayleigh(scale=2.0), scipy.stats.rayleigh(scale=2.0)),
     (Pareto(shape=2.5, scale=1.5), scipy.stats.pareto(2.5, scale=1.5)),
     (Lomax(shape=0.8, scale=2.0), scipy.stats.pareto(0.8, loc=-2.0, scale=2.0)),
     (Exponential(rate=0.5), scipy.stats.expon(scale=2.0)),

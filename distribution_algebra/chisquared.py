@@ -23,6 +23,7 @@ Exact rules, for independent operands:
 * $Z^2 = \chi^2(1)$ for a standard Normal $Z$ (see `Normal.__pow__`).
 * $\chi^2(2) - \chi^2(2) = \mathrm{Laplace}(0, 2)$, and the same when one side is a
   $\mathrm{Gamma}(1, 2)$.
+* $\chi^2(2)^p = \mathrm{Weibull}(1 / p, 2^p)$ for $p > 0$.
 * $e^{\chi^2(2)} = \mathrm{Pareto}(1 / 2, 1)$.
 
 Every other operation falls back to Monte Carlo sampling.
@@ -56,6 +57,7 @@ from distribution_algebra.fitting import (
 from distribution_algebra.gamma import Gamma
 from distribution_algebra.laplace import Laplace
 from distribution_algebra.pareto import Pareto
+from distribution_algebra.weibull import Weibull, power_of_weibull
 
 
 @frozen(kw_only=True)
@@ -148,6 +150,8 @@ class ChiSquared(UnivariateDistribution[np.float64]):
                 return ChiSquared(df=self.df + other.df)
             case Gamma() if other.scale == 2:
                 return Gamma(shape=other.shape + self.df / 2, scale=2.0)
+            case Weibull(shape=1, scale=2):
+                return Gamma(shape=1 + self.df / 2, scale=2.0)
             case _:
                 return super().__add__(other)
 
@@ -160,7 +164,7 @@ class ChiSquared(UnivariateDistribution[np.float64]):
         """
         if self.df == 2:
             match other:
-                case ChiSquared(df=2) | Gamma(shape=1, scale=2):
+                case ChiSquared(df=2) | Gamma(shape=1, scale=2) | Weibull(shape=1, scale=2):
                     return Laplace(loc=0.0, scale=2.0)
         return super().__sub__(other)
 
@@ -190,6 +194,19 @@ class ChiSquared(UnivariateDistribution[np.float64]):
                 return Gamma(shape=self.df / 2, scale=2.0 / other)
             case _:
                 return super().__truediv__(other)
+
+    def __pow__(self, other: Any) -> Any:
+        r"""Return `self ** other`.
+
+        With 2 degrees of freedom this is $\mathrm{Gamma}(1, 2)$, an Exponential, so a
+        power $p > 0$ is $\mathrm{Weibull}(1 / p, 2^p)$. Anything else falls back to
+        sampling.
+        """
+        match other:
+            case int() | float() if self.df == 2 and (powered := power_of_weibull(1.0, 2.0, other)):
+                return powered
+            case _:
+                return super().__pow__(other)
 
     def _exp(self) -> Any:
         r"""Return $e^X$: with 2 degrees of freedom, an Exponential, this is $\mathrm{Pareto}(1 / 2, 1)$.

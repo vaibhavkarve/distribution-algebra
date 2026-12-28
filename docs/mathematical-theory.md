@@ -583,6 +583,31 @@ See [Convolution of probability distributions](https://en.wikipedia.org/wiki/Con
 
 Related pages: [Laplace](which-distribution.md#laplace), [Sicherman dice](puzzles-and-paradoxes.md#sicherman-dice), [Highest of several dice](puzzles-and-paradoxes.md#highest-of-several-dice), [Counting events](use-cases.md#counting-events), [Growth and compounding](use-cases.md#growth-and-compounding).
 
+### Weibull distribution and weakest links
+
+The **Weibull distribution** with shape $k > 0$ and scale $\lambda > 0$ has survival
+function
+
+$$P(X > x) = e^{-(x / \lambda)^k}, \qquad x \ge 0.$$
+
+It is what a power of an Exponential looks like: if $E$ is Exponential with mean 1,
+then $X = \lambda E^{1/k}$. So $c X$ and $X^p$, for $c, p > 0$, are Weibull again. Its
+**hazard rate**, the rate of failure among those still working, is
+$\frac{k}{\lambda} (x / \lambda)^{k - 1}$. With $k = 2$ and $\lambda = \sigma \sqrt{2}$ it is the
+**Rayleigh distribution**, the distance from the origin of a point whose two coordinates
+are independent $\mathcal{N}(0, \sigma^2)$.
+
+A chain breaks at its weakest link, and independent survival functions multiply,
+$P(\min(X, Y) > x) = P(X > x) \cdot P(Y > x)$. For two Weibulls with the same shape
+the exponents add, so the minimum is Weibull with
+$\lambda^{-k} = \lambda_1^{-k} + \lambda_2^{-k}$. The Weibull is one of the few
+limits that the smallest of many independent positive values can have, which is why it
+models the strength of materials.
+
+See [Weibull distribution](https://en.wikipedia.org/wiki/Weibull_distribution).
+
+Related pages: [Weibull](which-distribution.md#weibull), [Rayleigh](which-distribution.md#rayleigh).
+
 ### Power laws and the Pareto distribution
 
 The **Pareto distribution** with shape $\alpha > 0$ and scale $x_m > 0$ has survival
@@ -598,11 +623,12 @@ $\alpha \le 2$ the variance is infinite and the central limit theorem fails.
 It is the exponential of an Exponential: if $E$ is Exponential with rate $\alpha$,
 then $x_m e^{E}$ is Pareto, so the logarithm of a Pareto is a shifted Exponential.
 Independent survival functions multiply, so the minimum of two Paretos with the same
-$x_m$ has shape $\alpha_1 + \alpha_2$.
+$x_m$ has shape $\alpha_1 + \alpha_2$. Shifted down to start at 0, $X - x_m$, it is the
+**Lomax distribution**.
 
 See [Pareto distribution](https://en.wikipedia.org/wiki/Pareto_distribution).
 
-Related pages: [Pareto](which-distribution.md#pareto).
+Related pages: [Pareto](which-distribution.md#pareto), [Lomax](which-distribution.md#lomax).
 
 ### Random sums
 

@@ -157,7 +157,9 @@ def test_mode_is_a_peak(named: tuple[Any, Any]) -> None:
         inside = min(max(mode, low + step), high - step)
         quantiles = [float(dist.quantile(q)) for q in (0.01, 0.25, 0.5, 0.75, 0.99)]
         others = [x for x in quantiles if abs(x - mode) > 2 * step]
-        assert all(reference.pdf(inside) >= reference.pdf(x) * (1 - 1e-9) for x in others)
+        # scipy's Weibull density divides by zero a rounding step from its infinite peak.
+        with np.errstate(divide="ignore", over="ignore"):
+            assert all(reference.pdf(inside) >= reference.pdf(x) * (1 - 1e-9) for x in others)
     else:
         neighbors = reference.pmf([mode - 1, mode + 1])
         assert reference.pmf(mode) >= max(neighbors) * (1 - 1e-9)

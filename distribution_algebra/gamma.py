@@ -22,6 +22,8 @@ Exact rules, for independent operands:
 * $\mathrm{Gamma}(1, \theta) - \mathrm{Gamma}(1, \theta) = \mathrm{Laplace}(0, \theta)$, the
   difference of two Exponentials with the same rate. A `ChiSquared` with 2 degrees of
   freedom counts as $\mathrm{Gamma}(1, 2)$ here.
+* $\mathrm{Gamma}(1, \theta)^p = \mathrm{Weibull}(1 / p, \theta^p)$ for $p > 0$. A
+  `ChiSquared` with 2 degrees of freedom counts as $\mathrm{Gamma}(1, 2)$ here.
 * $e^{\mathrm{Gamma}(1, \theta)} = \mathrm{Pareto}(1 / \theta, 1)$: the exponential of an
   Exponential is a Pareto. A `ChiSquared` with 2 degrees of freedom counts as
   $\mathrm{Gamma}(1, 2)$ here.
@@ -61,6 +63,7 @@ from distribution_algebra.fitting import (
 )
 from distribution_algebra.laplace import Laplace
 from distribution_algebra.pareto import Pareto
+from distribution_algebra.weibull import Weibull, power_of_weibull
 
 
 @frozen(kw_only=True)
@@ -160,6 +163,8 @@ class Gamma(UnivariateDistribution[np.float64]):
                 return Gamma(shape=self.shape + other.shape, scale=self.scale)
             case ChiSquared() if self.scale == 2:
                 return Gamma(shape=self.shape + other.df / 2, scale=self.scale)
+            case Weibull(shape=1) if other.scale == self.scale:
+                return Gamma(shape=self.shape + 1, scale=self.scale)
             case _:
                 return super().__add__(other)
 
@@ -179,6 +184,8 @@ class Gamma(UnivariateDistribution[np.float64]):
                 return Laplace(loc=0.0, scale=self.scale)
             case ChiSquared(df=2) if self.shape == 1 and self.scale == 2:
                 return Laplace(loc=0.0, scale=2.0)
+            case Weibull(shape=1) if self.shape == 1 and other.scale == self.scale:
+                return Laplace(loc=0.0, scale=self.scale)
             case _:
                 return super().__sub__(other)
 
@@ -207,6 +214,19 @@ class Gamma(UnivariateDistribution[np.float64]):
                 return Gamma(shape=self.shape, scale=self.scale / other)
             case _:
                 return super().__truediv__(other)
+
+    def __pow__(self, other: Any) -> Any:
+        r"""Return `self ** other`.
+
+        A power $p > 0$ of an Exponential is Weibull,
+        $\mathrm{Gamma}(1, \theta)^p = \mathrm{Weibull}(1 / p, \theta^p)$. Other
+        shapes and powers fall back to sampling.
+        """
+        match other:
+            case int() | float() if self.shape == 1 and (powered := power_of_weibull(1.0, self.scale, other)):
+                return powered
+            case _:
+                return super().__pow__(other)
 
     def _exp(self) -> Any:
         r"""Return $e^X$: the Pareto with shape $1 / \theta$ for an Exponential, $k = 1$.

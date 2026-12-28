@@ -122,6 +122,19 @@ EXPECTED: dict[str, dict[str, tuple[float, float]]] = {
         "average": (_GAMMA.mean(), EXACT),
         "slow": (_GAMMA.ppf(0.95), EXACT),
     },
+    "Weibull": {
+        "average": (stats.weibull_min(2, scale=10 / sqrt(2)).mean(), EXACT),
+        "early": (stats.weibull_min(2, scale=10 / sqrt(2)).cdf(2), EXACT),
+    },
+    "Rayleigh": {
+        "average": (stats.rayleigh(scale=2).mean(), EXACT),
+        "inside": (stats.rayleigh(scale=2).cdf(3), EXACT),
+    },
+    "Lomax": {
+        "average": (2, EXACT),
+        "typical": (stats.lomax(3, scale=4).median(), EXACT),
+        "long_job": (stats.lomax(3, scale=4).sf(8), EXACT),
+    },
     "ChiSquared": {
         "average": (_SQUARED_DISTANCE.mean(), EXACT),
         "cutoff": (_SQUARED_DISTANCE.ppf(0.99), EXACT),
@@ -173,9 +186,9 @@ def test_every_distribution_has_a_section() -> None:
         and cls is not distribution_algebra.Truncated
         and cls is not distribution_algebra.Mixture
     }
-    # Exponential and Geometric return a Gamma and a NegativeBinomial rather than
-    # being classes, but readers still choose them by name.
-    assert exported | {"Exponential", "Geometric"} == set(SECTIONS)
+    # Exponential, Geometric, Rayleigh and Lomax return a Gamma, a NegativeBinomial, a
+    # Weibull and a Pareto rather than being classes, but readers still choose them by name.
+    assert exported | {"Exponential", "Geometric", "Rayleigh", "Lomax"} == set(SECTIONS)
 
 
 def test_every_section_is_checked() -> None:
