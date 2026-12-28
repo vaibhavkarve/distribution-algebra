@@ -457,15 +457,15 @@ class Truncated(UnivariateDistribution[T_in]):
             return float(sample.mean), float(sample.var)
         # Integrate piece by piece between quantiles, so that every piece holds a
         # known share of the probability and narrow peaks are not missed. Where the
-        # base has an exact inverse cdf, a piece with finite ends is first integrated
+        # base has an exact inverse cdf, a piece with finite ends is integrated
         # over probability, as the integral of the inverse cdf, which is bounded there.
         # The density need not be: Beta, Gamma and Chi-squared densities with a shape
         # below 1 are infinite at 0 or 1, and integrating them over x silently loses
-        # accuracy. If `quad` cannot integrate the inverse cdf (in a far heavy tail it
-        # rises too steeply), or the piece reaches infinity, or the base's inverse cdf
-        # is itself sampled, the piece is integrated over x instead. A heavy tail can
-        # stretch such a piece over many orders of magnitude, so a finite piece is
-        # stepped through on a sinh scale: linear near the median, logarithmic far out.
+        # accuracy. If the piece reaches infinity or far out into an unbounded tail,
+        # or the base's inverse cdf is itself sampled, the piece is integrated over x
+        # instead. A heavy tail can stretch such a piece over many orders of
+        # magnitude, so a finite piece is stepped through on a sinh scale: linear near
+        # the median, logarithmic far out.
         low, high = self.support
         probabilities = (0.0, 0.001, 0.1, 0.5, 0.9, 0.999, 1.0)
         cuts = [
@@ -476,6 +476,7 @@ class Truncated(UnivariateDistribution[T_in]):
         exact_ppf = type(self.base)._has_exact_ppf()
         inverse = self._inverse_cdf_from_base()
         mass = self.mass
+        base_low, base_high = (_as_infinite(float(end)) for end in self.base.support)
         # `quad` stops at an absolute error `epsabs`, so integrate x measured from the
         # median in units of the 10%-90% spread, whatever the scale of x. Its default
         # of 1.5e-8 left variances off by up to 1e-6; 1e-13 is near double precision.
@@ -494,26 +495,36 @@ class Truncated(UnivariateDistribution[T_in]):
             x_high: float,
         ) -> float:
             """Return the integral of `function` against the distribution over one piece."""
-            if exact_ppf and isfinite(x_low) and isfinite(x_high):
+            # The inverse cdf is too steep to integrate on a piece that reaches far
+            # out into an unbounded tail, and `quad` does not always notice.
+            far_out = (x_high > center + 10 * scale and base_high == inf) or (
+                x_low < center - 10 * scale and base_low == -inf
+            )
+            if exact_ppf and not far_out and isfinite(x_low) and isfinite(x_high):
+                # The inverse cdf is bounded and monotone here, so a warning that `quad`
+                # cannot reach its tolerance is about rounding, not a wrong answer.
                 with warnings.catch_warnings():
-                    warnings.simplefilter("error", scipy.integrate.IntegrationWarning)
-                    try:
-                        return float(
-                            scipy.integrate.quad(
-                                lambda q: function(inverse(q)), q_low, q_high, epsabs=1e-13, limit=200
-                            )[0]
-                        )
-                    except scipy.integrate.IntegrationWarning:
-                        pass
+                    warnings.simplefilter("ignore", scipy.integrate.IntegrationWarning)
+                    return float(
+                        scipy.integrate.quad(
+                            lambda q: function(inverse(q)), q_low, q_high, epsabs=1e-13, limit=200
+                        )[0]
+                    )
 
             def integrand(x: float) -> float:
                 """Return `function` weighted by the density at `x`."""
                 return function(x) * density(x)
 
             if not (isfinite(x_low) and isfinite(x_high)):
-                return float(
-                    scipy.integrate.quad(integrand, x_low, x_high, epsabs=1e-13, limit=200)[0]
-                )
+                # `quad` looks for the mass of an infinite piece about one unit from its
+                # end, so step through it in units of the spread.
+                end, sign = (x_low, 1.0) if isfinite(x_low) else (x_high, -1.0)
+
+                def tail(t: float) -> float:
+                    """Return `integrand` after substituting `x = end + sign * scale * t`."""
+                    return integrand(end + sign * scale * t) * scale
+
+                return float(scipy.integrate.quad(tail, 0.0, inf, epsabs=1e-13, limit=200)[0])
 
             def stretched(u: float) -> float:
                 """Return `integrand` after substituting `x = center + scale * sinh(u)`."""

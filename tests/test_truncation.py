@@ -20,12 +20,14 @@ from distribution_algebra import (
     Gamma,
     Lognormal,
     Normal,
+    Pareto,
     Poisson,
     StudentT,
     Truncated,
     Uniform,
     UnivariateDistribution,
     VectorizedDistribution,
+    Weibull,
     truncate,
 )
 from distribution_algebra.config import config_context
@@ -87,6 +89,8 @@ def test_upper_tail_truncation_matches_scipy(named: tuple[Any, Any], p: float) -
 # got wrong (an infinite mean, or a variance off by 0.02%).
 @example(named=(Beta(alpha=2.0, beta=0.1), None))
 @example(named=(Gamma(shape=0.2, scale=1.0), None))
+# A narrow tail to infinity, far thinner than one unit.
+@example(named=(Weibull(shape=15.0, scale=0.015625), None))
 @with_every_named_distribution()
 def test_truncating_to_the_whole_support_changes_nothing(named: tuple[Any, Any]) -> None:
     dist, _ = named
@@ -112,6 +116,8 @@ def test_truncating_to_the_whole_support_changes_nothing(named: tuple[Any, Any])
 # A tail so heavy that the last piece spans ten orders of magnitude, which numerical
 # integration over x on a linear scale did not converge on.
 @example(named=(StudentT(df=1.0625), None), p=0.5, q=0.9999999999999998)
+# `quad` cannot reach its tolerance for rounding, and must not warn about it.
+@example(named=(Beta(alpha=15.0, beta=1.0), None), p=0.75, q=10**-10.875)
 @with_every_named_distribution(p=0.1, q=0.8)
 def test_truncated_summaries_stay_in_the_interval(
     named: tuple[Any, Any], p: float, q: float
@@ -421,3 +427,44 @@ def test_truncated_moments_of_a_very_heavy_tail_far_out() -> None:
     # Reference values from 50-digit integration.
     assert isclose(kept.mean, 9.540594494106633, rel_tol=1e-9)
     assert isclose(kept.var, 17477063984711.24, rel_tol=1e-9)
+
+
+@pytest.mark.parametrize(
+    ("low_q", "high_q", "mean", "var"),
+    [
+        (0.5, 0.9999999999999998, 1.2060290789141013, 3.539807488679568),
+        (1e-12, 0.9999999, -9.208466348241293e-05, 4.831768160053537),
+    ],
+)
+@pytest.mark.parametrize("sign", [1, -1])
+def test_student_t_moments_on_a_very_wide_interval(
+    low_q: float, high_q: float, mean: float, var: float, sign: int
+) -> None:
+    """The reference values are 50-digit integrals."""
+    t = StudentT(df=2.5)
+    low, high = sorted((sign * float(t.quantile(low_q)), sign * float(t.quantile(high_q))))
+    kept = truncate(t, low=low, high=high)
+    assert kept.mean == pytest.approx(sign * mean, rel=1e-9)
+    assert kept.var == pytest.approx(var, rel=1e-9)
+
+
+@given(st.floats(min_value=1.2, max_value=6.0), st.floats(min_value=1.0, max_value=15.0))
+@example(shape=1.5, digits=15.0)
+def test_pareto_mean_far_into_the_tail(shape: float, digits: float) -> None:
+    high = float(Pareto(shape=shape, scale=1.0).quantile(1.0 - 10.0**-digits))
+    # The integrals of the Pareto density and of x times it, from 1 to `high`.
+    mass = 1.0 - high**-shape
+    first = shape / (shape - 1.0) * (1.0 - high ** (1.0 - shape))
+    kept = truncate(Pareto(shape=shape, scale=1.0), high=high)
+    assert kept.mean == pytest.approx(first / mass, rel=1e-9)
+
+
+# So far from zero the draws land on few floats, and `quad` warns of roundoff.
+@pytest.mark.filterwarnings("ignore::scipy.integrate.IntegrationWarning")
+def test_truncated_moments_of_a_narrow_distribution_far_from_zero() -> None:
+    far = Beta4(alpha=0.05, beta=0.05, minimum=1e8, maximum=1e8 + 1.0)
+    near = Beta4(alpha=0.05, beta=0.05, minimum=0.0, maximum=1.0)
+    kept = truncate(far, high=1e8 + 0.5)
+    reference = truncate(near, high=0.5)
+    assert kept.mean - 1e8 == pytest.approx(reference.mean, rel=1e-5)
+    assert kept.var == pytest.approx(reference.var, rel=1e-5)
