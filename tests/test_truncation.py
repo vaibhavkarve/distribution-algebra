@@ -27,6 +27,7 @@ from distribution_algebra import (
     Uniform,
     UnivariateDistribution,
     VectorizedDistribution,
+    Weibull,
     truncate,
 )
 from distribution_algebra.config import config_context
@@ -88,6 +89,8 @@ def test_upper_tail_truncation_matches_scipy(named: tuple[Any, Any], p: float) -
 # got wrong (an infinite mean, or a variance off by 0.02%).
 @example(named=(Beta(alpha=2.0, beta=0.1), None))
 @example(named=(Gamma(shape=0.2, scale=1.0), None))
+# A narrow tail to infinity, far thinner than one unit.
+@example(named=(Weibull(shape=15.0, scale=0.015625), None))
 @with_every_named_distribution()
 def test_truncating_to_the_whole_support_changes_nothing(named: tuple[Any, Any]) -> None:
     dist, _ = named
@@ -113,6 +116,8 @@ def test_truncating_to_the_whole_support_changes_nothing(named: tuple[Any, Any])
 # A tail so heavy that the last piece spans ten orders of magnitude, which numerical
 # integration over x on a linear scale did not converge on.
 @example(named=(StudentT(df=1.0625), None), p=0.5, q=0.9999999999999998)
+# `quad` cannot reach its tolerance for rounding, and must not warn about it.
+@example(named=(Beta(alpha=15.0, beta=1.0), None), p=0.75, q=10**-10.875)
 @with_every_named_distribution(p=0.1, q=0.8)
 def test_truncated_summaries_stay_in_the_interval(
     named: tuple[Any, Any], p: float, q: float

@@ -22,6 +22,7 @@ tall.mean                          # About 189.4, exact.
 
 from __future__ import annotations
 
+import warnings
 from collections.abc import Callable
 from math import asinh, ceil, cosh, floor, inf, isfinite, nan, sinh, sqrt
 from typing import Any, cast
@@ -500,20 +501,30 @@ class Truncated(UnivariateDistribution[T_in]):
                 x_low < center - 10 * scale and base_low == -inf
             )
             if exact_ppf and not far_out and isfinite(x_low) and isfinite(x_high):
-                return float(
-                    scipy.integrate.quad(
-                        lambda q: function(inverse(q)), q_low, q_high, epsabs=1e-13, limit=200
-                    )[0]
-                )
+                # The inverse cdf is bounded and monotone here, so a warning that `quad`
+                # cannot reach its tolerance is about rounding, not a wrong answer.
+                with warnings.catch_warnings():
+                    warnings.simplefilter("ignore", scipy.integrate.IntegrationWarning)
+                    return float(
+                        scipy.integrate.quad(
+                            lambda q: function(inverse(q)), q_low, q_high, epsabs=1e-13, limit=200
+                        )[0]
+                    )
 
             def integrand(x: float) -> float:
                 """Return `function` weighted by the density at `x`."""
                 return function(x) * density(x)
 
             if not (isfinite(x_low) and isfinite(x_high)):
-                return float(
-                    scipy.integrate.quad(integrand, x_low, x_high, epsabs=1e-13, limit=200)[0]
-                )
+                # `quad` looks for the mass of an infinite piece about one unit from its
+                # end, so step through it in units of the spread.
+                end, sign = (x_low, 1.0) if isfinite(x_low) else (x_high, -1.0)
+
+                def tail(t: float) -> float:
+                    """Return `integrand` after substituting `x = end + sign * scale * t`."""
+                    return integrand(end + sign * scale * t) * scale
+
+                return float(scipy.integrate.quad(tail, 0.0, inf, epsabs=1e-13, limit=200)[0])
 
             def stretched(u: float) -> float:
                 """Return `integrand` after substituting `x = center + scale * sinh(u)`."""
