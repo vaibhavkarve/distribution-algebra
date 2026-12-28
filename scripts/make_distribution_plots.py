@@ -36,8 +36,10 @@ from distribution_algebra import (
     Normal,
     Poisson,
     PoissonBinomial,
+    Rayleigh,
     StudentT,
     Uniform,
+    Weibull,
     config_context,
     seed,
 )
@@ -66,6 +68,7 @@ HYPERGEOMETRIC = "#2e7d32"
 STUDENT = "#4a7a96"
 NEGBIN = "#8c564b"
 CATEGORICAL = "#3a4a8a"
+WEIBULL = "#7b3f00"
 
 STYLES = ["-", "--", ":"]
 MARKERS = ["o", "s", "^"]
@@ -278,6 +281,28 @@ PLOTS: dict[str, Callable[[], None]] = {
             (r"$\mathrm{Gamma}(9, 0.5)$", Gamma(shape=9, scale=0.5)),
         ],
         xlim=(0, 10),
+    ),
+    "weibull": lambda: draw(
+        "weibull",
+        WEIBULL,
+        [
+            (r"$\mathrm{Weibull}(0.8, 1)$", Weibull(shape=0.8, scale=1)),
+            (r"$\mathrm{Weibull}(2, 1)$", Weibull(shape=2, scale=1)),
+            (r"$\mathrm{Weibull}(5, 1)$", Weibull(shape=5, scale=1)),
+        ],
+        xlim=(0, 2.5),
+        # Weibull(0.8, 1) goes to infinity at 0, so cap the y-axis.
+        ymax=2.0,
+    ),
+    "rayleigh": lambda: draw(
+        "rayleigh",
+        WEIBULL,
+        [
+            (r"$\mathrm{Rayleigh}(0.5)$", Rayleigh(scale=0.5)),
+            (r"$\mathrm{Rayleigh}(1)$", Rayleigh(scale=1)),
+            (r"$\mathrm{Rayleigh}(2)$", Rayleigh(scale=2)),
+        ],
+        xlim=(0, 6),
     ),
     "chisquared": lambda: draw(
         "chisquared",

@@ -58,6 +58,7 @@ STUDENT = "#4a7a96"  # Steel blue-gray.
 NEGBIN = "#8c564b"  # Brown: orange darkened toward red.
 CATEGORICAL = "#3a4a8a"  # Indigo.
 MIXTURE = "#c2185b"  # Deep pink.
+WEIBULL = "#7b3f00"  # Dark brown.
 SAMPLES = "#4b5563"  # Slate: no family, just a sample.
 
 # Operator and function keys carry white glyphs, so each has at least 5:1
@@ -565,6 +566,13 @@ def expon(theta, ref=None):
     )
 
 
+def weibull(k, scale, ref=None):
+    """Return a key-drawing function for a Weibull density with shape `k` over [0, 4]."""
+    return lambda ax, a, b, y, h, c: curve(
+        ax, a, b, y, h, c, lambda t: stats.weibull_min.pdf(t, k, scale=scale), 0.001, 4, ref=ref
+    )
+
+
 def chi2(k, ref=None, hi=12, cap=None):
     """Return a key-drawing function for a Chi-squared density on [0, hi].
 
@@ -717,6 +725,7 @@ LABEL = {
     "G": r"$\mathrm{Beta}$",
     "Ga": r"$\mathrm{Gamma}$",
     "E": r"$\mathrm{Exp}$",
+    "W": r"$\mathrm{Weibull}$",
     "C": r"$\chi^2$",
     "U": r"$\mathrm{Unif}$",
     "IH": r"$\mathrm{IrwinHall}$",
@@ -893,6 +902,15 @@ EXTREMA = [
     ),
     (
         "op",
+        (WEIBULL, weibull(2, 1.6, 1.3), r"$\mathrm{Weibull}(k,\lambda_1)$"),
+        r"$\min$",
+        OP_ADD,
+        (WEIBULL, weibull(2, 2.2, 1.3), r"$\mathrm{Weibull}(k,\lambda_2)$"),
+        (WEIBULL, weibull(2, 1.3, 1.3), r"$\mathrm{Weibull}(k,\lambda)$"),
+        r"$\lambda^{-k}=\lambda_1^{-k}+\lambda_2^{-k}$",
+    ),
+    (
+        "op",
         (NEGBIN, nbinom(1, 0.3, 0.64), r"$\mathrm{Geom}(p)$"),
         r"$\min$",
         OP_ADD,
@@ -972,6 +990,18 @@ SPECIAL = [
         None,
         (EXPON, expon(1.0), LABEL["E"]),
         (GAMMA, gamma(1, 1.0), r"$\mathrm{Gamma}(1,\theta)$"),
+    ),
+    (
+        "fn",
+        None,
+        (WEIBULL, weibull(1, 1.0), r"$\mathrm{Weibull}(1,\lambda)$"),
+        (GAMMA, gamma(1, 1.0), r"$\mathrm{Gamma}(1,\lambda)$"),
+    ),
+    (
+        "fn",
+        None,
+        (WEIBULL, weibull(2, 1.4), r"$\mathrm{Rayleigh}(\sigma)$"),
+        (WEIBULL, weibull(2, 1.4), r"$\mathrm{Weibull}(2,\sigma\sqrt{2})$"),
     ),
     (
         "fn",
@@ -1090,6 +1120,30 @@ CONSTANT = [
         r"$+\,b$",
         (LAPLACE, laplace(0.8, 1.2, 0.72), LABEL["La"]),
         r"$a \neq 0$",
+    ),
+    (
+        "const",
+        r"$c\,\times$",
+        (WEIBULL, weibull(2, 1.0, 0.9), r"$\mathrm{Weibull}(k,\lambda)$"),
+        None,
+        (WEIBULL, weibull(2, 1.8, 0.9), r"$\mathrm{Weibull}(k,c\lambda)$"),
+        r"$c > 0$",
+    ),
+    (
+        "const",
+        None,
+        (WEIBULL, weibull(2, 1.4), r"$\mathrm{Weibull}(k,\lambda)$"),
+        ("power", r"$p$"),
+        (WEIBULL, weibull(1, 1.4), r"$\mathrm{Weibull}(k/p,\lambda^p)$"),
+        r"$p > 0$",
+    ),
+    (
+        "const",
+        None,
+        (GAMMA, gamma(1, 1.0), r"$\mathrm{Gamma}(1,\theta)$"),
+        ("power", r"$p$"),
+        (WEIBULL, weibull(2, 1.2), r"$\mathrm{Weibull}(1/p,\theta^p)$"),
+        r"$p > 0$",
     ),
     ("const", r"$1\,-$", (BETA, beta(2, 5), LABEL["G"]), None, (BETA, beta(5, 2), LABEL["G"])),
 ]
@@ -1543,7 +1597,9 @@ def draw_row(ax, x, ky, row):
         special[kind](ax, x, ky, cy, *row[1:])
         return
     if kind == "op":
-        _, lhs, symbol, symbol_color, rhs, res = row
+        _, lhs, symbol, symbol_color, rhs, res, *note = row
+        if note:
+            label(ax, x + ROW_W / 2, ky - 30, note[0], INK, 20, 0.8)
         key(ax, x, ky, *lhs)
         op(ax, x + KEY_W + GAP / 2, cy, symbol, symbol_color)
     else:
@@ -1563,6 +1619,11 @@ def draw_row(ax, x, ky, row):
     key(ax, x + 2 * (KEY_W + GAP), ky, *res)
 
 
+def noted(row):
+    """Return True if a row has a note written below it, and so needs extra height."""
+    return row[0] == "pow" or (row[0] == "op" and len(row) > 6)
+
+
 def infographic(path: Path) -> None:
     """Draw one of the README infographics of exact rules and save it to `path`.
 
@@ -1573,7 +1634,7 @@ def infographic(path: Path) -> None:
     width = ROW_W + 2 * 70
     head_h = HEADER_H
     body = sum(
-        HEAD + LINE * len(lines) + PITCH * len(rows) + NOTE_ROOM * sum(r[0] == "pow" for r in rows)
+        HEAD + LINE * len(lines) + PITCH * len(rows) + NOTE_ROOM * sum(map(noted, rows))
         for _, rows, lines in groups
     )
     height = head_h + 80 + body + 30 + FOOTER_H
@@ -1593,7 +1654,7 @@ def infographic(path: Path) -> None:
         y -= HEAD + LINE * len(lines)
         for row in rows:
             draw_row(ax, x, y - KEY_H - 10, row)
-            y -= PITCH + (NOTE_ROOM if row[0] == "pow" else 0)
+            y -= PITCH + (NOTE_ROOM if noted(row) else 0)
     label(ax, width / 2, 45, footer(), MUTED, 16, 0.4)
     save(fig, path, dpi=100 if path.suffix == ".svg" else 110, facecolor=PAPER)
 

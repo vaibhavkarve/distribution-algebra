@@ -66,6 +66,7 @@ from distribution_algebra.selection import best_fit, best_fit_brackets
 from distribution_algebra.studentt import StudentT
 from distribution_algebra.truncation import Truncated, truncate
 from distribution_algebra.uniform import Uniform
+from distribution_algebra.weibull import Rayleigh, Weibull
 
 # The public API: these names are re-exported from `distribution_algebra` on purpose.
 __all__ = [
@@ -82,6 +83,8 @@ __all__ = [
     "IrwinHall",
     "Gamma",
     "Exponential",
+    "Weibull",
+    "Rayleigh",
     "ChiSquared",
     "Uniform",
     "Cauchy",

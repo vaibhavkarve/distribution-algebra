@@ -27,9 +27,11 @@ from distribution_algebra import (
     Normal,
     Poisson,
     PoissonBinomial,
+    Rayleigh,
     StudentT,
     Uniform,
     UnivariateDistribution,
+    Weibull,
 )
 
 # Some properties integrate or invert a distribution numerically, which can take
@@ -174,6 +176,7 @@ def named_distributions(draw: st.DrawFn) -> tuple[UnivariateDistribution[Any], A
                 "Beta4",
                 "Gamma",
                 "Exponential",
+                "Weibull",
                 "ChiSquared",
                 "Uniform",
                 "IrwinHall",
@@ -223,6 +226,9 @@ def named_distributions(draw: st.DrawFn) -> tuple[UnivariateDistribution[Any], A
         case "Exponential":
             rate = draw(scales)
             return Exponential(rate=rate), scipy.stats.expon(scale=1 / rate)
+        case "Weibull":
+            shape, scale = draw(shapes), draw(scales)
+            return Weibull(shape=shape, scale=scale), scipy.stats.weibull_min(shape, scale=scale)
         case "ChiSquared":
             df = draw(shapes)
             return ChiSquared(df=df), scipy.stats.chi2(df)
@@ -310,6 +316,8 @@ EVERY_NAMED: list[tuple[UnivariateDistribution[Any], Any]] = [
     ),
     (Gamma(shape=2.0, scale=1.5), scipy.stats.gamma(2.0, scale=1.5)),
     (ChiSquared(df=3), scipy.stats.chi2(3)),
+    (Weibull(shape=1.5, scale=2.0), scipy.stats.weibull_min(1.5, scale=2.0)),
+    (Rayleigh(scale=2.0), scipy.stats.rayleigh(scale=2.0)),
     (Exponential(rate=0.5), scipy.stats.expon(scale=2.0)),
     (Uniform(low=-1.0, high=3.0), scipy.stats.uniform(loc=-1.0, scale=4.0)),
     (
