@@ -6,7 +6,8 @@ from typing import Any
 
 import numpy as np
 import pytest
-from hypothesis import assume, given
+import scipy.stats
+from hypothesis import assume, example, given
 from hypothesis import strategies as st
 
 from distribution_algebra import (
@@ -29,6 +30,7 @@ levels = st.floats(min_value=0.001, max_value=0.999)
 
 
 @given(shapes, scales, locations, st.floats(min_value=0.01, max_value=100), locations, levels)
+@example(2.5, 1.5, 1.0, 3.0, 2.0, 0.5)
 def test_affine_maps_every_quantile(
     shape: float, scale: float, loc: float, factor: float, shift: float, q: float
 ) -> None:
@@ -42,6 +44,7 @@ def test_affine_maps_every_quantile(
 
 
 @given(shapes, st.floats(min_value=0.1, max_value=10), st.floats(min_value=0.1, max_value=5), levels)
+@example(2.5, 1.5, 2.0, 0.5)
 def test_a_power_maps_every_quantile(shape: float, scale: float, power: float, q: float) -> None:
     assume(power != 1)
     dist = Pareto(shape=shape, scale=scale)
@@ -139,3 +142,10 @@ def test_rejects_bad_parameters(shape: float, scale: float) -> None:
 def test_a_mixture_with_an_infinite_mean_has_an_infinite_variance() -> None:
     mixed = Mixture([Pareto(shape=0.5), Pareto(shape=3)], [0.5, 0.5])
     assert (mixed.mean, mixed.var) == (inf, inf)
+
+
+def test_density_is_zero_below_the_start() -> None:
+    dist = Pareto(shape=2.5, scale=1.5, loc=1)
+    points = np.array([0.0, 2.4, 2.5, 3.0, 50.0])
+    expected = scipy.stats.pareto.pdf(points, 2.5, loc=1, scale=1.5)
+    assert dist.pdf(points) == pytest.approx(expected)

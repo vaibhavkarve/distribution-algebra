@@ -1217,13 +1217,6 @@ FUNCTIONS = [
     ),
     (
         "fn",
-        r"$\log X$",
-        (PARETO, pareto(2), r"$\mathrm{Pareto}(\alpha,1)$"),
-        (GAMMA, gamma(1, 1.0), r"$\mathrm{Gamma}(1,1/\alpha)$"),
-        FN_FUNCTION,
-    ),
-    (
-        "fn",
         r"$|X|$",
         (NORMAL, normal(ref=HREF), r"$\mathcal{N}(0,\sigma^2)$"),
         (NORMAL, folded_normal, r"$\mathrm{Trunc}\,\mathcal{N}$"),
@@ -1574,7 +1567,7 @@ INFOGRAPHICS = {
     ],
     "algebra-transforming": [
         ("With a constant", CONSTANT, []),
-        ("Functions", FUNCTIONS, []),
+        ("Functions", FUNCTIONS, [r"$\log X$ takes a Pareto$(\alpha,1)$ back to a Gamma$(1,1/\alpha)$."]),
         (
             "Minimum and maximum",
             EXTREMA,
