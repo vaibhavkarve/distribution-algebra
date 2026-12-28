@@ -541,6 +541,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#weibull" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Weibull
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rayleigh" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rayleigh
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#chisquared" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1685,6 +1707,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../weibull/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    weibull
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1884,6 +1934,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#weibull" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Weibull
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rayleigh" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rayleigh
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#chisquared" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2026,6 +2098,16 @@ it.</p>
 <td>The number of failed tries before the <span class="arithmatex">\(r\)</span>-th success, or a count more spread out than Poisson</td>
 <td><a href="#negativebinomial">NegativeBinomial</a></td>
 <td><span class="arithmatex">\(0, 1, 2, \dots\)</span></td>
+</tr>
+<tr>
+<td>A time to failure or a lifetime, where the failure rate changes with age</td>
+<td><a href="#weibull">Weibull</a></td>
+<td><span class="arithmatex">\(x \ge 0\)</span></td>
+</tr>
+<tr>
+<td>The length of a two-dimensional error, such as how far a dart lands from the center</td>
+<td><a href="#rayleigh">Rayleigh</a></td>
+<td><span class="arithmatex">\(x \ge 0\)</span></td>
 </tr>
 <tr>
 <td>A positive amount with a long right tail, built up by multiplying factors</td>
@@ -2561,6 +2643,72 @@ rate, such as a Poisson's <span class="arithmatex">\(\lambda\)</span>.</p>
 <a id="__codelineno-13-13" name="__codelineno-13-13" href="#__codelineno-13-13"></a><span class="n">average</span> <span class="o">=</span> <span class="n">third_arrival</span><span class="o">.</span><span class="n">mean</span>         <span class="c1"># 6 minutes.</span>
 <a id="__codelineno-13-14" name="__codelineno-13-14" href="#__codelineno-13-14"></a><span class="n">slow</span> <span class="o">=</span> <span class="n">third_arrival</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mf">0.95</span><span class="p">)</span>  <span class="c1"># About 12.6 minutes.</span>
 </code></pre></div>
+<h2 id="weibull">Weibull</h2>
+<p><img alt="Weibull(0.8, 1), Weibull(2, 1) and Weibull(5, 1)" src="../assets/distributions/weibull.png" /></p>
+<p><code>Weibull(shape, scale)</code>: with shape <span class="arithmatex">\(k\)</span> and scale <span class="arithmatex">\(\lambda\)</span>, a positive variable
+with <span class="arithmatex">\(P(X &gt; x) = e^{-(x / \lambda)^k}\)</span>. The shape says how the failure rate changes
+with age: below 1 it falls, at 1 it is constant (the Exponential), above 1 it rises.
+<a href="#rayleigh"><code>Rayleigh(scale)</code></a> returns a Weibull with shape 2.</p>
+<p><strong>Typical quantities.</strong> Lifetimes of parts that wear out or fail early, the strength
+of the weakest link in a chain, and wind speeds.</p>
+<p><strong>Theory.</strong> <a href="../mathematical-theory/#weibull-distribution-and-weakest-links">Weibull distribution and weakest links</a>, <a href="../mathematical-theory/#survival-function">Survival function</a>.</p>
+<p><strong>Keep in mind.</strong></p>
+<ul>
+<li>Positive values only.</li>
+<li><code>scale</code> is not the mean, which is <span class="arithmatex">\(\lambda\,\Gamma(1 + 1/k)\)</span>. It is the age by
+  which about 63% have failed.</li>
+<li>A shape far below 1 gives a very long tail; a large shape gives a sharp peak near
+  <code>scale</code>.</li>
+<li>Exact rules: multiplying by a positive number scales <code>scale</code>, a positive power
+  stays Weibull (so does a power of an Exponential), and the <code>minimum</code> of
+  independent Weibulls with the same shape is Weibull. Sums are sampled, except that
+  a shape of 1 adds like an Exponential.</li>
+</ul>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">P</span><span class="p">,</span> <span class="n">Weibull</span><span class="p">,</span> <span class="n">minimum</span>
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>
+<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="c1"># A pump has two bearings that wear out: Weibull with shape 2 and a scale of 10 years.</span>
+<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="n">left</span> <span class="o">=</span> <span class="n">Weibull</span><span class="p">(</span><span class="n">shape</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">scale</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="n">right</span> <span class="o">=</span> <span class="n">Weibull</span><span class="p">(</span><span class="n">shape</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">scale</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a>
+<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a><span class="c1"># The pump stops at the first failure, exactly Weibull(2, 10 / sqrt(2)).</span>
+<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a><span class="n">pump</span> <span class="o">=</span> <span class="n">minimum</span><span class="p">(</span><span class="n">left</span><span class="p">,</span> <span class="n">right</span><span class="p">)</span>
+<a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a>
+<a id="__codelineno-14-10" name="__codelineno-14-10" href="#__codelineno-14-10"></a><span class="n">average</span> <span class="o">=</span> <span class="n">pump</span><span class="o">.</span><span class="n">mean</span>         <span class="c1"># About 6.27 years.</span>
+<a id="__codelineno-14-11" name="__codelineno-14-11" href="#__codelineno-14-11"></a><span class="n">early</span> <span class="o">=</span> <span class="n">P</span><span class="p">(</span><span class="n">pump</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">)</span>         <span class="c1"># About 7.7% fail within 2 years.</span>
+</code></pre></div>
+<h2 id="rayleigh">Rayleigh</h2>
+<p><img alt="Rayleigh(0.5), Rayleigh(1) and Rayleigh(2)" src="../assets/distributions/rayleigh.png" /></p>
+<p><code>Rayleigh(scale)</code>: the distance from the origin of a point whose two coordinates
+are independent <span class="arithmatex">\(\mathcal{N}(0, \sigma^2)\)</span>. The scale <span class="arithmatex">\(\sigma\)</span> is the most likely
+distance, and the mean is <span class="arithmatex">\(\sigma \sqrt{\pi / 2}\)</span>. It is the Weibull with shape 2,
+and <code>Rayleigh(scale)</code> gives you exactly that <code>Weibull(shape=2, scale=scale * sqrt(2))</code>,
+so every Weibull rule applies.</p>
+<p><strong>Typical quantities.</strong> How far a dart, a shot or a GPS fix lands from its target
+when the error along each axis is Normal, the speed of a wind whose two horizontal
+components are Normal, and the strength of a radio signal that arrives by many
+scattered paths.</p>
+<p><strong>Theory.</strong> <a href="../mathematical-theory/#weibull-distribution-and-weakest-links">Weibull distribution and weakest links</a>, <a href="../mathematical-theory/#the-normal-distribution">The Normal distribution</a>.</p>
+<p><strong>Keep in mind.</strong></p>
+<ul>
+<li>Positive values only, in the same unit as the two coordinates.</li>
+<li><code>scale</code> is the standard deviation of each coordinate, not of the distance.</li>
+<li>It assumes both errors are centered on zero, independent and equally spread. An
+  aim that is biased or wider in one direction is not Rayleigh.</li>
+<li>Exact rules: multiplying by a positive number scales <code>scale</code>, and the <code>minimum</code>
+  of independent Rayleighs is Rayleigh.</li>
+</ul>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Normal</span><span class="p">,</span> <span class="n">P</span>
+<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>
+<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a><span class="c1"># A dart misses the center by a Normal amount across and up, 2 cm standard deviation.</span>
+<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a><span class="n">across</span> <span class="o">=</span> <span class="n">Normal</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">var</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
+<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a><span class="n">up</span> <span class="o">=</span> <span class="n">Normal</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">var</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
+<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a>
+<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a><span class="c1"># Its distance from the center is exactly Rayleigh with scale 2.</span>
+<a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a><span class="n">distance</span> <span class="o">=</span> <span class="p">(</span><span class="n">across</span><span class="o">**</span><span class="mi">2</span> <span class="o">+</span> <span class="n">up</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span> <span class="o">**</span> <span class="mf">0.5</span>
+<a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a>
+<a id="__codelineno-15-10" name="__codelineno-15-10" href="#__codelineno-15-10"></a><span class="n">average</span> <span class="o">=</span> <span class="n">distance</span><span class="o">.</span><span class="n">mean</span>       <span class="c1"># About 2.5 cm.</span>
+<a id="__codelineno-15-11" name="__codelineno-15-11" href="#__codelineno-15-11"></a><span class="n">inside</span> <span class="o">=</span> <span class="n">P</span><span class="p">(</span><span class="n">distance</span> <span class="o">&lt;</span> <span class="mi">3</span><span class="p">)</span>      <span class="c1"># About 68% land within 3 cm.</span>
+</code></pre></div>
 <h2 id="chisquared">ChiSquared</h2>
 <p><img alt="ChiSquared(1), ChiSquared(3) and ChiSquared(8)" src="../assets/distributions/chisquared.png" /></p>
 <p><code>ChiSquared(df)</code>: with <span class="arithmatex">\(k\)</span> degrees of freedom, the sum of the squares of <span class="arithmatex">\(k\)</span>
@@ -2588,20 +2736,20 @@ and the power of Normal noise in a signal.</p>
   number gives a Gamma, <span class="arithmatex">\(c \cdot \chi^2(k) = \mathrm{Gamma}(k / 2, 2c)\)</span>; and
   <span class="arithmatex">\(\mathcal{N}(0, 1)^2 = \chi^2(1)\)</span>.</li>
 </ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Normal</span>
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="c1"># A machined hole should sit at a target point. Its offset along each of the</span>
-<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="c1"># three axes, measured in standard deviations, is an independent standard Normal.</span>
-<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="n">x_offset</span> <span class="o">=</span> <span class="n">Normal</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">var</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a><span class="n">y_offset</span> <span class="o">=</span> <span class="n">Normal</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">var</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a><span class="n">z_offset</span> <span class="o">=</span> <span class="n">Normal</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">var</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a>
-<a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a><span class="c1"># Each square is exactly ChiSquared(1), and independent Chi-squareds add up,</span>
-<a id="__codelineno-14-10" name="__codelineno-14-10" href="#__codelineno-14-10"></a><span class="c1"># so the squared distance from the target is ChiSquared(3).</span>
-<a id="__codelineno-14-11" name="__codelineno-14-11" href="#__codelineno-14-11"></a><span class="n">squared_distance</span> <span class="o">=</span> <span class="n">x_offset</span><span class="o">**</span><span class="mi">2</span> <span class="o">+</span> <span class="n">y_offset</span><span class="o">**</span><span class="mi">2</span> <span class="o">+</span> <span class="n">z_offset</span><span class="o">**</span><span class="mi">2</span>
-<a id="__codelineno-14-12" name="__codelineno-14-12" href="#__codelineno-14-12"></a>
-<a id="__codelineno-14-13" name="__codelineno-14-13" href="#__codelineno-14-13"></a><span class="n">average</span> <span class="o">=</span> <span class="n">squared_distance</span><span class="o">.</span><span class="n">mean</span>           <span class="c1"># 3: one for each axis.</span>
-<a id="__codelineno-14-14" name="__codelineno-14-14" href="#__codelineno-14-14"></a><span class="n">cutoff</span> <span class="o">=</span> <span class="n">squared_distance</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mf">0.99</span><span class="p">)</span>  <span class="c1"># About 11.3: flags 1 part in 100.</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Normal</span>
+<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>
+<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a><span class="c1"># A machined hole should sit at a target point. Its offset along each of the</span>
+<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a><span class="c1"># three axes, measured in standard deviations, is an independent standard Normal.</span>
+<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a><span class="n">x_offset</span> <span class="o">=</span> <span class="n">Normal</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">var</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a><span class="n">y_offset</span> <span class="o">=</span> <span class="n">Normal</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">var</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a><span class="n">z_offset</span> <span class="o">=</span> <span class="n">Normal</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">var</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a>
+<a id="__codelineno-16-9" name="__codelineno-16-9" href="#__codelineno-16-9"></a><span class="c1"># Each square is exactly ChiSquared(1), and independent Chi-squareds add up,</span>
+<a id="__codelineno-16-10" name="__codelineno-16-10" href="#__codelineno-16-10"></a><span class="c1"># so the squared distance from the target is ChiSquared(3).</span>
+<a id="__codelineno-16-11" name="__codelineno-16-11" href="#__codelineno-16-11"></a><span class="n">squared_distance</span> <span class="o">=</span> <span class="n">x_offset</span><span class="o">**</span><span class="mi">2</span> <span class="o">+</span> <span class="n">y_offset</span><span class="o">**</span><span class="mi">2</span> <span class="o">+</span> <span class="n">z_offset</span><span class="o">**</span><span class="mi">2</span>
+<a id="__codelineno-16-12" name="__codelineno-16-12" href="#__codelineno-16-12"></a>
+<a id="__codelineno-16-13" name="__codelineno-16-13" href="#__codelineno-16-13"></a><span class="n">average</span> <span class="o">=</span> <span class="n">squared_distance</span><span class="o">.</span><span class="n">mean</span>           <span class="c1"># 3: one for each axis.</span>
+<a id="__codelineno-16-14" name="__codelineno-16-14" href="#__codelineno-16-14"></a><span class="n">cutoff</span> <span class="o">=</span> <span class="n">squared_distance</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mf">0.99</span><span class="p">)</span>  <span class="c1"># About 11.3: flags 1 part in 100.</span>
 </code></pre></div>
 <h2 id="beta">Beta</h2>
 <p><img alt="Beta(2, 5), Beta(5, 5) and Beta(0.5, 0.5)" src="../assets/distributions/beta.png" /></p>
@@ -2624,14 +2772,14 @@ the fraction of a task completed. It is the standard prior for a Binomial's
   means more certainty.</li>
 <li>No exact rules for arithmetic between Betas: results fall back to sampling.</li>
 </ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Beta</span>
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>
-<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a><span class="c1"># 12 sign-ups out of 200 visitors. Starting from a flat Beta(1, 1), the</span>
-<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a><span class="c1"># uncertainty about the true sign-up rate is Beta(1 + 12, 1 + 188).</span>
-<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a><span class="n">rate</span> <span class="o">=</span> <span class="n">Beta</span><span class="p">(</span><span class="n">alpha</span><span class="o">=</span><span class="mi">13</span><span class="p">,</span> <span class="n">beta</span><span class="o">=</span><span class="mi">189</span><span class="p">)</span>
-<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a>
-<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a><span class="n">best_guess</span> <span class="o">=</span> <span class="n">rate</span><span class="o">.</span><span class="n">mean</span>       <span class="c1"># About 0.064.</span>
-<a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a><span class="n">low</span><span class="p">,</span> <span class="n">high</span> <span class="o">=</span> <span class="n">rate</span><span class="o">.</span><span class="n">ci</span><span class="p">(</span><span class="mf">0.95</span><span class="p">)</span>    <span class="c1"># About 0.035 to 0.101: still quite uncertain.</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Beta</span>
+<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>
+<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a><span class="c1"># 12 sign-ups out of 200 visitors. Starting from a flat Beta(1, 1), the</span>
+<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a><span class="c1"># uncertainty about the true sign-up rate is Beta(1 + 12, 1 + 188).</span>
+<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a><span class="n">rate</span> <span class="o">=</span> <span class="n">Beta</span><span class="p">(</span><span class="n">alpha</span><span class="o">=</span><span class="mi">13</span><span class="p">,</span> <span class="n">beta</span><span class="o">=</span><span class="mi">189</span><span class="p">)</span>
+<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a>
+<a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a><span class="n">best_guess</span> <span class="o">=</span> <span class="n">rate</span><span class="o">.</span><span class="n">mean</span>       <span class="c1"># About 0.064.</span>
+<a id="__codelineno-17-8" name="__codelineno-17-8" href="#__codelineno-17-8"></a><span class="n">low</span><span class="p">,</span> <span class="n">high</span> <span class="o">=</span> <span class="n">rate</span><span class="o">.</span><span class="n">ci</span><span class="p">(</span><span class="mf">0.95</span><span class="p">)</span>    <span class="c1"># About 0.035 to 0.101: still quite uncertain.</span>
 </code></pre></div>
 <h2 id="uniform">Uniform</h2>
 <p><img alt="Uniform(0, 1), Uniform(1, 3) and Uniform(-1, 4)" src="../assets/distributions/uniform.png" /></p>
@@ -2656,18 +2804,18 @@ is also the honest choice when all you know is a range.</p>
   ends swapped when <span class="arithmatex">\(a &lt; 0\)</span>. Independent Uniforms of the same width add up to an
   <a href="#irwinhall">IrwinHall</a>, and Uniforms of different widths fall back to sampling.</li>
 </ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Uniform</span>
-<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>
-<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a><span class="c1"># A bus comes every 12 minutes and you reach the stop at a random moment, so</span>
-<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a><span class="c1"># your wait is equally likely to be anything from 0 to 12 minutes.</span>
-<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a><span class="n">wait</span> <span class="o">=</span> <span class="n">Uniform</span><span class="p">(</span><span class="n">low</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">high</span><span class="o">=</span><span class="mi">12</span><span class="p">)</span>
-<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a>
-<a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a><span class="c1"># Then a 25-minute ride. Adding a number shifts the interval: exactly</span>
-<a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a><span class="c1"># Uniform(25, 37).</span>
-<a id="__codelineno-16-9" name="__codelineno-16-9" href="#__codelineno-16-9"></a><span class="n">trip</span> <span class="o">=</span> <span class="n">wait</span> <span class="o">+</span> <span class="mi">25</span>
-<a id="__codelineno-16-10" name="__codelineno-16-10" href="#__codelineno-16-10"></a>
-<a id="__codelineno-16-11" name="__codelineno-16-11" href="#__codelineno-16-11"></a><span class="n">average</span> <span class="o">=</span> <span class="n">trip</span><span class="o">.</span><span class="n">mean</span>          <span class="c1"># 31 minutes.</span>
-<a id="__codelineno-16-12" name="__codelineno-16-12" href="#__codelineno-16-12"></a><span class="n">on_time</span> <span class="o">=</span> <span class="n">trip</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mf">0.9</span><span class="p">)</span>  <span class="c1"># 35.8 minutes: leave that early, late 1 day in 10.</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Uniform</span>
+<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>
+<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a><span class="c1"># A bus comes every 12 minutes and you reach the stop at a random moment, so</span>
+<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a><span class="c1"># your wait is equally likely to be anything from 0 to 12 minutes.</span>
+<a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a><span class="n">wait</span> <span class="o">=</span> <span class="n">Uniform</span><span class="p">(</span><span class="n">low</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">high</span><span class="o">=</span><span class="mi">12</span><span class="p">)</span>
+<a id="__codelineno-18-6" name="__codelineno-18-6" href="#__codelineno-18-6"></a>
+<a id="__codelineno-18-7" name="__codelineno-18-7" href="#__codelineno-18-7"></a><span class="c1"># Then a 25-minute ride. Adding a number shifts the interval: exactly</span>
+<a id="__codelineno-18-8" name="__codelineno-18-8" href="#__codelineno-18-8"></a><span class="c1"># Uniform(25, 37).</span>
+<a id="__codelineno-18-9" name="__codelineno-18-9" href="#__codelineno-18-9"></a><span class="n">trip</span> <span class="o">=</span> <span class="n">wait</span> <span class="o">+</span> <span class="mi">25</span>
+<a id="__codelineno-18-10" name="__codelineno-18-10" href="#__codelineno-18-10"></a>
+<a id="__codelineno-18-11" name="__codelineno-18-11" href="#__codelineno-18-11"></a><span class="n">average</span> <span class="o">=</span> <span class="n">trip</span><span class="o">.</span><span class="n">mean</span>          <span class="c1"># 31 minutes.</span>
+<a id="__codelineno-18-12" name="__codelineno-18-12" href="#__codelineno-18-12"></a><span class="n">on_time</span> <span class="o">=</span> <span class="n">trip</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mf">0.9</span><span class="p">)</span>  <span class="c1"># 35.8 minutes: leave that early, late 1 day in 10.</span>
 </code></pre></div>
 <h2 id="irwinhall">IrwinHall</h2>
 <p><img alt="IrwinHall with n = 2, 3 and 6" src="../assets/distributions/irwinhall.png" /></p>
@@ -2692,18 +2840,18 @@ anywhere between the same minimum and maximum, the sum of rounding errors from
   a nonzero number gives an <code>IrwinHall</code> again, mirrored when the number is negative.
   Uniforms of different widths fall back to sampling.</li>
 </ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Uniform</span>
-<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>
-<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a><span class="c1"># Three independent legs of a trip each take anywhere from 10 to 20 minutes.</span>
-<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a><span class="n">leg_a</span> <span class="o">=</span> <span class="n">Uniform</span><span class="p">(</span><span class="n">low</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">high</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
-<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a><span class="n">leg_b</span> <span class="o">=</span> <span class="n">Uniform</span><span class="p">(</span><span class="n">low</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">high</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
-<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a><span class="n">leg_c</span> <span class="o">=</span> <span class="n">Uniform</span><span class="p">(</span><span class="n">low</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">high</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
-<a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a>
-<a id="__codelineno-17-8" name="__codelineno-17-8" href="#__codelineno-17-8"></a><span class="c1"># Equal widths, so the total is exactly IrwinHall(3, 30, 10).</span>
-<a id="__codelineno-17-9" name="__codelineno-17-9" href="#__codelineno-17-9"></a><span class="n">trip</span> <span class="o">=</span> <span class="n">leg_a</span> <span class="o">+</span> <span class="n">leg_b</span> <span class="o">+</span> <span class="n">leg_c</span>
-<a id="__codelineno-17-10" name="__codelineno-17-10" href="#__codelineno-17-10"></a>
-<a id="__codelineno-17-11" name="__codelineno-17-11" href="#__codelineno-17-11"></a><span class="n">average</span> <span class="o">=</span> <span class="n">trip</span><span class="o">.</span><span class="n">mean</span>            <span class="c1"># 45 minutes.</span>
-<a id="__codelineno-17-12" name="__codelineno-17-12" href="#__codelineno-17-12"></a><span class="n">on_time</span> <span class="o">=</span> <span class="n">trip</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mf">0.95</span><span class="p">)</span>  <span class="c1"># About 53.3 minutes: late 1 trip in 20.</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Uniform</span>
+<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>
+<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a><span class="c1"># Three independent legs of a trip each take anywhere from 10 to 20 minutes.</span>
+<a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a><span class="n">leg_a</span> <span class="o">=</span> <span class="n">Uniform</span><span class="p">(</span><span class="n">low</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">high</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
+<a id="__codelineno-19-5" name="__codelineno-19-5" href="#__codelineno-19-5"></a><span class="n">leg_b</span> <span class="o">=</span> <span class="n">Uniform</span><span class="p">(</span><span class="n">low</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">high</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
+<a id="__codelineno-19-6" name="__codelineno-19-6" href="#__codelineno-19-6"></a><span class="n">leg_c</span> <span class="o">=</span> <span class="n">Uniform</span><span class="p">(</span><span class="n">low</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">high</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
+<a id="__codelineno-19-7" name="__codelineno-19-7" href="#__codelineno-19-7"></a>
+<a id="__codelineno-19-8" name="__codelineno-19-8" href="#__codelineno-19-8"></a><span class="c1"># Equal widths, so the total is exactly IrwinHall(3, 30, 10).</span>
+<a id="__codelineno-19-9" name="__codelineno-19-9" href="#__codelineno-19-9"></a><span class="n">trip</span> <span class="o">=</span> <span class="n">leg_a</span> <span class="o">+</span> <span class="n">leg_b</span> <span class="o">+</span> <span class="n">leg_c</span>
+<a id="__codelineno-19-10" name="__codelineno-19-10" href="#__codelineno-19-10"></a>
+<a id="__codelineno-19-11" name="__codelineno-19-11" href="#__codelineno-19-11"></a><span class="n">average</span> <span class="o">=</span> <span class="n">trip</span><span class="o">.</span><span class="n">mean</span>            <span class="c1"># 45 minutes.</span>
+<a id="__codelineno-19-12" name="__codelineno-19-12" href="#__codelineno-19-12"></a><span class="n">on_time</span> <span class="o">=</span> <span class="n">trip</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mf">0.95</span><span class="p">)</span>  <span class="c1"># About 53.3 minutes: late 1 trip in 20.</span>
 </code></pre></div>
 <h2 id="beta4">Beta4</h2>
 <p><img alt="Two Beta4s on 3 to 10" src="../assets/distributions/beta4.png" /></p>
@@ -2722,20 +2870,20 @@ practical floor and ceiling values.</p>
   minimum, <span class="arithmatex">\(\alpha &gt; \beta\)</span> toward the maximum.</li>
 <li>No exact rules for arithmetic: results fall back to sampling.</li>
 </ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Beta4</span><span class="p">,</span> <span class="n">seed</span>
-<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>
-<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a><span class="n">seed</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
-<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a>
-<a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a><span class="c1"># Two project tasks: design takes 3 to 10 days, most likely about 5, and</span>
-<a id="__codelineno-18-6" name="__codelineno-18-6" href="#__codelineno-18-6"></a><span class="c1"># build takes 5 to 15 days, most likely about 8.</span>
-<a id="__codelineno-18-7" name="__codelineno-18-7" href="#__codelineno-18-7"></a><span class="n">design</span> <span class="o">=</span> <span class="n">Beta4</span><span class="p">(</span><span class="n">alpha</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">beta</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">minimum</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">maximum</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
-<a id="__codelineno-18-8" name="__codelineno-18-8" href="#__codelineno-18-8"></a><span class="n">build</span> <span class="o">=</span> <span class="n">Beta4</span><span class="p">(</span><span class="n">alpha</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">beta</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">minimum</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">maximum</span><span class="o">=</span><span class="mi">15</span><span class="p">)</span>
-<a id="__codelineno-18-9" name="__codelineno-18-9" href="#__codelineno-18-9"></a>
-<a id="__codelineno-18-10" name="__codelineno-18-10" href="#__codelineno-18-10"></a><span class="c1"># The total has no exact formula, so it is sampled.</span>
-<a id="__codelineno-18-11" name="__codelineno-18-11" href="#__codelineno-18-11"></a><span class="n">total</span> <span class="o">=</span> <span class="n">design</span> <span class="o">+</span> <span class="n">build</span>
-<a id="__codelineno-18-12" name="__codelineno-18-12" href="#__codelineno-18-12"></a>
-<a id="__codelineno-18-13" name="__codelineno-18-13" href="#__codelineno-18-13"></a><span class="n">average</span> <span class="o">=</span> <span class="n">total</span><span class="o">.</span><span class="n">mean</span>               <span class="c1"># About 14.3 days.</span>
-<a id="__codelineno-18-14" name="__codelineno-18-14" href="#__codelineno-18-14"></a><span class="n">deadline</span> <span class="o">=</span> <span class="n">total</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mf">0.9</span><span class="p">)</span>     <span class="c1"># About 17.5 days covers 9 projects in 10.</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Beta4</span><span class="p">,</span> <span class="n">seed</span>
+<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>
+<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a><span class="n">seed</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a>
+<a id="__codelineno-20-5" name="__codelineno-20-5" href="#__codelineno-20-5"></a><span class="c1"># Two project tasks: design takes 3 to 10 days, most likely about 5, and</span>
+<a id="__codelineno-20-6" name="__codelineno-20-6" href="#__codelineno-20-6"></a><span class="c1"># build takes 5 to 15 days, most likely about 8.</span>
+<a id="__codelineno-20-7" name="__codelineno-20-7" href="#__codelineno-20-7"></a><span class="n">design</span> <span class="o">=</span> <span class="n">Beta4</span><span class="p">(</span><span class="n">alpha</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">beta</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">minimum</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">maximum</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+<a id="__codelineno-20-8" name="__codelineno-20-8" href="#__codelineno-20-8"></a><span class="n">build</span> <span class="o">=</span> <span class="n">Beta4</span><span class="p">(</span><span class="n">alpha</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">beta</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">minimum</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">maximum</span><span class="o">=</span><span class="mi">15</span><span class="p">)</span>
+<a id="__codelineno-20-9" name="__codelineno-20-9" href="#__codelineno-20-9"></a>
+<a id="__codelineno-20-10" name="__codelineno-20-10" href="#__codelineno-20-10"></a><span class="c1"># The total has no exact formula, so it is sampled.</span>
+<a id="__codelineno-20-11" name="__codelineno-20-11" href="#__codelineno-20-11"></a><span class="n">total</span> <span class="o">=</span> <span class="n">design</span> <span class="o">+</span> <span class="n">build</span>
+<a id="__codelineno-20-12" name="__codelineno-20-12" href="#__codelineno-20-12"></a>
+<a id="__codelineno-20-13" name="__codelineno-20-13" href="#__codelineno-20-13"></a><span class="n">average</span> <span class="o">=</span> <span class="n">total</span><span class="o">.</span><span class="n">mean</span>               <span class="c1"># About 14.3 days.</span>
+<a id="__codelineno-20-14" name="__codelineno-20-14" href="#__codelineno-20-14"></a><span class="n">deadline</span> <span class="o">=</span> <span class="n">total</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mf">0.9</span><span class="p">)</span>     <span class="c1"># About 17.5 days covers 9 projects in 10.</span>
 </code></pre></div>
 
 
@@ -2757,7 +2905,7 @@ practical floor and ceiling values.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 27, 2026 10:16:51 UTC">December 27, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 28, 2026 01:27:36 UTC">December 28, 2026</span>
   </span>
 
     

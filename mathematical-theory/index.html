@@ -834,6 +834,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#weibull-distribution-and-weakest-links" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Weibull distribution and weakest links
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#random-sums" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2046,6 +2057,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../weibull/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    weibull
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -2450,6 +2489,17 @@
     <span class="md-ellipsis">
       
         Distributions of functions and sums
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#weibull-distribution-and-weakest-links" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Weibull distribution and weakest links
       
     </span>
   </a>
@@ -3069,6 +3119,24 @@ location <span class="arithmatex">\(0\)</span> and scale <span class="arithmatex
 <p><img alt="The distribution of one die and of the sum of two independent dice" src="../assets/theory/convolution.png" /></p>
 <p>See <a href="https://en.wikipedia.org/wiki/Convolution_of_probability_distributions">Convolution of probability distributions</a>.</p>
 <p>Related pages: <a href="../which-distribution/#laplace">Laplace</a>, <a href="../puzzles-and-paradoxes/#sicherman-dice">Sicherman dice</a>, <a href="../puzzles-and-paradoxes/#highest-of-several-dice">Highest of several dice</a>, <a href="../use-cases/#counting-events">Counting events</a>, <a href="../use-cases/#growth-and-compounding">Growth and compounding</a>.</p>
+<h3 id="weibull-distribution-and-weakest-links">Weibull distribution and weakest links</h3>
+<p>The <strong>Weibull distribution</strong> with shape <span class="arithmatex">\(k &gt; 0\)</span> and scale <span class="arithmatex">\(\lambda &gt; 0\)</span> has survival
+function</p>
+<div class="arithmatex">\[P(X &gt; x) = e^{-(x / \lambda)^k}, \qquad x \ge 0.\]</div>
+<p>It is what a power of an Exponential looks like: if <span class="arithmatex">\(E\)</span> is Exponential with mean 1,
+then <span class="arithmatex">\(X = \lambda E^{1/k}\)</span>. So <span class="arithmatex">\(c X\)</span> and <span class="arithmatex">\(X^p\)</span>, for <span class="arithmatex">\(c, p &gt; 0\)</span>, are Weibull again. Its
+<strong>hazard rate</strong>, the rate of failure among those still working, is
+<span class="arithmatex">\(\frac{k}{\lambda} (x / \lambda)^{k - 1}\)</span>. With <span class="arithmatex">\(k = 2\)</span> and <span class="arithmatex">\(\lambda = \sigma \sqrt{2}\)</span> it is the
+<strong>Rayleigh distribution</strong>, the distance from the origin of a point whose two coordinates
+are independent <span class="arithmatex">\(\mathcal{N}(0, \sigma^2)\)</span>.</p>
+<p>A chain breaks at its weakest link, and independent survival functions multiply,
+<span class="arithmatex">\(P(\min(X, Y) &gt; x) = P(X &gt; x) \cdot P(Y &gt; x)\)</span>. For two Weibulls with the same shape
+the exponents add, so the minimum is Weibull with
+<span class="arithmatex">\(\lambda^{-k} = \lambda_1^{-k} + \lambda_2^{-k}\)</span>. The Weibull is one of the few
+limits that the smallest of many independent positive values can have, which is why it
+models the strength of materials.</p>
+<p>See <a href="https://en.wikipedia.org/wiki/Weibull_distribution">Weibull distribution</a>.</p>
+<p>Related pages: <a href="../which-distribution/#weibull">Weibull</a>, <a href="../which-distribution/#rayleigh">Rayleigh</a>.</p>
 <h3 id="random-sums">Random sums</h3>
 <p>A <strong>random sum</strong> adds up a random number of terms,</p>
 <div class="arithmatex">\[S = X_1 + X_2 + \dots + X_N,\]</div>
@@ -3342,7 +3410,7 @@ Kolmogorov–Smirnov statistic or a plot.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 27, 2026 10:16:51 UTC">December 27, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 28, 2026 01:27:36 UTC">December 28, 2026</span>
   </span>
 
     
