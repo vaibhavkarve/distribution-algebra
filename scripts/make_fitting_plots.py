@@ -37,6 +37,7 @@ from distribution_algebra import (
     Lognormal,
     Mixture,
     Normal,
+    Poisson,
     best_fit,
     seed,
 )
@@ -235,6 +236,24 @@ def clusters() -> None:
     save(fig, "clusters")
 
 
+def count_clusters() -> None:
+    """One Poisson against a mixture of two on lags that form two groups."""
+    lags = np.array([3, 4, 4, 5, 5, 6, 6, 7, 19, 22, 23, 25, 26, 28])
+    months = np.arange(0, 36)
+    shares = np.array([np.mean(lags == month) for month in months])
+    fig, axes = canvas(2, width=8.0, height=3.2, shared=True)
+    for ax, components, color in zip(axes, (1, 2), (INK, HIGHLIGHT), strict=True):
+        fit = Mixture.fit(lags, Poisson, components=components)
+        ax.bar(months, shares, width=0.8, color=MUTED, alpha=0.35, label="data")
+        ax.plot(months, fit.distribution.pdf(months), "o-", color=color, markersize=4, linewidth=1.4)
+        title = "one component" if components == 1 else "two components"
+        ax.set_title(f"{title}: ks = {fit.ks:.3f}", fontsize=10, color=MUTED)
+        ax.set_xlim(-1, 36)
+        ax.set_xlabel("months from permit to completion")
+    axes[0].set_ylabel("probability")
+    save(fig, "count-clusters")
+
+
 def tries() -> None:
     """The likelihood of the number of tries: a clear peak, and a nearly flat one."""
     defects = np.array([12, 14, 15, 13, 16, 11, 14, 15, 12, 13, 14, 16])
@@ -267,6 +286,7 @@ PLOTS: dict[str, Callable[[], None]] = {
     "quantiles": quantiles,
     "brackets": brackets,
     "clusters": clusters,
+    "count-clusters": count_clusters,
     "tries": tries,
 }
 
