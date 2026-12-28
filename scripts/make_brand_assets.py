@@ -1475,7 +1475,24 @@ def two_quantiles(ax, a, b, y, h, c):
         ax.plot([xq, xq], [y, y + h * 0.85], color=INK, lw=1.6, ls=(0, (3, 3)), zorder=5)
 
 
-# Fitting a named distribution to observations.
+def two_hump_data(ax, a, b, y, h, c):
+    """Draw a sample with two clusters as a histogram."""
+    first = fit_rng.normal(-1.2, 0.8, 20000)
+    second = fit_rng.normal(1.4, 0.8, 20000)
+    hist(ax, a, b, y, h, c, np.concatenate([first, second]), nbins=22)
+
+
+def two_hump_counts(ax, a, b, y, h, c):
+    """Draw the masses of a half-and-half mixture of two Poissons."""
+
+    def mass(k):
+        """Return the probability of `k` under the mixture."""
+        return 0.5 * stats.poisson.pmf(k, 3) + 0.5 * stats.poisson.pmf(k, 11)
+
+    bars(ax, a, b, y, h, c, mass, np.arange(0, 19))
+
+
+# Fitting a named distribution, or a mixture, to observations.
 FITTING = [
     (
         "fn",
@@ -1496,6 +1513,21 @@ FITTING = [
         r"$\mathrm{from\_quantiles}$",
         (SAMPLES, two_quantiles, r"$p_{10},\,p_{90}$"),
         (MUTED, lambda ax, a, b, y, h, c: generic_x(ax, a, b, y, h, c), r"$X$"),
+        FN_QUERY,
+    ),
+    # A mixture is fitted to values or to counts with two or more clusters.
+    (
+        "fn",
+        r"$\mathrm{Mixture.fit}$",
+        (SAMPLES, two_hump_data, r"$\mathrm{data}$"),
+        (MIXTURE, mixture, LABEL["Mix"]),
+        FN_QUERY,
+    ),
+    (
+        "fn",
+        r"$\mathrm{Mixture.fit}$",
+        (SAMPLES, two_hump_counts, r"$\mathrm{counts\ of\ events}$"),
+        (MIXTURE, two_hump_counts, LABEL["Mix"]),
         FN_QUERY,
     ),
 ]

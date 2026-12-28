@@ -314,6 +314,8 @@ fit.distribution.components  # Rates of about 5 and 23.8.
 fit.distribution.weights     # About (0.57, 0.43).
 ```
 
+![Months from permit to completion fitted with one Poisson, which puts its peak in the gap between the data, and with a mixture of two, which has a peak on each group](assets/fitting/count-clusters.png)
+
 `ks` and `log_likelihood` use the probability of each whole number. The families
 differ in what they need:
 
