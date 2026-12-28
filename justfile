@@ -79,3 +79,7 @@ distribution-plots:
 # Redraw the figures on the "Mathematical theory" docs page.
 theory-plots:
     uv run python scripts/make_theory_plots.py
+
+# Redraw the figures on the "Fitting distributions to data" docs page.
+fitting-plots:
+    uv run python scripts/make_fitting_plots.py

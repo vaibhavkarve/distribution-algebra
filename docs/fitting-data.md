@@ -17,6 +17,8 @@ income: Lognormal = fit.distribution  # Lognormal(mean=100397.6, var=3394327624.
 print(fit.n, fit.ks, fit.log_likelihood)  # 6 0.136 -73.03
 ```
 
+![A histogram of household incomes with the density of the fitted Lognormal following its shape](assets/fitting/fit.png)
+
 `fit` returns a `Fit`. Its `distribution` is an ordinary distribution that you
 can add, multiply and query like any other. The rest of the `Fit` says how well
 that distribution matches the data:
@@ -26,6 +28,8 @@ that distribution matches the data:
 | `n` | the number of observations used | more is better; with only a handful of observations (under about 20) even a wrong family can match them well, so read `ks` with care |
 | `log_likelihood` | $\sum_i \log f(x_i)$, the log-likelihood of the data under the fit | no value is good on its own: it grows with `n` and depends on the units of the data. Use it to compare families fitted to the same data, where the higher value fits better |
 | `ks` | the Kolmogorov-Smirnov statistic $\sup_x \lvert \hat F(x) - F(x) \rvert$, the largest gap between the data's cumulative distribution $\hat F$ and the fitted one $F$ | close to 0, and no larger than about $1 / \sqrt{n}$ (0.1 for 100 observations, 0.03 for 1,000); a value several times that suggests another family may suit the data better |
+
+![The cumulative distribution of the data as a staircase and of a fitted Lognormal as a smooth curve, with the largest gap between them marked: the ks statistic](assets/theory/ks-statistic.png)
 
 ## Which distributions can be fitted
 
@@ -75,6 +79,8 @@ below their mean. Otherwise the likelihood keeps rising as the number of tries
 grows, and the fit raises a `ValueError` that suggests `Poisson.fit`. It raises the
 same error if the likelihood is still rising at `max_tries`, the largest number of
 tries searched, which defaults to 10,000. Raise `max_tries` to search further.
+
+![The likelihood of each number of tries, relative to the best: a sharp peak at 16 for counts near the number of tries, and an almost flat curve past a peak at 11 for rare successes](assets/fitting/tries.png)
 
 ## What cannot be fitted
 
@@ -128,6 +134,8 @@ by_moments: Gamma = Gamma.fit(months, method="moments").distribution
 # by_moments has shape 8.52 and scale 2.93.
 ```
 
+![Maximum likelihood and moments fits over the same data: two Gamma densities that nearly coincide on mildly skewed data, and two Lognormal densities that differ in the height and place of their peaks on data with a long tail](assets/fitting/methods.png)
+
 ## Choosing the family
 
 `best_fit` fits several candidate families to the same data and returns the fits
@@ -142,6 +150,8 @@ best, *others = best_fit(months, [Lognormal, Gamma])
 best.distribution  # The better fit, an ordinary distribution.
 best.ks            # Its `ks`, as for any `Fit`.
 ```
+
+![Fitted Gamma, Lognormal and Normal densities over the same data, ranked by AIC: Gamma first, then Lognormal, then Normal](assets/fitting/families.png)
 
 The ranking uses the [Akaike information criterion](mathematical-theory.md#comparing-models-aic), $2k - 2\ln L$, where $k$ is the
 number of parameters and $L$ the likelihood. Lower is better, and the $2k$ stops a family
@@ -177,6 +187,8 @@ fit: Fit[Normal] = Normal.fit([3.0, 4.0, 5.0], weights=[1, 2, 1])
 fit.distribution  # Normal(mean=4.0, var=0.5)
 ```
 
+![Weighted and unweighted Normal fits to the values 3, 4 and 5: counting 4 twice narrows the density, and counting 5 twice moves it to the right](assets/fitting/weights.png)
+
 ## Summary information instead of data
 
 Reports often give a mean and a spread, or a few percentiles, and no raw data.
@@ -197,6 +209,8 @@ from distribution_algebra import Lognormal
 income: Lognormal = Lognormal.from_quantiles(low=(0.1, 40_000), high=(0.9, 200_000))
 income.median  # About 89,443.
 ```
+
+![A Lognormal density of household income with a tenth of its area shaded below 40,000 dollars and a tenth above 200,000 dollars](assets/fitting/quantiles.png)
 
 ## Counts per bracket
 
@@ -220,6 +234,8 @@ fit.n  # 1000
 fit.ks  # About 0.022: the largest gap at a bracket edge.
 share_above_150k: float = 1 - float(fit.distribution.cdf(150_000))  # About 0.22.
 ```
+
+![Bars of household counts per income bracket, the last one open-ended from 200,000 dollars, with the fitted Lognormal density over them](assets/fitting/brackets.png)
 
 For bracketed data, `n` is the total count, `log_likelihood` is the
 log-likelihood of the counts per bracket, and `ks` is the largest gap between the
@@ -247,6 +263,8 @@ one.ks  # About 0.087.
 two.ks  # About 0.004: a low cluster near 1,300 and a main one near 2,800.
 two.distribution.weights  # About (0.22, 0.78).
 ```
+
+![Monthly rent counts per bracket fitted with one Lognormal, which misses the low rents, and with a mixture of two, which has a second hump for them](assets/fitting/clusters.png)
 
 Pass a range, such as `components=range(1, 4)`, to let the data choose the
 number of components. The choice minimizes the Bayesian information criterion
