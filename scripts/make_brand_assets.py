@@ -1159,16 +1159,9 @@ def folded_normal(ax, a, b, y, h, c):
     )
 
 
-# Functions of one variable: exp and log undo each other, and |X| folds a
-# centered Normal onto its truncation to x >= 0.
+# Functions of one variable: |X| folds a centered Normal onto its truncation to
+# x >= 0. log undoes the c**Normal row under "With a constant", which says so.
 FUNCTIONS = [
-    (
-        "fn",
-        r"$\log X$",
-        (LOGNORMAL, lognorm(0.6), LABEL["L"]),
-        (NORMAL, normal(), LABEL["N"]),
-        FN_FUNCTION,
-    ),
     (
         "fn",
         r"$|X|$",
@@ -1520,7 +1513,7 @@ INFOGRAPHICS = {
         ("The same variable, reused", SAME, []),
     ],
     "algebra-transforming": [
-        ("With a constant", CONSTANT, []),
+        ("With a constant", CONSTANT, [r"$\log X$ takes a LogN back to a Normal."]),
         ("Functions", FUNCTIONS, []),
         (
             "Minimum and maximum",
