@@ -119,10 +119,11 @@ def test_variable_reused_inside_a_sum() -> None:
 
 
 def test_volatility_drag_written_naturally() -> None:
-    wins: Binomial = Binomial(n=20, p=0.5)
-    # Each round multiplies the fortune by 1.5 on a win and by 0.6 on a loss.
-    fortune = 1.5**wins * 0.6 ** (20 - wins)
+    # The draws are made when the expression is built, so seed before building it.
     with config_context(rng=1):
+        wins: Binomial = Binomial(n=20, p=0.5)
+        # Each round multiplies the fortune by 1.5 on a win and by 0.6 on a loss.
+        fortune = 1.5**wins * 0.6 ** (20 - wins)
         assert fortune.mean == pytest.approx(1.05**20, rel=0.05)
 
 
