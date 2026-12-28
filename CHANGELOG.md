@@ -3,6 +3,10 @@
 Each published version of `distribution-algebra` and what it added, newest first.
 Every merged pull request is released as a new patch version.
 
+## 0.1.131 (2026-12-28)
+
+- Fit mixtures of count distributions ([#262](https://github.com/vaibhavkarve/distribution-algebra/pull/262)).
+
 ## 0.1.130 (2026-12-28)
 
 - Show the exp and log rules once in the infographic ([#257](https://github.com/vaibhavkarve/distribution-algebra/pull/257)).
