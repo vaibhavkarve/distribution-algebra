@@ -42,6 +42,7 @@ from distribution_algebra.distribution import (
 )
 from distribution_algebra.mixture import Mixture
 from distribution_algebra.normal import Normal
+from distribution_algebra.pareto import Pareto
 from distribution_algebra.studentt import StudentT
 from distribution_algebra.weibull import Weibull
 
@@ -436,6 +437,10 @@ class Truncated(UnivariateDistribution[T_in]):
             return nan, nan
         if isinstance(self.base, Weibull) and self.base.shape < 1 and not isfinite(high):
             return _weibull_tail_moments(self.base, low)
+        if isinstance(self.base, Pareto) and not isfinite(high):
+            # Above any point a Pareto is a Pareto again, starting there.
+            tail = Pareto(shape=self.base.shape, scale=low - self.base.loc, loc=self.base.loc)
+            return tail.mean, tail.var
         if (
             isinstance(self.base, StudentT)
             and self.base.df < _CLOSED_FORM_T_DF

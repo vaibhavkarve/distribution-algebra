@@ -608,6 +608,28 @@ See [Weibull distribution](https://en.wikipedia.org/wiki/Weibull_distribution).
 
 Related pages: [Weibull](which-distribution.md#weibull), [Rayleigh](which-distribution.md#rayleigh).
 
+### Power laws and the Pareto distribution
+
+The **Pareto distribution** with shape $\alpha > 0$ and scale $x_m > 0$ has survival
+function
+
+$$P(X > x) = (x / x_m)^{-\alpha}, \qquad x \ge x_m.$$
+
+Such a **power law** looks the same at every scale: given $X > t$ with $t \ge x_m$,
+the ratio $X / t$ is Pareto with scale 1 and the same $\alpha$. The $n$-th moment is
+finite only when $n < \alpha$. So the mean is infinite for $\alpha \le 1$, and for
+$\alpha \le 2$ the variance is infinite and the central limit theorem fails.
+
+It is the exponential of an Exponential: if $E$ is Exponential with rate $\alpha$,
+then $x_m e^{E}$ is Pareto, so the logarithm of a Pareto is a shifted Exponential.
+Independent survival functions multiply, so the minimum of two Paretos with the same
+$x_m$ has shape $\alpha_1 + \alpha_2$. Shifted down to start at 0, $X - x_m$, it is the
+**Lomax distribution**.
+
+See [Pareto distribution](https://en.wikipedia.org/wiki/Pareto_distribution).
+
+Related pages: [Pareto](which-distribution.md#pareto), [Lomax](which-distribution.md#lomax).
+
 ### Random sums
 
 A **random sum** adds up a random number of terms,

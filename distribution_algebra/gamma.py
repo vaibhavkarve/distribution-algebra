@@ -24,6 +24,9 @@ Exact rules, for independent operands:
   freedom counts as $\mathrm{Gamma}(1, 2)$ here.
 * $\mathrm{Gamma}(1, \theta)^p = \mathrm{Weibull}(1 / p, \theta^p)$ for $p > 0$. A
   `ChiSquared` with 2 degrees of freedom counts as $\mathrm{Gamma}(1, 2)$ here.
+* $e^{\mathrm{Gamma}(1, \theta)} = \mathrm{Pareto}(1 / \theta, 1)$: the exponential of an
+  Exponential is a Pareto. A `ChiSquared` with 2 degrees of freedom counts as
+  $\mathrm{Gamma}(1, 2)$ here.
 
 Every other operation falls back to Monte Carlo sampling.
 """
@@ -59,6 +62,7 @@ from distribution_algebra.fitting import (
     summarize,
 )
 from distribution_algebra.laplace import Laplace
+from distribution_algebra.pareto import Pareto
 from distribution_algebra.weibull import Weibull, power_of_weibull
 
 
@@ -223,6 +227,15 @@ class Gamma(UnivariateDistribution[np.float64]):
                 return powered
             case _:
                 return super().__pow__(other)
+
+    def _exp(self) -> Any:
+        r"""Return $e^X$: the Pareto with shape $1 / \theta$ for an Exponential, $k = 1$.
+
+        Other shapes are sampled.
+        """
+        if self.shape == 1:
+            return Pareto(shape=1 / self.scale)
+        return super()._exp()
 
     @classmethod
     def fit(

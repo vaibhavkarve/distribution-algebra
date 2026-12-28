@@ -25,6 +25,11 @@ Exact rules:
   $\min\bigl(\mathrm{Weibull}(k, \lambda_1), \mathrm{Weibull}(k, \lambda_2)\bigr) =
   \mathrm{Weibull}\bigl(k, (\lambda_1^{-k} + \lambda_2^{-k})^{-1/k}\bigr)$. A Weibull with
   shape 1 is an Exponential.
+* $e^{\mathrm{Exp}(\lambda)} = \mathrm{Pareto}(\lambda, 1)$, and $\log$ of that Pareto is
+  the Exponential again.
+* The minimum of independent Paretos with the same scale and location is Pareto, with
+  the shapes added: $\min\bigl(\mathrm{Pareto}(\alpha_1, x_m), \mathrm{Pareto}(\alpha_2, x_m)\bigr)
+  = \mathrm{Pareto}(\alpha_1 + \alpha_2, x_m)$.
 * The minimum of independent Geometrics, `NegativeBinomial(1, p)`, is Geometric:
   $\min\bigl(\mathrm{Geom}(p_1), \mathrm{Geom}(p_2)\bigr) = \mathrm{Geom}\bigl(1 - (1 - p_1)(1 - p_2)\bigr)$.
   Running both trials each round, the first success of either comes when
@@ -75,6 +80,7 @@ from distribution_algebra.gamma import Gamma
 from distribution_algebra.hypergeometric import Hypergeometric
 from distribution_algebra.mixture import Mixture
 from distribution_algebra.negative_binomial import NegativeBinomial
+from distribution_algebra.pareto import Pareto
 from distribution_algebra.poisson_binomial import PoissonBinomial
 from distribution_algebra.uniform import Uniform
 from distribution_algebra.weibull import Weibull
@@ -302,6 +308,9 @@ def _exact_extremum(kind: Extremum, x: UnivariateDistribution[Any], y: Any) -> A
             scale = small * (1 + (small / large) ** x.shape) ** (-1 / x.shape)
             if scale > 0:
                 return Weibull(shape=x.shape, scale=scale)
+        case "minimum", Pareto(), Pareto() if (x.scale, x.loc) == (y.scale, y.loc):
+            # P(min > t) multiplies, so the exponents of the same power law add.
+            return Pareto(shape=x.shape + y.shape, scale=x.scale, loc=x.loc)
         case "minimum", NegativeBinomial(r=1), NegativeBinomial(r=1):
             # Geometrics: a round fails only when both trials fail.
             return NegativeBinomial(r=1.0, p=1 - (1 - x.p) * (1 - y.p))

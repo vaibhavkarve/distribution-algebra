@@ -16,11 +16,13 @@ from distribution_algebra import (
     Gamma,
     Laplace,
     Normal,
+    Pareto,
     Rayleigh,
     StudentT,
     VectorizedDistribution,
     Weibull,
     config_context,
+    exp,
     minimum,
     truncate,
 )
@@ -160,6 +162,15 @@ def test_moments_and_mode_match_scipy(shape: float, scale: float) -> None:
 def test_rejects_bad_parameters(shape: float, scale: float) -> None:
     with pytest.raises(ValueError):
         Weibull(shape=shape, scale=scale)
+
+
+@given(scales)
+def test_exp_of_a_weibull_with_shape_one_is_pareto(scale: float) -> None:
+    assert exp(Weibull(shape=1, scale=scale)) == Pareto(shape=1 / scale)
+
+
+def test_exp_of_other_weibulls_is_sampled() -> None:
+    assert isinstance(exp(Weibull(shape=2, scale=0.5)), VectorizedDistribution)
 
 
 def test_rayleigh_rejects_a_non_positive_scale() -> None:

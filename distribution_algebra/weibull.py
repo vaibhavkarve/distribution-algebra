@@ -21,6 +21,7 @@ Exact rules, for independent operands:
 * $\min\bigl(\mathrm{Weibull}(k, \lambda_1), \mathrm{Weibull}(k, \lambda_2)\bigr)
   = \mathrm{Weibull}\bigl(k, (\lambda_1^{-k} + \lambda_2^{-k})^{-1/k}\bigr)$ with
   `minimum`, when both have the same shape.
+* $e^{\mathrm{Weibull}(1, \lambda)} = \mathrm{Pareto}(1 / \lambda, 1)$.
 * $\mathrm{Weibull}(1, \lambda)$ is $\mathrm{Gamma}(1, \lambda)$, so it follows the
   Exponential rules for sums, differences and minimum too.
 
@@ -41,6 +42,7 @@ from numpy.typing import NDArray
 
 from distribution_algebra.config import RngLike, resolve_rng
 from distribution_algebra.distribution import UnivariateDistribution, point_mass
+from distribution_algebra.pareto import Pareto
 
 
 @frozen(kw_only=True)
@@ -168,6 +170,15 @@ class Weibull(UnivariateDistribution[np.float64]):
                 return Weibull(shape=self.shape, scale=self.scale / other)
             case _:
                 return super().__truediv__(other)
+
+    def _exp(self) -> Any:
+        r"""Return $e^X$: the Pareto with shape $1 / \lambda$ for an Exponential, $k = 1$.
+
+        Other shapes are sampled.
+        """
+        if self.shape == 1:
+            return Pareto(shape=1 / self.scale)
+        return super()._exp()
 
     def __pow__(self, other: Any) -> Any:
         r"""Return `self ** other`.

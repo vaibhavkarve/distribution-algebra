@@ -65,6 +65,10 @@ For reliability questions, lifetimes are often `Weibull`, and `minimum` gives th
 lifetime of a system that stops at its first failure. See
 [weakest links](mathematical-theory.md#weibull-distribution-and-weakest-links).
 
+When rare huge losses matter most, a `Pareto` has the heavy power-law tail that a
+`Lognormal` lacks. See
+[power laws](mathematical-theory.md#power-laws-and-the-pareto-distribution).
+
 ## Conditioning on what you observe
 
 Sometimes you only see an outcome when it crosses a threshold. Losses under an
