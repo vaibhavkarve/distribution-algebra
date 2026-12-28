@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Tests for fitting a `Mixture` to data and for exact arithmetic with mixtures."""
 
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from math import inf
 
 import numpy as np
@@ -323,3 +323,101 @@ def test_invalid_count_fits_are_rejected(
     """Data and settings that no count mixture can use raise an error."""
     with pytest.raises(ValueError, match=message):
         Mixture.fit(data, family, n=n)
+
+
+def test_other_starting_splits_find_a_more_likely_fit() -> None:
+    """A fit that an even split of the data misses is found from another start."""
+    fit = Mixture.fit_brackets(EDGES, COUNTS, Normal)
+    # Starting from two equal halves alone stops near -1572.
+    assert fit.log_likelihood > -1561
+    assert fit.converged
+
+
+@SLOW
+@given(rounds=st.integers(1, 30))
+def test_more_rounds_never_make_a_fit_less_likely(rounds: int) -> None:
+    """A larger iteration cap only improves the likelihood."""
+    data = clusters(10.0, 12.0, 0.5)
+    short = Mixture.fit(data, Normal, max_iterations=rounds)
+    longer = Mixture.fit(data, Normal, max_iterations=rounds + 20)
+    assert longer.log_likelihood >= short.log_likelihood - 1e-6
+
+
+@pytest.mark.parametrize(
+    "fit",
+    [
+        lambda: Mixture.fit(clusters(10.0, 12.0, 0.5), Normal, max_iterations=1),
+        lambda: Mixture.fit_brackets(EDGES, COUNTS, Lognormal, max_iterations=1),
+    ],
+)
+def test_a_search_stopped_at_the_iteration_cap_says_so(fit: Callable[[], Fit[Mixture]]) -> None:
+    """`converged` is false when the likelihood was still improving."""
+    assert not fit().converged
+
+
+def test_other_fits_count_as_converged() -> None:
+    """Only a mixture's search can stop early."""
+    assert Normal.fit([1.0, 2.0, 4.0]).converged
+
+
+@pytest.mark.parametrize("method", [Mixture.fit, Mixture.fit_brackets])
+def test_an_iteration_cap_below_one_is_rejected(method: Callable[..., object]) -> None:
+    """The search needs at least one round."""
+    args = ([1.0, 2.0, 5.0, 6.0],) if method == Mixture.fit else (EDGES, COUNTS)
+    with pytest.raises(ValueError, match="at least 1"):
+        method(*args, Normal, max_iterations=0)
+
+
+@SLOW
+@given(outlier=st.floats(1e3, 1e6))
+def test_a_component_left_on_a_single_outlier_is_rejected(outlier: float) -> None:
+    """A continuous component on one value has no finite likelihood."""
+    data = [1.0] * 30 + [outlier]
+    with pytest.raises(ValueError, match="collapsed onto a single value"):
+        Mixture.fit(data, Normal)
+
+
+def test_a_component_inside_one_bracket_is_rejected() -> None:
+    """Counts in a single range cannot fix a component's spread."""
+    with pytest.raises(ValueError, match="collapsed onto a single value or bracket"):
+        Mixture.fit_brackets([0, 1, 2, 100, 101, 102], [500, 0, 0, 0, 500], Normal)
+
+
+def test_more_components_than_observations_are_rejected() -> None:
+    """A component with almost no observations is an error, not a silent guess."""
+    with pytest.raises(ValueError, match="almost no observations"):
+        Mixture.fit([1, 2], Poisson, components=5)
+
+
+def test_numbers_of_components_that_collapse_are_skipped() -> None:
+    """A range of counts keeps those that can be fitted."""
+    fit = Mixture.fit([1.0, 2.0, 3.0, 4.0], Normal, components=range(1, 8))
+    assert 1 <= len(fit.distribution.components) <= 2
+
+
+def test_an_empty_range_of_components_is_rejected() -> None:
+    """There is nothing to choose from."""
+    with pytest.raises(ValueError, match="empty range"):
+        Mixture.fit([1.0, 2.0, 5.0, 6.0], Normal, components=range(0))
+
+
+@SLOW
+@given(seed=st.integers(0, 2**16))
+def test_heavy_overlap_gives_a_fit_or_a_clear_error(seed: int) -> None:
+    """Small samples with no clear clusters never give a degenerate component."""
+    data = np.random.default_rng(seed).normal(0.0, 1.0, 12)
+    try:
+        fit = Mixture.fit(data, Normal, components=3)
+    except ValueError as error:
+        assert "Fit fewer components" in str(error)
+    else:
+        assert np.isfinite(fit.log_likelihood)
+        assert all(c.var > 0 for c in fit.distribution.components)  # ty: ignore[missing-attribute]
+
+
+def test_empty_brackets_between_clusters_are_allowed() -> None:
+    """A range with no observations is fitted like any other."""
+    fit = Mixture.fit_brackets([0, 8, 10, 12, 30, 48, 50, 52, 60], [5, 40, 5, 0, 0, 5, 40, 5], Normal)
+    low, high = fit.distribution.components
+    assert low.median == pytest.approx(9.0, abs=0.5)
+    assert high.median == pytest.approx(51.0, abs=0.5)

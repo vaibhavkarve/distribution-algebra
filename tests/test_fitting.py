@@ -645,7 +645,7 @@ def test_fit_brackets_survives_a_search_that_overflows() -> None:
 def test_every_code_block_on_the_fitting_page_runs() -> None:
     page = (Path(__file__).resolve().parent.parent / "docs" / "fitting-data.md").read_text()
     blocks = re.findall(r"```python\n(.*?)```", page, flags=re.DOTALL)
-    assert len(blocks) == 11
+    assert len(blocks) == 12
     for block in blocks:
         exec(block, {})  # noqa: S102 (the documented examples)
 

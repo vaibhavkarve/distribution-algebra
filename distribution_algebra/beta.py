@@ -268,6 +268,15 @@ class Beta(UnivariateDistribution[np.float64]):
         alpha, beta = estimate_beta(x, w, method)
         return summarize(cls(alpha=alpha, beta=beta), x, w)
 
+    def _unconstrained(self) -> list[float]:
+        """Return the parameters as unbounded numbers, for a likelihood search to move."""
+        return [log(self.alpha), log(self.beta)]
+
+    @classmethod
+    def _from_unconstrained(cls, theta: NDArray[np.float64]) -> Beta:
+        """Return the Beta with the unbounded parameters `theta`."""
+        return cls(alpha=exp(float(theta[0])), beta=exp(float(theta[1])))
+
     @classmethod
     def fit_brackets(cls, edges: ArrayLike, counts: ArrayLike) -> Fit[Beta]:
         """Fit a Beta to counts of observations in value ranges, by maximum likelihood.
@@ -299,11 +308,7 @@ class Beta(UnivariateDistribution[np.float64]):
         spread = min(max(((x2 - x1) / 1.35) ** 2, 1e-6), middle * (1 - middle) / 2)
         start = cls.from_moments(middle, spread)
 
-        def make(theta: NDArray[np.float64]) -> Beta:
-            """Return the Beta with shapes `exp(theta)`."""
-            return cls(alpha=exp(float(theta[0])), beta=exp(float(theta[1])))
-
-        return fit_grouped(make, [log(start.alpha), log(start.beta)], e, c)
+        return fit_grouped(cls._from_unconstrained, start._unconstrained(), e, c)
 
     @classmethod
     def from_moments(cls, mean: float, var: float) -> Self:

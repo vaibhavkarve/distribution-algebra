@@ -238,9 +238,19 @@ class Cauchy(UnivariateDistribution[np.float64]):
         # tolerance means the same thing for data of any size.
         shift, log_scale = maximize(neg_log_likelihood, [0.0, float(np.log(start.scale))])
         loc, scale = float(start.loc + start.scale * shift), float(np.exp(log_scale))
-        # The search stops a little short of the peak on a flat likelihood. Polish it with
-        # the EM steps for a Cauchy, which never lower the likelihood and depend on the
-        # data only through the weights, so weighted and repeated values end at one answer.
+        # The search stops a little short of the peak on a flat likelihood, so polish it.
+        loc, scale = cls._polish(x, w, loc, scale)
+        return summarize(cls(loc=loc, scale=scale), x, w)
+
+    @staticmethod
+    def _polish(
+        x: NDArray[np.float64], w: NDArray[np.float64], loc: float, scale: float
+    ) -> tuple[float, float]:
+        """Return `loc` and `scale` after a few expectation-maximization steps for a Cauchy.
+
+        The steps never lower the likelihood and depend on the data only through the
+        weights, so weighted and repeated values end at one answer.
+        """
         for _ in range(_POLISH_STEPS):
             with np.errstate(all="ignore"):
                 pull = w / (1.0 + ((x - loc) / scale) ** 2)
@@ -249,7 +259,16 @@ class Cauchy(UnivariateDistribution[np.float64]):
             if not (np.isfinite(next_loc) and np.isfinite(next_scale) and next_scale > 0):
                 break  # The data are too small or too spread for the steps to be computed.
             loc, scale = next_loc, next_scale
-        return summarize(cls(loc=loc, scale=scale), x, w)
+        return loc, scale
+
+    def _unconstrained(self) -> list[float]:
+        """Return the parameters as unbounded numbers, for a likelihood search to move."""
+        return [self.loc, log(self.scale)]
+
+    @classmethod
+    def _from_unconstrained(cls, theta: NDArray[np.float64]) -> Cauchy:
+        """Return the Cauchy with the unbounded parameters `theta`."""
+        return cls(loc=float(theta[0]), scale=exp(float(theta[1])))
 
     @classmethod
     def fit_brackets(cls, edges: ArrayLike, counts: ArrayLike) -> Fit[Cauchy]:
@@ -267,11 +286,7 @@ class Cauchy(UnivariateDistribution[np.float64]):
         e, c = check_brackets(edges, counts)
         start = cls.from_quantiles(*bracket_quantiles(e, c))
 
-        def make(theta: NDArray[np.float64]) -> Cauchy:
-            """Return the Cauchy with location `theta[0]` and scale `exp(theta[1])`."""
-            return cls(loc=float(theta[0]), scale=exp(float(theta[1])))
-
-        return fit_grouped(make, [start.loc, log(start.scale)], e, c)
+        return fit_grouped(cls._from_unconstrained, start._unconstrained(), e, c)
 
     @classmethod
     def from_quantiles(cls, low: Quantile, high: Quantile) -> Self:

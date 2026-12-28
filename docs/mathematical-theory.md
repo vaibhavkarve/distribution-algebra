@@ -946,7 +946,13 @@ $$
 
 Then each weight becomes the average share, $w_k = \frac1n \sum_i r_{ik}$, and each
 $\theta_k$ the maximum likelihood estimate from the observations weighted by their
-shares. For counts, $f_k$ is a mass function, and the steps are the same. See
+shares. For counts, $f_k$ is a mass function, and the steps are the same.
+
+The rounds climb to a local maximum, which depends on where they start, so it helps
+to start from several splits of the data and keep the most likely result. A
+continuous component can also shrink onto a single value, where its density, and
+with it the likelihood, grows without limit. Such a solution describes one
+observation rather than a cluster, and is rejected. See
 [Expectation-maximization algorithm](https://en.wikipedia.org/wiki/Expectation%E2%80%93maximization_algorithm).
 
 ### Goodness of fit

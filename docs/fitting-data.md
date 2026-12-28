@@ -266,8 +266,8 @@ counts = [80, 60, 120, 400, 250, 90]
 one: Fit[Mixture] = Mixture.fit_brackets(edges, counts, Lognormal, components=1)
 two: Fit[Mixture] = Mixture.fit_brackets(edges, counts, Lognormal, components=2)
 one.ks  # About 0.087.
-two.ks  # About 0.004: a low cluster near 1,300 and a main one near 2,800.
-two.distribution.weights  # About (0.22, 0.78).
+two.ks  # About 0.004: a low cluster near 1,000 and a main one near 2,800.
+two.distribution.weights  # About (0.17, 0.83).
 ```
 
 ![Monthly rent counts per bracket fitted with one Lognormal, which misses the low rents, and with a mixture of two, which has a second hump for them](assets/fitting/clusters.png)
@@ -299,6 +299,30 @@ combinations of families, fit each and compare `log_likelihood`.
 
 The fitted mixture keeps exact arithmetic where its components do: shifting or
 scaling it, or adding an independent distribution, gives another mixture.
+
+### The search and its failures
+
+Expectation-maximization can settle on a fit that is only the best among its
+neighbors. To guard against this, the search starts from several splits of the
+sorted data, some with clusters of equal size and some with uneven ones, and keeps
+the most likely result. The same data always gives the same fit.
+
+`converged` is `False` when the search stopped at its limit of 200 rounds while the
+likelihood was still improving. Raise the limit with `max_iterations`:
+
+```python
+from distribution_algebra import Mixture, Normal
+
+values: list[float] = [8.1, 9.4, 9.9, 10.3, 11.2, 11.8, 12.1, 12.9, 13.6, 15.0]
+Mixture.fit(values, Normal, max_iterations=2).converged  # False
+Mixture.fit(values, Normal).converged  # True
+```
+
+A fit raises a `ValueError` when, from every start, a component is left with almost
+no observations, or a continuous one collapses onto a single value (or a single
+bracket), where its likelihood has no limit. Fit fewer components then. With a
+range of `components`, the numbers that fail this way are left out of the
+comparison.
 
 ### Clusters of counts
 
