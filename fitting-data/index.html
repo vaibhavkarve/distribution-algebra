@@ -1775,6 +1775,7 @@ Here is one that does:</p>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">income</span><span class="p">:</span> <span class="n">Lognormal</span> <span class="o">=</span> <span class="n">fit</span><span class="o">.</span><span class="n">distribution</span>  <span class="c1"># Lognormal(mean=100397.6, var=3394327624.5)</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="nb">print</span><span class="p">(</span><span class="n">fit</span><span class="o">.</span><span class="n">n</span><span class="p">,</span> <span class="n">fit</span><span class="o">.</span><span class="n">ks</span><span class="p">,</span> <span class="n">fit</span><span class="o">.</span><span class="n">log_likelihood</span><span class="p">)</span>  <span class="c1"># 6 0.136 -73.03</span>
 </code></pre></div>
+<p><img alt="A histogram of household incomes with the density of the fitted Lognormal following its shape" src="../assets/fitting/fit.png" /></p>
 <p><code>fit</code> returns a <code>Fit</code>. Its <code>distribution</code> is an ordinary distribution that you
 can add, multiply and query like any other. The rest of the <code>Fit</code> says how well
 that distribution matches the data:</p>
@@ -1804,6 +1805,7 @@ that distribution matches the data:</p>
 </tr>
 </tbody>
 </table>
+<p><img alt="The cumulative distribution of the data as a staircase and of a fitted Lognormal as a smooth curve, with the largest gap between them marked: the ks statistic" src="../assets/theory/ks-statistic.png" /></p>
 <h2 id="which-distributions-can-be-fitted">Which distributions can be fitted</h2>
 <p>These classes have a <code>fit</code> classmethod:</p>
 <table>
@@ -1905,6 +1907,7 @@ below their mean. Otherwise the likelihood keeps rising as the number of tries
 grows, and the fit raises a <code>ValueError</code> that suggests <code>Poisson.fit</code>. It raises the
 same error if the likelihood is still rising at <code>max_tries</code>, the largest number of
 tries searched, which defaults to 10,000. Raise <code>max_tries</code> to search further.</p>
+<p><img alt="The likelihood of each number of tries, relative to the best: a sharp peak at 16 for counts near the number of tries, and an almost flat curve past a peak at 11 for rare successes" src="../assets/fitting/tries.png" /></p>
 <h2 id="what-cannot-be-fitted">What cannot be fitted</h2>
 <p>None of the following has a <code>fit</code> method of its own, so <code>Exponential.fit(data)</code>
 raises an <code>AttributeError</code>. Use the alternative in the right-hand column.</p>
@@ -2038,6 +2041,7 @@ match the sample's mean and variance instead:</p>
 <a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="n">by_moments</span><span class="p">:</span> <span class="n">Gamma</span> <span class="o">=</span> <span class="n">Gamma</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">months</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">&quot;moments&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">distribution</span>
 <a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># by_moments has shape 8.52 and scale 2.93.</span>
 </code></pre></div>
+<p><img alt="Maximum likelihood and moments fits over the same data: two Gamma densities that nearly coincide on mildly skewed data, and two Lognormal densities that differ in the height and place of their peaks on data with a long tail" src="../assets/fitting/methods.png" /></p>
 <h2 id="choosing-the-family">Choosing the family</h2>
 <p><code>best_fit</code> fits several candidate families to the same data and returns the fits
 ranked from best to worst:</p>
@@ -2049,6 +2053,7 @@ ranked from best to worst:</p>
 <a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="n">best</span><span class="o">.</span><span class="n">distribution</span>  <span class="c1"># The better fit, an ordinary distribution.</span>
 <a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="n">best</span><span class="o">.</span><span class="n">ks</span>            <span class="c1"># Its `ks`, as for any `Fit`.</span>
 </code></pre></div>
+<p><img alt="Fitted Gamma, Lognormal and Normal densities over the same data, ranked by AIC: Gamma first, then Lognormal, then Normal" src="../assets/fitting/families.png" /></p>
 <p>The ranking uses the <a href="../mathematical-theory/#comparing-models-aic">Akaike information criterion</a>, <span class="arithmatex">\(2k - 2\ln L\)</span>, where <span class="arithmatex">\(k\)</span> is the
 number of parameters and <span class="arithmatex">\(L\)</span> the likelihood. Lower is better, and the <span class="arithmatex">\(2k\)</span> stops a family
 with more parameters from winning only because it has more freedom. Pass <code>by="ks"</code> (<a href="../mathematical-theory/#goodness-of-fit">goodness of fit</a>) or
@@ -2075,6 +2080,7 @@ weight 0 are ignored.</p>
 <a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="n">fit</span><span class="p">:</span> <span class="n">Fit</span><span class="p">[</span><span class="n">Normal</span><span class="p">]</span> <span class="o">=</span> <span class="n">Normal</span><span class="o">.</span><span class="n">fit</span><span class="p">([</span><span class="mf">3.0</span><span class="p">,</span> <span class="mf">4.0</span><span class="p">,</span> <span class="mf">5.0</span><span class="p">],</span> <span class="n">weights</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span>
 <a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="n">fit</span><span class="o">.</span><span class="n">distribution</span>  <span class="c1"># Normal(mean=4.0, var=0.5)</span>
 </code></pre></div>
+<p><img alt="Weighted and unweighted Normal fits to the values 3, 4 and 5: counting 4 twice narrows the density, and counting 5 twice moves it to the right" src="../assets/fitting/weights.png" /></p>
 <h2 id="summary-information-instead-of-data">Summary information instead of data</h2>
 <p>Reports often give a mean and a spread, or a few percentiles, and no raw data.</p>
 <p><code>from_moments(mean, var)</code> builds the distribution with that mean and variance,
@@ -2090,6 +2096,7 @@ distribution lies, for the classes marked in the table above:</p>
 <a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="n">income</span><span class="p">:</span> <span class="n">Lognormal</span> <span class="o">=</span> <span class="n">Lognormal</span><span class="o">.</span><span class="n">from_quantiles</span><span class="p">(</span><span class="n">low</span><span class="o">=</span><span class="p">(</span><span class="mf">0.1</span><span class="p">,</span> <span class="mi">40_000</span><span class="p">),</span> <span class="n">high</span><span class="o">=</span><span class="p">(</span><span class="mf">0.9</span><span class="p">,</span> <span class="mi">200_000</span><span class="p">))</span>
 <a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="n">income</span><span class="o">.</span><span class="n">median</span>  <span class="c1"># About 89,443.</span>
 </code></pre></div>
+<p><img alt="A Lognormal density of household income with a tenth of its area shaded below 40,000 dollars and a tenth above 200,000 dollars" src="../assets/fitting/quantiles.png" /></p>
 <h2 id="counts-per-bracket">Counts per bracket</h2>
 <p>Published tables often give the number of observations in each range, not the
 observations themselves, such as households per income bracket. <code>fit_brackets</code>
@@ -2109,6 +2116,7 @@ open-ended bracket like "$200,000 or more":</p>
 <a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="n">fit</span><span class="o">.</span><span class="n">ks</span>  <span class="c1"># About 0.022: the largest gap at a bracket edge.</span>
 <a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="n">share_above_150k</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">-</span> <span class="nb">float</span><span class="p">(</span><span class="n">fit</span><span class="o">.</span><span class="n">distribution</span><span class="o">.</span><span class="n">cdf</span><span class="p">(</span><span class="mi">150_000</span><span class="p">))</span>  <span class="c1"># About 0.22.</span>
 </code></pre></div>
+<p><img alt="Bars of household counts per income bracket, the last one open-ended from 200,000 dollars, with the fitted Lognormal density over them" src="../assets/fitting/brackets.png" /></p>
 <p>For bracketed data, <code>n</code> is the total count, <code>log_likelihood</code> is the
 log-likelihood of the counts per bracket, and <code>ks</code> is the largest gap between the
 cumulative share and the fitted cumulative distribution at a bracket edge.</p>
@@ -2131,6 +2139,7 @@ family:</p>
 <a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="n">two</span><span class="o">.</span><span class="n">ks</span>  <span class="c1"># About 0.004: a low cluster near 1,300 and a main one near 2,800.</span>
 <a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a><span class="n">two</span><span class="o">.</span><span class="n">distribution</span><span class="o">.</span><span class="n">weights</span>  <span class="c1"># About (0.22, 0.78).</span>
 </code></pre></div>
+<p><img alt="Monthly rent counts per bracket fitted with one Lognormal, which misses the low rents, and with a mixture of two, which has a second hump for them" src="../assets/fitting/clusters.png" /></p>
 <p>Pass a range, such as <code>components=range(1, 4)</code>, to let the data choose the
 number of components. The choice minimizes the Bayesian information criterion
 <span class="arithmatex">\(k \ln n - 2 \ln L\)</span>, where <span class="arithmatex">\(k = c - 1 + \sum_i p_i\)</span> counts the weights and the <span class="arithmatex">\(p_i\)</span>
@@ -2235,7 +2244,7 @@ invalid.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 27, 2026 10:16:51 UTC">December 27, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 28, 2026 00:58:41 UTC">December 28, 2026</span>
   </span>
 
     
