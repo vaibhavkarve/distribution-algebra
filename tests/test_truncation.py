@@ -21,6 +21,7 @@ from distribution_algebra import (
     Lognormal,
     Normal,
     Poisson,
+    StudentT,
     Truncated,
     Uniform,
     UnivariateDistribution,
@@ -105,6 +106,9 @@ def test_truncating_to_the_whole_support_changes_nothing(named: tuple[Any, Any])
 # A heavy upper tail, cut off far out, where the inverse cdf rises too steeply to
 # integrate.
 @example(named=(Lognormal(mean=1.0, var=11.0), None), p=0.5, q=0.9999999999999999)
+# A tail so heavy that the last piece spans ten orders of magnitude, which numerical
+# integration over x on a linear scale did not converge on.
+@example(named=(StudentT(df=1.0625), None), p=0.5, q=0.9999999999999998)
 @with_every_named_distribution(p=0.1, q=0.8)
 def test_truncated_summaries_stay_in_the_interval(
     named: tuple[Any, Any], p: float, q: float
@@ -406,3 +410,11 @@ def test_truncated_chi_squared_matches_scipy() -> None:
     assert isclose(t.mean, mean, rel_tol=1e-9)
     assert isclose(t.var, second - mean**2, rel_tol=1e-7)
     assert isclose(t.mass, reference.cdf(6.0) - reference.cdf(1.0), rel_tol=1e-12)
+
+
+def test_truncated_moments_of_a_very_heavy_tail_far_out() -> None:
+    t = StudentT(df=1.0625)
+    kept = truncate(t, low=float(t.quantile(0.5)), high=float(t.quantile(0.9999999999999998)))
+    # Reference values from 50-digit integration.
+    assert isclose(kept.mean, 9.540594494106633, rel_tol=1e-9)
+    assert isclose(kept.var, 17477063984711.24, rel_tol=1e-9)

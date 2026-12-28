@@ -24,7 +24,7 @@ from __future__ import annotations
 
 import warnings
 from collections.abc import Callable
-from math import ceil, floor, inf, isfinite, nan, sqrt
+from math import asinh, ceil, cosh, floor, inf, isfinite, nan, sinh, sqrt
 from typing import Any, cast
 
 import attr
@@ -458,7 +458,9 @@ class Truncated(UnivariateDistribution[T_in]):
         # below 1 are infinite at 0 or 1, and integrating them over x silently loses
         # accuracy. If `quad` cannot integrate the inverse cdf (in a far heavy tail it
         # rises too steeply), or the piece reaches infinity, or the base's inverse cdf
-        # is itself sampled, the piece is integrated over x instead.
+        # is itself sampled, the piece is integrated over x instead. A heavy tail can
+        # stretch such a piece over many orders of magnitude, so a finite piece is
+        # stepped through on a sinh scale: linear near the median, logarithmic far out.
         low, high = self.support
         probabilities = (0.0, 0.001, 0.1, 0.5, 0.9, 0.999, 1.0)
         cuts = [
@@ -469,6 +471,11 @@ class Truncated(UnivariateDistribution[T_in]):
         exact_ppf = type(self.base)._has_exact_ppf()
         inverse = self._inverse_cdf_from_base()
         mass = self.mass
+        # `quad` stops at an absolute error `epsabs`, so integrate x measured from the
+        # median in units of the 10%-90% spread, whatever the scale of x. Its default
+        # of 1.5e-8 left variances off by up to 1e-6; 1e-13 is near double precision.
+        center = cuts[3]
+        scale = (cuts[4] - cuts[2]) or 1.0
 
         def density(x: float) -> float:
             """Return the truncated density at a single point `x` inside the interval."""
@@ -493,22 +500,28 @@ class Truncated(UnivariateDistribution[T_in]):
                         )
                     except scipy.integrate.IntegrationWarning:
                         pass
-            return float(
-                scipy.integrate.quad(
-                    lambda x: function(x) * density(x), x_low, x_high, epsabs=1e-13, limit=200
-                )[0]
-            )
+
+            def integrand(x: float) -> float:
+                """Return `function` weighted by the density at `x`."""
+                return function(x) * density(x)
+
+            if not (isfinite(x_low) and isfinite(x_high)):
+                return float(
+                    scipy.integrate.quad(integrand, x_low, x_high, epsabs=1e-13, limit=200)[0]
+                )
+
+            def stretched(u: float) -> float:
+                """Return `integrand` after substituting `x = center + scale * sinh(u)`."""
+                return integrand(center + scale * sinh(u)) * scale * cosh(u)
+
+            u_low, u_high = (asinh((x - center) / scale) for x in (x_low, x_high))
+            return float(scipy.integrate.quad(stretched, u_low, u_high, epsabs=1e-13, limit=200)[0])
 
         def integrate(function: Callable[[float], float]) -> float:
             """Return the expectation of `function` of the truncated variable, piece by piece."""
             pieces = zip(probabilities, probabilities[1:], cuts, cuts[1:], strict=False)
             return sum(integrate_piece(function, *piece) for piece in pieces)
 
-        # `quad` stops at an absolute error `epsabs`, so integrate x measured from the
-        # median in units of the 10%-90% spread, whatever the scale of x. Its default
-        # of 1.5e-8 left variances off by up to 1e-6; 1e-13 is near double precision.
-        center = cuts[3]
-        scale = (cuts[4] - cuts[2]) or 1.0
         mean = center + scale * integrate(lambda x: (x - center) / scale)
         var = scale**2 * integrate(lambda x: ((x - mean) / scale) ** 2)
         return float(mean), float(var)
