@@ -36,6 +36,7 @@ from distribution_algebra import (
     Normal,
     Poisson,
     PoissonBinomial,
+    Rayleigh,
     StudentT,
     Uniform,
     Weibull,
@@ -292,6 +293,16 @@ PLOTS: dict[str, Callable[[], None]] = {
         xlim=(0, 2.5),
         # Weibull(0.8, 1) goes to infinity at 0, so cap the y-axis.
         ymax=2.0,
+    ),
+    "rayleigh": lambda: draw(
+        "rayleigh",
+        WEIBULL,
+        [
+            (r"$\mathrm{Rayleigh}(0.5)$", Rayleigh(scale=0.5)),
+            (r"$\mathrm{Rayleigh}(1)$", Rayleigh(scale=1)),
+            (r"$\mathrm{Rayleigh}(2)$", Rayleigh(scale=2)),
+        ],
+        xlim=(0, 6),
     ),
     "chisquared": lambda: draw(
         "chisquared",

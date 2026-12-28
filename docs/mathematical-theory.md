@@ -593,7 +593,9 @@ $$P(X > x) = e^{-(x / \lambda)^k}, \qquad x \ge 0.$$
 It is what a power of an Exponential looks like: if $E$ is Exponential with mean 1,
 then $X = \lambda E^{1/k}$. So $c X$ and $X^p$, for $c, p > 0$, are Weibull again. Its
 **hazard rate**, the rate of failure among those still working, is
-$\frac{k}{\lambda} (x / \lambda)^{k - 1}$.
+$\frac{k}{\lambda} (x / \lambda)^{k - 1}$. With $k = 2$ and $\lambda = \sigma \sqrt{2}$ it is the
+**Rayleigh distribution**, the distance from the origin of a point whose two coordinates
+are independent $\mathcal{N}(0, \sigma^2)$.
 
 A chain breaks at its weakest link, and independent survival functions multiply,
 $P(\min(X, Y) > x) = P(X > x) \cdot P(Y > x)$. For two Weibulls with the same shape
@@ -604,7 +606,7 @@ models the strength of materials.
 
 See [Weibull distribution](https://en.wikipedia.org/wiki/Weibull_distribution).
 
-Related pages: [Weibull](which-distribution.md#weibull).
+Related pages: [Weibull](which-distribution.md#weibull), [Rayleigh](which-distribution.md#rayleigh).
 
 ### Random sums
 
