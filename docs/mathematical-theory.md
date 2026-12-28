@@ -932,6 +932,23 @@ See [Grouped data](https://en.wikipedia.org/wiki/Data_binning) and
 
 Related pages: [Fitting distributions to data](fitting-data.md#counts-per-bracket).
 
+### Fitting a mixture
+
+A [mixture](https://en.wikipedia.org/wiki/Mixture_distribution) has the density or
+mass function $f(x) = \sum_k w_k f_k(x; \theta_k)$. Its likelihood has no
+closed-form maximum, because which component produced each observation is unknown.
+**Expectation-maximization** alternates two steps, and neither lowers the
+likelihood. First, each observation $x_i$ gets a share in each component,
+
+$$
+r_{ik} = \frac{w_k f_k(x_i; \theta_k)}{f(x_i)}.
+$$
+
+Then each weight becomes the average share, $w_k = \frac1n \sum_i r_{ik}$, and each
+$\theta_k$ the maximum likelihood estimate from the observations weighted by their
+shares. For counts, $f_k$ is a mass function, and the steps are the same. See
+[Expectation-maximization algorithm](https://en.wikipedia.org/wiki/Expectation%E2%80%93maximization_algorithm).
+
 ### Goodness of fit
 
 The **empirical cumulative distribution function** of $x_1, \dots, x_n$ is

@@ -49,7 +49,7 @@ These classes have a `fit` classmethod:
 | `Binomial` | `Binomial.fit(data, n)` or `Binomial.fit(data)` | maximum likelihood; leave `n` out to estimate the number of tries too, see below |
 | `NegativeBinomial` | `NegativeBinomial.fit(data)` | `"mle"`, `"moments"` |
 | `Categorical` | `Categorical.fit(data)` | the weighted frequency of each value |
-| `Mixture` | `Mixture.fit(data, family, components=2)`, or `Mixture.fit(data, [family1, family2])` | expectation-maximization, for `Normal`, `Lognormal`, `Gamma`, `Beta`, `ChiSquared` or `Cauchy` components; see below |
+| `Mixture` | `Mixture.fit(data, family, components=2)`, or `Mixture.fit(data, [family1, family2])` | expectation-maximization, for `Normal`, `Lognormal`, `Gamma`, `Beta`, `ChiSquared`, `Cauchy`, `Poisson`, `NegativeBinomial`, `Binomial` or `Categorical` components; see below |
 
 ## Fitting a Binomial
 
@@ -248,9 +248,11 @@ cumulative share and the fitted cumulative distribution at a bracket edge.
 ## Data with two clusters
 
 When a quantity has two humps, such as rents that mix subsidized and market-rate
-units, no single named distribution fits it. `Mixture.fit` fits a mixture of
-`Normal`, `Lognormal`, `Gamma`, `Beta`, `ChiSquared` or `Cauchy` components to raw values, and
-`Mixture.fit_brackets` to counts per bracket, by expectation-maximization. The
+units, no single named distribution fits it. `Mixture.fit` fits a mixture to raw
+values by expectation-maximization, with `Normal`, `Lognormal`, `Gamma`, `Beta`,
+`ChiSquared` or `Cauchy` components, or with `Poisson`, `NegativeBinomial`,
+`Binomial` or `Categorical` components for [counts](#clusters-of-counts).
+`Mixture.fit_brackets` fits the continuous ones to counts per bracket. The
 result is an ordinary `Fit`, so `ks` and `log_likelihood` read as for any other
 family:
 
@@ -297,6 +299,30 @@ combinations of families, fit each and compare `log_likelihood`.
 
 The fitted mixture keeps exact arithmetic where its components do: shifting or
 scaling it, or adding an independent distribution, gives another mixture.
+
+### Clusters of counts
+
+Counts can have two humps too, such as the months from a building permit to
+completion when small jobs and large developments are filed together:
+
+```python
+from distribution_algebra import Mixture, Poisson
+
+lags: list[int] = [3, 4, 4, 5, 5, 6, 6, 7, 19, 22, 23, 25, 26, 28]
+fit = Mixture.fit(lags, Poisson)
+fit.distribution.components  # Rates of about 5 and 23.8.
+fit.distribution.weights     # About (0.57, 0.43).
+```
+
+`ks` and `log_likelihood` use the probability of each whole number. The families
+differ in what they need:
+
+* `Binomial` components share a number of tries, which you pass as `n`, as in
+  `Mixture.fit(data, Binomial, n=20)`.
+* A `NegativeBinomial` component whose counts vary no more than a Poisson's gets a
+  very large `r`, which makes it practically a Poisson.
+* A mixture of `Categorical`s is itself one `Categorical`, so the data cannot tell
+  its components apart. The fit matches the observed frequencies exactly.
 
 ## Looking at a fit
 

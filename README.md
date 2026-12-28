@@ -182,7 +182,7 @@ For the definitions and results behind the library, see
   independent variable, negation, `abs`, `exp`, `log`, the minimum or maximum with an
   independent variable, `truncate` and `given` apply to every component (truncation also
   reweights them), wherever the components have an exact rule. `Mixture.fit(data, Lognormal, components=2)` and `Mixture.fit_brackets` fit two
-  clusters by expectation-maximization; `components=range(1, 4)` lets the data choose, and
+  clusters, of continuous values or counts, by expectation-maximization; `components=range(1, 4)` lets the data choose, and
   `Mixture.fit(data, [Normal, Cauchy])` gives each cluster its own family.
 - **Random sums:** `random_sum(count=N, summand=X)` is the total of a random number `N` of independent
   copies of `X`, such as the claims in a year. Its mean and variance are always exact. A Poisson,
