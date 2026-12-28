@@ -488,6 +488,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Data with two clusters">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#clusters-of-counts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Clusters of counts
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1761,6 +1778,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Data with two clusters">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#clusters-of-counts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Clusters of counts
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1936,7 +1970,7 @@ that distribution matches the data:</p>
 <tr>
 <td><code>Mixture</code></td>
 <td><code>Mixture.fit(data, family, components=2)</code>, or <code>Mixture.fit(data, [family1, family2])</code></td>
-<td>expectation-maximization, for <code>Normal</code>, <code>Lognormal</code>, <code>Gamma</code>, <code>Beta</code>, <code>ChiSquared</code> or <code>Cauchy</code> components; see below</td>
+<td>expectation-maximization, for <code>Normal</code>, <code>Lognormal</code>, <code>Gamma</code>, <code>Beta</code>, <code>ChiSquared</code>, <code>Cauchy</code>, <code>Poisson</code>, <code>NegativeBinomial</code>, <code>Binomial</code> or <code>Categorical</code> components; see below</td>
 </tr>
 </tbody>
 </table>
@@ -2198,9 +2232,11 @@ log-likelihood of the counts per bracket, and <code>ks</code> is the largest gap
 cumulative share and the fitted cumulative distribution at a bracket edge.</p>
 <h2 id="data-with-two-clusters">Data with two clusters</h2>
 <p>When a quantity has two humps, such as rents that mix subsidized and market-rate
-units, no single named distribution fits it. <code>Mixture.fit</code> fits a mixture of
-<code>Normal</code>, <code>Lognormal</code>, <code>Gamma</code>, <code>Beta</code>, <code>ChiSquared</code> or <code>Cauchy</code> components to raw values, and
-<code>Mixture.fit_brackets</code> to counts per bracket, by expectation-maximization. The
+units, no single named distribution fits it. <code>Mixture.fit</code> fits a mixture to raw
+values by expectation-maximization, with <code>Normal</code>, <code>Lognormal</code>, <code>Gamma</code>, <code>Beta</code>,
+<code>ChiSquared</code> or <code>Cauchy</code> components, or with <code>Poisson</code>, <code>NegativeBinomial</code>,
+<code>Binomial</code> or <code>Categorical</code> components for <a href="#clusters-of-counts">counts</a>.
+<code>Mixture.fit_brackets</code> fits the continuous ones to counts per bracket. The
 result is an ordinary <code>Fit</code>, so <code>ks</code> and <code>log_likelihood</code> read as for any other
 family:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">inf</span>
@@ -2238,6 +2274,27 @@ highest log-likelihood, so the order of the list does not matter. To compare
 combinations of families, fit each and compare <code>log_likelihood</code>.</p>
 <p>The fitted mixture keeps exact arithmetic where its components do: shifting or
 scaling it, or adding an independent distribution, gives another mixture.</p>
+<h3 id="clusters-of-counts">Clusters of counts</h3>
+<p>Counts can have two humps too, such as the months from a building permit to
+completion when small jobs and large developments are filed together:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Mixture</span><span class="p">,</span> <span class="n">Poisson</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="n">lags</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">7</span><span class="p">,</span> <span class="mi">19</span><span class="p">,</span> <span class="mi">22</span><span class="p">,</span> <span class="mi">23</span><span class="p">,</span> <span class="mi">25</span><span class="p">,</span> <span class="mi">26</span><span class="p">,</span> <span class="mi">28</span><span class="p">]</span>
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="n">fit</span> <span class="o">=</span> <span class="n">Mixture</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">lags</span><span class="p">,</span> <span class="n">Poisson</span><span class="p">)</span>
+<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="n">fit</span><span class="o">.</span><span class="n">distribution</span><span class="o">.</span><span class="n">components</span>  <span class="c1"># Rates of about 5 and 23.8.</span>
+<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="n">fit</span><span class="o">.</span><span class="n">distribution</span><span class="o">.</span><span class="n">weights</span>     <span class="c1"># About (0.57, 0.43).</span>
+</code></pre></div>
+<p><img alt="Months from permit to completion fitted with one Poisson, which puts its peak in the gap between the data, and with a mixture of two, which has a peak on each group" src="../assets/fitting/count-clusters.png" /></p>
+<p><code>ks</code> and <code>log_likelihood</code> use the probability of each whole number. The families
+differ in what they need:</p>
+<ul>
+<li><code>Binomial</code> components share a number of tries, which you pass as <code>n</code>, as in
+  <code>Mixture.fit(data, Binomial, n=20)</code>.</li>
+<li>A <code>NegativeBinomial</code> component whose counts vary no more than a Poisson's gets a
+  very large <code>r</code>, which makes it practically a Poisson.</li>
+<li>A mixture of <code>Categorical</code>s is itself one <code>Categorical</code>, so the data cannot tell
+  its components apart. The fit matches the observed frequencies exactly.</li>
+</ul>
 <h2 id="looking-at-a-fit">Looking at a fit</h2>
 <p>Pass a <code>Fit</code> to <code>plot</code> to see the data with the fitted density on top, with
 <a href="../plotting/">matplotlib</a> or <a href="../altair_plotting/">Altair</a>.</p>
@@ -2284,14 +2341,14 @@ than from data: it is the Normal with the mean and variance of <code>X</code>.</
 <code>normal_approx(X)</code>. The approximation is not exact: its quantiles and tails are only
 as good as the central limit theorem allows. <code>ks_distance</code> measures the gap, the
 same quantity that a <code>Fit</code> reports as <code>ks</code>.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Poisson</span><span class="p">,</span> <span class="n">ks_distance</span><span class="p">,</span> <span class="n">normal_approx</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="n">calls</span> <span class="o">=</span> <span class="n">Poisson</span><span class="p">(</span><span class="n">lam</span><span class="o">=</span><span class="mi">400</span><span class="p">)</span>            <span class="c1"># Calls in a day.</span>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="n">approx</span> <span class="o">=</span> <span class="n">normal_approx</span><span class="p">(</span><span class="n">calls</span><span class="p">)</span>       <span class="c1"># Normal(mean=400, var=400).</span>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="n">gap</span> <span class="o">=</span> <span class="n">ks_distance</span><span class="p">(</span><span class="n">calls</span><span class="p">,</span> <span class="n">approx</span><span class="p">)</span>    <span class="c1"># About 0.013.</span>
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="n">exact</span> <span class="o">=</span> <span class="n">calls</span><span class="o">.</span><span class="n">cdf</span><span class="p">(</span><span class="mi">420</span><span class="p">)</span>              <span class="c1"># P(at most 420 calls).</span>
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="n">corrected</span> <span class="o">=</span> <span class="n">approx</span><span class="o">.</span><span class="n">cdf</span><span class="p">(</span><span class="mf">420.5</span><span class="p">)</span>       <span class="c1"># Close to it, with the continuity correction.</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Poisson</span><span class="p">,</span> <span class="n">ks_distance</span><span class="p">,</span> <span class="n">normal_approx</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="n">calls</span> <span class="o">=</span> <span class="n">Poisson</span><span class="p">(</span><span class="n">lam</span><span class="o">=</span><span class="mi">400</span><span class="p">)</span>            <span class="c1"># Calls in a day.</span>
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="n">approx</span> <span class="o">=</span> <span class="n">normal_approx</span><span class="p">(</span><span class="n">calls</span><span class="p">)</span>       <span class="c1"># Normal(mean=400, var=400).</span>
+<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="n">gap</span> <span class="o">=</span> <span class="n">ks_distance</span><span class="p">(</span><span class="n">calls</span><span class="p">,</span> <span class="n">approx</span><span class="p">)</span>    <span class="c1"># About 0.013.</span>
+<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>
+<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="n">exact</span> <span class="o">=</span> <span class="n">calls</span><span class="o">.</span><span class="n">cdf</span><span class="p">(</span><span class="mi">420</span><span class="p">)</span>              <span class="c1"># P(at most 420 calls).</span>
+<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a><span class="n">corrected</span> <span class="o">=</span> <span class="n">approx</span><span class="o">.</span><span class="n">cdf</span><span class="p">(</span><span class="mf">420.5</span><span class="p">)</span>       <span class="c1"># Close to it, with the continuity correction.</span>
 </code></pre></div>
 <p>Theory: <a href="../mathematical-theory/#normal-approximation">Normal approximation</a>,
 <a href="../mathematical-theory/#central-limit-theorem">Central limit theorem</a>.</p>
@@ -2320,7 +2377,7 @@ invalid.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 28, 2026 11:56:24 UTC">December 28, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 28, 2026 18:39:15 UTC">December 28, 2026</span>
   </span>
 
     

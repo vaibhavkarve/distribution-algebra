@@ -1033,6 +1033,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#fitting-a-mixture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fitting a mixture
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#goodness-of-fit" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2734,6 +2745,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#fitting-a-mixture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fitting a mixture
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#goodness-of-fit" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3413,6 +3435,19 @@ distribution function enters, an open top range needs no upper edge.</p>
 <p>See <a href="https://en.wikipedia.org/wiki/Data_binning">Grouped data</a> and
 <a href="https://en.wikipedia.org/wiki/Maximum_likelihood_estimation">Maximum likelihood estimation</a>.</p>
 <p>Related pages: <a href="../fitting-data/#counts-per-bracket">Fitting distributions to data</a>.</p>
+<h3 id="fitting-a-mixture">Fitting a mixture</h3>
+<p>A <a href="https://en.wikipedia.org/wiki/Mixture_distribution">mixture</a> has the density or
+mass function <span class="arithmatex">\(f(x) = \sum_k w_k f_k(x; \theta_k)\)</span>. Its likelihood has no
+closed-form maximum, because which component produced each observation is unknown.
+<strong>Expectation-maximization</strong> alternates two steps, and neither lowers the
+likelihood. First, each observation <span class="arithmatex">\(x_i\)</span> gets a share in each component,</p>
+<div class="arithmatex">\[
+r_{ik} = \frac{w_k f_k(x_i; \theta_k)}{f(x_i)}.
+\]</div>
+<p>Then each weight becomes the average share, <span class="arithmatex">\(w_k = \frac1n \sum_i r_{ik}\)</span>, and each
+<span class="arithmatex">\(\theta_k\)</span> the maximum likelihood estimate from the observations weighted by their
+shares. For counts, <span class="arithmatex">\(f_k\)</span> is a mass function, and the steps are the same. See
+<a href="https://en.wikipedia.org/wiki/Expectation%E2%80%93maximization_algorithm">Expectation-maximization algorithm</a>.</p>
 <h3 id="goodness-of-fit">Goodness of fit</h3>
 <p>The <strong>empirical cumulative distribution function</strong> of <span class="arithmatex">\(x_1, \dots, x_n\)</span> is
 <span class="arithmatex">\(\hat F(x) = \frac{1}{n}\,\#\lbrace i : x_i \le x \rbrace\)</span>, the share of the data at most <span class="arithmatex">\(x\)</span>. The
@@ -3475,7 +3510,7 @@ Kolmogorov–Smirnov statistic or a plot.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 28, 2026 11:56:24 UTC">December 28, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 28, 2026 18:39:15 UTC">December 28, 2026</span>
   </span>
 
     
