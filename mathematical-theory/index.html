@@ -845,6 +845,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#power-laws-and-the-pareto-distribution" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Power laws and the Pareto distribution
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#random-sums" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1840,6 +1851,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../pareto/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pareto
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../plotting/" class="md-nav__link">
         
   
@@ -2507,6 +2546,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#power-laws-and-the-pareto-distribution" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Power laws and the Pareto distribution
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#random-sums" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3137,6 +3187,21 @@ limits that the smallest of many independent positive values can have, which is 
 models the strength of materials.</p>
 <p>See <a href="https://en.wikipedia.org/wiki/Weibull_distribution">Weibull distribution</a>.</p>
 <p>Related pages: <a href="../which-distribution/#weibull">Weibull</a>, <a href="../which-distribution/#rayleigh">Rayleigh</a>.</p>
+<h3 id="power-laws-and-the-pareto-distribution">Power laws and the Pareto distribution</h3>
+<p>The <strong>Pareto distribution</strong> with shape <span class="arithmatex">\(\alpha &gt; 0\)</span> and scale <span class="arithmatex">\(x_m &gt; 0\)</span> has survival
+function</p>
+<div class="arithmatex">\[P(X &gt; x) = (x / x_m)^{-\alpha}, \qquad x \ge x_m.\]</div>
+<p>Such a <strong>power law</strong> looks the same at every scale: given <span class="arithmatex">\(X &gt; t\)</span> with <span class="arithmatex">\(t \ge x_m\)</span>,
+the ratio <span class="arithmatex">\(X / t\)</span> is Pareto with scale 1 and the same <span class="arithmatex">\(\alpha\)</span>. The <span class="arithmatex">\(n\)</span>-th moment is
+finite only when <span class="arithmatex">\(n &lt; \alpha\)</span>. So the mean is infinite for <span class="arithmatex">\(\alpha \le 1\)</span>, and for
+<span class="arithmatex">\(\alpha \le 2\)</span> the variance is infinite and the central limit theorem fails.</p>
+<p>It is the exponential of an Exponential: if <span class="arithmatex">\(E\)</span> is Exponential with rate <span class="arithmatex">\(\alpha\)</span>,
+then <span class="arithmatex">\(x_m e^{E}\)</span> is Pareto, so the logarithm of a Pareto is a shifted Exponential.
+Independent survival functions multiply, so the minimum of two Paretos with the same
+<span class="arithmatex">\(x_m\)</span> has shape <span class="arithmatex">\(\alpha_1 + \alpha_2\)</span>. Shifted down to start at 0, <span class="arithmatex">\(X - x_m\)</span>, it is the
+<strong>Lomax distribution</strong>.</p>
+<p>See <a href="https://en.wikipedia.org/wiki/Pareto_distribution">Pareto distribution</a>.</p>
+<p>Related pages: <a href="../which-distribution/#pareto">Pareto</a>, <a href="../which-distribution/#lomax">Lomax</a>.</p>
 <h3 id="random-sums">Random sums</h3>
 <p>A <strong>random sum</strong> adds up a random number of terms,</p>
 <div class="arithmatex">\[S = X_1 + X_2 + \dots + X_N,\]</div>
@@ -3410,7 +3475,7 @@ Kolmogorov–Smirnov statistic or a plot.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 28, 2026 01:27:36 UTC">December 28, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 28, 2026 11:56:24 UTC">December 28, 2026</span>
   </span>
 
     
