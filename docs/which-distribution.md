@@ -21,6 +21,8 @@ it.
 | The number of failed tries before the $r$-th success, or a count more spread out than Poisson | [NegativeBinomial](#negativebinomial) | $0, 1, 2, \dots$ |
 | A time to failure or a lifetime, where the failure rate changes with age | [Weibull](#weibull) | $x \ge 0$ |
 | The length of a two-dimensional error, such as how far a dart lands from the center | [Rayleigh](#rayleigh) | $x \ge 0$ |
+| A size with a power-law tail, where a few values dwarf the rest, such as incomes or losses | [Pareto](#pareto) | $x \ge \mu + x_m$ |
+| A heavy power-law tail on a quantity that starts at zero, such as claim sizes or waits that can drag on | [Lomax](#lomax) | $x \ge 0$ |
 | A positive amount with a long right tail, built up by multiplying factors | [Lognormal](#lognormal) | $x > 0$ |
 | The waiting time until the next random event | [Exponential](#exponential) | $x \ge 0$ |
 | A total of several waiting times, or a skewed positive amount | [Gamma](#gamma) | $x > 0$ |
@@ -522,6 +524,76 @@ next_year = cost * inflation
 typical = next_year.median  # About 1,760: less than the mean.
 average = next_year.mean    # 2,200.
 bad_case = next_year.quantile(0.95)  # About 5,300: the heavy right tail.
+```
+
+## Pareto
+
+![Pareto(1, 1), Pareto(2, 1) and Pareto(4, 1)](assets/distributions/pareto.png)
+
+`Pareto(shape, scale=1, loc=0)`: with shape $\alpha$ and scale $x_m$, a variable of at
+least $x_m$ with $P(X > x) = (x / x_m)^{-\alpha}$, a power law. `loc` shifts it, and
+[`Lomax(shape, scale)`](#lomax) returns the Pareto shifted to start at 0.
+
+**Typical quantities.** Incomes and wealth above a threshold, city sizes, file sizes,
+and large insurance losses: anything where a few values dwarf the rest.
+
+**Theory.** [Power laws and the Pareto distribution](mathematical-theory.md#power-laws-and-the-pareto-distribution), [When the theorems do not apply](mathematical-theory.md#when-the-theorems-do-not-apply).
+
+**Keep in mind.**
+
+* The tail is far heavier than a Lognormal's. The mean is infinite for
+  $\alpha \le 1$ and the variance for $\alpha \le 2$, so averages of samples can
+  jump around however many you take.
+* The default starts at `scale`, not at 0. Use [`Lomax`](#lomax) for a quantity that starts at 0.
+* Exact rules: multiplying by a positive number and adding a number give a Pareto, a
+  positive power of a Pareto with `loc=0` is Pareto, and the `minimum` of independent
+  Paretos with the same scale and location is Pareto. `exp` of an Exponential is
+  Pareto. Sums of Paretos are sampled.
+
+```python
+from distribution_algebra import P, Pareto
+
+# Claims of at least 10 thousand dollars, with a power-law tail.
+claim = Pareto(shape=2.5, scale=10)
+
+average = claim.mean            # About 16.7 thousand.
+typical = claim.median          # About 13.2 thousand.
+huge = P(claim > 100)           # About 0.32% exceed 100 thousand.
+```
+
+## Lomax
+
+![Lomax(1, 1), Lomax(2, 1) and Lomax(4, 1)](assets/distributions/lomax.png)
+
+`Lomax(shape, scale=1)`: with shape $\alpha$ and scale $\lambda$, a positive variable
+with $P(X > x) = (1 + x / \lambda)^{-\alpha}$. It is the Pareto shifted to start at 0,
+also called the Pareto of the second kind, and `Lomax(shape, scale)` gives you exactly
+that `Pareto(shape, scale=scale, loc=-scale)`, so every Pareto rule with a location applies.
+
+**Typical quantities.** Insurance claims, file and message sizes, and waiting times
+whose rate differs from one case to the next: an Exponential wait whose rate is itself
+Gamma is Lomax.
+
+**Theory.** [Power laws and the Pareto distribution](mathematical-theory.md#power-laws-and-the-pareto-distribution).
+
+**Keep in mind.**
+
+* Positive values only, and the most likely value is $0$.
+* The mean is $\lambda / (\alpha - 1)$ for $\alpha > 1$ and infinite otherwise. The
+  variance is infinite for $\alpha \le 2$.
+* Exact rules: multiplying by a positive number and adding a number give a Pareto, and
+  the `minimum` of independent Lomaxes with the same scale is Lomax. Powers and sums
+  are sampled.
+
+```python
+from distribution_algebra import Lomax, P
+
+# Repair times in hours: usually short, now and then very long.
+repair = Lomax(shape=3, scale=4)
+
+average = repair.mean           # 2 hours.
+typical = repair.median         # About 1.04 hours.
+long_job = P(repair > 8)        # About 3.7% take more than 8 hours.
 ```
 
 ## Exponential

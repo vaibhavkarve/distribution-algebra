@@ -59,6 +59,7 @@ from distribution_algebra.lognormal import Lognormal
 from distribution_algebra.mixture import Mixture
 from distribution_algebra.negative_binomial import NegativeBinomial
 from distribution_algebra.normal import Normal
+from distribution_algebra.pareto import Lomax, Pareto
 from distribution_algebra.poisson import Poisson
 from distribution_algebra.poisson_binomial import PoissonBinomial
 from distribution_algebra.probability import P
@@ -85,6 +86,8 @@ __all__ = [
     "Exponential",
     "Weibull",
     "Rayleigh",
+    "Pareto",
+    "Lomax",
     "ChiSquared",
     "Uniform",
     "Cauchy",

@@ -59,6 +59,7 @@ NEGBIN = "#8c564b"  # Brown: orange darkened toward red.
 CATEGORICAL = "#3a4a8a"  # Indigo.
 MIXTURE = "#c2185b"  # Deep pink.
 WEIBULL = "#7b3f00"  # Dark brown.
+PARETO = "#9d4edd"  # Violet.
 SAMPLES = "#4b5563"  # Slate: no family, just a sample.
 
 # Operator and function keys carry white glyphs, so each has at least 5:1
@@ -573,6 +574,13 @@ def weibull(k, scale, ref=None):
     )
 
 
+def pareto(shape, scale=1.0, ref=None):
+    """Return a key-drawing function for a Pareto density over [0, 5]."""
+    return lambda ax, a, b, y, h, c: curve(
+        ax, a, b, y, h, c, lambda t: stats.pareto.pdf(t, shape, scale=scale), 0.0, 5, ref=ref
+    )
+
+
 def chi2(k, ref=None, hi=12, cap=None):
     """Return a key-drawing function for a Chi-squared density on [0, hi].
 
@@ -726,6 +734,7 @@ LABEL = {
     "Ga": r"$\mathrm{Gamma}$",
     "E": r"$\mathrm{Exp}$",
     "W": r"$\mathrm{Weibull}$",
+    "Pa": r"$\mathrm{Pareto}$",
     "C": r"$\chi^2$",
     "U": r"$\mathrm{Unif}$",
     "IH": r"$\mathrm{IrwinHall}$",
@@ -911,6 +920,14 @@ EXTREMA = [
     ),
     (
         "op",
+        (PARETO, pareto(1, ref=4), r"$\mathrm{Pareto}(\alpha_1,x_m)$"),
+        r"$\min$",
+        OP_ADD,
+        (PARETO, pareto(2, ref=4), r"$\mathrm{Pareto}(\alpha_2,x_m)$"),
+        (PARETO, pareto(3, ref=4), r"$\mathrm{Pareto}(\alpha_1\!+\!\alpha_2,x_m)$"),
+    ),
+    (
+        "op",
         (NEGBIN, nbinom(1, 0.3, 0.64), r"$\mathrm{Geom}(p)$"),
         r"$\min$",
         OP_ADD,
@@ -1002,6 +1019,12 @@ SPECIAL = [
         None,
         (WEIBULL, weibull(2, 1.4), r"$\mathrm{Rayleigh}(\sigma)$"),
         (WEIBULL, weibull(2, 1.4), r"$\mathrm{Weibull}(2,\sigma\sqrt{2})$"),
+    ),
+    (
+        "fn",
+        None,
+        (PARETO, pareto(2), r"$\mathrm{Lomax}(\alpha,\lambda)$"),
+        (PARETO, pareto(2), r"$\mathrm{Pareto}(\alpha,\lambda)\!-\!\lambda$"),
     ),
     (
         "fn",
@@ -1131,6 +1154,14 @@ CONSTANT = [
     ),
     (
         "const",
+        r"$a\,\times$",
+        (PARETO, pareto(2, 0.8, 1.8), LABEL["Pa"]),
+        r"$+\,b$",
+        (PARETO, pareto(2, 1.8, 1.8), LABEL["Pa"]),
+        r"$a > 0$",
+    ),
+    (
+        "const",
         None,
         (WEIBULL, weibull(2, 1.4), r"$\mathrm{Weibull}(k,\lambda)$"),
         ("power", r"$p$"),
@@ -1143,6 +1174,14 @@ CONSTANT = [
         (GAMMA, gamma(1, 1.0), r"$\mathrm{Gamma}(1,\theta)$"),
         ("power", r"$p$"),
         (WEIBULL, weibull(2, 1.2), r"$\mathrm{Weibull}(1/p,\theta^p)$"),
+        r"$p > 0$",
+    ),
+    (
+        "const",
+        None,
+        (PARETO, pareto(3), r"$\mathrm{Pareto}(\alpha,x_m)$"),
+        ("power", r"$p$"),
+        (PARETO, pareto(1.5), r"$\mathrm{Pareto}(\alpha/p,x_m^p)$"),
         r"$p > 0$",
     ),
     ("const", r"$1\,-$", (BETA, beta(2, 5), LABEL["G"]), None, (BETA, beta(5, 2), LABEL["G"])),
@@ -1159,9 +1198,17 @@ def folded_normal(ax, a, b, y, h, c):
     )
 
 
-# Functions of one variable: |X| folds a centered Normal onto its truncation to
-# x >= 0. log undoes the c**Normal row under "With a constant", which says so.
+# Functions of one variable: exp of an Exponential is a Pareto, and |X| folds a
+# centered Normal onto its truncation to x >= 0. log undoes exp, which the note
+# under each heading says instead of a second row.
 FUNCTIONS = [
+    (
+        "fn",
+        r"$\exp X$",
+        (GAMMA, gamma(1, 1.0), r"$\mathrm{Gamma}(1,\theta)$"),
+        (PARETO, pareto(1.5), r"$\mathrm{Pareto}(1/\theta,1)$"),
+        FN_FUNCTION,
+    ),
     (
         "fn",
         r"$|X|$",
@@ -1514,7 +1561,7 @@ INFOGRAPHICS = {
     ],
     "algebra-transforming": [
         ("With a constant", CONSTANT, [r"$\log X$ takes a LogN back to a Normal."]),
-        ("Functions", FUNCTIONS, []),
+        ("Functions", FUNCTIONS, [r"$\log X$ takes a Pareto$(\alpha,1)$ back to a Gamma$(1,1/\alpha)$."]),
         (
             "Minimum and maximum",
             EXTREMA,

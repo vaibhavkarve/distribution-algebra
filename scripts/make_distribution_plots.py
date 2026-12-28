@@ -32,8 +32,10 @@ from distribution_algebra import (
     IrwinHall,
     Laplace,
     Lognormal,
+    Lomax,
     NegativeBinomial,
     Normal,
+    Pareto,
     Poisson,
     PoissonBinomial,
     Rayleigh,
@@ -69,6 +71,7 @@ STUDENT = "#4a7a96"
 NEGBIN = "#8c564b"
 CATEGORICAL = "#3a4a8a"
 WEIBULL = "#7b3f00"
+PARETO = "#9d4edd"
 
 STYLES = ["-", "--", ":"]
 MARKERS = ["o", "s", "^"]
@@ -262,6 +265,16 @@ PLOTS: dict[str, Callable[[], None]] = {
         ],
         xlim=(0, 4),
     ),
+    "pareto": lambda: draw(
+        "pareto",
+        PARETO,
+        [
+            (r"$\mathrm{Pareto}(1, 1)$", Pareto(shape=1)),
+            (r"$\mathrm{Pareto}(2, 1)$", Pareto(shape=2)),
+            (r"$\mathrm{Pareto}(4, 1)$", Pareto(shape=4)),
+        ],
+        xlim=(0, 6),
+    ),
     "exponential": lambda: draw(
         "exponential",
         EXPON,
@@ -303,6 +316,16 @@ PLOTS: dict[str, Callable[[], None]] = {
             (r"$\mathrm{Rayleigh}(2)$", Rayleigh(scale=2)),
         ],
         xlim=(0, 6),
+    ),
+    "lomax": lambda: draw(
+        "lomax",
+        PARETO,
+        [
+            (r"$\mathrm{Lomax}(1, 1)$", Lomax(shape=1, scale=1)),
+            (r"$\mathrm{Lomax}(2, 1)$", Lomax(shape=2, scale=1)),
+            (r"$\mathrm{Lomax}(4, 1)$", Lomax(shape=4, scale=1)),
+        ],
+        xlim=(0, 4),
     ),
     "chisquared": lambda: draw(
         "chisquared",

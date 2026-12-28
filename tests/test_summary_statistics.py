@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check medians, modes, supports and degenerate operations of named distributions."""
 
-from math import isclose, isnan, sqrt
+from math import inf, isclose, isinf, isnan, sqrt
 from typing import Any
 
 import numpy as np
@@ -131,6 +131,10 @@ def test_mean_and_variance_match_scipy(named: tuple[Any, Any]) -> None:
     if isnan(reference.mean()):  # A Cauchy has neither a mean nor a variance.
         assert isnan(dist.mean)
         assert isnan(dist.var)
+        return
+    if isinf(reference.mean()):  # A heavy Pareto has neither one finite.
+        assert dist.mean == reference.mean()
+        assert dist.var == inf
         return
     # scipy's variance can come out a rounding error below 0 when it should be 0.
     std = sqrt(max(reference.var(), 0.0))
