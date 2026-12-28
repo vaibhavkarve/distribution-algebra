@@ -27,8 +27,8 @@ weights. The minimum or maximum with an independent variable (or a number), `tru
 and `given` are exact too, as described in `functions` and `truncation`. When a
 component has no exact rule, the result is sampled, as are `sin` and `cos`.
 
-To fit a mixture to data with two clusters, use `Mixture.fit` for raw observations or
-`Mixture.fit_brackets` for counts in value ranges:
+To fit a mixture to data with two clusters, use `Mixture.fit` for raw observations,
+continuous or counts, or `Mixture.fit_brackets` for counts in value ranges:
 
 ```python
 from distribution_algebra import Lognormal, Mixture
@@ -47,7 +47,7 @@ from __future__ import annotations
 from collections.abc import Callable, Sequence
 from itertools import permutations
 from math import ceil, floor, inf, isinf, log
-from typing import Any, cast
+from typing import Any, TypeVar, cast
 
 import attr
 import attrs
@@ -55,6 +55,8 @@ import numpy as np
 from numpy.typing import ArrayLike, NDArray
 
 from distribution_algebra.beta import Beta
+from distribution_algebra.binomial import Binomial
+from distribution_algebra.categorical import Categorical
 from distribution_algebra.cauchy import Cauchy
 from distribution_algebra.chisquared import ChiSquared
 from distribution_algebra.config import RngLike, resolve_rng
@@ -69,14 +71,27 @@ from distribution_algebra.fitting import (
     bracket_summary,
     check_brackets,
     prepare,
+    require_whole,
     summarize,
 )
 from distribution_algebra.gamma import Gamma
 from distribution_algebra.lognormal import Lognormal
+from distribution_algebra.negative_binomial import NegativeBinomial
 from distribution_algebra.normal import Normal
+from distribution_algebra.poisson import Poisson
 
 Family = type[Normal] | type[Lognormal] | type[Gamma] | type[Beta] | type[ChiSquared] | type[Cauchy]
-"""The distributions a mixture can be fitted with."""
+"""The continuous distributions a mixture can be fitted with."""
+CountFamily = type[Poisson] | type[Binomial] | type[NegativeBinomial] | type[Categorical]
+"""The distributions of whole numbers that `Mixture.fit` can fit a mixture with."""
+
+# The smallest rate a Poisson component takes, for a cluster made only of zeros.
+_MIN_RATE = 1e-12
+# A Negative Binomial component whose counts vary no more than a Poisson's gets this
+# `r`, at which it matches the Poisson to about a millionth.
+_POISSON_LIMIT = 1e6
+
+F = TypeVar("F")
 
 _MAX_ITERATIONS = 200
 # Expectation-maximization stops when the log-likelihood per observation gains less.
@@ -367,11 +382,12 @@ class Mixture(UnivariateDistribution[T_in]):
     def fit(
         cls,
         data: ArrayLike,
-        family: Family | Sequence[Family],
+        family: Family | CountFamily | Sequence[Family | CountFamily],
         *,
         components: int | range | None = None,
         weights: ArrayLike | None = None,
-    ) -> Fit[Mixture[np.float64]]:
+        n: int | None = None,
+    ) -> Fit[Mixture[Any]]:
         r"""Fit a mixture of `family` distributions to `data`, by expectation-maximization.
 
         Each round gives every observation a share in each component according to how
@@ -382,24 +398,37 @@ class Mixture(UnivariateDistribution[T_in]):
         Params:
            data: the observed values, in the range `family` accepts.
            family: `Normal`, `Lognormal`, `Gamma`, `Beta`, `ChiSquared` or `Cauchy`
-              for every component, or a list of them with one family per component,
-              such as `[Normal, Cauchy]`. A list sets the number of components, so
-              leave `components` out. Every assignment of the families to the
+              for continuous data, or `Poisson`, `NegativeBinomial`, `Binomial` or
+              `Categorical` for counts. Give one for every component, or a list with
+              one family per component, such as `[Normal, Cauchy]`. A list sets the
+              number of components, so leave `components` out. Every assignment of the families to the
               clusters is tried and the one with the highest log-likelihood is kept.
            components: how many components to fit, 2 by default. A `range` tries each
               count and keeps the one with the lowest Bayesian information criterion
               $k \ln n - 2 \ln L$, where $k = c - 1 + \sum_i p_i$ counts the weights
-              and the $p_i$ parameters of each of the $c$ components.
+              and the $p_i$ parameters of each of the $c$ components. A `Binomial` has
+              one parameter, `p`, and a `Categorical` one fewer than its outcomes.
            weights: how much each value counts. Defaults to equal weights.
+           n: the number of tries behind each observation, shared by every `Binomial`
+              component. Needed for `Binomial` and only used by it.
 
         Raises:
            ValueError: if the data is invalid for a family, a component has too
-              little data to fit, or `family` is a list that is empty or comes with
-              `components`.
+              little data to fit, `family` is a list that is empty or comes with
+              `components`, continuous and count families are mixed, or `n` is
+              missing for `Binomial`, given without it, or less than 1.
+
+        A mixture of `Categorical`s is itself one `Categorical`, so its components are
+        not determined by the data: the fit matches the observed frequencies exactly,
+        and the split is the one the search starts from.
 
         Example:
            ```python
-           from distribution_algebra import Gamma, Lognormal, Mixture
+           from distribution_algebra import Gamma, Lognormal, Mixture, Poisson
+
+           # Months from permit to completion: small jobs and large developments.
+           lags = [3, 4, 4, 5, 5, 6, 6, 7, 19, 22, 23, 25, 26, 28]
+           Mixture.fit(lags, Poisson).distribution  # Poisson(5) and Poisson(23.8).
 
            rents = [900, 1_000, 1_100, 2_400, 2_600, 2_800, 3_000]
            fit = Mixture.fit(rents, Lognormal, components=2)
@@ -412,19 +441,21 @@ class Mixture(UnivariateDistribution[T_in]):
         order = np.argsort(x, kind="stable")
         x, w = x[order], w[order]
         after = np.cumsum(w)
+        layouts = _layouts(family, components)
+        _check_counts({f for group in layouts for layout in group for f in layout}, x, n)
 
-        def one(layout: tuple[Family, ...]) -> Fit[Mixture[np.float64]]:
+        def one(layout: tuple[Family | CountFamily, ...]) -> Fit[Mixture[Any]]:
             """Return the fit whose component `k` is of family `layout[k]`."""
             mixture = _expectation_maximization(
                 len(layout),
                 w,
                 _initial_shares(after - w, after, len(layout)),
                 lambda dist: np.asarray(dist.pdf(x), dtype=np.float64),
-                lambda k, shares: layout[k].fit(x, weights=shares).distribution,
+                lambda k, shares: _refit(layout[k], x, shares, n),
             )
-            return summarize(mixture, x, w)
+            return summarize(mixture, x, w, discrete=not mixture.is_continuous)
 
-        return _best(one, _layouts(family, components), len(x))
+        return _best(one, layouts, len(x))
 
     @classmethod
     def fit_brackets(
@@ -435,7 +466,7 @@ class Mixture(UnivariateDistribution[T_in]):
         *,
         components: int | range | None = None,
     ) -> Fit[Mixture[np.float64]]:
-        """Fit a mixture of `family` distributions to counts of observations in value ranges.
+        """Fit a mixture of continuous distributions to counts of observations in value ranges.
 
         This is expectation-maximization as in `fit`, with each bracket standing for
         all the observations inside it.
@@ -511,9 +542,9 @@ def _expectation_maximization(
     count: int,
     mass: NDArray[np.float64],
     shares: NDArray[np.float64],
-    likelihood: Callable[[UnivariateDistribution[np.float64]], NDArray[np.float64]],
-    refit: Callable[[int, NDArray[np.float64]], UnivariateDistribution[np.float64]],
-) -> Mixture[np.float64]:
+    likelihood: Callable[[UnivariateDistribution[Any]], NDArray[np.float64]],
+    refit: Callable[[int, NDArray[np.float64]], UnivariateDistribution[Any]],
+) -> Mixture[Any]:
     """Return the mixture that expectation-maximization converges to.
 
     Params:
@@ -536,14 +567,75 @@ def _expectation_maximization(
     return Mixture(parts, odds)
 
 
-def _parameters(family: Family) -> int:
-    """Return how many parameters one component of `family` has."""
-    return len(attrs.fields(family))
+def _check_counts(
+    families: set[Family | CountFamily], x: NDArray[np.float64], n: int | None
+) -> None:
+    """Check the data and the number of tries against the count families among `families`.
+
+    Raises:
+       ValueError: if `n` is missing for `Binomial`, given without it or less than 1, or
+          a value is not a whole number in the range a count family takes.
+    """
+    if Binomial not in families:
+        if n is not None:
+            raise ValueError("`n` is the number of tries of a `Binomial`; leave it out.")
+    elif n is None or n < 1:
+        raise ValueError(f"A `Binomial` component needs a number of tries `n` of at least 1, got {n}.")
+    else:
+        require_whole(x, high=n)
+    if families & {Poisson, NegativeBinomial}:
+        require_whole(x)
+    if Categorical in families:
+        require_whole(x, low=-inf)
+
+
+def _refit(
+    family: Family | CountFamily,
+    x: NDArray[np.float64],
+    shares: NDArray[np.float64],
+    n: int | None,
+) -> UnivariateDistribution[Any]:
+    """Return the `family` distribution fitted to `x` weighted by `shares`.
+
+    A cluster of counts can be one that the family's own `fit` rejects: all zeros for a
+    `Poisson`, or counts no more spread out than a Poisson's for a `NegativeBinomial`.
+    Both get the closest distribution the family has.
+
+    Params:
+       family: the component's family.
+       x: the observations.
+       shares: how much of each observation belongs to the component.
+       n: the number of tries of a `Binomial`.
+    """
+    if family is Categorical:
+        return Categorical.fit(x, weights=shares).distribution
+    if family in (Poisson, Binomial, NegativeBinomial):
+        w = shares / shares.sum()
+        mean = float(np.sum(w * x))
+        if family is Poisson:
+            return Poisson(lam=max(mean, _MIN_RATE))
+        if family is Binomial:
+            tries = cast(int, n)
+            return Binomial(n=tries, p=min(mean / tries, 1.0))
+        if float(np.sum(w * (x - mean) ** 2)) <= mean:
+            return NegativeBinomial(r=_POISSON_LIMIT, p=_POISSON_LIMIT / (_POISSON_LIMIT + mean))
+    return cast(Family, family).fit(x, weights=shares).distribution
+
+
+def _parameters(component: UnivariateDistribution[Any]) -> int:
+    """Return how many parameters were fitted for `component`."""
+    match component:
+        case Binomial():
+            return 1
+        case Categorical():
+            return len(component.pmf) - 1
+        case _:
+            return len(attrs.fields(type(component)))
 
 
 def _layouts(
-    family: Family | Sequence[Family], components: int | range | None
-) -> list[list[tuple[Family, ...]]]:
+    family: F | Sequence[F], components: int | range | None
+) -> list[list[tuple[F, ...]]]:
     """Return, for each number of components to try, the assignments of families to try.
 
     A single family fills every component. A list of families fixes the number of
@@ -563,15 +655,14 @@ def _layouts(
 
 
 def _best(
-    one: Callable[[tuple[Family, ...]], Fit[Mixture[np.float64]]],
-    candidates: list[list[tuple[Family, ...]]],
+    one: Callable[[tuple[F, ...]], Fit[Mixture[Any]]],
+    candidates: list[list[tuple[F, ...]]],
     n: int,
-) -> Fit[Mixture[np.float64]]:
+) -> Fit[Mixture[Any]]:
     """Return the fit with the lowest Bayesian information criterion among `candidates`.
 
     For each number of components, the assignment with the highest log-likelihood
-    stands for it. All assignments of a number of components have the same number
-    of parameters.
+    stands for it.
 
     Params:
        one: the fit for an assignment of a family to each component.
@@ -580,7 +671,9 @@ def _best(
     """
     fits = [max((one(layout) for layout in layouts), key=lambda fit: fit.log_likelihood) for layouts in candidates]
     scores = [
-        (len(layouts[0]) - 1 + sum(_parameters(f) for f in layouts[0])) * log(n) - 2 * fit.log_likelihood
-        for layouts, fit in zip(candidates, fits, strict=True)
+        (len(fit.distribution.components) - 1 + sum(_parameters(c) for c in fit.distribution.components))
+        * log(n)
+        - 2 * fit.log_likelihood
+        for fit in fits
     ]
     return fits[int(np.argmin(scores))]
