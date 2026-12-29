@@ -20,6 +20,7 @@ from distribution_algebra import (
     Gamma,
     Geometric,
     Hypergeometric,
+    InverseGamma,
     IrwinHall,
     Laplace,
     Lognormal,
@@ -178,6 +179,7 @@ def named_distributions(draw: st.DrawFn) -> tuple[UnivariateDistribution[Any], A
                 "Beta4",
                 "Gamma",
                 "Exponential",
+                "InverseGamma",
                 "Weibull",
                 "Pareto",
                 "ChiSquared",
@@ -229,6 +231,9 @@ def named_distributions(draw: st.DrawFn) -> tuple[UnivariateDistribution[Any], A
         case "Exponential":
             rate = draw(scales)
             return Exponential(rate=rate), scipy.stats.expon(scale=1 / rate)
+        case "InverseGamma":
+            shape, scale = draw(shapes), draw(scales)
+            return InverseGamma(shape=shape, scale=scale), scipy.stats.invgamma(shape, scale=scale)
         case "Weibull":
             shape, scale = draw(shapes), draw(scales)
             return Weibull(shape=shape, scale=scale), scipy.stats.weibull_min(shape, scale=scale)
@@ -324,6 +329,7 @@ EVERY_NAMED: list[tuple[UnivariateDistribution[Any], Any]] = [
     ),
     (Gamma(shape=2.0, scale=1.5), scipy.stats.gamma(2.0, scale=1.5)),
     (ChiSquared(df=3), scipy.stats.chi2(3)),
+    (InverseGamma(shape=3.0, scale=2.0), scipy.stats.invgamma(3.0, scale=2.0)),
     (Weibull(shape=1.5, scale=2.0), scipy.stats.weibull_min(1.5, scale=2.0)),
     (Rayleigh(scale=2.0), scipy.stats.rayleigh(scale=2.0)),
     (Pareto(shape=2.5, scale=1.5), scipy.stats.pareto(2.5, scale=1.5)),

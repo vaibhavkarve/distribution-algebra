@@ -25,6 +25,7 @@ from distribution_algebra import (
     Fit,
     Gamma,
     Geometric,
+    InverseGamma,
     Lognormal,
     Mixture,
     NegativeBinomial,
@@ -45,7 +46,7 @@ def fittable(draw: st.DrawFn) -> tuple[UnivariateDistribution[Any], Callable[...
     """Draw a distribution that can be fitted, and the call that fits data to its class."""
     shape = st.floats(min_value=0.5, max_value=20.0)
     scale = st.floats(min_value=0.1, max_value=50.0)
-    match draw(st.integers(min_value=0, max_value=10)):
+    match draw(st.integers(min_value=0, max_value=11)):
         case 0:
             return Normal(mean=draw(st.floats(-100, 100)), var=draw(scale)), Normal.fit
         case 1:
@@ -69,6 +70,8 @@ def fittable(draw: st.DrawFn) -> tuple[UnivariateDistribution[Any], Callable[...
             return Binomial(n=n, p=draw(st.floats(0.05, 0.95))), lambda data, **kw: Binomial.fit(
                 data, n, **kw
             )
+        case 11:
+            return InverseGamma(shape=draw(shape), scale=draw(scale)), InverseGamma.fit
         case 9:
             r, p = draw(st.floats(0.5, 20.0)), draw(st.floats(0.05, 0.7))
             return NegativeBinomial(r=r, p=p), NegativeBinomial.fit
@@ -101,6 +104,7 @@ def parameters(dist: UnivariateDistribution[Any]) -> list[float]:
 @example((Normal(mean=1.0, var=4.0), Normal.fit), 0)
 @example((Lognormal(mean=2.0, var=3.0), Lognormal.fit), 0)
 @example((Gamma(shape=2.0, scale=1.5), Gamma.fit), 0)
+@example((InverseGamma(shape=3.0, scale=2.0), InverseGamma.fit), 0)
 @example((Beta(alpha=2.0, beta=5.0), Beta.fit), 0)
 @example((ChiSquared(df=3), ChiSquared.fit), 0)
 @example((Uniform(low=-1.0, high=3.0), Uniform.fit), 0)
@@ -126,6 +130,7 @@ def test_fit_matches_the_sample_it_was_drawn_from(
 @example((Normal(mean=1.0, var=4.0), Normal.fit), 0)
 @example((Lognormal(mean=2.0, var=3.0), Lognormal.fit), 0)
 @example((Gamma(shape=2.0, scale=1.5), Gamma.fit), 0)
+@example((InverseGamma(shape=3.0, scale=2.0), InverseGamma.fit), 0)
 @example((Beta(alpha=2.0, beta=5.0), Beta.fit), 0)
 @example((ChiSquared(df=3), ChiSquared.fit), 0)
 @example((Cauchy(loc=1.0, scale=2.0), Cauchy.fit), 0)
@@ -154,6 +159,7 @@ def test_maximum_likelihood_beats_nearby_parameters(
 @example((Poisson(lam=4.5), Poisson.fit), 0)
 @example((Categorical({-2: 0.1, 0: 0.4, 3: 0.2, 7: 0.3}), Categorical.fit), 0)
 @example((Gamma(shape=2.0, scale=1.5), Gamma.fit), 0)
+@example((InverseGamma(shape=3.0, scale=2.0), InverseGamma.fit), 0)
 @example((Beta(alpha=2.0, beta=5.0), Beta.fit), 0)
 @example((Cauchy(loc=1.0, scale=2.0), Cauchy.fit), 0)
 @example((Cauchy(loc=-11.0, scale=41.75), Cauchy.fit), 19238)
@@ -187,16 +193,21 @@ def test_zero_weight_values_are_ignored() -> None:
 
 @given(
     st.lists(st.floats(0.01, 100.0), min_size=2, max_size=40, unique=True),
-    st.sampled_from(["Lognormal", "Gamma", "Uniform", "ChiSquared"]),
+    st.sampled_from(["Lognormal", "Gamma", "InverseGamma", "Uniform", "ChiSquared"]),
 )
 @example([1.0, 2.0, 4.0], "Lognormal")
 @example([1.0, 2.0, 4.0], "Gamma")
+@example([1.0, 2.0, 4.0], "InverseGamma")
 @example([1.0, 2.0, 4.0], "Uniform")
 @example([1.0, 2.0, 4.0], "ChiSquared")
 def test_method_of_moments_matches_the_mean_and_variance(data: list[float], name: str) -> None:
-    cls = {"Lognormal": Lognormal, "Gamma": Gamma, "Uniform": Uniform, "ChiSquared": ChiSquared}[
-        name
-    ]
+    cls = {
+        "Lognormal": Lognormal,
+        "Gamma": Gamma,
+        "InverseGamma": InverseGamma,
+        "Uniform": Uniform,
+        "ChiSquared": ChiSquared,
+    }[name]
     fitted = cls.fit(data, method="moments").distribution
     if name == "ChiSquared":
         # A Chi-squared has one parameter: only the mean is matched.
@@ -425,17 +436,19 @@ def test_fit_reports_how_well_it_matches() -> None:
 
 
 @given(
-    st.sampled_from(["Gamma", "Beta", "Uniform", "NegativeBinomial"]),
+    st.sampled_from(["Gamma", "InverseGamma", "Beta", "Uniform", "NegativeBinomial"]),
     st.floats(0.5, 20.0),
     st.floats(0.05, 0.7),
 )
 @example("Gamma", 3.0, 0.4)
+@example("InverseGamma", 3.0, 0.4)
 @example("Beta", 3.0, 0.4)
 @example("Uniform", 3.0, 0.4)
 @example("NegativeBinomial", 3.0, 0.4)
 def test_from_moments_reproduces_the_mean_and_variance(name: str, a: float, b: float) -> None:
     truth: Any = {
         "Gamma": Gamma(shape=a, scale=b),
+        "InverseGamma": InverseGamma(shape=a + 2, scale=b),  # Above 2, so it has a variance.
         "Beta": Beta(alpha=a, beta=a + b),
         "Uniform": Uniform(low=b, high=a + b),
         "NegativeBinomial": NegativeBinomial(r=a, p=b),
@@ -485,13 +498,14 @@ def test_from_quantiles_of_a_report() -> None:
 
 
 @given(
-    st.sampled_from(["Normal", "Lognormal", "Gamma", "Beta", "ChiSquared", "Cauchy", "Uniform"]),
+    st.sampled_from(["Normal", "Lognormal", "Gamma", "InverseGamma", "Beta", "ChiSquared", "Cauchy", "Uniform"]),
     st.floats(1.0, 20.0),
     st.floats(1.0, 20.0),
 )
 @example("Normal", 5.0, 3.0)
 @example("Lognormal", 5.0, 3.0)
 @example("Gamma", 5.0, 3.0)
+@example("InverseGamma", 5.0, 3.0)
 @example("Beta", 5.0, 3.0)
 @example("ChiSquared", 5.0, 3.0)
 @example("Cauchy", 5.0, 3.0)
@@ -504,6 +518,7 @@ def test_fit_brackets_recovers_the_distribution_the_counts_came_from(
         "Normal": Normal(mean=a, var=b),
         "Lognormal": Lognormal.from_normal_mean_var(a / 10, b / 10),
         "Gamma": Gamma(shape=a, scale=b),
+        "InverseGamma": InverseGamma(shape=a, scale=b),
         "Beta": Beta(alpha=a, beta=b),
         "ChiSquared": ChiSquared(df=a),
         "Cauchy": Cauchy(loc=a, scale=b),
@@ -690,6 +705,7 @@ FITTABLE: tuple[type[UnivariateDistribution[Any]], ...] = (
     Normal,
     Lognormal,
     Gamma,
+    InverseGamma,
     Beta,
     Beta4,
     ChiSquared,

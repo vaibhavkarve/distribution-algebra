@@ -50,6 +50,7 @@ BETA = "#b07a00"  # Dark yellow.
 POISSON = "#b04e8d"  # Reddish purple.
 GAMMA = "#2c7fb8"  # Sky blue, darkened.
 EXPON = "#007a7a"  # Teal.
+INVGAMMA = "#3f7f2f"  # Leaf green.
 CHI2 = "#b2182b"  # Crimson: vermillion shifted toward red and darkened.
 UNIFORM = "#857f00"  # Yellow, darkened to olive.
 CAUCHY = "#6a3d9a"  # Purple.
@@ -557,6 +558,13 @@ def gamma(k, theta, ref=None):
     """Return a key-drawing function for a Gamma density with shape `k` and scale `theta`."""
     return lambda ax, a, b, y, h, c: curve(
         ax, a, b, y, h, c, lambda t: stats.gamma.pdf(t, k, scale=theta), 0.001, 9, ref=ref
+    )
+
+
+def inverse_gamma(shape, scale, ref=None):
+    """Return a key-drawing function for an inverse gamma density over [0, 4]."""
+    return lambda ax, a, b, y, h, c: curve(
+        ax, a, b, y, h, c, lambda t: stats.invgamma.pdf(t, shape, scale=scale), 0.001, 4, ref=ref
     )
 
 
@@ -1108,6 +1116,22 @@ CONSTANT = [
     ),
     (
         "const",
+        r"$c\,\div$",
+        (GAMMA, gamma(3, 0.5), r"$\mathrm{Gamma}(k,\theta)$"),
+        None,
+        (INVGAMMA, inverse_gamma(3, 2.0), r"$\mathrm{InvGamma}(k,c/\theta)$"),
+        r"$c > 0$",
+    ),
+    (
+        "const",
+        r"$c\,\times$",
+        (INVGAMMA, inverse_gamma(3, 2.0), r"$\mathrm{InvGamma}(\alpha,\beta)$"),
+        None,
+        (INVGAMMA, inverse_gamma(3, 4.0), r"$\mathrm{InvGamma}(\alpha,c\beta)$"),
+        r"$c > 0$",
+    ),
+    (
+        "const",
         None,
         (NORMAL, normal(), r"$\mathcal{N}(0,\sigma^2)$"),
         ("power", r"$2$"),
@@ -1592,7 +1616,14 @@ INFOGRAPHICS = {
         ("The same variable, reused", SAME, []),
     ],
     "algebra-transforming": [
-        ("With a constant", CONSTANT, [r"$\log X$ takes a LogN back to a Normal."]),
+        (
+            "With a constant",
+            CONSTANT,
+            [
+                r"$\log X$ takes a LogN back to a Normal.",
+                r"$c\,\div$ takes an InvGamma$(\alpha,\beta)$ back to a Gamma$(\alpha,c/\beta)$.",
+            ],
+        ),
         ("Functions", FUNCTIONS, [r"$\log X$ takes a Pareto$(\alpha,1)$ back to a Gamma$(1,1/\alpha)$."]),
         (
             "Minimum and maximum",

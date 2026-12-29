@@ -16,13 +16,14 @@ fit.ks            # About 0.136: the largest gap between the data's CDF and the 
 Raw samples are the main input, and `fit` also accepts `weights`. When there is no
 raw data, a distribution can be built from summary information instead:
 
-* `from_moments(mean, var)` matches a mean and a variance (`Gamma`, `Beta`,
-  `Uniform`, `NegativeBinomial`).
+* `from_moments(mean, var)` matches a mean and a variance (`Gamma`,
+  `InverseGamma`, `Beta`, `Uniform`, `NegativeBinomial`).
 * `from_quantiles(low=(p, x), high=(p, x))` matches two quantiles, such as the 10th
-  and 90th percentile of a report (`Normal`, `Lognormal`, `Gamma`, `Cauchy`).
+  and 90th percentile of a report (`Normal`, `Lognormal`, `Gamma`,
+  `InverseGamma`, `Cauchy`).
 * `fit_brackets(edges, counts)` fits counts of observations in value ranges, such
-  as household counts per income bracket (`Normal`, `Lognormal`, `Gamma`, `Beta`,
-  `ChiSquared`, `Cauchy`, `Uniform`). The
+  as household counts per income bracket (`Normal`, `Lognormal`, `Gamma`,
+  `InverseGamma`, `Beta`, `ChiSquared`, `Cauchy`, `Uniform`). The
   last range may be open-ended.
 
 Most classes estimate by maximum likelihood. Where a method of moments exists, pass
