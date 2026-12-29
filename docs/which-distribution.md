@@ -148,7 +148,7 @@ published statistics for differential privacy.
   and averages settle down.
 * Exact rules: adding or multiplying by a number gives a Laplace again, and the
   difference of two independent Exponentials with rate $\lambda$ is
-  $\mathrm{Laplace}(0, 1 / \lambda)$. The sum of two Laplace variables is sampled.
+  $\mathrm{Laplace}(0, 1 / \lambda)$. The sum of two Laplace variables is computed numerically.
 
 ```python
 from distribution_algebra import Exponential, P
@@ -182,7 +182,7 @@ that a Normal would call impossible.
 * `scale` is not the standard deviation: that is $\sigma\sqrt{\nu / (\nu - 2)}$,
   and only exists for $\nu > 2$. For $1 < \nu \le 2$ the variance is infinite, and
   for $\nu \le 1$ the mean and variance are `nan`.
-* Adding two independent Student's t variables is not Student's t, so sums are sampled.
+* Adding two independent Student's t variables is not Student's t, so sums are computed numerically, or sampled when a tail is too heavy.
 * Exact rules: `a * T + b` stays Student's t, and a centered Normal divided by the
   square root of an independent Gamma (a `ChiSquared` divided by its degrees of
   freedom, say) is Student's t,
@@ -506,8 +506,8 @@ small independent factors.
   of the total. Report a median and a high percentile, not just the mean.
 * The larger the variance relative to the mean, the heavier the tail.
 * Exact rules: products and quotients of independent Lognormals, multiplying by
-  a positive number, and powers are Lognormal again. Sums are not, and fall back
-  to sampling.
+  a positive number, and powers are Lognormal again. Sums are not, and are
+  computed numerically, or sampled when a tail is too heavy.
 
 ```python
 from distribution_algebra import Lognormal
@@ -548,7 +548,7 @@ and large insurance losses: anything where a few values dwarf the rest.
 * Exact rules: multiplying by a positive number and adding a number give a Pareto, a
   positive power of a Pareto with `loc=0` is Pareto, and the `minimum` of independent
   Paretos with the same scale and location is Pareto. `exp` of an Exponential is
-  Pareto. Sums of Paretos are sampled.
+  Pareto. Sums of Paretos are computed numerically, or sampled when a tail is too heavy.
 
 ```python
 from distribution_algebra import P, Pareto
@@ -582,8 +582,8 @@ Gamma is Lomax.
 * The mean is $\lambda / (\alpha - 1)$ for $\alpha > 1$ and infinite otherwise. The
   variance is infinite for $\alpha \le 2$.
 * Exact rules: multiplying by a positive number and adding a number give a Pareto, and
-  the `minimum` of independent Lomaxes with the same scale is Lomax. Powers and sums
-  are sampled.
+  the `minimum` of independent Lomaxes with the same scale is Lomax. Powers are sampled, and sums are
+  computed numerically, or sampled when a tail is too heavy.
 
 ```python
 from distribution_algebra import Lomax, P
@@ -715,7 +715,7 @@ of the weakest link in a chain, and wind speeds.
   `scale`.
 * Exact rules: multiplying by a positive number scales `scale`, a positive power
   stays Weibull (so does a power of an Exponential), and the `minimum` of
-  independent Weibulls with the same shape is Weibull. Sums are sampled, except that
+  independent Weibulls with the same shape is Weibull. Sums are computed numerically, except that
   a shape of 1 adds like an Exponential.
 
 ```python
@@ -845,7 +845,8 @@ $p$.
   ends (U-shaped).
 * Larger $\alpha + \beta$ means a narrower distribution, the way more data
   means more certainty.
-* No exact rules for arithmetic between Betas: results fall back to sampling.
+* No exact rules for arithmetic between Betas: sums are computed numerically and
+  other results are sampled.
 
 ```python
 from distribution_algebra import Beta
@@ -884,7 +885,7 @@ is also the honest choice when all you know is a range.
 * Exact rule: adding or multiplying by a number gives a Uniform again,
   $a \cdot \mathrm{Uniform}(l, h) + b = \mathrm{Uniform}(a l + b,\ a h + b)$, with the
   ends swapped when $a < 0$. Independent Uniforms of the same width add up to an
-  [IrwinHall](#irwinhall), and Uniforms of different widths fall back to sampling.
+  [IrwinHall](#irwinhall), and Uniforms of different widths are added numerically.
 
 ```python
 from distribution_algebra import Uniform
@@ -927,7 +928,7 @@ $n$ readings, the total of several random shares, and the usual
   and further Uniforms or Irwin-Halls of that width add to $n$. Differences work
   too, since $-\mathrm{Uniform}$ is a Uniform. Adding a number or multiplying by
   a nonzero number gives an `IrwinHall` again, mirrored when the number is negative.
-  Uniforms of different widths fall back to sampling.
+  Uniforms of different widths are added numerically.
 
 ```python
 from distribution_algebra import Uniform
@@ -964,7 +965,8 @@ practical floor and ceiling values.
   range have probability zero. Pick the bounds wide enough.
 * Skewed toward whichever end is more likely: $\alpha < \beta$ leans toward the
   minimum, $\alpha > \beta$ toward the maximum.
-* No exact rules for arithmetic: results fall back to sampling.
+* No exact rules for arithmetic: sums are computed numerically and other results
+  are sampled.
 
 ```python
 from distribution_algebra import Beta4, seed
@@ -976,7 +978,7 @@ seed(0)
 design = Beta4(alpha=2, beta=4, minimum=3, maximum=10)
 build = Beta4(alpha=2, beta=3, minimum=5, maximum=15)
 
-# The total has no exact formula, so it is sampled.
+# The total has no exact formula, so it is computed numerically.
 total = design + build
 
 average = total.mean               # About 14.3 days.

@@ -31,6 +31,7 @@ Independence:
 
 """
 
+import copy
 import functools
 import operator
 import warnings
@@ -517,6 +518,9 @@ class _Node:
           for a computed distribution, the distribution itself for a base variable
           (one that no operator produced), or a plain number.
        leaves: `id`s of the base variables that the result depends on.
+       law: what the result's distribution is known to be, independently of its
+          history: a named distribution, or the `_Node` of a sum of independent
+          terms (see `NumericSum`). None when it is only known through a sample.
 
     Note:
        This class is for internal use only.
@@ -525,6 +529,7 @@ class _Node:
     op_name: str
     operands: tuple[Any, ...]
     leaves: frozenset[int]
+    law: Any = None
 
 
 # Maps `id(distribution)` to the `_Node` recording how it was computed. Keyed by
@@ -603,6 +608,106 @@ def _check_not_conditioned_together(left: Any, right: Any) -> None:
         )
 
 
+def _law_of(result: Any) -> Any:
+    """Return the `law` of a computed distribution (see `_Node`)."""
+    from distribution_algebra.numeric import NumericSum  # noqa: PLC0415 (circular import)
+
+    match result:
+        case UnivariateDistribution():
+            return copy.copy(result)  # A copy, so that the node does not keep `result` alive.
+        case NumericSum():
+            return result.source
+        case _:
+            return None
+
+
+def _is_term(value: Any) -> bool:
+    """Return True if `value` can be a term of a numeric sum: its distribution is known.
+
+    That takes an exact cdf and quantile, a mean and a variance, or a sum of such terms.
+    """
+    match _ref(value):
+        case _Node(law=law):
+            ref = law
+        case ref:
+            pass
+    match ref:
+        case _Node():
+            return True
+        case UnivariateDistribution():
+            kind = type(ref)
+            return kind._has_exact_ppf() and hasattr(kind, "mean") and hasattr(kind, "var")
+        case _:
+            return False
+
+
+def _is_constant(value: Any) -> bool:
+    """Return True for a Python or numpy number."""
+    return _is_number(value) or isinstance(value, np.integer)
+
+
+def _as_numeric_sum(result: Any, op_name: str, operands: tuple[Any, ...]) -> Any:
+    """Return `result` as a `NumericSum` when it is a linear function of independent terms.
+
+    Only called for operands that share no variable. Anything but a plain sample
+    is returned unchanged.
+    """
+    from distribution_algebra.numeric import NumericSum  # noqa: PLC0415 (circular import)
+
+    if type(result) is not VectorizedDistribution:
+        return result
+    match op_name:
+        case "__add__" | "__sub__" | "__neg__":
+            linear = all(_is_constant(x) or _is_term(x) for x in operands)
+        case "__mul__" | "__truediv__":
+            # `X * 0` is a constant, not a term.
+            linear = _is_term(operands[0]) and _is_constant(operands[1]) and operands[1] != 0
+        case _:
+            linear = False
+    if not linear:
+        return result
+    refs = tuple(_ref(operand) for operand in operands)
+    leaves = frozenset().union(*(_leaves(operand) for operand in operands))
+    return NumericSum(
+        sample=result.sample,
+        is_continuous=result.is_continuous,
+        source=_Node(op_name=op_name, operands=refs, leaves=leaves),
+    )
+
+
+def _linear_terms(source: _Node) -> tuple[list[tuple[float, Any]], float]:
+    """Return the terms `(a, X)` and the constant `b` of a `NumericSum`'s `source`.
+
+    The sum is `sum(a * X) + b`, where every `X` is a named distribution and
+    independent of the others. Walks with a stack, so long sums are fine.
+    """
+    terms: list[tuple[float, Any]] = []
+    shift = 0.0
+    stack: list[tuple[float, Any]] = [(1.0, source)]
+    top = True
+    while stack:
+        factor, ref = stack.pop()
+        if isinstance(ref, _Node) and not top:
+            ref = ref.law
+        top = False
+        match ref:
+            case _Node(op_name="__neg__", operands=(inner,)):
+                stack.append((-factor, inner))
+            case _Node(op_name="__mul__", operands=(inner, number)):
+                stack.append((factor * float(number), inner))
+            case _Node(op_name="__truediv__", operands=(inner, number)):
+                stack.append((factor / float(number), inner))
+            case _Node(op_name=op_name, operands=(left, right)):
+                sign = -1.0 if op_name == "__sub__" else 1.0
+                stack.append((factor * sign, right))
+                stack.append((factor, left))
+            case UnivariateDistribution():
+                terms.append((factor, ref))
+            case _:
+                shift += factor * float(ref)
+    return terms, shift
+
+
 def _record(result: Any, op_name: str, operands: tuple[Any, ...]) -> None:
     """Remember that `result` is `op_name` applied to `operands`.
 
@@ -616,7 +721,7 @@ def _record(result: Any, op_name: str, operands: tuple[Any, ...]) -> None:
     key = id(result)
     if key not in _LINEAGE and key not in _CONDITIONED_ON:
         weakref.finalize(result, _forget, key)
-    _LINEAGE[key] = _Node(op_name=op_name, operands=refs, leaves=leaves)
+    _LINEAGE[key] = _Node(op_name=op_name, operands=refs, leaves=leaves, law=_law_of(result))
     conditioned = frozenset().union(*(_conditioned_on(operand) for operand in operands))
     if conditioned:
         _CONDITIONED_ON[key] = conditioned
@@ -977,7 +1082,7 @@ def _tracked(op_name: str, method: Callable[..., Any]) -> Callable[..., Any]:
             if result is None:
                 result = _evaluate_jointly(op_name, operands)
         else:
-            result = method(self, *args)
+            result = _as_numeric_sum(method(self, *args), op_name, operands)
         _record(result, op_name, operands)
         return result
 
@@ -1311,7 +1416,8 @@ class UnivariateDistribution(Algebra, Generic[T_in]):
 
         Types:
            - `UnivariateDistribution + UnivariateDistribution`: the result is the sum of
-             the vectorized versions of the two distributions.
+             the vectorized versions of the two distributions. It is returned as a
+             `NumericSum` when the two are independent.
            - `UnivariateDistribution + Any`: the left-parameter is vectorized and then
              added to the right-parameter.
 

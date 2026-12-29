@@ -25,7 +25,9 @@ How the probability is computed:
   hold. It is exact for events about one named distribution, and for variables
   that take finitely many values (dice, coins, `Binomial`, `Categorical`), and
   estimated from a sample otherwise.
-* Anything involving a sampled (`VectorizedDistribution`) result is the share of
+* A sum or difference with no closed form (a `NumericSum`, such as `X + Y` for
+  a `Gamma` and a `Lognormal`) is computed on a grid, within its `error_bound`.
+* Anything else involving a sampled (`VectorizedDistribution`) result is the share of
   the sample for which the comparison holds.
 """
 
@@ -36,6 +38,7 @@ import numpy as np
 from distribution_algebra import conditioning
 from distribution_algebra.distribution import UnivariateDistribution, VectorizedDistribution
 from distribution_algebra.event import COMPARISONS, Comparison, Event
+from distribution_algebra.numeric import NumericSum
 
 
 def P(event: Event, given: Event | tuple[Event, ...] = ()) -> float:
@@ -66,11 +69,13 @@ def P(event: Event, given: Event | tuple[Event, ...] = ()) -> float:
     match variable:
         case UnivariateDistribution():
             return _exact(variable, event.op, threshold)
+        case NumericSum() if variable.error_bound is not None:
+            return _exact(variable, event.op, threshold)
         case _:
             return float(np.mean(COMPARISONS[event.op](variable.sample, threshold)))
 
 
-def _exact(variable: UnivariateDistribution[Any], op: Comparison, threshold: float) -> float:
+def _exact(variable: UnivariateDistribution[Any] | NumericSum, op: Comparison, threshold: float) -> float:
     r"""Return $P(\text{variable op threshold})$ from the variable's `cdf` and survival function.
 
     For a discrete (integer-valued) variable, $P(X < c) = P(X \le \lceil c \rceil - 1)$,

@@ -3,7 +3,8 @@
 
 Named distributions (`Normal`, `Gamma`, `Cauchy`, `Binomial`, ...) combine with `+`, `-`,
 `*`, `/` and `**` like numbers. Combinations with a known closed form return
-another named distribution; everything else falls back to a Monte Carlo
+another named distribution. Other sums and differences are computed numerically
+(`NumericSum`), with a stated error bound, and everything else falls back to a Monte Carlo
 `VectorizedDistribution`.
 
 ```python
@@ -59,6 +60,7 @@ from distribution_algebra.lognormal import Lognormal
 from distribution_algebra.mixture import Mixture
 from distribution_algebra.negative_binomial import NegativeBinomial
 from distribution_algebra.normal import Normal
+from distribution_algebra.numeric import NumericSum
 from distribution_algebra.pareto import Lomax, Pareto
 from distribution_algebra.poisson import Poisson
 from distribution_algebra.poisson_binomial import PoissonBinomial
@@ -97,6 +99,7 @@ __all__ = [
     "Mixture",
     "Die",
     "Truncated",
+    "NumericSum",
     "truncate",
     "UnivariateDistribution",
     "VectorizedDistribution",
