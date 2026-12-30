@@ -8,9 +8,11 @@ be thought of as instances of `UnivariateDistribution`.
 
 Second, we define a statistical distribution whose parameter might not
 be known. Such a distribution is tracked by keeping around a really
-large sample. We name this a `VectorizedDistribution`. In many cases,
-working with vectorized distributions is easier since it allows us to
-apply algebraic operations to them.
+large sample. We name this a `VectorizedDistribution`. It is the fallback for
+combinations with no exact rule, since any operation can be applied to a sample,
+value by value. A sum or difference of independent variables with no closed form
+is a `NumericSum`, which keeps a sample for further operations but computes its
+own probabilities on a grid.
 
 Independence:
    Each distribution object is one random variable, and different objects
@@ -73,6 +75,11 @@ def _tail(level: float) -> float:
 @attr.frozen(kw_only=True)
 class VectorizedDistribution(Algebra, Generic[T_in]):
     """A Vectorized form of a probability distribution.
+
+    This is what a combination with no exact rule becomes: a product, a quotient, most
+    functions, and any expression that uses a variable more than once without a closed
+    form. `NumericSum` is a subclass that computes sums of independent variables more
+    accurately.
 
     Params:
        sample: the sample-vector used in lieu of a closed-form expression for

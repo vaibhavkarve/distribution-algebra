@@ -74,7 +74,7 @@ z.mean, z.quantile(0.95)
 <summary><b>Conditioning, mixtures and fitting</b></summary>
 <p align="center">
   <img src="https://github.com/vaibhavkarve/distribution-algebra/raw/main/docs/assets/algebra-inference.png"
-       alt="Exact rules for conditioning, mixtures and fitting. Truncating any distribution to an interval is exact; the probability P(X > c) is an exact number; a Normal given an observed value of a jointly Normal variable is Normal; a variable with finitely many values given an event about such variables is a Categorical. A mixture stays a mixture under a sum, difference, product, quotient, power, minimum or maximum with a variable, and under exp, log and absolute value, when every component has an exact rule for the operation. A random sum of independent terms keeps its exact mean and variance, and is exact for a Poisson, Binomial or Negative Binomial count of Bernoulli terms (thinning) and for a finite count of Categorical terms. A distribution can be fitted to data: fit to observed values, fit_brackets to counts in value ranges, and from_quantiles to two quantiles. Mixture.fit fits a mixture to clusters of values or of counts. Anything else becomes Monte Carlo samples"
+       alt="Exact rules for conditioning, mixtures and fitting. Truncating any distribution to an interval is exact; the probability P(X > c) is an exact number; a Normal given an observed value of a jointly Normal variable is Normal; a variable with finitely many values given an event about such variables is a Categorical. A mixture stays a mixture under a sum, difference, product, quotient, power, minimum or maximum with a variable, and under exp, log and absolute value, when every component has an exact rule for the operation. A random sum of independent terms keeps its exact mean and variance, and is exact for a Poisson, Binomial or Negative Binomial count of Bernoulli terms (thinning) and for a finite count of Categorical terms. A distribution can be fitted to data: fit to observed values, fit_brackets to counts in value ranges, and from_quantiles to two quantiles. Mixture.fit fits a mixture to clusters of values or of counts. A combination with no rule, such as a product of a Beta and a Poisson, becomes Monte Carlo samples"
        width="600">
 </p>
 </details>
@@ -208,8 +208,9 @@ For the definitions and results behind the library, see
   form, such as `Gamma + Lognormal`, gets a `pdf`, `cdf` and `quantile` from an FFT
   convolution, the same on every run, with `error_bound` saying how far off the `cdf`
   can be.
-- **Monte Carlo everywhere else:** any other combination becomes a `Vectorized`
-  distribution backed by random samples. Exact and sampled results are
+- **Monte Carlo everywhere else:** products, quotients, powers and most functions with
+  no exact rule, and expressions that reuse a variable, become a `Vectorized`
+  distribution backed by random samples. Exact, numeric and sampled results are
   summarized the same way, with `mean`, `median`, `quantile` and `ci`.
 - **`draw`** samples of any size from any distribution, and **`plot`** its density
   or mass function with matplotlib or [Vega-Altair](https://altair-viz.github.io/)
@@ -306,8 +307,8 @@ each shared variable drawn once. Otherwise the exact closed forms still apply.
 
 ## Reproducible results and summaries
 
-Operations without a closed form (for example `Normal * Poisson`) are
-computed from random samples, so by default each run gives slightly
+Operations with no closed form or numeric sum (for example `Normal * Poisson`)
+are computed from random samples, so by default each run gives slightly
 different numbers. Call `seed` to make them reproducible, or pass a
 generator to `to_vectorized` or `draw` directly:
 

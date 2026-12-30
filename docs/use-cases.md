@@ -28,8 +28,10 @@ Almost every use follows the same three steps:
    [quantile function](mathematical-theory.md#quantile-function) behind them.
 
 When a combination has a known formula, such as a sum of Normals or a product
-of Lognormals, the result is that exact distribution. Otherwise the result is a
-large random sample of possible outcomes. You summarize both kinds the same way.
+of Lognormals, the result is that exact distribution. Other sums and differences
+of independent variables are [computed numerically](mathematical-theory.md#numerical-convolution),
+and give the same answer on every run. Everything else is a large random sample of
+possible outcomes. You summarize all three the same way.
 
 ## Risk estimation
 
@@ -130,6 +132,11 @@ total = design + build + test  # Normal(mean=43.0, var=38.0), exact.
 
 total.quantile(0.8)  # A date you can commit to with 80% confidence.
 ```
+
+Parts need not be Normal. Task durations are often skewed, and a sum such as
+`Gamma(shape=4, scale=2) + Lognormal(mean=25, var=25)` has no named answer, so it is
+computed numerically: `quantile`, `ci` and `P` still need no seed, and `error_bound`
+says how far off the probabilities can be.
 
 ## Counting events
 

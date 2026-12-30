@@ -48,7 +48,7 @@ class Config:
        rng: the shared random-number generator. Reseed it with `seed`.
        sample_size: number of samples drawn whenever a distribution has to be
           turned into a `VectorizedDistribution`, for example to compute a
-          combination with no closed form. Larger values are more accurate and
+          product with no closed form. Larger values are more accurate and
           slower.
        support_min: left edge of the plotting window for distributions whose
           support reaches further left, such as `Normal`.
