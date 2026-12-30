@@ -1,0 +1,3100 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="A calculator for random variables. Add, multiply and combine probability distributions like numbers.">
+      
+      
+      
+        <link rel="canonical" href="https://vaibhavkarve.github.io/distribution-algebra/numeric/">
+      
+      
+        <link rel="prev" href="../normal/">
+      
+      
+        <link rel="next" href="../pareto/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/logo.svg">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>numeric - distribution-algebra</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/_mkdocstrings.css">
+    
+      <link rel="stylesheet" href="../stylesheets/math.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="blue-grey" data-md-color-accent="teal">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#distribution_algebra.numeric" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="distribution-algebra" class="md-header__button md-logo" aria-label="distribution-algebra" data-md-component="logo">
+      
+  <img src="../assets/logo.svg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            distribution-algebra
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              numeric
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="blue-grey" data-md-color-accent="teal"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="blue-grey" data-md-color-accent="teal"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/vaibhavkarve/distribution-algebra" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    vaibhavkarve/distribution-algebra
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="distribution-algebra" class="md-nav__button md-logo" aria-label="distribution-algebra" data-md-component="logo">
+      
+  <img src="../assets/logo.svg" alt="logo">
+
+    </a>
+    distribution-algebra
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/vaibhavkarve/distribution-algebra" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    vaibhavkarve/distribution-algebra
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../use-cases/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Use cases
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../which-distribution/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Which distribution?
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../fitting-data/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Fitting distributions to data
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../puzzles-and-paradoxes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Puzzles and paradoxes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mathematical-theory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mathematical theory
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    API Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../algebra/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    algebra
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../altair_plotting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    altair_plotting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../approximation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    approximation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../beta4/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    beta4
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../beta/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    beta
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../binomial/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    binomial
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../categorical/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    categorical
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cauchy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    cauchy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../laplace/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    laplace
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../chisquared/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    chisquared
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../compound/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    compound
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../conditioning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    conditioning
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../config/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    config
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../distribution/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    distribution
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../event/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    event
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../exponential/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    exponential
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../fitting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    fitting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../functions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    functions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../gamma/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    gamma
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../geometric/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    geometric
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../hypergeometric/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    hypergeometric
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../irwinhall/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    irwinhall
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../lognormal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    lognormal
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mixture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    mixture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../negative_binomial/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    negative_binomial
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../normal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    normal
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    numeric
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    numeric
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#distribution_algebra.numeric" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        numeric
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#distribution_algebra.numeric.NumericSum" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        NumericSum
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="NumericSum">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#distribution_algebra.numeric.NumericSum.error_bound" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        error_bound
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#distribution_algebra.numeric.NumericSum.mean" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        mean
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#distribution_algebra.numeric.NumericSum.median" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        median
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#distribution_algebra.numeric.NumericSum.std" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        std
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#distribution_algebra.numeric.NumericSum.support" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        support
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#distribution_algebra.numeric.NumericSum.var" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        var
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#distribution_algebra.numeric.NumericSum.cdf" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        cdf
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#distribution_algebra.numeric.NumericSum.ci" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ci
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#distribution_algebra.numeric.NumericSum.pdf" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pdf
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#distribution_algebra.numeric.NumericSum.quantile" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        quantile
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../pareto/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pareto
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../plotting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    plotting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../poisson/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    poisson
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../poisson_binomial/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    poisson_binomial
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../studentt/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    studentt
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../probability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    probability
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../selection/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    selection
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../truncation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    truncation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../uniform/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    uniform
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../weibull/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    weibull
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#distribution_algebra.numeric" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        numeric
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#distribution_algebra.numeric.NumericSum" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        NumericSum
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="NumericSum">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#distribution_algebra.numeric.NumericSum.error_bound" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        error_bound
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#distribution_algebra.numeric.NumericSum.mean" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        mean
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#distribution_algebra.numeric.NumericSum.median" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        median
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#distribution_algebra.numeric.NumericSum.std" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        std
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#distribution_algebra.numeric.NumericSum.support" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        support
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#distribution_algebra.numeric.NumericSum.var" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        var
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#distribution_algebra.numeric.NumericSum.cdf" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        cdf
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#distribution_algebra.numeric.NumericSum.ci" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ci
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#distribution_algebra.numeric.NumericSum.pdf" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pdf
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#distribution_algebra.numeric.NumericSum.quantile" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        quantile
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+  <h1>numeric</h1>
+
+<div class="doc doc-object doc-module">
+
+
+
+<a id="distribution_algebra.numeric"></a>
+    <div class="doc doc-contents first">
+
+        <p>Sums with no closed form, computed numerically instead of by sampling.</p>
+<p>A sum or difference of independent named distributions, each optionally scaled or
+shifted by numbers, such as <code>Gamma + Lognormal</code>, <code>Normal - Uniform</code> or
+<code>2 * Beta + Poisson</code>, is a <code>NumericSum</code>. Its <code>cdf</code>, <code>pdf</code>, <code>quantile</code>, <code>ci</code> and <code>median</code>
+come from an FFT convolution on a grid, so they are the same on every run, and
+<code>error_bound</code> says how far off the <code>cdf</code> can be. Its <code>mean</code> and <code>var</code> are exact.</p>
+<div class="highlight"><pre><span></span><code><a id="distribution_algebra.numeric--__codelineno-0-1" name="distribution_algebra.numeric--__codelineno-0-1" href="#distribution_algebra.numeric--__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">distribution_algebra</span><span class="w"> </span><span class="kn">import</span> <span class="n">Gamma</span><span class="p">,</span> <span class="n">Lognormal</span><span class="p">,</span> <span class="n">P</span>
+<a id="distribution_algebra.numeric--__codelineno-0-2" name="distribution_algebra.numeric--__codelineno-0-2" href="#distribution_algebra.numeric--__codelineno-0-2"></a>
+<a id="distribution_algebra.numeric--__codelineno-0-3" name="distribution_algebra.numeric--__codelineno-0-3" href="#distribution_algebra.numeric--__codelineno-0-3"></a><span class="n">total</span> <span class="o">=</span> <span class="n">Gamma</span><span class="p">(</span><span class="n">shape</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">scale</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="o">+</span> <span class="n">Lognormal</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">var</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
+<a id="distribution_algebra.numeric--__codelineno-0-4" name="distribution_algebra.numeric--__codelineno-0-4" href="#distribution_algebra.numeric--__codelineno-0-4"></a><span class="n">total</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mf">0.99</span><span class="p">)</span>  <span class="c1"># The same on every run, with no seed.</span>
+<a id="distribution_algebra.numeric--__codelineno-0-5" name="distribution_algebra.numeric--__codelineno-0-5" href="#distribution_algebra.numeric--__codelineno-0-5"></a><span class="n">total</span><span class="o">.</span><span class="n">error_bound</span>     <span class="c1"># The cdf is within this of the true cdf, everywhere.</span>
+<a id="distribution_algebra.numeric--__codelineno-0-6" name="distribution_algebra.numeric--__codelineno-0-6" href="#distribution_algebra.numeric--__codelineno-0-6"></a><span class="n">P</span><span class="p">(</span><span class="n">total</span> <span class="o">&gt;</span> <span class="mi">10</span><span class="p">)</span>
+</code></pre></div>
+<p>How it is computed:</p>
+<ol>
+<li>Each term is cut at the quantiles that leave <code>Config.tail_probability</code> in each tail,
+   and its probability is collected at the points of a grid with step <span class="arithmatex">\(h\)</span>.</li>
+<li>The grid masses are convolved with an FFT. Equal independent terms are convolved
+   together, as one power of their transform. The transform is long enough to hold every
+   total, so nothing wraps around (no aliasing).</li>
+<li>Rounding to the grid moves the sum by at most <span class="arithmatex">\(kh/2\)</span>, where <span class="arithmatex">\(k\)</span> counts the terms that
+   do not already sit on grid points. So the true cdf lies between the grid's cdf at
+   <span class="arithmatex">\(x - kh/2\)</span> and at <span class="arithmatex">\(x + kh/2\)</span>, up to the probability cut from the tails. The largest
+   gap this allows is <code>error_bound</code>. It is a guarantee, and the typical error is much
+   smaller.</li>
+<li>The grid is refined until <code>error_bound</code> is at most <code>Config.numeric_tolerance</code>, using
+   at most <code>Config.grid_points</code> steps.</li>
+</ol>
+<p>When the tolerance can't be met, for example for a <code>Cauchy</code> or other very heavy tail,
+<code>error_bound</code> is None and <code>cdf</code>, <code>quantile</code>, <code>ci</code> and <code>median</code> come from the sample, as
+for any other <code>VectorizedDistribution</code>. Operations that have no exact or numeric rule,
+such as a product, also use the sample, which is always available as <code>sample</code>.</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-class">
+
+
+
+<h2 id="distribution_algebra.numeric.NumericSum" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">NumericSum</span>
+
+
+</h2>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="VectorizedDistribution (distribution_algebra.distribution.VectorizedDistribution)" href="../distribution/#distribution_algebra.distribution.VectorizedDistribution">VectorizedDistribution</a>[<span title="typing.Any">Any</span>]</code></p>
+
+
+
+        <p>A sum of independent named distributions, computed on a grid.</p>
+<p>You get one by adding or subtracting distributions that have no closed-form sum;
+you don't need to create it yourself. It is also a <code>VectorizedDistribution</code>, so it
+works everywhere a sample does.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>sample</code>
+            </td>
+            <td>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>a sample of the sum, used by operations that have no exact or numeric rule.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>is_continuous</code>
+            </td>
+            <td>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>whether the sum is continuous.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>source</code>
+            </td>
+            <td>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>the expression the sum was built from.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+
+              <details class="mkdocstrings-source">
+                <summary>Source code in <code>distribution_algebra/numeric.py</code></summary>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-202">202</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-203">203</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-204">204</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-205">205</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-206">206</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-207">207</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-208">208</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-209">209</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-210">210</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-211">211</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-212">212</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-213">213</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-214">214</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-215">215</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-216">216</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-217">217</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-218">218</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-219">219</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-220">220</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-221">221</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-222">222</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-223">223</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-224">224</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-225">225</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-226">226</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-227">227</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-228">228</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-229">229</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-230">230</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-231">231</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-232">232</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-233">233</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-234">234</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-235">235</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-236">236</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-237">237</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-238">238</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-239">239</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-240">240</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-241">241</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-242">242</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-243">243</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-244">244</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-245">245</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-246">246</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-247">247</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-248">248</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-249">249</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-250">250</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-251">251</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-252">252</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-253">253</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-254">254</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-255">255</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-256">256</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-257">257</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-258">258</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-259">259</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-260">260</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-261">261</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-262">262</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-263">263</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-264">264</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-265">265</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-266">266</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-267">267</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-268">268</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-269">269</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-270">270</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-271">271</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-272">272</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-273">273</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-274">274</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-275">275</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-276">276</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-277">277</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-278">278</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-279">279</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-280">280</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-281">281</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-282">282</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-283">283</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-284">284</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-285">285</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-286">286</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-287">287</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-288">288</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-289">289</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-290">290</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-291">291</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-292">292</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-293">293</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-294">294</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-295">295</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-296">296</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-297">297</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-298">298</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-299">299</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-300">300</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-301">301</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-302">302</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-303">303</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-304">304</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-305">305</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-306">306</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-307">307</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-308">308</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-309">309</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-310">310</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-311">311</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-312">312</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-313">313</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-314">314</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-315">315</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-316">316</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-317">317</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-318">318</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-319">319</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-320">320</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-321">321</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-322">322</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-323">323</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-324">324</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-325">325</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-326">326</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-327">327</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-328">328</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-329">329</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-330">330</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-331">331</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-332">332</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-333">333</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-334">334</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-335">335</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-336">336</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-337">337</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-338">338</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-339">339</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-340">340</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-341">341</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-342">342</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-343">343</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-344">344</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-345">345</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-346">346</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-347">347</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-348">348</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-349">349</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-350">350</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-351">351</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-352">352</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-353">353</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-354">354</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-355">355</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-356">356</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-357">357</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-358">358</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-359">359</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-360">360</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-361">361</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-362">362</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-363">363</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-364">364</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-365">365</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-366">366</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-367">367</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-368">368</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-369">369</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-370">370</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum--source--__codelineno-0-371">371</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-202" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-202"></a><span class="nd">@attr</span><span class="o">.</span><span class="n">frozen</span><span class="p">(</span><span class="n">kw_only</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">eq</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-203" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-203"></a><span class="k">class</span><span class="w"> </span><span class="nc">NumericSum</span><span class="p">(</span><span class="n">VectorizedDistribution</span><span class="p">[</span><span class="n">Any</span><span class="p">]):</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-204" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-204"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;A sum of independent named distributions, computed on a grid.</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-205" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-205"></a>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-206" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-206"></a><span class="sd">    You get one by adding or subtracting distributions that have no closed-form sum;</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-207" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-207"></a><span class="sd">    you don&#39;t need to create it yourself. It is also a `VectorizedDistribution`, so it</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-208" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-208"></a><span class="sd">    works everywhere a sample does.</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-209" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-209"></a>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-210" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-210"></a><span class="sd">    Params:</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-211" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-211"></a><span class="sd">       sample: a sample of the sum, used by operations that have no exact or numeric rule.</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-212" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-212"></a><span class="sd">       is_continuous: whether the sum is continuous.</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-213" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-213"></a><span class="sd">       source: the expression the sum was built from.</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-214" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-214"></a><span class="sd">    &quot;&quot;&quot;</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-215" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-215"></a>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-216" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-216"></a>    <span class="n">source</span><span class="p">:</span> <span class="n">_Node</span> <span class="o">=</span> <span class="n">attr</span><span class="o">.</span><span class="n">field</span><span class="p">(</span><span class="nb">repr</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-217" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-217"></a>    <span class="c1"># The `Config` settings in force when the sum was made.</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-218" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-218"></a>    <span class="n">_tolerance</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">attr</span><span class="o">.</span><span class="n">field</span><span class="p">(</span><span class="n">factory</span><span class="o">=</span><span class="k">lambda</span><span class="p">:</span> <span class="n">Config</span><span class="o">.</span><span class="n">numeric_tolerance</span><span class="p">,</span> <span class="nb">repr</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-219" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-219"></a>    <span class="n">_grid_points</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">attr</span><span class="o">.</span><span class="n">field</span><span class="p">(</span><span class="n">factory</span><span class="o">=</span><span class="k">lambda</span><span class="p">:</span> <span class="n">Config</span><span class="o">.</span><span class="n">grid_points</span><span class="p">,</span> <span class="nb">repr</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-220" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-220"></a>    <span class="n">_tail_probability</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">attr</span><span class="o">.</span><span class="n">field</span><span class="p">(</span><span class="n">factory</span><span class="o">=</span><span class="k">lambda</span><span class="p">:</span> <span class="n">Config</span><span class="o">.</span><span class="n">tail_probability</span><span class="p">,</span> <span class="nb">repr</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-221" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-221"></a>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-222" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-222"></a>    <span class="nd">@cached_property</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-223" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-223"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">_terms</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="n">UnivariateDistribution</span><span class="p">[</span><span class="n">Any</span><span class="p">]]],</span> <span class="nb">float</span><span class="p">]:</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-224" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-224"></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;The terms `(a, X)` and the constant `b` with `self = sum(a * X) + b`.&quot;&quot;&quot;</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-225" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-225"></a>        <span class="k">return</span> <span class="n">_linear_terms</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">source</span><span class="p">)</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-226" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-226"></a>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-227" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-227"></a>    <span class="nd">@cached_property</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-228" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-228"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">_grid</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">_Grid</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-229" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-229"></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;The grid, computed on first use, or None when the tolerance can&#39;t be met.&quot;&quot;&quot;</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-230" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-230"></a>        <span class="n">terms</span><span class="p">,</span> <span class="n">shift</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_terms</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-231" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-231"></a>        <span class="k">with</span> <span class="n">np</span><span class="o">.</span><span class="n">errstate</span><span class="p">(</span><span class="n">over</span><span class="o">=</span><span class="s2">&quot;ignore&quot;</span><span class="p">,</span> <span class="n">under</span><span class="o">=</span><span class="s2">&quot;ignore&quot;</span><span class="p">):</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-232" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-232"></a>            <span class="k">return</span> <span class="n">_solve</span><span class="p">(</span><span class="n">terms</span><span class="p">,</span> <span class="n">shift</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_tolerance</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_grid_points</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_tail_probability</span><span class="p">)</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-233" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-233"></a>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-234" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-234"></a>    <span class="nd">@property</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-235" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-235"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">error_bound</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-236" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-236"></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;The most by which `cdf` can differ from the true cdf, or None if sampled.&quot;&quot;&quot;</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-237" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-237"></a>        <span class="k">return</span> <span class="kc">None</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_grid</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">_grid</span><span class="o">.</span><span class="n">error_bound</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-238" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-238"></a>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-239" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-239"></a>    <span class="nd">@property</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-240" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-240"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">support</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]:</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-241" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-241"></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;The smallest and largest values the sum can take.&quot;&quot;&quot;</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-242" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-242"></a>        <span class="n">terms</span><span class="p">,</span> <span class="n">shift</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_terms</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-243" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-243"></a>        <span class="n">low</span> <span class="o">=</span> <span class="n">high</span> <span class="o">=</span> <span class="n">shift</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-244" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-244"></a>        <span class="k">for</span> <span class="n">factor</span><span class="p">,</span> <span class="n">law</span> <span class="ow">in</span> <span class="n">terms</span><span class="p">:</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-245" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-245"></a>            <span class="n">ends</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">factor</span> <span class="o">*</span> <span class="nb">float</span><span class="p">(</span><span class="n">end</span><span class="p">)</span> <span class="k">for</span> <span class="n">end</span> <span class="ow">in</span> <span class="n">law</span><span class="o">.</span><span class="n">support</span><span class="p">)</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-246" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-246"></a>            <span class="n">low</span><span class="p">,</span> <span class="n">high</span> <span class="o">=</span> <span class="n">low</span> <span class="o">+</span> <span class="n">ends</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">high</span> <span class="o">+</span> <span class="n">ends</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-247" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-247"></a>        <span class="k">return</span> <span class="n">low</span><span class="p">,</span> <span class="n">high</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-248" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-248"></a>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-249" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-249"></a>    <span class="nd">@property</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-250" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-250"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">mean</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">:</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-251" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-251"></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;The exact mean, the sum of the means of the terms.&quot;&quot;&quot;</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-252" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-252"></a>        <span class="n">terms</span><span class="p">,</span> <span class="n">shift</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_terms</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-253" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-253"></a>        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">(</span><span class="n">shift</span> <span class="o">+</span> <span class="nb">sum</span><span class="p">(</span><span class="n">a</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">law</span><span class="p">,</span> <span class="s2">&quot;mean&quot;</span><span class="p">))</span> <span class="k">for</span> <span class="n">a</span><span class="p">,</span> <span class="n">law</span> <span class="ow">in</span> <span class="n">terms</span><span class="p">))</span>  <span class="c1"># noqa: B009</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-254" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-254"></a>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-255" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-255"></a>    <span class="nd">@property</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-256" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-256"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">var</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">:</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-257" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-257"></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;The exact variance, the sum of the variances of the independent terms.&quot;&quot;&quot;</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-258" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-258"></a>        <span class="n">terms</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_terms</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-259" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-259"></a>        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">(</span><span class="nb">sum</span><span class="p">(</span><span class="n">a</span><span class="o">**</span><span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">law</span><span class="p">,</span> <span class="s2">&quot;var&quot;</span><span class="p">))</span> <span class="k">for</span> <span class="n">a</span><span class="p">,</span> <span class="n">law</span> <span class="ow">in</span> <span class="n">terms</span><span class="p">))</span>  <span class="c1"># noqa: B009</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-260" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-260"></a>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-261" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-261"></a>    <span class="nd">@property</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-262" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-262"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">std</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">:</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-263" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-263"></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;The square root of `var`.&quot;&quot;&quot;</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-264" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-264"></a>        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">var</span><span class="p">))</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-265" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-265"></a>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-266" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-266"></a>    <span class="nd">@property</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-267" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-267"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">median</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">:</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-268" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-268"></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;The median, from `quantile`.&quot;&quot;&quot;</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-269" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-269"></a>        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mf">0.5</span><span class="p">)</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-270" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-270"></a>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-271" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-271"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">cdf</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]:</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-272" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-272"></a><span class="w">        </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;Return $P(X \le x)$ at each point of `x`, within `error_bound`.</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-273" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-273"></a>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-274" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-274"></a><span class="sd">        Params:</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-275" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-275"></a><span class="sd">           x: a number or an array of points.</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-276" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-276"></a><span class="sd">        &quot;&quot;&quot;</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-277" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-277"></a>        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_probability</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">upper</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-278" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-278"></a>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-279" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-279"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">_sf</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]:</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-280" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-280"></a><span class="w">        </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;Return $P(X &gt; x)$ at each point of `x`, keeping small upper tails accurate.&quot;&quot;&quot;</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-281" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-281"></a>        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_probability</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">upper</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-282" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-282"></a>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-283" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-283"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">_probability</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">upper</span><span class="p">:</span> <span class="nb">bool</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]:</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-284" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-284"></a><span class="w">        </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;Return $P(X &gt; x)$ if `upper`, else $P(X \le x)$, summing from that tail.&quot;&quot;&quot;</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-285" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-285"></a>        <span class="n">grid</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_grid</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-286" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-286"></a>        <span class="k">if</span> <span class="n">grid</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-287" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-287"></a>            <span class="n">sampled</span> <span class="o">=</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">cdf</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-288" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-288"></a>            <span class="k">return</span> <span class="mf">1.0</span> <span class="o">-</span> <span class="n">sampled</span> <span class="k">if</span> <span class="n">upper</span> <span class="k">else</span> <span class="n">sampled</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-289" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-289"></a>        <span class="n">points</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-290" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-290"></a>        <span class="n">total</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">cumsum</span><span class="p">(</span><span class="n">grid</span><span class="o">.</span><span class="n">mass</span><span class="p">[::</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="k">if</span> <span class="n">upper</span> <span class="k">else</span> <span class="n">grid</span><span class="o">.</span><span class="n">mass</span><span class="p">)</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-291" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-291"></a>        <span class="n">total</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([[</span><span class="mf">0.0</span><span class="p">],</span> <span class="n">total</span><span class="p">])</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-292" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-292"></a>        <span class="n">total</span> <span class="o">=</span> <span class="n">total</span><span class="p">[::</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="k">if</span> <span class="n">upper</span> <span class="k">else</span> <span class="n">total</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-293" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-293"></a>        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">is_continuous</span><span class="p">:</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-294" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-294"></a>            <span class="n">edges</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">grid</span><span class="o">.</span><span class="n">values</span> <span class="o">-</span> <span class="n">grid</span><span class="o">.</span><span class="n">step</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="n">grid</span><span class="o">.</span><span class="n">values</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="n">grid</span><span class="o">.</span><span class="n">step</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-295" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-295"></a>            <span class="n">result</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">interp</span><span class="p">(</span><span class="n">points</span><span class="p">,</span> <span class="n">edges</span><span class="p">,</span> <span class="n">total</span><span class="p">)</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-296" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-296"></a>        <span class="k">else</span><span class="p">:</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-297" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-297"></a>            <span class="n">result</span> <span class="o">=</span> <span class="n">total</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">searchsorted</span><span class="p">(</span><span class="n">grid</span><span class="o">.</span><span class="n">values</span><span class="p">,</span> <span class="n">points</span><span class="p">,</span> <span class="n">side</span><span class="o">=</span><span class="s2">&quot;right&quot;</span><span class="p">)]</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-298" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-298"></a>        <span class="n">low</span><span class="p">,</span> <span class="n">high</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">support</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-299" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-299"></a>        <span class="n">beyond</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">points</span> <span class="o">&gt;=</span> <span class="n">high</span><span class="p">,</span> <span class="ow">not</span> <span class="n">upper</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">minimum</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">))</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-300" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-300"></a>        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">points</span> <span class="o">&lt;</span> <span class="n">low</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="n">upper</span><span class="p">),</span> <span class="n">beyond</span><span class="p">)</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-301" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-301"></a>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-302" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-302"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">pdf</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">linspace</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]:</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-303" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-303"></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;Return the density (or, for a discrete sum, the mass) at each point.</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-304" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-304"></a>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-305" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-305"></a><span class="sd">        Params:</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-306" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-306"></a><span class="sd">           linspace: a number or an array of points.</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-307" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-307"></a>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-308" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-308"></a><span class="sd">        Raises:</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-309" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-309"></a><span class="sd">           ValueError: if the sum could not be computed within the tolerance, so only a</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-310" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-310"></a><span class="sd">              sample of it is known.</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-311" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-311"></a><span class="sd">        &quot;&quot;&quot;</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-312" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-312"></a>        <span class="n">grid</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_grid</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-313" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-313"></a>        <span class="k">if</span> <span class="n">grid</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-314" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-314"></a>            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-315" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-315"></a>                <span class="s2">&quot;This sum could not be computed within Config.numeric_tolerance, so it has &quot;</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-316" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-316"></a>                <span class="s2">&quot;no pdf. Raise the tolerance or Config.grid_points with config_context.&quot;</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-317" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-317"></a>            <span class="p">)</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-318" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-318"></a>        <span class="n">points</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">linspace</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-319" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-319"></a>        <span class="n">low</span><span class="p">,</span> <span class="n">high</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">support</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-320" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-320"></a>        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">is_continuous</span><span class="p">:</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-321" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-321"></a>            <span class="n">density</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">interp</span><span class="p">(</span><span class="n">points</span><span class="p">,</span> <span class="n">grid</span><span class="o">.</span><span class="n">values</span><span class="p">,</span> <span class="n">grid</span><span class="o">.</span><span class="n">mass</span> <span class="o">/</span> <span class="n">grid</span><span class="o">.</span><span class="n">step</span><span class="p">,</span> <span class="n">left</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">right</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-322" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-322"></a>        <span class="k">else</span><span class="p">:</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-323" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-323"></a>            <span class="n">index</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">searchsorted</span><span class="p">(</span><span class="n">grid</span><span class="o">.</span><span class="n">values</span><span class="p">,</span> <span class="n">points</span><span class="p">),</span> <span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">grid</span><span class="o">.</span><span class="n">values</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-324" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-324"></a>            <span class="n">density</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">grid</span><span class="o">.</span><span class="n">values</span><span class="p">[</span><span class="n">index</span><span class="p">]</span> <span class="o">==</span> <span class="n">points</span><span class="p">,</span> <span class="n">grid</span><span class="o">.</span><span class="n">mass</span><span class="p">[</span><span class="n">index</span><span class="p">],</span> <span class="mf">0.0</span><span class="p">)</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-325" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-325"></a>        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">((</span><span class="n">points</span> <span class="o">&lt;</span> <span class="n">low</span><span class="p">)</span> <span class="o">|</span> <span class="p">(</span><span class="n">points</span> <span class="o">&gt;</span> <span class="n">high</span><span class="p">),</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">density</span><span class="p">)</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-326" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-326"></a>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-327" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-327"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">quantile</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">q</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">:</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-328" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-328"></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;Return the `q`-th quantile: the smallest value with at least `q` below it.</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-329" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-329"></a>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-330" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-330"></a><span class="sd">        Its accuracy in probability is `error_bound`, so quantiles of probabilities</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-331" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-331"></a><span class="sd">        closer than that to 0 or 1 are rough.</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-332" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-332"></a>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-333" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-333"></a><span class="sd">        Params:</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-334" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-334"></a><span class="sd">           q: probability in the closed interval [0, 1].</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-335" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-335"></a>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-336" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-336"></a><span class="sd">        Raises:</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-337" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-337"></a><span class="sd">           ValueError: if `q` is outside [0, 1].</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-338" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-338"></a><span class="sd">        &quot;&quot;&quot;</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-339" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-339"></a>        <span class="n">grid</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_grid</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-340" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-340"></a>        <span class="k">if</span> <span class="n">grid</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-341" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-341"></a>            <span class="k">return</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="n">q</span><span class="p">)</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-342" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-342"></a>        <span class="n">_check_quantile</span><span class="p">(</span><span class="n">q</span><span class="p">)</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-343" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-343"></a>        <span class="n">low</span><span class="p">,</span> <span class="n">high</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">support</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-344" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-344"></a>        <span class="k">if</span> <span class="n">q</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">):</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-345" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-345"></a>            <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">(</span><span class="n">high</span> <span class="k">if</span> <span class="n">q</span> <span class="k">else</span> <span class="n">low</span><span class="p">)</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-346" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-346"></a>        <span class="c1"># Search from whichever tail is nearer, which keeps small tails accurate.</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-347" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-347"></a>        <span class="n">upper</span> <span class="o">=</span> <span class="n">q</span> <span class="o">&gt;</span> <span class="mf">0.5</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-348" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-348"></a>        <span class="n">mass</span> <span class="o">=</span> <span class="n">grid</span><span class="o">.</span><span class="n">mass</span><span class="p">[::</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="k">if</span> <span class="n">upper</span> <span class="k">else</span> <span class="n">grid</span><span class="o">.</span><span class="n">mass</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-349" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-349"></a>        <span class="n">total</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">cumsum</span><span class="p">(</span><span class="n">mass</span><span class="p">)</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-350" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-350"></a>        <span class="n">target</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">q</span> <span class="k">if</span> <span class="n">upper</span> <span class="k">else</span> <span class="n">q</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-351" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-351"></a>        <span class="n">slack</span> <span class="o">=</span> <span class="mi">0</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">is_continuous</span> <span class="k">else</span> <span class="n">_ROUNDING</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-352" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-352"></a>        <span class="n">side</span> <span class="o">=</span> <span class="s2">&quot;right&quot;</span> <span class="k">if</span> <span class="n">upper</span> <span class="k">else</span> <span class="s2">&quot;left&quot;</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-353" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-353"></a>        <span class="n">index</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">searchsorted</span><span class="p">(</span><span class="n">total</span><span class="p">,</span> <span class="n">target</span> <span class="o">+</span> <span class="p">(</span><span class="n">slack</span> <span class="k">if</span> <span class="n">upper</span> <span class="k">else</span> <span class="o">-</span><span class="n">slack</span><span class="p">),</span> <span class="n">side</span><span class="p">)),</span> <span class="nb">len</span><span class="p">(</span><span class="n">mass</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-354" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-354"></a>        <span class="n">value</span> <span class="o">=</span> <span class="n">grid</span><span class="o">.</span><span class="n">values</span><span class="p">[::</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="n">index</span><span class="p">]</span> <span class="k">if</span> <span class="n">upper</span> <span class="k">else</span> <span class="n">grid</span><span class="o">.</span><span class="n">values</span><span class="p">[</span><span class="n">index</span><span class="p">]</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-355" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-355"></a>        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">is_continuous</span><span class="p">:</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-356" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-356"></a>            <span class="n">before</span> <span class="o">=</span> <span class="n">total</span><span class="p">[</span><span class="n">index</span><span class="p">]</span> <span class="o">-</span> <span class="n">mass</span><span class="p">[</span><span class="n">index</span><span class="p">]</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-357" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-357"></a>            <span class="n">share</span> <span class="o">=</span> <span class="p">(</span><span class="n">target</span> <span class="o">-</span> <span class="n">before</span><span class="p">)</span> <span class="o">/</span> <span class="n">mass</span><span class="p">[</span><span class="n">index</span><span class="p">]</span> <span class="k">if</span> <span class="n">mass</span><span class="p">[</span><span class="n">index</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="mf">0.5</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-358" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-358"></a>            <span class="n">value</span> <span class="o">+=</span> <span class="p">(</span><span class="mf">0.5</span> <span class="o">-</span> <span class="n">share</span> <span class="k">if</span> <span class="n">upper</span> <span class="k">else</span> <span class="n">share</span> <span class="o">-</span> <span class="mf">0.5</span><span class="p">)</span> <span class="o">*</span> <span class="n">grid</span><span class="o">.</span><span class="n">step</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-359" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-359"></a>        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">low</span><span class="p">,</span> <span class="n">high</span><span class="p">))</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-360" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-360"></a>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-361" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-361"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">ci</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">level</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.95</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]:</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-362" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-362"></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;Return the central (equal-tailed) interval holding `level` of the probability.</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-363" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-363"></a>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-364" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-364"></a><span class="sd">        Params:</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-365" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-365"></a><span class="sd">           level: coverage probability in the open interval (0, 1).</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-366" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-366"></a>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-367" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-367"></a><span class="sd">        Raises:</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-368" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-368"></a><span class="sd">           ValueError: if `level` is outside (0, 1).</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-369" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-369"></a><span class="sd">        &quot;&quot;&quot;</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-370" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-370"></a>        <span class="n">tail</span> <span class="o">=</span> <span class="n">_tail</span><span class="p">(</span><span class="n">level</span><span class="p">)</span>
+<a id="distribution_algebra.numeric.NumericSum--source--__codelineno-0-371" name="distribution_algebra.numeric.NumericSum--source--__codelineno-0-371"></a>        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="n">tail</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">tail</span><span class="p">)</span>
+</code></pre></div></td></tr></table></div>
+              </details>
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="distribution_algebra.numeric.NumericSum.error_bound" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">error_bound</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">error_bound</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The most by which <code>cdf</code> can differ from the true cdf, or None if sampled.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="distribution_algebra.numeric.NumericSum.mean" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">mean</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">mean</span><span class="p">:</span> <span class="n">float64</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The exact mean, the sum of the means of the terms.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="distribution_algebra.numeric.NumericSum.median" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">median</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">median</span><span class="p">:</span> <span class="n">float64</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The median, from <code>quantile</code>.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="distribution_algebra.numeric.NumericSum.std" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">std</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">std</span><span class="p">:</span> <span class="n">float64</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The square root of <code>var</code>.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="distribution_algebra.numeric.NumericSum.support" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">support</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">support</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The smallest and largest values the sum can take.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="distribution_algebra.numeric.NumericSum.var" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">var</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">var</span><span class="p">:</span> <span class="n">float64</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The exact variance, the sum of the variances of the independent terms.</p>
+
+    </div>
+
+</div>
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="distribution_algebra.numeric.NumericSum.cdf" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">cdf</span>
+
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">cdf</span><span class="p">(</span><span class="n">x</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Return <span class="arithmatex">\(P(X \le x)\)</span> at each point of <code>x</code>, within <code>error_bound</code>.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>x</code>
+            </td>
+            <td>
+                  <code><span title="typing.Any">Any</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>a number or an array of points.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>distribution_algebra/numeric.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#distribution_algebra.numeric.NumericSum.cdf--source--__codelineno-0-271">271</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum.cdf--source--__codelineno-0-272">272</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum.cdf--source--__codelineno-0-273">273</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum.cdf--source--__codelineno-0-274">274</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum.cdf--source--__codelineno-0-275">275</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum.cdf--source--__codelineno-0-276">276</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum.cdf--source--__codelineno-0-277">277</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="distribution_algebra.numeric.NumericSum.cdf--source--__codelineno-0-271" name="distribution_algebra.numeric.NumericSum.cdf--source--__codelineno-0-271"></a><span class="k">def</span><span class="w"> </span><span class="nf">cdf</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]:</span>
+<a id="distribution_algebra.numeric.NumericSum.cdf--source--__codelineno-0-272" name="distribution_algebra.numeric.NumericSum.cdf--source--__codelineno-0-272"></a><span class="w">    </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;Return $P(X \le x)$ at each point of `x`, within `error_bound`.</span>
+<a id="distribution_algebra.numeric.NumericSum.cdf--source--__codelineno-0-273" name="distribution_algebra.numeric.NumericSum.cdf--source--__codelineno-0-273"></a>
+<a id="distribution_algebra.numeric.NumericSum.cdf--source--__codelineno-0-274" name="distribution_algebra.numeric.NumericSum.cdf--source--__codelineno-0-274"></a><span class="sd">    Params:</span>
+<a id="distribution_algebra.numeric.NumericSum.cdf--source--__codelineno-0-275" name="distribution_algebra.numeric.NumericSum.cdf--source--__codelineno-0-275"></a><span class="sd">       x: a number or an array of points.</span>
+<a id="distribution_algebra.numeric.NumericSum.cdf--source--__codelineno-0-276" name="distribution_algebra.numeric.NumericSum.cdf--source--__codelineno-0-276"></a><span class="sd">    &quot;&quot;&quot;</span>
+<a id="distribution_algebra.numeric.NumericSum.cdf--source--__codelineno-0-277" name="distribution_algebra.numeric.NumericSum.cdf--source--__codelineno-0-277"></a>    <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_probability</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">upper</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="distribution_algebra.numeric.NumericSum.ci" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">ci</span>
+
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">ci</span><span class="p">(</span><span class="n">level</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.95</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Return the central (equal-tailed) interval holding <code>level</code> of the probability.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>level</code>
+            </td>
+            <td>
+                  <code><span title="float">float</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>coverage probability in the open interval (0, 1).</p>
+              </div>
+            </td>
+            <td>
+                  <code>0.95</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="ValueError">ValueError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>if <code>level</code> is outside (0, 1).</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>distribution_algebra/numeric.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#distribution_algebra.numeric.NumericSum.ci--source--__codelineno-0-361">361</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum.ci--source--__codelineno-0-362">362</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum.ci--source--__codelineno-0-363">363</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum.ci--source--__codelineno-0-364">364</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum.ci--source--__codelineno-0-365">365</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum.ci--source--__codelineno-0-366">366</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum.ci--source--__codelineno-0-367">367</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum.ci--source--__codelineno-0-368">368</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum.ci--source--__codelineno-0-369">369</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum.ci--source--__codelineno-0-370">370</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum.ci--source--__codelineno-0-371">371</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="distribution_algebra.numeric.NumericSum.ci--source--__codelineno-0-361" name="distribution_algebra.numeric.NumericSum.ci--source--__codelineno-0-361"></a><span class="k">def</span><span class="w"> </span><span class="nf">ci</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">level</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.95</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]:</span>
+<a id="distribution_algebra.numeric.NumericSum.ci--source--__codelineno-0-362" name="distribution_algebra.numeric.NumericSum.ci--source--__codelineno-0-362"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;Return the central (equal-tailed) interval holding `level` of the probability.</span>
+<a id="distribution_algebra.numeric.NumericSum.ci--source--__codelineno-0-363" name="distribution_algebra.numeric.NumericSum.ci--source--__codelineno-0-363"></a>
+<a id="distribution_algebra.numeric.NumericSum.ci--source--__codelineno-0-364" name="distribution_algebra.numeric.NumericSum.ci--source--__codelineno-0-364"></a><span class="sd">    Params:</span>
+<a id="distribution_algebra.numeric.NumericSum.ci--source--__codelineno-0-365" name="distribution_algebra.numeric.NumericSum.ci--source--__codelineno-0-365"></a><span class="sd">       level: coverage probability in the open interval (0, 1).</span>
+<a id="distribution_algebra.numeric.NumericSum.ci--source--__codelineno-0-366" name="distribution_algebra.numeric.NumericSum.ci--source--__codelineno-0-366"></a>
+<a id="distribution_algebra.numeric.NumericSum.ci--source--__codelineno-0-367" name="distribution_algebra.numeric.NumericSum.ci--source--__codelineno-0-367"></a><span class="sd">    Raises:</span>
+<a id="distribution_algebra.numeric.NumericSum.ci--source--__codelineno-0-368" name="distribution_algebra.numeric.NumericSum.ci--source--__codelineno-0-368"></a><span class="sd">       ValueError: if `level` is outside (0, 1).</span>
+<a id="distribution_algebra.numeric.NumericSum.ci--source--__codelineno-0-369" name="distribution_algebra.numeric.NumericSum.ci--source--__codelineno-0-369"></a><span class="sd">    &quot;&quot;&quot;</span>
+<a id="distribution_algebra.numeric.NumericSum.ci--source--__codelineno-0-370" name="distribution_algebra.numeric.NumericSum.ci--source--__codelineno-0-370"></a>    <span class="n">tail</span> <span class="o">=</span> <span class="n">_tail</span><span class="p">(</span><span class="n">level</span><span class="p">)</span>
+<a id="distribution_algebra.numeric.NumericSum.ci--source--__codelineno-0-371" name="distribution_algebra.numeric.NumericSum.ci--source--__codelineno-0-371"></a>    <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="n">tail</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">tail</span><span class="p">)</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="distribution_algebra.numeric.NumericSum.pdf" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">pdf</span>
+
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">pdf</span><span class="p">(</span><span class="n">linspace</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Return the density (or, for a discrete sum, the mass) at each point.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>linspace</code>
+            </td>
+            <td>
+                  <code><span title="typing.Any">Any</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>a number or an array of points.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="ValueError">ValueError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>if the sum could not be computed within the tolerance, so only a
+sample of it is known.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>distribution_algebra/numeric.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#distribution_algebra.numeric.NumericSum.pdf--source--__codelineno-0-302">302</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum.pdf--source--__codelineno-0-303">303</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum.pdf--source--__codelineno-0-304">304</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum.pdf--source--__codelineno-0-305">305</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum.pdf--source--__codelineno-0-306">306</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum.pdf--source--__codelineno-0-307">307</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum.pdf--source--__codelineno-0-308">308</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum.pdf--source--__codelineno-0-309">309</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum.pdf--source--__codelineno-0-310">310</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum.pdf--source--__codelineno-0-311">311</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum.pdf--source--__codelineno-0-312">312</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum.pdf--source--__codelineno-0-313">313</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum.pdf--source--__codelineno-0-314">314</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum.pdf--source--__codelineno-0-315">315</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum.pdf--source--__codelineno-0-316">316</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum.pdf--source--__codelineno-0-317">317</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum.pdf--source--__codelineno-0-318">318</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum.pdf--source--__codelineno-0-319">319</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum.pdf--source--__codelineno-0-320">320</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum.pdf--source--__codelineno-0-321">321</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum.pdf--source--__codelineno-0-322">322</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum.pdf--source--__codelineno-0-323">323</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum.pdf--source--__codelineno-0-324">324</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum.pdf--source--__codelineno-0-325">325</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="distribution_algebra.numeric.NumericSum.pdf--source--__codelineno-0-302" name="distribution_algebra.numeric.NumericSum.pdf--source--__codelineno-0-302"></a><span class="k">def</span><span class="w"> </span><span class="nf">pdf</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">linspace</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]:</span>
+<a id="distribution_algebra.numeric.NumericSum.pdf--source--__codelineno-0-303" name="distribution_algebra.numeric.NumericSum.pdf--source--__codelineno-0-303"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;Return the density (or, for a discrete sum, the mass) at each point.</span>
+<a id="distribution_algebra.numeric.NumericSum.pdf--source--__codelineno-0-304" name="distribution_algebra.numeric.NumericSum.pdf--source--__codelineno-0-304"></a>
+<a id="distribution_algebra.numeric.NumericSum.pdf--source--__codelineno-0-305" name="distribution_algebra.numeric.NumericSum.pdf--source--__codelineno-0-305"></a><span class="sd">    Params:</span>
+<a id="distribution_algebra.numeric.NumericSum.pdf--source--__codelineno-0-306" name="distribution_algebra.numeric.NumericSum.pdf--source--__codelineno-0-306"></a><span class="sd">       linspace: a number or an array of points.</span>
+<a id="distribution_algebra.numeric.NumericSum.pdf--source--__codelineno-0-307" name="distribution_algebra.numeric.NumericSum.pdf--source--__codelineno-0-307"></a>
+<a id="distribution_algebra.numeric.NumericSum.pdf--source--__codelineno-0-308" name="distribution_algebra.numeric.NumericSum.pdf--source--__codelineno-0-308"></a><span class="sd">    Raises:</span>
+<a id="distribution_algebra.numeric.NumericSum.pdf--source--__codelineno-0-309" name="distribution_algebra.numeric.NumericSum.pdf--source--__codelineno-0-309"></a><span class="sd">       ValueError: if the sum could not be computed within the tolerance, so only a</span>
+<a id="distribution_algebra.numeric.NumericSum.pdf--source--__codelineno-0-310" name="distribution_algebra.numeric.NumericSum.pdf--source--__codelineno-0-310"></a><span class="sd">          sample of it is known.</span>
+<a id="distribution_algebra.numeric.NumericSum.pdf--source--__codelineno-0-311" name="distribution_algebra.numeric.NumericSum.pdf--source--__codelineno-0-311"></a><span class="sd">    &quot;&quot;&quot;</span>
+<a id="distribution_algebra.numeric.NumericSum.pdf--source--__codelineno-0-312" name="distribution_algebra.numeric.NumericSum.pdf--source--__codelineno-0-312"></a>    <span class="n">grid</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_grid</span>
+<a id="distribution_algebra.numeric.NumericSum.pdf--source--__codelineno-0-313" name="distribution_algebra.numeric.NumericSum.pdf--source--__codelineno-0-313"></a>    <span class="k">if</span> <span class="n">grid</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+<a id="distribution_algebra.numeric.NumericSum.pdf--source--__codelineno-0-314" name="distribution_algebra.numeric.NumericSum.pdf--source--__codelineno-0-314"></a>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+<a id="distribution_algebra.numeric.NumericSum.pdf--source--__codelineno-0-315" name="distribution_algebra.numeric.NumericSum.pdf--source--__codelineno-0-315"></a>            <span class="s2">&quot;This sum could not be computed within Config.numeric_tolerance, so it has &quot;</span>
+<a id="distribution_algebra.numeric.NumericSum.pdf--source--__codelineno-0-316" name="distribution_algebra.numeric.NumericSum.pdf--source--__codelineno-0-316"></a>            <span class="s2">&quot;no pdf. Raise the tolerance or Config.grid_points with config_context.&quot;</span>
+<a id="distribution_algebra.numeric.NumericSum.pdf--source--__codelineno-0-317" name="distribution_algebra.numeric.NumericSum.pdf--source--__codelineno-0-317"></a>        <span class="p">)</span>
+<a id="distribution_algebra.numeric.NumericSum.pdf--source--__codelineno-0-318" name="distribution_algebra.numeric.NumericSum.pdf--source--__codelineno-0-318"></a>    <span class="n">points</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">linspace</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+<a id="distribution_algebra.numeric.NumericSum.pdf--source--__codelineno-0-319" name="distribution_algebra.numeric.NumericSum.pdf--source--__codelineno-0-319"></a>    <span class="n">low</span><span class="p">,</span> <span class="n">high</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">support</span>
+<a id="distribution_algebra.numeric.NumericSum.pdf--source--__codelineno-0-320" name="distribution_algebra.numeric.NumericSum.pdf--source--__codelineno-0-320"></a>    <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">is_continuous</span><span class="p">:</span>
+<a id="distribution_algebra.numeric.NumericSum.pdf--source--__codelineno-0-321" name="distribution_algebra.numeric.NumericSum.pdf--source--__codelineno-0-321"></a>        <span class="n">density</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">interp</span><span class="p">(</span><span class="n">points</span><span class="p">,</span> <span class="n">grid</span><span class="o">.</span><span class="n">values</span><span class="p">,</span> <span class="n">grid</span><span class="o">.</span><span class="n">mass</span> <span class="o">/</span> <span class="n">grid</span><span class="o">.</span><span class="n">step</span><span class="p">,</span> <span class="n">left</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">right</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span>
+<a id="distribution_algebra.numeric.NumericSum.pdf--source--__codelineno-0-322" name="distribution_algebra.numeric.NumericSum.pdf--source--__codelineno-0-322"></a>    <span class="k">else</span><span class="p">:</span>
+<a id="distribution_algebra.numeric.NumericSum.pdf--source--__codelineno-0-323" name="distribution_algebra.numeric.NumericSum.pdf--source--__codelineno-0-323"></a>        <span class="n">index</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">searchsorted</span><span class="p">(</span><span class="n">grid</span><span class="o">.</span><span class="n">values</span><span class="p">,</span> <span class="n">points</span><span class="p">),</span> <span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">grid</span><span class="o">.</span><span class="n">values</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+<a id="distribution_algebra.numeric.NumericSum.pdf--source--__codelineno-0-324" name="distribution_algebra.numeric.NumericSum.pdf--source--__codelineno-0-324"></a>        <span class="n">density</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">grid</span><span class="o">.</span><span class="n">values</span><span class="p">[</span><span class="n">index</span><span class="p">]</span> <span class="o">==</span> <span class="n">points</span><span class="p">,</span> <span class="n">grid</span><span class="o">.</span><span class="n">mass</span><span class="p">[</span><span class="n">index</span><span class="p">],</span> <span class="mf">0.0</span><span class="p">)</span>
+<a id="distribution_algebra.numeric.NumericSum.pdf--source--__codelineno-0-325" name="distribution_algebra.numeric.NumericSum.pdf--source--__codelineno-0-325"></a>    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">((</span><span class="n">points</span> <span class="o">&lt;</span> <span class="n">low</span><span class="p">)</span> <span class="o">|</span> <span class="p">(</span><span class="n">points</span> <span class="o">&gt;</span> <span class="n">high</span><span class="p">),</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">density</span><span class="p">)</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="distribution_algebra.numeric.NumericSum.quantile" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">quantile</span>
+
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">quantile</span><span class="p">(</span><span class="n">q</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">float64</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Return the <code>q</code>-th quantile: the smallest value with at least <code>q</code> below it.</p>
+<p>Its accuracy in probability is <code>error_bound</code>, so quantiles of probabilities
+closer than that to 0 or 1 are rough.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>q</code>
+            </td>
+            <td>
+                  <code><span title="float">float</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>probability in the closed interval [0, 1].</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="ValueError">ValueError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>if <code>q</code> is outside [0, 1].</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>distribution_algebra/numeric.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-327">327</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-328">328</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-329">329</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-330">330</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-331">331</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-332">332</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-333">333</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-334">334</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-335">335</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-336">336</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-337">337</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-338">338</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-339">339</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-340">340</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-341">341</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-342">342</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-343">343</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-344">344</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-345">345</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-346">346</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-347">347</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-348">348</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-349">349</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-350">350</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-351">351</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-352">352</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-353">353</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-354">354</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-355">355</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-356">356</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-357">357</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-358">358</a></span>
+<span class="normal"><a href="#distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-359">359</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-327" name="distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-327"></a><span class="k">def</span><span class="w"> </span><span class="nf">quantile</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">q</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">:</span>
+<a id="distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-328" name="distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-328"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;Return the `q`-th quantile: the smallest value with at least `q` below it.</span>
+<a id="distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-329" name="distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-329"></a>
+<a id="distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-330" name="distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-330"></a><span class="sd">    Its accuracy in probability is `error_bound`, so quantiles of probabilities</span>
+<a id="distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-331" name="distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-331"></a><span class="sd">    closer than that to 0 or 1 are rough.</span>
+<a id="distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-332" name="distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-332"></a>
+<a id="distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-333" name="distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-333"></a><span class="sd">    Params:</span>
+<a id="distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-334" name="distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-334"></a><span class="sd">       q: probability in the closed interval [0, 1].</span>
+<a id="distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-335" name="distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-335"></a>
+<a id="distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-336" name="distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-336"></a><span class="sd">    Raises:</span>
+<a id="distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-337" name="distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-337"></a><span class="sd">       ValueError: if `q` is outside [0, 1].</span>
+<a id="distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-338" name="distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-338"></a><span class="sd">    &quot;&quot;&quot;</span>
+<a id="distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-339" name="distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-339"></a>    <span class="n">grid</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_grid</span>
+<a id="distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-340" name="distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-340"></a>    <span class="k">if</span> <span class="n">grid</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+<a id="distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-341" name="distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-341"></a>        <span class="k">return</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="n">q</span><span class="p">)</span>
+<a id="distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-342" name="distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-342"></a>    <span class="n">_check_quantile</span><span class="p">(</span><span class="n">q</span><span class="p">)</span>
+<a id="distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-343" name="distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-343"></a>    <span class="n">low</span><span class="p">,</span> <span class="n">high</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">support</span>
+<a id="distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-344" name="distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-344"></a>    <span class="k">if</span> <span class="n">q</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">):</span>
+<a id="distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-345" name="distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-345"></a>        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">(</span><span class="n">high</span> <span class="k">if</span> <span class="n">q</span> <span class="k">else</span> <span class="n">low</span><span class="p">)</span>
+<a id="distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-346" name="distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-346"></a>    <span class="c1"># Search from whichever tail is nearer, which keeps small tails accurate.</span>
+<a id="distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-347" name="distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-347"></a>    <span class="n">upper</span> <span class="o">=</span> <span class="n">q</span> <span class="o">&gt;</span> <span class="mf">0.5</span>
+<a id="distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-348" name="distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-348"></a>    <span class="n">mass</span> <span class="o">=</span> <span class="n">grid</span><span class="o">.</span><span class="n">mass</span><span class="p">[::</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="k">if</span> <span class="n">upper</span> <span class="k">else</span> <span class="n">grid</span><span class="o">.</span><span class="n">mass</span>
+<a id="distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-349" name="distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-349"></a>    <span class="n">total</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">cumsum</span><span class="p">(</span><span class="n">mass</span><span class="p">)</span>
+<a id="distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-350" name="distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-350"></a>    <span class="n">target</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">q</span> <span class="k">if</span> <span class="n">upper</span> <span class="k">else</span> <span class="n">q</span>
+<a id="distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-351" name="distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-351"></a>    <span class="n">slack</span> <span class="o">=</span> <span class="mi">0</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">is_continuous</span> <span class="k">else</span> <span class="n">_ROUNDING</span>
+<a id="distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-352" name="distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-352"></a>    <span class="n">side</span> <span class="o">=</span> <span class="s2">&quot;right&quot;</span> <span class="k">if</span> <span class="n">upper</span> <span class="k">else</span> <span class="s2">&quot;left&quot;</span>
+<a id="distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-353" name="distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-353"></a>    <span class="n">index</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">searchsorted</span><span class="p">(</span><span class="n">total</span><span class="p">,</span> <span class="n">target</span> <span class="o">+</span> <span class="p">(</span><span class="n">slack</span> <span class="k">if</span> <span class="n">upper</span> <span class="k">else</span> <span class="o">-</span><span class="n">slack</span><span class="p">),</span> <span class="n">side</span><span class="p">)),</span> <span class="nb">len</span><span class="p">(</span><span class="n">mass</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+<a id="distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-354" name="distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-354"></a>    <span class="n">value</span> <span class="o">=</span> <span class="n">grid</span><span class="o">.</span><span class="n">values</span><span class="p">[::</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="n">index</span><span class="p">]</span> <span class="k">if</span> <span class="n">upper</span> <span class="k">else</span> <span class="n">grid</span><span class="o">.</span><span class="n">values</span><span class="p">[</span><span class="n">index</span><span class="p">]</span>
+<a id="distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-355" name="distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-355"></a>    <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">is_continuous</span><span class="p">:</span>
+<a id="distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-356" name="distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-356"></a>        <span class="n">before</span> <span class="o">=</span> <span class="n">total</span><span class="p">[</span><span class="n">index</span><span class="p">]</span> <span class="o">-</span> <span class="n">mass</span><span class="p">[</span><span class="n">index</span><span class="p">]</span>
+<a id="distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-357" name="distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-357"></a>        <span class="n">share</span> <span class="o">=</span> <span class="p">(</span><span class="n">target</span> <span class="o">-</span> <span class="n">before</span><span class="p">)</span> <span class="o">/</span> <span class="n">mass</span><span class="p">[</span><span class="n">index</span><span class="p">]</span> <span class="k">if</span> <span class="n">mass</span><span class="p">[</span><span class="n">index</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="mf">0.5</span>
+<a id="distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-358" name="distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-358"></a>        <span class="n">value</span> <span class="o">+=</span> <span class="p">(</span><span class="mf">0.5</span> <span class="o">-</span> <span class="n">share</span> <span class="k">if</span> <span class="n">upper</span> <span class="k">else</span> <span class="n">share</span> <span class="o">-</span> <span class="mf">0.5</span><span class="p">)</span> <span class="o">*</span> <span class="n">grid</span><span class="o">.</span><span class="n">step</span>
+<a id="distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-359" name="distribution_algebra.numeric.NumericSum.quantile--source--__codelineno-0-359"></a>    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">low</span><span class="p">,</span> <span class="n">high</span><span class="p">))</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+
+
+
+
+
+
+  
+    
+  
+  
+
+
+  <aside class="md-source-file">
+    
+      
+  <span class="md-source-file__fact">
+    <span class="md-icon" title="Last update">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
+    </span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 30, 2026 17:59:18 UTC">December 30, 2026</span>
+  </span>
+
+    
+    
+    
+    
+  </aside>
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; 2023 Vaibhav Karve
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+    <a href="https://vaibhavkarve.github.io/" target="_blank" rel="noopener" title="Vaibhav&#39;s Website" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M351.9 280H161c2.9 64.5 17.2 123.9 37.5 167.4 11.4 24.5 23.7 41.8 35.1 52.4 11.2 10.5 18.9 12.2 22.9 12.2s11.7-1.7 22.9-12.2c11.4-10.6 23.7-28 35.1-52.4 20.3-43.5 34.6-102.9 37.5-167.4zm-191-48h190.9c-2.8-64.5-17.1-123.9-37.4-167.4-11.4-24.4-23.7-41.8-35.1-52.4C268.1 1.7 260.4 0 256.4 0s-11.7 1.7-22.9 12.2c-11.4 10.6-23.7 28-35.1 52.4-20.3 43.5-34.6 102.9-37.5 167.4m-48 0c3.5-85.6 25.6-165.1 57.9-217.3C78.7 47.3 10.9 131.2 1.5 232zM1.5 280c9.4 100.8 77.2 184.7 169.3 217.3-32.3-52.2-54.4-131.7-57.9-217.3zm398.4 0c-3.5 85.6-25.6 165.1-57.9 217.3 92.1-32.7 159.9-116.5 169.3-217.3zm111.4-48C501.9 131.2 434.1 47.3 342 14.7c32.3 52.2 54.4 131.7 57.9 217.3z"/></svg>
+    </a>
+  
+    
+    
+    
+    
+    <a href="https://github.com/vaibhavkarve" target="_blank" rel="noopener" title="Vaibhav&#39;s GitHub" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+    
+    
+    
+    
+    <a href="https://www.linkedin.com/in/vaibhav-karve/" target="_blank" rel="noopener" title="Vaibhav&#39;s LinkedIn" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3M135.4 416H69V202.2h66.5V416zM102.2 96a38.5 38.5 0 1 1 0 77 38.5 38.5 0 1 1 0-77m282.1 320h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9z"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.expand", "navigation.top", "content.code.copy", "content.code.annotate"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../javascripts/mathjax.js"></script>
+      
+        <script src="https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>
