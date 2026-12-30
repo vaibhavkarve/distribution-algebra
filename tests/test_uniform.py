@@ -7,8 +7,7 @@ import pytest
 from hypothesis import assume, given
 from hypothesis import strategies as st
 
-from distribution_algebra import Beta, Normal, Uniform
-from distribution_algebra.config import config_context
+from distribution_algebra import Beta, IrwinHall, Normal, Uniform
 from distribution_algebra.distribution import VectorizedDistribution
 
 finite = st.floats(min_value=-1e3, max_value=1e3)
@@ -55,25 +54,21 @@ def test_times_zero_is_point_mass() -> None:
     assert not zero.sample.any()
 
 
-@config_context(rng=0)
-def test_sum_of_two_is_triangular() -> None:
-    # Two independent Uniform(0, 1) add up to a triangle on [0, 2], peaked at 1.
-    total = Uniform(low=0.0, high=1.0) + Uniform(low=0.0, high=1.0)
-    assert isinstance(total, VectorizedDistribution)
-    assert float(total.mean) == pytest.approx(1.0, abs=0.01)
-    assert float(total.var) == pytest.approx(1 / 6, abs=0.01)
-    # A triangle puts a quarter of its mass below 1/sqrt(2).
-    assert float(np.mean(total.sample < 1 / np.sqrt(2))) == pytest.approx(0.25, abs=0.01)
+def test_sum_of_equal_widths_is_irwin_hall() -> None:
+    first = Uniform(low=0.0, high=1.0)
+    second = Uniform(low=2.0, high=3.0)
+    assert first + second == IrwinHall(n=2, low=2.0, width=1.0)
+    assert first - second == IrwinHall(n=2, low=-3.0, width=1.0)
 
 
 @pytest.mark.parametrize(
     "result",
     [
         pytest.param(
-            lambda: Uniform(low=0.0, high=1.0) + Uniform(low=0.0, high=1.0), id="sum"
+            lambda: Uniform(low=0.0, high=1.0) + Uniform(low=0.0, high=2.0), id="sum"
         ),
         pytest.param(
-            lambda: Uniform(low=0.0, high=1.0) - Uniform(low=0.0, high=1.0), id="difference"
+            lambda: Uniform(low=0.0, high=1.0) - Uniform(low=0.0, high=2.0), id="difference"
         ),
         pytest.param(
             lambda: Uniform(low=0.0, high=1.0) * Uniform(low=0.0, high=1.0), id="product"

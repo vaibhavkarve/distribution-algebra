@@ -76,7 +76,7 @@ def test_number_over_cauchy_has_the_right_cdf(x: Cauchy, c: float, t: float) -> 
 
 @given(scales)
 @example(2.0)
-def test_reciprocal_of_a_centred_cauchy(scale: float) -> None:
+def test_reciprocal_of_a_centered_cauchy(scale: float) -> None:
     assert same(1 / Cauchy(loc=0.0, scale=scale), 0.0, 1 / scale)
 
 
@@ -89,7 +89,7 @@ def test_average_of_independent_copies_is_as_spread_as_one(x: Cauchy, n: int) ->
 
 @given(scales, scales)
 @example(4.0, 0.25)
-def test_ratio_of_centred_normals_is_cauchy(var1: float, var2: float) -> None:
+def test_ratio_of_centered_normals_is_cauchy(var1: float, var2: float) -> None:
     ratio = Normal(mean=0.0, var=var1) / Normal(mean=0.0, var=var2)
     assert same(ratio, 0.0, sqrt(var1) / sqrt(var2))
 
@@ -102,7 +102,7 @@ def test_ratio_of_standard_normals_matches_sampling() -> None:
         assert abs(float(ratio.cdf(t)) - float(exact.cdf(t))) < 0.01
 
 
-def test_ratio_of_normals_off_centre_is_sampled() -> None:
+def test_ratio_of_normals_off_center_is_sampled() -> None:
     assert isinstance(Normal(mean=1.0, var=1.0) / Normal(mean=0.0, var=1.0), VectorizedDistribution)
 
 

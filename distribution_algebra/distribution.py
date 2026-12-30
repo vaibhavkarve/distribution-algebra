@@ -8,9 +8,11 @@ be thought of as instances of `UnivariateDistribution`.
 
 Second, we define a statistical distribution whose parameter might not
 be known. Such a distribution is tracked by keeping around a really
-large sample. We name this a `VectorizedDistribution`. In many cases,
-working with vectorized distributions is easier since it allows us to
-apply algebraic operations to them.
+large sample. We name this a `VectorizedDistribution`. It is the fallback for
+combinations with no exact rule, since any operation can be applied to a sample,
+value by value. A sum or difference of independent variables with no closed form
+is a `NumericSum`, which keeps a sample for further operations but computes its
+own probabilities on a grid.
 
 Independence:
    Each distribution object is one random variable, and different objects
@@ -31,14 +33,16 @@ Independence:
 
 """
 
+import copy
 import functools
+import operator
 import warnings
 import weakref
 from abc import abstractmethod
 from collections.abc import Callable
 from contextvars import ContextVar
 from math import isclose
-from typing import Any, Generic, Literal, TypeAlias, TypeVar, get_args
+from typing import Any, ClassVar, Generic, Literal, TypeAlias, TypeVar, get_args
 
 import attr
 import numpy as np
@@ -71,6 +75,11 @@ def _tail(level: float) -> float:
 @attr.frozen(kw_only=True)
 class VectorizedDistribution(Algebra, Generic[T_in]):
     """A Vectorized form of a probability distribution.
+
+    This is what a combination with no exact rule becomes: a product, a quotient, most
+    functions, and any expression that uses a variable more than once without a closed
+    form. `NumericSum` is a subclass that computes sums of independent variables more
+    accurately.
 
     Params:
        sample: the sample-vector used in lieu of a closed-form expression for
@@ -201,6 +210,15 @@ class VectorizedDistribution(Algebra, Generic[T_in]):
         points = np.asarray(x, dtype=np.float64)
         return np.searchsorted(sample, points, side="right") / len(sample)
 
+    def _combine(self, function: Callable[[NDArray[Any], Any], NDArray[Any]], other: Any) -> Any:
+        """Return `function` of `self` and `other`, or `NotImplemented` for any other type.
+
+        `other` is a sample or a number. The result is continuous if either side is.
+        """
+        if not isinstance(other, VectorizedDistribution | float | int):
+            return NotImplemented
+        return self._elementwise(function, other)
+
     def __add__(self, other: Any) -> Any:
         """Return the left-sum of a VectorDistribution with any other type.
 
@@ -211,19 +229,7 @@ class VectorizedDistribution(Algebra, Generic[T_in]):
            - `VectorizedDistribution + Number`: the result is a vectorized-distribution
              whose sample values have been shifted.
         """
-        match other:
-            case VectorizedDistribution():
-                return VectorizedDistribution(
-                    sample=self.sample + other.sample,
-                    is_continuous=self.is_continuous or other.is_continuous,
-                )
-            case float() | int():
-                return VectorizedDistribution(
-                    sample=self.sample + other,
-                    is_continuous=self.is_continuous or isinstance(other, float),
-                )
-            case _:
-                return NotImplemented
+        return self._combine(np.add, other)
 
     def __mul__(self, other: Any) -> Any:
         """Return the left-product of a VectorDistribution with any other type.
@@ -235,19 +241,7 @@ class VectorizedDistribution(Algebra, Generic[T_in]):
            - `VectorizedDistribution * Number`: the result is a vectorized-distribution
              whose sample values have been scaled.
         """
-        match other:
-            case VectorizedDistribution():
-                return VectorizedDistribution(
-                    sample=self.sample * other.sample,
-                    is_continuous=self.is_continuous or other.is_continuous,
-                )
-            case float() | int():
-                return VectorizedDistribution(
-                    sample=self.sample * other,
-                    is_continuous=self.is_continuous or isinstance(other, float),
-                )
-            case _:
-                return NotImplemented
+        return self._combine(np.multiply, other)
 
     def __sub__(self, other: Any) -> Any:
         """Return the left-difference of a VectorDistribution with any other type.
@@ -259,19 +253,7 @@ class VectorizedDistribution(Algebra, Generic[T_in]):
            - `VectorizedDistribution - Number`: the result is a vectorized-distribution
              whose sample values have been shifted.
         """
-        match other:
-            case VectorizedDistribution():
-                return VectorizedDistribution(
-                    sample=self.sample - other.sample,
-                    is_continuous=self.is_continuous or other.is_continuous,
-                )
-            case float() | int():
-                return VectorizedDistribution(
-                    sample=self.sample - other,
-                    is_continuous=self.is_continuous or isinstance(other, float),
-                )
-            case _:
-                return NotImplemented
+        return self._combine(np.subtract, other)
 
     def __pow__(self, other: Any) -> Any:
         """Return the left-power of a VectorDistribution with any other type.
@@ -520,9 +502,7 @@ def _equality_event(method: Callable[[Any, Any], Any]) -> Callable[[Any, Any], A
     @functools.wraps(method)
     def wrapper(self: Any, other: Any) -> Any:
         """Return the event `self == other` for a number, else what `method` returns."""
-        if isinstance(other, (int, float, np.integer, np.floating)) and not isinstance(
-            other, bool
-        ):
+        if _is_number(other) or isinstance(other, np.integer):
             return Event(left=self, op="==", right=other)
         return method(self, other)
 
@@ -532,12 +512,7 @@ def _equality_event(method: Callable[[Any, Any], Any]) -> Callable[[Any, Any], A
 
 def _is_identity(op_name: str, other: Any) -> bool:
     """Return True if `X op other` is `X` itself, such as `X + 0` or `X * 1`."""
-    return (
-        isinstance(other, (int, float))
-        and not isinstance(other, bool)
-        and op_name in _IDENTITY_ELEMENTS
-        and other == _IDENTITY_ELEMENTS[op_name]
-    )
+    return _is_number(other) and op_name in _IDENTITY_ELEMENTS and other == _IDENTITY_ELEMENTS[op_name]
 
 
 @attr.frozen
@@ -550,6 +525,9 @@ class _Node:
           for a computed distribution, the distribution itself for a base variable
           (one that no operator produced), or a plain number.
        leaves: `id`s of the base variables that the result depends on.
+       law: what the result's distribution is known to be, independently of its
+          history: a named distribution, or the `_Node` of a sum of independent
+          terms (see `NumericSum`). None when it is only known through a sample.
 
     Note:
        This class is for internal use only.
@@ -558,6 +536,7 @@ class _Node:
     op_name: str
     operands: tuple[Any, ...]
     leaves: frozenset[int]
+    law: Any = None
 
 
 # Maps `id(distribution)` to the `_Node` recording how it was computed. Keyed by
@@ -636,6 +615,106 @@ def _check_not_conditioned_together(left: Any, right: Any) -> None:
         )
 
 
+def _law_of(result: Any) -> Any:
+    """Return the `law` of a computed distribution (see `_Node`)."""
+    from distribution_algebra.numeric import NumericSum  # noqa: PLC0415 (circular import)
+
+    match result:
+        case UnivariateDistribution():
+            return copy.copy(result)  # A copy, so that the node does not keep `result` alive.
+        case NumericSum():
+            return result.source
+        case _:
+            return None
+
+
+def _is_term(value: Any) -> bool:
+    """Return True if `value` can be a term of a numeric sum: its distribution is known.
+
+    That takes an exact cdf and quantile, a mean and a variance, or a sum of such terms.
+    """
+    match _ref(value):
+        case _Node(law=law):
+            ref = law
+        case ref:
+            pass
+    match ref:
+        case _Node():
+            return True
+        case UnivariateDistribution():
+            kind = type(ref)
+            return kind._has_exact_ppf() and hasattr(kind, "mean") and hasattr(kind, "var")
+        case _:
+            return False
+
+
+def _is_constant(value: Any) -> bool:
+    """Return True for a Python or numpy number."""
+    return _is_number(value) or isinstance(value, np.integer)
+
+
+def _as_numeric_sum(result: Any, op_name: str, operands: tuple[Any, ...]) -> Any:
+    """Return `result` as a `NumericSum` when it is a linear function of independent terms.
+
+    Only called for operands that share no variable. Anything but a plain sample
+    is returned unchanged.
+    """
+    from distribution_algebra.numeric import NumericSum  # noqa: PLC0415 (circular import)
+
+    if type(result) is not VectorizedDistribution:
+        return result
+    match op_name:
+        case "__add__" | "__sub__" | "__neg__":
+            linear = all(_is_constant(x) or _is_term(x) for x in operands)
+        case "__mul__" | "__truediv__":
+            # `X * 0` is a constant, not a term.
+            linear = _is_term(operands[0]) and _is_constant(operands[1]) and operands[1] != 0
+        case _:
+            linear = False
+    if not linear:
+        return result
+    refs = tuple(_ref(operand) for operand in operands)
+    leaves = frozenset().union(*(_leaves(operand) for operand in operands))
+    return NumericSum(
+        sample=result.sample,
+        is_continuous=result.is_continuous,
+        source=_Node(op_name=op_name, operands=refs, leaves=leaves),
+    )
+
+
+def _linear_terms(source: _Node) -> tuple[list[tuple[float, Any]], float]:
+    """Return the terms `(a, X)` and the constant `b` of a `NumericSum`'s `source`.
+
+    The sum is `sum(a * X) + b`, where every `X` is a named distribution and
+    independent of the others. Walks with a stack, so long sums are fine.
+    """
+    terms: list[tuple[float, Any]] = []
+    shift = 0.0
+    stack: list[tuple[float, Any]] = [(1.0, source)]
+    top = True
+    while stack:
+        factor, ref = stack.pop()
+        if isinstance(ref, _Node) and not top:
+            ref = ref.law
+        top = False
+        match ref:
+            case _Node(op_name="__neg__", operands=(inner,)):
+                stack.append((-factor, inner))
+            case _Node(op_name="__mul__", operands=(inner, number)):
+                stack.append((factor * float(number), inner))
+            case _Node(op_name="__truediv__", operands=(inner, number)):
+                stack.append((factor / float(number), inner))
+            case _Node(op_name=op_name, operands=(left, right)):
+                sign = -1.0 if op_name == "__sub__" else 1.0
+                stack.append((factor * sign, right))
+                stack.append((factor, left))
+            case UnivariateDistribution():
+                terms.append((factor, ref))
+            case _:
+                shift += factor * float(ref)
+    return terms, shift
+
+
 def _record(result: Any, op_name: str, operands: tuple[Any, ...]) -> None:
     """Remember that `result` is `op_name` applied to `operands`.
 
@@ -649,7 +728,7 @@ def _record(result: Any, op_name: str, operands: tuple[Any, ...]) -> None:
     key = id(result)
     if key not in _LINEAGE and key not in _CONDITIONED_ON:
         weakref.finalize(result, _forget, key)
-    _LINEAGE[key] = _Node(op_name=op_name, operands=refs, leaves=leaves)
+    _LINEAGE[key] = _Node(op_name=op_name, operands=refs, leaves=leaves, law=_law_of(result))
     conditioned = frozenset().union(*(_conditioned_on(operand) for operand in operands))
     if conditioned:
         _CONDITIONED_ON[key] = conditioned
@@ -698,6 +777,47 @@ def _affine(ref: Any, depth: int = 0) -> tuple[float, float, Any] | None:
                 case (a1, b1, base), (a2, b2, other_base) if base is other_base:
                     sign = 1 if op_name == "__add__" else -1
                     return a1 + sign * a2, b1 + sign * b2, base
+    return None
+
+
+def _as_gamma(ref: Any, depth: int = 0) -> Any:
+    """Return the stored operand `ref` as a `Gamma`, or None if it is not one.
+
+    Recognizes a named `Gamma` or `ChiSquared`, and one scaled by a positive number
+    (`ChiSquared(k) / k`, `2 * Gamma(...)`), since those scalings are Gamma again.
+    """
+    from distribution_algebra.chisquared import ChiSquared  # noqa: PLC0415 (circular import)
+    from distribution_algebra.gamma import Gamma  # noqa: PLC0415 (circular import)
+
+    if depth > _MAX_FOLD_DEPTH:
+        return None
+    match ref:
+        case Gamma():
+            return ref
+        case ChiSquared():
+            return ref.to_gamma()
+        case _Node(op_name=op_name, operands=(inner, number)) if (
+            _is_number(number) and number > 0 and op_name in ("__mul__", "__rmul__", "__truediv__")
+        ):
+            gamma = _as_gamma(inner, depth + 1)
+            if gamma is None:
+                return None
+            factor = 1 / number if op_name == "__truediv__" else number
+            return Gamma(shape=gamma.shape, scale=gamma.scale * factor)
+    return None
+
+
+def gamma_under_square_root(value: Any) -> Any:
+    """Return the `Gamma` `G` when `value` was computed as `G ** 0.5`, else None.
+
+    `G` may be a `Gamma`, a `ChiSquared`, or one of those multiplied or divided by a
+    positive number. Used for the rule `Normal / sqrt(Gamma)` = Student's t.
+    """
+    match _ref(value):
+        case _Node(op_name="__pow__", operands=(inner, power)) if (
+            _is_number(power) and power == 0.5
+        ):
+            return _as_gamma(inner)
     return None
 
 
@@ -796,6 +916,12 @@ def _form_cov(first: _NormalForm, second: _NormalForm) -> float:
     )
 
 
+def _form_mean(form: _NormalForm) -> float:
+    """Return the mean of a linear form in independent Normal variables."""
+    coeffs, const, leaves = form
+    return const + sum(coeff * leaves[key].mean for key, coeff in coeffs.items())
+
+
 def _fold_normal(op_name: str, left: Any, right: Any) -> Any:
     """Return `left op right` as one Normal when both sides are linear in Normal variables.
 
@@ -812,11 +938,10 @@ def _fold_normal(op_name: str, left: Any, right: Any) -> Any:
     form = _added_forms(first, second, 1.0 if op_name == "__add__" else -1.0)
     if form is None:
         return None
-    coeffs, const, leaves = form
-    var = sum(coeff**2 * leaves[key].var for key, coeff in coeffs.items())
+    var = _form_cov(form, form)
     if var == 0:
         return None
-    return Normal(mean=const + sum(coeff * leaves[key].mean for key, coeff in coeffs.items()), var=var)
+    return Normal(mean=_form_mean(form), var=var)
 
 
 def _evaluate_refs(
@@ -964,7 +1089,7 @@ def _tracked(op_name: str, method: Callable[..., Any]) -> Callable[..., Any]:
             if result is None:
                 result = _evaluate_jointly(op_name, operands)
         else:
-            result = method(self, *args)
+            result = _as_numeric_sum(method(self, *args), op_name, operands)
         _record(result, op_name, operands)
         return result
 
@@ -1120,40 +1245,71 @@ class UnivariateDistribution(Algebra, Generic[T_in]):
 
         """
 
+    # The `scipy.stats` distribution that backs `cdf`, `_sf`, `_isf` and `_ppf`, or None for
+    # a distribution that has none. A subclass that sets it also overrides `_scipy_params`.
+    _scipy: ClassVar[Any] = None
+
+    def _scipy_call(self, function: str, argument: Any) -> Any:
+        """Return scipy's `function` (`"cdf"`, `"sf"`, `"ppf"` or `"isf"`) at `argument`.
+
+        Needs `_scipy`, and a `_scipy_params` method that returns the keyword arguments
+        selecting this distribution within it.
+        """
+        params = getattr(self, "_scipy_params")()  # noqa: B009 (only classes with `_scipy` define it)
+        with np.errstate(over="ignore"):
+            return getattr(self._scipy, function)(argument, **params)
+
+    @classmethod
+    def _has_exact_ppf(cls) -> bool:
+        """Return True if `_ppf` is computed exactly, and not estimated from a sample."""
+        return cls._scipy is not None or cls._ppf is not UnivariateDistribution._ppf
+
     def _ppf(self, q: float) -> float:
         """Return the exact inverse of the cumulative distribution function at `q`.
 
-        Subclasses override this with a closed form (usually scipy's `ppf`). The
-        default estimates it from a fresh sample, so that user-defined subclasses
-        still get `quantile` and `ci`.
+        A distribution with a `_scipy` backing uses scipy's `ppf`. Far in a tail that can
+        overflow to an infinity, and for a discrete distribution scipy returns -1 at `q = 0` and
+        infinity at `q = 1`. `quantile` clips both to the support. Otherwise the
+        inverse is estimated from a fresh sample, so that user-defined subclasses still
+        get `quantile` and `ci`.
         """
-        return float(self.to_vectorized().quantile(q))
+        if self._scipy is None:
+            return float(self.to_vectorized().quantile(q))
+        return float(self._scipy_call("ppf", q))
 
     def cdf(self, x: Any) -> NDArray[np.float64]:
         r"""Return the cumulative distribution function $P(X \le x)$ at each point of `x`.
 
-        Exact for every named distribution in this library. The default estimates
-        it from a fresh sample, so that user-defined subclasses still get `cdf`.
+        Exact for every named distribution in this library, from scipy where it has the
+        distribution. The default estimates it from a fresh sample, so that user-defined
+        subclasses still get `cdf`.
 
         Params:
            x: a number or an array of points.
         """
-        return self.to_vectorized().cdf(x)
+        if self._scipy is None:
+            return self.to_vectorized().cdf(x)
+        return np.asarray(self._scipy_call("cdf", x), dtype=np.float64)
 
     def _sf(self, x: Any) -> NDArray[np.float64]:
         r"""Return the survival function $P(X > x)$ at each point of `x`.
 
-        Subclasses override this when they can compute it more accurately than
-        `1 - cdf(x)`, which loses all precision far in the upper tail.
+        Computed by scipy where it has the distribution, which stays accurate far in the
+        upper tail. Otherwise it is `1 - cdf(x)`, which loses all precision there, so
+        subclasses override it when they can do better.
         """
-        return 1.0 - np.asarray(self.cdf(x), dtype=np.float64)
+        if self._scipy is None:
+            return 1.0 - np.asarray(self.cdf(x), dtype=np.float64)
+        return np.asarray(self._scipy_call("sf", x), dtype=np.float64)
 
     def _isf(self, q: float) -> float:
         """Return the inverse of the survival function: the `x` with `_sf(x) == q`.
 
-        Subclasses override this alongside `_sf`; the default is `_ppf(1 - q)`.
+        Computed by scipy where it has the distribution, and `_ppf(1 - q)` otherwise.
         """
-        return self._ppf(1.0 - q)
+        if self._scipy is None:
+            return self._ppf(1.0 - q)
+        return float(self._scipy_call("isf", q))
 
     def quantile(self, q: float) -> np.float64:
         r"""Return the `q`-th quantile of the distribution.
@@ -1254,21 +1410,26 @@ class UnivariateDistribution(Algebra, Generic[T_in]):
 
         """
 
+    def _sampled(self, function: Callable[[Any, Any], Any], other: Any) -> Any:
+        """Return `function(self, other)` computed on a fresh sample of `self`.
+
+        A distribution on the right is sampled too, and a number is used as it is.
+        """
+        left = self.to_vectorized()  # Drawn first, so a seeded result does not change.
+        return function(left, other.to_vectorized() if isinstance(other, UnivariateDistribution) else other)
+
     def __add__(self, other: Any) -> Any:
         """Return the left-sum of a UnivariateDistribution with any other type.
 
         Types:
            - `UnivariateDistribution + UnivariateDistribution`: the result is the sum of
-             the vectorized versions of the two distributions.
+             the vectorized versions of the two distributions. It is returned as a
+             `NumericSum` when the two are independent.
            - `UnivariateDistribution + Any`: the left-parameter is vectorized and then
              added to the right-parameter.
 
         """
-        match other:
-            case UnivariateDistribution():
-                return self.to_vectorized() + other.to_vectorized()
-            case _:
-                return self.to_vectorized() + other
+        return self._sampled(operator.add, other)
 
     def __mul__(self, other: Any) -> Any:
         """Return the left-product of a UnivariateDistribution with any other type.
@@ -1279,11 +1440,7 @@ class UnivariateDistribution(Algebra, Generic[T_in]):
            - `UnivariateDistribution * Any`: the left-parameter is vectorized and then
              multiplied by the right-parameter.
         """
-        match other:
-            case UnivariateDistribution():
-                return self.to_vectorized() * other.to_vectorized()
-            case _:
-                return self.to_vectorized() * other
+        return self._sampled(operator.mul, other)
 
     def __sub__(self, other: Any) -> Any:
         """Return the left-difference of a UnivariateDistribution with any other type.
@@ -1294,11 +1451,7 @@ class UnivariateDistribution(Algebra, Generic[T_in]):
            - `UnivariateDistribution - Any`: the left-parameter is vectorized and then
              the right-parameter is subtracted from it.
         """
-        match other:
-            case UnivariateDistribution():
-                return self.to_vectorized() - other.to_vectorized()
-            case _:
-                return self.to_vectorized() - other
+        return self._sampled(operator.sub, other)
 
     def __truediv__(self, other: Any) -> Any:
         """Return the left-division of a UnivariateDistribution with any other type.
@@ -1310,11 +1463,7 @@ class UnivariateDistribution(Algebra, Generic[T_in]):
              divided by the right-parameter.
 
         """
-        match other:
-            case UnivariateDistribution():
-                return self.to_vectorized() / other.to_vectorized()
-            case _:
-                return self.to_vectorized() / other
+        return self._sampled(operator.truediv, other)
 
     def __pow__(self, other: Any) -> Any:
         """Return the left-power of a VectorDistribution with any other type.
@@ -1327,11 +1476,7 @@ class UnivariateDistribution(Algebra, Generic[T_in]):
              raised to the right-parameter.
 
         """
-        match other:
-            case UnivariateDistribution():
-                return self.to_vectorized() ** other.to_vectorized()
-            case _:
-                return self.to_vectorized() ** other
+        return self._sampled(operator.pow, other)
 
     def __rtruediv__(self, other: Any) -> Any:
         """Return the right-division `other / self` of any type by a UnivariateDistribution.

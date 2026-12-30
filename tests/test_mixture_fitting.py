@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Tests for fitting a `Mixture` to data and for exact arithmetic with mixtures."""
 
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from math import inf
 
 import numpy as np
@@ -11,16 +11,21 @@ from hypothesis import strategies as st
 
 from distribution_algebra import (
     Beta,
+    Binomial,
+    Categorical,
     Cauchy,
     ChiSquared,
+    Fit,
     Gamma,
     Lognormal,
     Mixture,
+    NegativeBinomial,
     Normal,
+    Poisson,
     VectorizedDistribution,
 )
 from distribution_algebra.config import config_context
-from distribution_algebra.mixture import Family
+from distribution_algebra.mixture import CountFamily, Family
 
 SEED = 20261218
 FAMILIES = [Normal, Lognormal, Gamma]
@@ -42,6 +47,18 @@ def clusters(low: float, high: float, share: float, n: int = 400) -> np.ndarray:
     rng = np.random.default_rng(SEED)
     first = int(n * share)
     return np.concatenate([rng.normal(low, 1.0, first), rng.normal(high, 1.0, n - first)])
+
+
+def means(fit: Fit[Mixture]) -> list[float]:
+    """Return the components' means, in the order of the fit."""
+    return [c.mean for c in fit.distribution.components]  # ty: ignore[missing-attribute]
+
+
+def counts_around(low: float, high: float, share: float, n: int = 600) -> np.ndarray:
+    """Return `n` Poisson counts, a `share` of them with mean `low` and the rest `high`."""
+    rng = np.random.default_rng(SEED)
+    first = int(n * share)
+    return np.concatenate([rng.poisson(low, first), rng.poisson(high, n - first)])
 
 
 @SLOW
@@ -214,3 +231,193 @@ def test_an_empty_list_of_families_is_rejected() -> None:
     """A mixture needs at least one family."""
     with pytest.raises(ValueError, match="at least one family"):
         Mixture.fit([1.0, 2.0, 5.0, 6.0], [])
+
+
+@SLOW
+@given(
+    family=st.sampled_from([Poisson, NegativeBinomial]),
+    low=st.floats(1.0, 4.0),
+    high=st.floats(25.0, 40.0),
+    share=st.floats(0.25, 0.75),
+)
+def test_two_clusters_of_counts_are_recovered(
+    family: CountFamily, low: float, high: float, share: float
+) -> None:
+    """Two well-separated clusters of counts are found, with their means and weights."""
+    data = counts_around(low, high, share)
+    fit = Mixture.fit(data, family)
+    first, second = sorted(means(fit))
+    assert first == pytest.approx(low, abs=0.5)
+    assert second == pytest.approx(high, rel=0.07)
+    assert max(fit.distribution.weights) == pytest.approx(max(share, 1 - share), abs=0.03)
+    assert fit.ks < 0.06
+    assert fit.log_likelihood == pytest.approx(
+        float(np.sum(np.log(fit.distribution.pdf(data))))
+    )
+    assert fit.log_likelihood > Mixture.fit(data, family, components=1).log_likelihood
+
+
+def test_overdispersed_clusters_keep_their_spread() -> None:
+    """Negative Binomial components match clusters that vary more than a Poisson's."""
+    rng = np.random.default_rng(SEED)
+    data = np.concatenate([rng.negative_binomial(3, 0.5, 400), rng.negative_binomial(40, 0.3, 400)])
+    fit = Mixture.fit(data, NegativeBinomial)
+    assert means(fit) == pytest.approx([3.0, 93.3], rel=0.15)
+    assert all(c.var > 1.5 * c.mean for c in fit.distribution.components)  # ty: ignore[missing-attribute]
+
+
+def test_two_binomial_clusters_are_recovered() -> None:
+    """Binomial components share the number of tries and differ in their probability."""
+    rng = np.random.default_rng(SEED)
+    data = np.concatenate([rng.binomial(20, 0.15, 300), rng.binomial(20, 0.8, 200)])
+    fit = Mixture.fit(data, Binomial, n=20, components=range(1, 4))
+    assert means(fit) == pytest.approx([3.0, 16.0], abs=0.3)
+    assert fit.distribution.weights == pytest.approx((0.6, 0.4), abs=0.02)
+
+
+def test_a_binomial_cluster_can_succeed_every_time() -> None:
+    """A cluster in which every try succeeds has probability 1."""
+    fit = Mixture.fit([0, 1, 1, 2, 7, 7, 7, 7], Binomial, n=7)
+    assert means(fit)[1] == pytest.approx(7.0)
+
+
+def test_categorical_components_reproduce_the_frequencies() -> None:
+    """A mixture of Categoricals gives every observed value its share of the data."""
+    data = np.array([-1, -1, 0, 5, 5, 5, 6, 6])
+    fit = Mixture.fit(data, Categorical)
+    assert fit.ks == pytest.approx(0.0, abs=1e-9)
+    assert fit.distribution.pdf(np.array([-1, 0, 5, 6])) == pytest.approx([0.25, 0.125, 0.375, 0.25])
+
+
+def test_more_categorical_components_are_not_worth_their_parameters() -> None:
+    """One Categorical already fits exactly, so the information criterion keeps one."""
+    fit = Mixture.fit([1, 1, 2, 3, 3, 3], Categorical, components=range(1, 3))
+    assert len(fit.distribution.components) == 1
+
+
+def test_a_cluster_of_zeros_is_fitted() -> None:
+    """Counts with many extra zeros get a component that is almost surely zero."""
+    data = [0] * 100 + [20, 21, 22, 23, 24] * 20
+    for family in (Poisson, NegativeBinomial):
+        zeros, rest = means(Mixture.fit(data, family))
+        assert zeros == pytest.approx(0.0, abs=1e-6)
+        assert rest == pytest.approx(22.0, rel=1e-3)
+
+
+@pytest.mark.parametrize(
+    ("data", "family", "n", "message"),
+    [
+        ([1.5, 2, 8, 9], Poisson, None, "whole numbers"),
+        ([-1, 2, 8, 9], NegativeBinomial, None, "whole numbers"),
+        ([1, 2, 8, 9], Binomial, 5, "whole numbers"),
+        ([1.5, 2, 8, 9], Categorical, None, "whole numbers"),
+        ([1, 2, 8, 9], Binomial, None, "number of tries"),
+        ([1, 2, 8, 9], Binomial, 0, "number of tries"),
+        ([1, 2, 8, 9], Poisson, 5, "leave it out"),
+        ([1, 2, 8, 9], [Poisson, Normal], None, "all continuous or all discrete"),
+    ],
+)
+def test_invalid_count_fits_are_rejected(
+    data: list[float], family: CountFamily, n: int | None, message: str
+) -> None:
+    """Data and settings that no count mixture can use raise an error."""
+    with pytest.raises(ValueError, match=message):
+        Mixture.fit(data, family, n=n)
+
+
+def test_other_starting_splits_find_a_more_likely_fit() -> None:
+    """A fit that an even split of the data misses is found from another start."""
+    fit = Mixture.fit_brackets(EDGES, COUNTS, Normal)
+    # Starting from two equal halves alone stops near -1572.
+    assert fit.log_likelihood > -1561
+    assert fit.converged
+
+
+@SLOW
+@given(rounds=st.integers(1, 30))
+def test_more_rounds_never_make_a_fit_less_likely(rounds: int) -> None:
+    """A larger iteration cap only improves the likelihood."""
+    data = clusters(10.0, 12.0, 0.5)
+    short = Mixture.fit(data, Normal, max_iterations=rounds)
+    longer = Mixture.fit(data, Normal, max_iterations=rounds + 20)
+    assert longer.log_likelihood >= short.log_likelihood - 1e-6
+
+
+@pytest.mark.parametrize(
+    "fit",
+    [
+        lambda: Mixture.fit(clusters(10.0, 12.0, 0.5), Normal, max_iterations=1),
+        lambda: Mixture.fit_brackets(EDGES, COUNTS, Lognormal, max_iterations=1),
+    ],
+)
+def test_a_search_stopped_at_the_iteration_cap_says_so(fit: Callable[[], Fit[Mixture]]) -> None:
+    """`converged` is false when the likelihood was still improving."""
+    assert not fit().converged
+
+
+def test_other_fits_count_as_converged() -> None:
+    """Only a mixture's search can stop early."""
+    assert Normal.fit([1.0, 2.0, 4.0]).converged
+
+
+@pytest.mark.parametrize("method", [Mixture.fit, Mixture.fit_brackets])
+def test_an_iteration_cap_below_one_is_rejected(method: Callable[..., object]) -> None:
+    """The search needs at least one round."""
+    args = ([1.0, 2.0, 5.0, 6.0],) if method == Mixture.fit else (EDGES, COUNTS)
+    with pytest.raises(ValueError, match="at least 1"):
+        method(*args, Normal, max_iterations=0)
+
+
+@SLOW
+@given(outlier=st.floats(1e3, 1e6))
+def test_a_component_left_on_a_single_outlier_is_rejected(outlier: float) -> None:
+    """A continuous component on one value has no finite likelihood."""
+    data = [1.0] * 30 + [outlier]
+    with pytest.raises(ValueError, match="collapsed onto a single value"):
+        Mixture.fit(data, Normal)
+
+
+def test_a_component_inside_one_bracket_is_rejected() -> None:
+    """Counts in a single range cannot fix a component's spread."""
+    with pytest.raises(ValueError, match="collapsed onto a single value or bracket"):
+        Mixture.fit_brackets([0, 1, 2, 100, 101, 102], [500, 0, 0, 0, 500], Normal)
+
+
+def test_more_components_than_observations_are_rejected() -> None:
+    """A component with almost no observations is an error, not a silent guess."""
+    with pytest.raises(ValueError, match="almost no observations"):
+        Mixture.fit([1, 2], Poisson, components=5)
+
+
+def test_numbers_of_components_that_collapse_are_skipped() -> None:
+    """A range of counts keeps those that can be fitted."""
+    fit = Mixture.fit([1.0, 2.0, 3.0, 4.0], Normal, components=range(1, 8))
+    assert 1 <= len(fit.distribution.components) <= 2
+
+
+def test_an_empty_range_of_components_is_rejected() -> None:
+    """There is nothing to choose from."""
+    with pytest.raises(ValueError, match="empty range"):
+        Mixture.fit([1.0, 2.0, 5.0, 6.0], Normal, components=range(0))
+
+
+@SLOW
+@given(seed=st.integers(0, 2**16))
+def test_heavy_overlap_gives_a_fit_or_a_clear_error(seed: int) -> None:
+    """Small samples with no clear clusters never give a degenerate component."""
+    data = np.random.default_rng(seed).normal(0.0, 1.0, 12)
+    try:
+        fit = Mixture.fit(data, Normal, components=3)
+    except ValueError as error:
+        assert "Fit fewer components" in str(error)
+    else:
+        assert np.isfinite(fit.log_likelihood)
+        assert all(c.var > 0 for c in fit.distribution.components)  # ty: ignore[missing-attribute]
+
+
+def test_empty_brackets_between_clusters_are_allowed() -> None:
+    """A range with no observations is fitted like any other."""
+    fit = Mixture.fit_brackets([0, 8, 10, 12, 30, 48, 50, 52, 60], [5, 40, 5, 0, 0, 5, 40, 5], Normal)
+    low, high = fit.distribution.components
+    assert low.median == pytest.approx(9.0, abs=0.5)
+    assert high.median == pytest.approx(51.0, abs=0.5)

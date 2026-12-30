@@ -10,18 +10,26 @@ it.
 | --- | --- | --- |
 | A measurement that varies symmetrically around a typical value | [Normal](#normal) | any real number |
 | A symmetric quantity with extreme outliers, such as a ratio of two noisy readings | [Cauchy](#cauchy) | any real number |
+| A symmetric quantity centered on a typical value, with heavier tails than a Normal, such as a mean of few measurements with unknown spread | [StudentT](#studentt) | any real number |
+| A change or error that is usually tiny and now and then large, or the difference of two waiting times | [Laplace](#laplace) | any real number |
 | The number of successes out of a fixed number of tries | [Binomial](#binomial) | $0, 1, \dots, n$ |
+| The number of marked items in a sample taken without replacement, such as aces in a hand of cards | [Hypergeometric](#hypergeometric) | $0, 1, \dots, n$ |
 | The number of successes out of tries that each have their own probability | [PoissonBinomial](#poissonbinomial) | $0, 1, \dots, n$ |
 | A whole number from a short list with known odds, such as a die roll or a survey answer | [Categorical](#categorical) | the listed whole numbers |
 | The number of events in a stretch of time or space, with no fixed cap | [Poisson](#poisson) | $0, 1, 2, \dots$ |
 | The number of failed tries before the first success | [Geometric](#geometric) | $0, 1, 2, \dots$ |
 | The number of failed tries before the $r$-th success, or a count more spread out than Poisson | [NegativeBinomial](#negativebinomial) | $0, 1, 2, \dots$ |
+| A time to failure or a lifetime, where the failure rate changes with age | [Weibull](#weibull) | $x \ge 0$ |
+| The length of a two-dimensional error, such as how far a dart lands from the center | [Rayleigh](#rayleigh) | $x \ge 0$ |
+| A size with a power-law tail, where a few values dwarf the rest, such as incomes or losses | [Pareto](#pareto) | $x \ge \mu + x_m$ |
+| A heavy power-law tail on a quantity that starts at zero, such as claim sizes or waits that can drag on | [Lomax](#lomax) | $x \ge 0$ |
 | A positive amount with a long right tail, built up by multiplying factors | [Lognormal](#lognormal) | $x > 0$ |
 | The waiting time until the next random event | [Exponential](#exponential) | $x \ge 0$ |
 | A total of several waiting times, or a skewed positive amount | [Gamma](#gamma) | $x > 0$ |
 | A sum of squared standard Normal errors, such as a squared distance | [ChiSquared](#chisquared) | $x \ge 0$ |
 | A probability, rate or fraction | [Beta](#beta) | $0 \le x \le 1$ |
 | A quantity known only to lie in a range, with no value in it more likely than another | [Uniform](#uniform) | $a \le x \le b$ |
+| A total of several independent Uniform quantities of the same width | [IrwinHall](#irwinhall) | $a \le x \le a + nw$ |
 | A quantity with a known minimum and maximum, such as an expert's estimate | [Beta4](#beta4) | $a \le x \le b$ |
 
 ## Normal
@@ -51,6 +59,9 @@ shows up so often).
   multiplying by a number, are Normal again. $e^{X}$ (or `c ** X`) of a Normal
   $X$ is Lognormal, and the square of a standard Normal is Chi-squared,
   $\mathcal{N}(0, 1)^2 = \chi^2(1)$.
+* To stand a Normal in for another distribution, `normal_approx(X)` matches its mean
+  and variance, and `ks_distance` says how far off that is
+  ([Normal approximation](mathematical-theory.md#normal-approximation)).
 
 ```python
 from distribution_algebra import Normal
@@ -71,12 +82,12 @@ low, high = average.ci(0.95)  # About 69.31 to 70.69 kg.
 
 ![Cauchy(0, 1) and Cauchy(2, 0.5)](assets/distributions/cauchy.png)
 
-`Cauchy(loc, scale)`: a bell-shaped curve centred on $x_0$ (`loc`), half of
-whose probability lies within $\gamma$ (`scale`) of the centre, but with tails
+`Cauchy(loc, scale)`: a bell-shaped curve centered on $x_0$ (`loc`), half of
+whose probability lies within $\gamma$ (`scale`) of the center, but with tails
 so heavy that it has no mean and no variance.
 
 **Typical quantities.** The ratio of two independent measurement errors
-centred on zero, the point where a beam from a randomly turned lamp hits a
+centered on zero, the point where a beam from a randomly turned lamp hits a
 wall, the shape of a spectral line (where physicists call it a Lorentzian),
 and noise with occasional huge outliers, used to stress-test methods that
 assume a Normal.
@@ -92,12 +103,12 @@ assume a Normal.
 * Averaging doesn't help: the average of $n$ independent
   $\mathrm{Cauchy}(x_0, \gamma)$ variables is $\mathrm{Cauchy}(x_0, \gamma)$ again,
   as spread out as one of them.
-* Far heavier tails than a Normal: a value more than 10 scales from the centre
+* Far heavier tails than a Normal: a value more than 10 scales from the center
   has probability about $6\%$, against essentially none for a Normal with the
   same middle 50%.
 * Exact rules: sums and differences of independent Cauchys, adding or
   multiplying by a number, and dividing a number by a Cauchy all give a Cauchy
-  again. The ratio of two independent centred Normals is Cauchy,
+  again. The ratio of two independent centered Normals is Cauchy,
   $\mathcal{N}(0, \sigma_1^2) / \mathcal{N}(0, \sigma_2^2) = \mathrm{Cauchy}(0, \sigma_1 / \sigma_2)$.
 
 ```python
@@ -107,13 +118,90 @@ from distribution_algebra import Cauchy, P
 # its beam hits, measured from the point nearest the lamp, is Cauchy(0, 2) in m.
 spot = Cauchy(loc=0, scale=2)
 
-# Half the spots land within 2 m of the centre. Exact, no sampling.
+# Half the spots land within 2 m of the center. Exact, no sampling.
 middle = spot.ci(0.5)  # From -2 to 2 m.
 
 # Average 10 independent spots: exactly Cauchy(0, 2) again, no narrower.
 average = sum(Cauchy(loc=0, scale=2) for _ in range(10)) / 10
 
 far = P(average > 20)  # About 3%, the same as for a single spot.
+```
+
+## Laplace
+
+![Laplace(0, 1) and Laplace(2, 0.5)](assets/distributions/laplace.png)
+
+`Laplace(loc, scale)`: two exponential tails back to back, peaked at $\mu$ (`loc`),
+with an average distance of $b$ (`scale`) from it. Its variance is $2 b^2$.
+
+**Typical quantities.** The difference between two waiting times, daily changes in a
+price, errors that are usually tiny and now and then large, and the noise added to
+published statistics for differential privacy.
+
+**Theory.** [Distributions of functions and sums](mathematical-theory.md#distributions-of-functions-and-sums), [Probability density function](mathematical-theory.md#probability-density-function).
+
+**Keep in mind.**
+
+* Sharper at the center and heavier in the tails than a Normal with the same mean and
+  variance.
+* Its tails are exponential, far lighter than a Cauchy's: the mean and variance exist,
+  and averages settle down.
+* Exact rules: adding or multiplying by a number gives a Laplace again, and the
+  difference of two independent Exponentials with rate $\lambda$ is
+  $\mathrm{Laplace}(0, 1 / \lambda)$. The sum of two Laplace variables is computed numerically.
+
+```python
+from distribution_algebra import Exponential, P
+
+# Two checkout lines each serve their next customer after an Exponential wait with a
+# mean of 4 minutes. How much longer does the first line take than the second?
+difference = Exponential(rate=0.25) - Exponential(rate=0.25)  # Exactly Laplace(0, 4).
+
+either_way = difference.ci(0.9)  # About -9.2 to 9.2 minutes.
+much_slower = P(difference > 8)  # About 6.8%.
+```
+
+## StudentT
+
+![StudentT(3) and StudentT(10, 2, 0.5)](assets/distributions/studentt.png)
+
+`StudentT(df, loc=0, scale=1)`: a bell-shaped curve centered on $\mu$ (`loc`)
+with heavier tails than a Normal. The smaller the degrees of freedom `df`, the
+heavier the tails, and for large `df` it is nearly a Normal. With `df=1` it is a
+Cauchy, so `StudentT(df=1)` returns a `Cauchy`.
+
+**Typical quantities.** The error of a sample mean when the spread must be
+estimated from the same few measurements, the ratio of a Normal error to an
+independent estimate of its own spread, and noise with occasional large outliers
+that a Normal would call impossible.
+
+**Theory.** [Probability density function](mathematical-theory.md#probability-density-function), [When the theorems do not apply](mathematical-theory.md#when-the-theorems-do-not-apply).
+
+**Keep in mind.**
+
+* `scale` is not the standard deviation: that is $\sigma\sqrt{\nu / (\nu - 2)}$,
+  and only exists for $\nu > 2$. For $1 < \nu \le 2$ the variance is infinite, and
+  for $\nu \le 1$ the mean and variance are `nan`.
+* Adding two independent Student's t variables is not Student's t, so sums are computed numerically, or sampled when a tail is too heavy.
+* Exact rules: `a * T + b` stays Student's t, and a centered Normal divided by the
+  square root of an independent Gamma (a `ChiSquared` divided by its degrees of
+  freedom, say) is Student's t,
+  $\mathcal{N}(0, s^2) / \sqrt{\mathrm{Gamma}(k/2, \theta)} = \mathrm{t}_k(0, s\sqrt{2 / (k\theta)})$.
+
+```python
+from distribution_algebra import ChiSquared, Normal, StudentT
+
+# A mean of 5 measurements, standardized with a spread estimated from the same
+# 5 measurements (4 degrees of freedom): a standard Normal error over the square
+# root of a ChiSquared(4) divided by 4. Exact, no sampling.
+error = Normal(mean=0, var=1) / (ChiSquared(df=4) / 4) ** 0.5
+
+# The multiplier for a 95% interval, wider than the Normal's 1.96.
+multiplier = error.quantile(0.975)  # About 2.78.
+
+# The same distribution, built directly, and scaled to centimeters around 170.
+height = 170 + 3 * StudentT(df=4)
+low, high = height.ci(0.95)  # About 161.7 to 178.3 cm.
 ```
 
 ## Binomial
@@ -127,7 +215,7 @@ succeed with probability $p$.
 patients who respond to a treatment, customers who convert out of $n$ visitors,
 votes for a candidate in a poll, servers that are up out of a cluster.
 
-**Theory.** [Probability mass function](mathematical-theory.md#probability-mass-function), [Distributions of functions and sums](mathematical-theory.md#distributions-of-functions-and-sums).
+**Theory.** [Probability mass function](mathematical-theory.md#probability-mass-function), [Distributions of functions and sums](mathematical-theory.md#distributions-of-functions-and-sums), [Random sums](mathematical-theory.md#random-sums).
 
 **Keep in mind.**
 
@@ -139,6 +227,8 @@ votes for a candidate in a poll, servers that are up out of a cluster.
   `Binomial(n=1, p=p)` is a single yes/no (Bernoulli) trial.
 * Exact rule: independent Binomials with the same $p$ add up,
   $\mathrm{Binomial}(n_1, p) + \mathrm{Binomial}(n_2, p) = \mathrm{Binomial}(n_1 + n_2, p)$.
+* Thinning: if each success is kept with probability $q$, independently, the number kept is
+  $\mathrm{Binomial}(n, pq)$, as `random_sum(count=Binomial(n, p), summand=Binomial(n=1, p=q))` gives.
 
 ```python
 import numpy as np
@@ -151,6 +241,38 @@ defects = Binomial(n=20, p=0.15)
 # The batch is rejected with 6 or more defects: add up the probability of
 # 6, 7, ..., 20 defects. Exact, no sampling.
 p_reject = defects.pdf(np.arange(6, 21)).sum()  # About 0.067.
+```
+
+## Hypergeometric
+
+![Hypergeometric(52, 13, 13) and Hypergeometric(100, 60, 20)](assets/distributions/hypergeometric.png)
+
+`Hypergeometric(population, successes, draws)`: take `draws` items out of `population`
+without putting any back, and count how many of the `successes` marked ones you get.
+
+**Typical quantities.** Cards of one suit in a hand, defective parts in a batch sample,
+tagged animals in a second catch, and jurors from one group picked from a pool.
+
+**Theory.** [Probability mass function](mathematical-theory.md#probability-mass-function), [Variance and standard deviation](mathematical-theory.md#variance-and-standard-deviation).
+
+**Keep in mind.**
+
+* The draws are not independent: each one changes what is left. With replacement you
+  want a [Binomial](#binomial), which the Hypergeometric approaches when the sample is
+  a small share of the population.
+* Its variance is smaller than the Binomial's, by the factor $(N - n) / (N - 1)$.
+* Exact rules: it combines like the [Categorical](#categorical) with the same
+  probabilities, so sums, differences, products, minimum, maximum and conditioning are
+  exact.
+
+```python
+from distribution_algebra import Hypergeometric, P
+
+# A 13-card hand from a 52-card deck, which holds 13 hearts.
+hearts = Hypergeometric(population=52, successes=13, draws=13)
+
+average = hearts.mean  # 3.25 hearts.
+long_suit = P(hearts >= 6)  # About 6.3%.
 ```
 
 ## PoissonBinomial
@@ -247,7 +369,7 @@ independently at an average rate of $\lambda$ per window.
 second, insurance claims or security incidents per year, typos per page,
 radioactive decays per second, goals in a football match.
 
-**Theory.** [Probability mass function](mathematical-theory.md#probability-mass-function), [Distributions of functions and sums](mathematical-theory.md#distributions-of-functions-and-sums).
+**Theory.** [Probability mass function](mathematical-theory.md#probability-mass-function), [Distributions of functions and sums](mathematical-theory.md#distributions-of-functions-and-sums), [Random sums](mathematical-theory.md#random-sums).
 
 **Keep in mind.**
 
@@ -259,6 +381,8 @@ radioactive decays per second, goals in a football match.
 * Skewed to the right for small $\lambda$, close to Normal for large $\lambda$.
 * Exact rule: independent Poissons add up,
   $\mathrm{Poisson}(\lambda_1) + \mathrm{Poisson}(\lambda_2) = \mathrm{Poisson}(\lambda_1 + \lambda_2)$.
+* Thinning: if each event counts with probability $q$, independently, the number counted is
+  $\mathrm{Poisson}(\lambda q)$, as `random_sum(count=Poisson(lam), summand=Binomial(n=1, p=q))` gives.
 
 ```python
 from distribution_algebra import Poisson
@@ -331,7 +455,7 @@ a shape $r$ that need not be a whole number, it is the usual model for counts
 that are more spread out than a Poisson: insurance claims per policy, accidents
 per driver, hospital visits per patient, bug reports per module.
 
-**Theory.** [Probability mass function](mathematical-theory.md#probability-mass-function).
+**Theory.** [Probability mass function](mathematical-theory.md#probability-mass-function), [Random sums](mathematical-theory.md#random-sums).
 
 **Keep in mind.**
 
@@ -341,6 +465,8 @@ per driver, hospital visits per patient, bug reports per module.
   tail. As $r$ grows with the mean held fixed, it gets closer to a Poisson.
 * Exact rule: independent Negative Binomials with the same $p$ add up,
   $\mathrm{NegativeBinomial}(r_1, p) + \mathrm{NegativeBinomial}(r_2, p) = \mathrm{NegativeBinomial}(r_1 + r_2, p)$.
+* Thinning: if each failure is counted with probability $q$, independently, the number counted is
+  $\mathrm{NegativeBinomial}(r, p / (p + q(1 - p)))$, by `random_sum`.
 
 ```python
 from distribution_algebra import NegativeBinomial
@@ -380,8 +506,8 @@ small independent factors.
   of the total. Report a median and a high percentile, not just the mean.
 * The larger the variance relative to the mean, the heavier the tail.
 * Exact rules: products and quotients of independent Lognormals, multiplying by
-  a positive number, and powers are Lognormal again. Sums are not, and fall back
-  to sampling.
+  a positive number, and powers are Lognormal again. Sums are not, and are
+  computed numerically, or sampled when a tail is too heavy.
 
 ```python
 from distribution_algebra import Lognormal
@@ -398,6 +524,76 @@ next_year = cost * inflation
 typical = next_year.median  # About 1,760: less than the mean.
 average = next_year.mean    # 2,200.
 bad_case = next_year.quantile(0.95)  # About 5,300: the heavy right tail.
+```
+
+## Pareto
+
+![Pareto(1, 1), Pareto(2, 1) and Pareto(4, 1)](assets/distributions/pareto.png)
+
+`Pareto(shape, scale=1, loc=0)`: with shape $\alpha$ and scale $x_m$, a variable of at
+least $x_m$ with $P(X > x) = (x / x_m)^{-\alpha}$, a power law. `loc` shifts it, and
+[`Lomax(shape, scale)`](#lomax) returns the Pareto shifted to start at 0.
+
+**Typical quantities.** Incomes and wealth above a threshold, city sizes, file sizes,
+and large insurance losses: anything where a few values dwarf the rest.
+
+**Theory.** [Power laws and the Pareto distribution](mathematical-theory.md#power-laws-and-the-pareto-distribution), [When the theorems do not apply](mathematical-theory.md#when-the-theorems-do-not-apply).
+
+**Keep in mind.**
+
+* The tail is far heavier than a Lognormal's. The mean is infinite for
+  $\alpha \le 1$ and the variance for $\alpha \le 2$, so averages of samples can
+  jump around however many you take.
+* The default starts at `scale`, not at 0. Use [`Lomax`](#lomax) for a quantity that starts at 0.
+* Exact rules: multiplying by a positive number and adding a number give a Pareto, a
+  positive power of a Pareto with `loc=0` is Pareto, and the `minimum` of independent
+  Paretos with the same scale and location is Pareto. `exp` of an Exponential is
+  Pareto. Sums of Paretos are computed numerically, or sampled when a tail is too heavy.
+
+```python
+from distribution_algebra import P, Pareto
+
+# Claims of at least 10 thousand dollars, with a power-law tail.
+claim = Pareto(shape=2.5, scale=10)
+
+average = claim.mean            # About 16.7 thousand.
+typical = claim.median          # About 13.2 thousand.
+huge = P(claim > 100)           # About 0.32% exceed 100 thousand.
+```
+
+## Lomax
+
+![Lomax(1, 1), Lomax(2, 1) and Lomax(4, 1)](assets/distributions/lomax.png)
+
+`Lomax(shape, scale=1)`: with shape $\alpha$ and scale $\lambda$, a positive variable
+with $P(X > x) = (1 + x / \lambda)^{-\alpha}$. It is the Pareto shifted to start at 0,
+also called the Pareto of the second kind, and `Lomax(shape, scale)` gives you exactly
+that `Pareto(shape, scale=scale, loc=-scale)`, so every Pareto rule with a location applies.
+
+**Typical quantities.** Insurance claims, file and message sizes, and waiting times
+whose rate differs from one case to the next: an Exponential wait whose rate is itself
+Gamma is Lomax.
+
+**Theory.** [Power laws and the Pareto distribution](mathematical-theory.md#power-laws-and-the-pareto-distribution).
+
+**Keep in mind.**
+
+* Positive values only, and the most likely value is $0$.
+* The mean is $\lambda / (\alpha - 1)$ for $\alpha > 1$ and infinite otherwise. The
+  variance is infinite for $\alpha \le 2$.
+* Exact rules: multiplying by a positive number and adding a number give a Pareto, and
+  the `minimum` of independent Lomaxes with the same scale is Lomax. Powers are sampled, and sums are
+  computed numerically, or sampled when a tail is too heavy.
+
+```python
+from distribution_algebra import Lomax, P
+
+# Repair times in hours: usually short, now and then very long.
+repair = Lomax(shape=3, scale=4)
+
+average = repair.mean           # 2 hours.
+typical = repair.median         # About 1.04 hours.
+long_job = P(repair > 8)        # About 3.7% take more than 8 hours.
 ```
 
 ## Exponential
@@ -496,6 +692,86 @@ average = third_arrival.mean         # 6 minutes.
 slow = third_arrival.quantile(0.95)  # About 12.6 minutes.
 ```
 
+## Weibull
+
+![Weibull(0.8, 1), Weibull(2, 1) and Weibull(5, 1)](assets/distributions/weibull.png)
+
+`Weibull(shape, scale)`: with shape $k$ and scale $\lambda$, a positive variable
+with $P(X > x) = e^{-(x / \lambda)^k}$. The shape says how the failure rate changes
+with age: below 1 it falls, at 1 it is constant (the Exponential), above 1 it rises.
+[`Rayleigh(scale)`](#rayleigh) returns a Weibull with shape 2.
+
+**Typical quantities.** Lifetimes of parts that wear out or fail early, the strength
+of the weakest link in a chain, and wind speeds.
+
+**Theory.** [Weibull distribution and weakest links](mathematical-theory.md#weibull-distribution-and-weakest-links), [Survival function](mathematical-theory.md#survival-function).
+
+**Keep in mind.**
+
+* Positive values only.
+* `scale` is not the mean, which is $\lambda\,\Gamma(1 + 1/k)$. It is the age by
+  which about 63% have failed.
+* A shape far below 1 gives a very long tail; a large shape gives a sharp peak near
+  `scale`.
+* Exact rules: multiplying by a positive number scales `scale`, a positive power
+  stays Weibull (so does a power of an Exponential), and the `minimum` of
+  independent Weibulls with the same shape is Weibull. Sums are computed numerically, except that
+  a shape of 1 adds like an Exponential.
+
+```python
+from distribution_algebra import P, Weibull, minimum
+
+# A pump has two bearings that wear out: Weibull with shape 2 and a scale of 10 years.
+left = Weibull(shape=2, scale=10)
+right = Weibull(shape=2, scale=10)
+
+# The pump stops at the first failure, exactly Weibull(2, 10 / sqrt(2)).
+pump = minimum(left, right)
+
+average = pump.mean         # About 6.27 years.
+early = P(pump < 2)         # About 7.7% fail within 2 years.
+```
+
+## Rayleigh
+
+![Rayleigh(0.5), Rayleigh(1) and Rayleigh(2)](assets/distributions/rayleigh.png)
+
+`Rayleigh(scale)`: the distance from the origin of a point whose two coordinates
+are independent $\mathcal{N}(0, \sigma^2)$. The scale $\sigma$ is the most likely
+distance, and the mean is $\sigma \sqrt{\pi / 2}$. It is the Weibull with shape 2,
+and `Rayleigh(scale)` gives you exactly that `Weibull(shape=2, scale=scale * sqrt(2))`,
+so every Weibull rule applies.
+
+**Typical quantities.** How far a dart, a shot or a GPS fix lands from its target
+when the error along each axis is Normal, the speed of a wind whose two horizontal
+components are Normal, and the strength of a radio signal that arrives by many
+scattered paths.
+
+**Theory.** [Weibull distribution and weakest links](mathematical-theory.md#weibull-distribution-and-weakest-links), [The Normal distribution](mathematical-theory.md#the-normal-distribution).
+
+**Keep in mind.**
+
+* Positive values only, in the same unit as the two coordinates.
+* `scale` is the standard deviation of each coordinate, not of the distance.
+* It assumes both errors are centered on zero, independent and equally spread. An
+  aim that is biased or wider in one direction is not Rayleigh.
+* Exact rules: multiplying by a positive number scales `scale`, and the `minimum`
+  of independent Rayleighs is Rayleigh.
+
+```python
+from distribution_algebra import Normal, P
+
+# A dart misses the center by a Normal amount across and up, 2 cm standard deviation.
+across = Normal(mean=0, var=4)
+up = Normal(mean=0, var=4)
+
+# Its distance from the center is exactly Rayleigh with scale 2.
+distance = (across**2 + up**2) ** 0.5
+
+average = distance.mean       # About 2.5 cm.
+inside = P(distance < 3)      # About 68% land within 3 cm.
+```
+
 ## ChiSquared
 
 ![ChiSquared(1), ChiSquared(3) and ChiSquared(8)](assets/distributions/chisquared.png)
@@ -569,7 +845,8 @@ $p$.
   ends (U-shaped).
 * Larger $\alpha + \beta$ means a narrower distribution, the way more data
   means more certainty.
-* No exact rules for arithmetic between Betas: results fall back to sampling.
+* No exact rules for arithmetic between Betas: sums are computed numerically and
+  other results are sampled.
 
 ```python
 from distribution_algebra import Beta
@@ -607,8 +884,8 @@ is also the honest choice when all you know is a range.
 * $\mathrm{Uniform}(0, 1)$ is $\mathrm{Beta}(1, 1)$.
 * Exact rule: adding or multiplying by a number gives a Uniform again,
   $a \cdot \mathrm{Uniform}(l, h) + b = \mathrm{Uniform}(a l + b,\ a h + b)$, with the
-  ends swapped when $a < 0$. Sums of independent Uniforms are not Uniform (two of
-  them make a triangle), so they fall back to sampling.
+  ends swapped when $a < 0$. Independent Uniforms of the same width add up to an
+  [IrwinHall](#irwinhall), and Uniforms of different widths are added numerically.
 
 ```python
 from distribution_algebra import Uniform
@@ -623,6 +900,49 @@ trip = wait + 25
 
 average = trip.mean          # 31 minutes.
 on_time = trip.quantile(0.9)  # 35.8 minutes: leave that early, late 1 day in 10.
+```
+
+## IrwinHall
+
+![IrwinHall with n = 2, 3 and 6](assets/distributions/irwinhall.png)
+
+`IrwinHall(n, low, width)`: the total of $n$ independent Uniforms that each
+span the same width $w$. It runs from $a$, the sum of the Uniforms' lower ends,
+to $a + nw$, with mean $a + nw / 2$ and variance $nw^2 / 12$.
+
+**Typical quantities.** The total duration of several steps that each take
+anywhere between the same minimum and maximum, the sum of rounding errors from
+$n$ readings, the total of several random shares, and the usual
+"add twelve random numbers" approximation of a Normal.
+
+**Theory.** [Central limit theorem](mathematical-theory.md#central-limit-theorem).
+
+**Keep in mind.**
+
+* Bounded and symmetric, with its peak in the middle. Two Uniforms make a
+  triangle, three make three joined parabolas, and as $n$ grows the shape
+  approaches the Normal bell, though it never reaches beyond $a + nw$.
+* A single Uniform is the case $n = 1$, so an `IrwinHall` always has $n \ge 2$:
+  `Uniform` stays a class of its own because it is much more common, and it can be fitted.
+* Exact rules: independent Uniforms of the same width add up to an `IrwinHall`,
+  and further Uniforms or Irwin-Halls of that width add to $n$. Differences work
+  too, since $-\mathrm{Uniform}$ is a Uniform. Adding a number or multiplying by
+  a nonzero number gives an `IrwinHall` again, mirrored when the number is negative.
+  Uniforms of different widths are added numerically.
+
+```python
+from distribution_algebra import Uniform
+
+# Three independent legs of a trip each take anywhere from 10 to 20 minutes.
+leg_a = Uniform(low=10, high=20)
+leg_b = Uniform(low=10, high=20)
+leg_c = Uniform(low=10, high=20)
+
+# Equal widths, so the total is exactly IrwinHall(3, 30, 10).
+trip = leg_a + leg_b + leg_c
+
+average = trip.mean            # 45 minutes.
+on_time = trip.quantile(0.95)  # About 53.3 minutes: late 1 trip in 20.
 ```
 
 ## Beta4
@@ -645,7 +965,8 @@ practical floor and ceiling values.
   range have probability zero. Pick the bounds wide enough.
 * Skewed toward whichever end is more likely: $\alpha < \beta$ leans toward the
   minimum, $\alpha > \beta$ toward the maximum.
-* No exact rules for arithmetic: results fall back to sampling.
+* No exact rules for arithmetic: sums are computed numerically and other results
+  are sampled.
 
 ```python
 from distribution_algebra import Beta4, seed
@@ -657,7 +978,7 @@ seed(0)
 design = Beta4(alpha=2, beta=4, minimum=3, maximum=10)
 build = Beta4(alpha=2, beta=3, minimum=5, maximum=15)
 
-# The total has no exact formula, so it is sampled.
+# The total has no exact formula, so it is computed numerically.
 total = design + build
 
 average = total.mean               # About 14.3 days.

@@ -61,7 +61,7 @@ def test_abs_has_the_law_of_the_absolute_value(named: tuple[Any, Any]) -> None:
 
 
 @given(var=variances, x=st.floats(min_value=0.0, max_value=1e3))
-def test_abs_of_centred_normal_is_its_upper_half(var: float, x: float) -> None:
+def test_abs_of_centered_normal_is_its_upper_half(var: float, x: float) -> None:
     result = abs(Normal(mean=0.0, var=var))
     assert isinstance(result, Truncated)
     assert result == truncate(Normal(mean=0.0, var=var), low=0.0)
@@ -73,14 +73,14 @@ def test_abs_of_centred_normal_is_its_upper_half(var: float, x: float) -> None:
     assert isclose(result.mean, sqrt(var) * sqrt(2 / pi), rel_tol=1e-9)
 
 
-def test_abs_of_off_centre_normal_is_sampled() -> None:
+def test_abs_of_off_center_normal_is_sampled() -> None:
     result = abs(Normal(mean=1.0, var=4.0))
     assert isinstance(result, VectorizedDistribution)
     assert result.sample.min() >= 0
 
 
 @given(high=scales)
-def test_abs_of_centred_uniform_is_its_upper_half(high: float) -> None:
+def test_abs_of_centered_uniform_is_its_upper_half(high: float) -> None:
     assert abs(Uniform(low=-high, high=high)) == Uniform(low=0.0, high=high)
 
 
@@ -115,7 +115,7 @@ def test_abs_of_vectorized_is_elementwise(sample: Any) -> None:
 @pytest.mark.parametrize(
     "x",
     [Normal(mean=0.0, var=1.0), Normal(mean=1.0, var=1.0), Uniform(low=-2.0, high=2.0)],
-    ids=["centred Normal", "Normal", "centred Uniform"],
+    ids=["centered Normal", "Normal", "centered Uniform"],
 )
 def test_abs_is_never_below_the_same_variable(x: Any) -> None:
     # |X| >= X holds draw by draw only when both sides use the same draws of X.

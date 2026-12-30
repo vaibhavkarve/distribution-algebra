@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check medians, modes, supports and degenerate operations of named distributions."""
 
-from math import isclose, isnan, sqrt
+from math import inf, isclose, isinf, isnan, sqrt
 from typing import Any
 
 import numpy as np
@@ -50,9 +50,14 @@ def test_beta4_median_rescales_beta_median() -> None:
     assert x.median == pytest.approx(10 + 10 * Beta(alpha=2, beta=3).median)
 
 
-@given(st.integers(min_value=0, max_value=500), st.floats(min_value=0.0, max_value=1.0))
-def test_binomial_support_stops_at_n(n: int, p: float) -> None:
-    assert tuple(map(int, Binomial(n=n, p=p).support)) == (0, n)
+@given(st.integers(min_value=0, max_value=500), st.one_of(st.sampled_from([0.0, 1.0]), st.floats(min_value=0.0, max_value=1.0)))
+def test_binomial_support_holds_every_count_that_can_happen(n: int, p: float) -> None:
+    dist = Binomial(n=n, p=p)
+    low, high = map(int, dist.support)
+    assert (low, high) == (n if p == 1 else 0, 0 if p == 0 else n)
+    assert float(dist.cdf(high)) == 1.0
+    assert float(dist.quantile(1.0)) == high
+    assert low == 0 or float(dist.cdf(low - 1)) == 0.0
 
 
 @given(st.integers(min_value=1, max_value=500), st.floats(min_value=0.0, max_value=1.0))
@@ -127,7 +132,12 @@ def test_mean_and_variance_match_scipy(named: tuple[Any, Any]) -> None:
         assert isnan(dist.mean)
         assert isnan(dist.var)
         return
-    std = sqrt(reference.var())
+    if isinf(reference.mean()):  # A heavy Pareto has neither one finite.
+        assert dist.mean == reference.mean()
+        assert dist.var == inf
+        return
+    # scipy's variance can come out a rounding error below 0 when it should be 0.
+    std = sqrt(max(reference.var(), 0.0))
     assert abs(dist.mean - reference.mean()) <= 1e-9 * (abs(reference.mean()) + std)
     assert isclose(dist.var, reference.var(), rel_tol=1e-6, abs_tol=1e-12 * max(1, dist.mean**2))
 
@@ -147,7 +157,9 @@ def test_mode_is_a_peak(named: tuple[Any, Any]) -> None:
         inside = min(max(mode, low + step), high - step)
         quantiles = [float(dist.quantile(q)) for q in (0.01, 0.25, 0.5, 0.75, 0.99)]
         others = [x for x in quantiles if abs(x - mode) > 2 * step]
-        assert all(reference.pdf(inside) >= reference.pdf(x) * (1 - 1e-9) for x in others)
+        # scipy's Weibull density divides by zero a rounding step from its infinite peak.
+        with np.errstate(divide="ignore", over="ignore"):
+            assert all(reference.pdf(inside) >= reference.pdf(x) * (1 - 1e-9) for x in others)
     else:
-        neighbours = reference.pmf([mode - 1, mode + 1])
-        assert reference.pmf(mode) >= max(neighbours) * (1 - 1e-9)
+        neighbors = reference.pmf([mode - 1, mode + 1])
+        assert reference.pmf(mode) >= max(neighbors) * (1 - 1e-9)

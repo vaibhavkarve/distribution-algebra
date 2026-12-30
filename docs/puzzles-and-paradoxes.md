@@ -21,8 +21,7 @@ The library has no notion of doors or of a host who knows where the car is, so
 the one step of reasoning that makes the puzzle work is done by hand: the host
 always opens an empty door, so switching wins exactly when your first pick was
 wrong. With that, "your first pick is right" is a `Binomial(n=1, p=1/3)` and
-"switching wins" is one minus it. The answer is a sampled estimate of the exact
-$2/3$, so it moves slightly with the seed.
+"switching wins" is one minus it.
 
 ```python
 from distribution_algebra import Binomial, seed
@@ -43,7 +42,7 @@ switch_wins = 1 - first_pick_right
 
 # The mean of a 0/1 variable is the probability that it is 1.
 p_stay = first_pick_right.mean  # 1/3, exact.
-p_switch = switch_wins.mean     # About 0.667, sampled: switching doubles your chances.
+p_switch = switch_wins.mean     # 2/3, exact: switching doubles your chances.
 ```
 
 ### de Méré's dice bets
@@ -56,7 +55,7 @@ The Chevalier de Méré won money betting on at least one six in 4 rolls of a di
 and lost it betting on at least one double six in 24 rolls of two dice, though
 he reasoned the two bets were equal. Each bet counts successes over independent
 rolls, so each is a `Binomial`, and "at least one" is the sum of its
-probability mass from 1 upwards. Both answers are exact, with no sampling.
+probability mass from 1 upward. Both answers are exact, with no sampling.
 
 ```python
 import numpy as np
@@ -364,9 +363,8 @@ Theory: [Mean](mathematical-theory.md#mean), [Expectation of a function and line
 How many rolls of a fair die does it take to see every face? Split the wait
 into stages: with $k$ faces seen, the rolls wasted on old faces before a new
 one are `Geometric((6 - k) / 6)`. The stages have different success
-probabilities, so their sum is sampled, but the mean of a sum is the sum of
-the means, so the average, $6 \left(1 + \tfrac12 + \dots + \tfrac16\right) = 14.7$
-rolls, is exact. The chance of needing more than 18 rolls is sampled.
+probabilities, so their sum has no closed form and is computed numerically. The
+average is $6 \left(1 + \tfrac12 + \dots + \tfrac16\right) = 14.7$ rolls.
 
 ```python
 from distribution_algebra import Geometric, P, seed
@@ -381,7 +379,7 @@ wasted = [Geometric(p=(faces - k) / faces) for k in range(faces)]
 
 # Every face costs one successful roll, plus the rolls wasted before it.
 # The Geometrics have different success probabilities, so their sum has no
-# closed form and is sampled.
+# closed form and is computed numerically.
 rolls = faces + sum(wasted)
 
 # A mean of a sum is the sum of the means, so the average is exact:
@@ -393,7 +391,7 @@ average = faces + sum(w.mean for w in wasted)
 last_face = 1 + wasted[-1].mean  # 6.0, exact.
 
 # The spread is wide: about 1 time in 5 it takes more than 18 rolls.
-p_more_than_18 = P(rolls > 18)  # About 0.22, sampled.
+p_more_than_18 = P(rolls > 18)  # About 0.23.
 ```
 
 ## Sums and limits
@@ -402,33 +400,37 @@ p_more_than_18 = P(rolls > 18)  # About 0.22, sampled.
 
 Reference: [Central Limit Theorem, Wolfram MathWorld](https://mathworld.wolfram.com/CentralLimitTheorem.html)
 
-Theory: [Central limit theorem](mathematical-theory.md#central-limit-theorem).
+Theory: [Central limit theorem](mathematical-theory.md#central-limit-theorem), [Normal approximation](mathematical-theory.md#normal-approximation).
 
 Adding up many independent random numbers gives something close to a bell
 curve, whatever their own shape. The classic demonstration adds 12 uniform
 numbers on $[0, 1]$ and subtracts 6, which has mean 0 and variance
-$12 \cdot \tfrac{1}{12} = 1$. There is no closed form for a sum of
-`Uniform` distributions, so the library samples it, and the answers are close
-to, not exactly, the standard normal's.
+$12 \cdot \tfrac{1}{12} = 1$. Independent `Uniform` distributions of the same
+width add up to an exact `IrwinHall`, so the answers are exact and close to,
+not equal to, the standard normal's. `normal_approx` gives the Normal with the
+same mean and variance, and `ks_distance` the largest gap between the two
+cumulative distributions.
 
 ```python
-from distribution_algebra import Normal, Uniform, seed
-
-seed(0)
+from distribution_algebra import Uniform, ks_distance, normal_approx
 
 # Uniform(0, 1) is flat, nothing like a bell curve. It has mean 1/2 and
 # variance 1/12.
 # Add 12 independent ones (a separate instance each) and subtract 6. The result
 # has mean 12 * 1/2 - 6 = 0 and variance 12 * 1/12 = 1.
-total = sum(Uniform(low=0, high=1) for _ in range(12)) - 6  # Sampled.
+total = sum(Uniform(low=0, high=1) for _ in range(12)) - 6  # Exactly IrwinHall.
 
 mean = total.mean  # About 0.
 var = total.var    # About 1.
 
 # The CLT says the shape is close to a standard Normal too, not just the mean
 # and variance. Compare a tail quantile: 97.5% of a standard Normal lies below 1.96.
-upper = total.quantile(0.975)                         # About 1.96 ...
-normal_upper = Normal(mean=0, var=1).quantile(0.975)  # ... as for a true Normal.
+approx = normal_approx(total)           # The Normal(mean=0, var=1).
+upper = total.quantile(0.975)           # 1.953 ...
+normal_upper = approx.quantile(0.975)   # ... against 1.960 for a true Normal.
+
+# No probability P(total <= t) is off by more than this.
+gap = ks_distance(total, approx)        # About 0.0023.
 ```
 
 ### Brownian motion as the limit of small steps
@@ -803,7 +805,7 @@ for a good combined score. Given that the sum is large, a low value of one trait
 means the other must be high. With standard Normal traits and selection on a
 positive sum, the correlation is exactly $-1/(\pi - 1) \approx -0.47$. The conditioned
 variables are samples whose entries line up, so `correlation` reads
-their joint behaviour.
+their joint behavior.
 
 ```python
 from distribution_algebra import Normal, correlation, given, seed
@@ -903,7 +905,7 @@ where they started, yet their typical distance from the start grows like
 $\sqrt{n}$, not $n$. After $n$ steps with $U$ of them up, the position is
 $2U - n$ and the distance is its absolute value, which is sampled. For large
 $n$ the position is close to a Normal with variance $n$, and the absolute value
-of a centred Normal is an exact truncated Normal, with mean $\sqrt{2n/\pi}$.
+of a centered Normal is an exact truncated Normal, with mean $\sqrt{2n/\pi}$.
 
 ```python
 from distribution_algebra import Binomial, Normal, seed
@@ -972,14 +974,13 @@ the worst case is 50 units, but the errors are as likely to be positive as
 negative and mostly cancel. Treating each one as an independent
 `Uniform(-0.5, 0.5)`, the total has a standard deviation of only
 $\sqrt{100 / 12} \approx 2.9$ units: it grows like $\sqrt{n}$, not $n$. The
-total is sampled; its standard deviation is checked against the exact value.
+sum of 100 such errors is exactly an `IrwinHall`, so its standard deviation
+needs no sampling.
 
 ```python
 from math import sqrt
 
-from distribution_algebra import Uniform, seed
-
-seed(0)
+from distribution_algebra import Uniform
 
 # Each rounding error is between -0.5 and 0.5 units in the last place, equally
 # likely anywhere in that range. A separate instance for each of 100 additions.
@@ -987,8 +988,7 @@ n = 100
 total_error = sum(Uniform(low=-0.5, high=0.5) for _ in range(n))
 
 worst_case = n * 0.5  # 50 units, if every error had the same sign.
-typical = total_error.std  # About 2.9 units.
-exact_typical = sqrt(n * Uniform(low=-0.5, high=0.5).var)  # sqrt(100 / 12).
+typical = sqrt(total_error.var)  # 2.9 units, which is sqrt(100 / 12).
 ```
 
 ## Coins

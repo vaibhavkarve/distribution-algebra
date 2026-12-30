@@ -10,7 +10,7 @@ $$
 It looks like a Normal curve, but its tails fall off so slowly that the integral
 for its mean does not converge, so it has no mean and no variance: `mean` and
 `var` are `nan`. Its median and mode are $x_0$, and half of its probability lies
-within $\gamma$ of $x_0$. The ratio of two independent centred Normals is Cauchy.
+within $\gamma$ of $x_0$. The ratio of two independent centered Normals is Cauchy.
 
 Exact rules, for independent operands and numbers $a \ne 0$, $b$, $c \ne 0$:
 
@@ -55,6 +55,9 @@ from distribution_algebra.fitting import (
     weighted_quantile,
 )
 
+_POLISH_STEPS = 500
+"""Number of EM steps that finish a Cauchy fit."""
+
 
 @frozen(kw_only=True)
 class Cauchy(UnivariateDistribution[np.float64]):
@@ -83,6 +86,12 @@ class Cauchy(UnivariateDistribution[np.float64]):
     loc: float
     scale: float = field(validator=validators.gt(0.0))
 
+    _scipy = scipy.stats.cauchy
+
+    def _scipy_params(self) -> dict[str, float]:
+        """Return scipy's `cauchy` keyword arguments for these parameters."""
+        return {"loc": self.loc, "scale": self.scale}
+
     def draw(self, size: int, rng: RngLike = None) -> NDArray[np.float64]:
         """Draw `size` independent values from this Cauchy distribution."""
         return self.loc + self.scale * resolve_rng(rng).standard_cauchy(size=size)
@@ -93,35 +102,6 @@ class Cauchy(UnivariateDistribution[np.float64]):
             NDArray[np.float64],
             scipy.stats.cauchy.pdf(linspace, loc=self.loc, scale=self.scale),
         )
-
-    def cdf(self, x: Any) -> NDArray[np.float64]:
-        r"""Return scipy's exact cumulative distribution function $P(X \le x)$ at each point of `x`."""
-        return np.asarray(
-            scipy.stats.cauchy.cdf(x, loc=self.loc, scale=self.scale), dtype=np.float64
-        )
-
-    def _sf(self, x: Any) -> NDArray[np.float64]:
-        """Return scipy's exact survival function $P(X > x)$, accurate far into the upper tail."""
-        return np.asarray(
-            scipy.stats.cauchy.sf(x, loc=self.loc, scale=self.scale), dtype=np.float64
-        )
-
-    def _ppf(self, q: float) -> float:
-        """Return scipy's exact inverse CDF at `q`.
-
-        Far enough in a tail (`q` below about `1e-308`) it overflows to an infinity,
-        which `quantile` clips to the support.
-        """
-        with np.errstate(over="ignore"):
-            return float(scipy.stats.cauchy.ppf(q, loc=self.loc, scale=self.scale))
-
-    def _isf(self, q: float) -> float:
-        """Return scipy's exact inverse survival function at `q`, accurate for tiny `q`.
-
-        Like `_ppf`, it overflows to infinity for `q` below about `1e-308`.
-        """
-        with np.errstate(over="ignore"):
-            return float(scipy.stats.cauchy.isf(q, loc=self.loc, scale=self.scale))
 
     @property
     def mean(self) -> float:
@@ -247,14 +227,48 @@ class Cauchy(UnivariateDistribution[np.float64]):
         )
 
         def neg_log_likelihood(theta: NDArray[np.float64]) -> float:
-            """Return minus the average log-likelihood for location `theta[0]` and scale `exp(theta[1])`."""
+            """Return minus the log-likelihood for location `start.loc + start.scale * theta[0]` and scale `exp(theta[1])`."""
             with np.errstate(all="ignore"):
+                loc = start.loc + start.scale * theta[0]
                 scale = np.exp(theta[1])
-                value = -np.sum(w * (-np.log(scale) - np.log1p(((x - theta[0]) / scale) ** 2)))
+                value = -np.sum(w * (-np.log(scale) - np.log1p(((x - loc) / scale) ** 2)))
             return float(value) if np.isfinite(value) else float("inf")
 
-        loc, log_scale = maximize(neg_log_likelihood, [start.loc, float(np.log(start.scale))])
-        return summarize(cls(loc=float(loc), scale=float(np.exp(log_scale))), x, w)
+        # The location is searched in units of the starting scale, so the optimizer's
+        # tolerance means the same thing for data of any size.
+        shift, log_scale = maximize(neg_log_likelihood, [0.0, float(np.log(start.scale))])
+        loc, scale = float(start.loc + start.scale * shift), float(np.exp(log_scale))
+        # The search stops a little short of the peak on a flat likelihood, so polish it.
+        loc, scale = cls._polish(x, w, loc, scale)
+        return summarize(cls(loc=loc, scale=scale), x, w)
+
+    @staticmethod
+    def _polish(
+        x: NDArray[np.float64], w: NDArray[np.float64], loc: float, scale: float
+    ) -> tuple[float, float]:
+        """Return `loc` and `scale` after a few expectation-maximization steps for a Cauchy.
+
+        The steps never lower the likelihood and depend on the data only through the
+        weights, so weighted and repeated values end at one answer.
+        """
+        for _ in range(_POLISH_STEPS):
+            with np.errstate(all="ignore"):
+                pull = w / (1.0 + ((x - loc) / scale) ** 2)
+                next_loc = float(np.sum(pull * x) / np.sum(pull))
+                next_scale = float(np.sqrt(2.0 * np.sum(pull * (x - next_loc) ** 2) / np.sum(w)))
+            if not (np.isfinite(next_loc) and np.isfinite(next_scale) and next_scale > 0):
+                break  # The data are too small or too spread for the steps to be computed.
+            loc, scale = next_loc, next_scale
+        return loc, scale
+
+    def _unconstrained(self) -> list[float]:
+        """Return the parameters as unbounded numbers, for a likelihood search to move."""
+        return [self.loc, log(self.scale)]
+
+    @classmethod
+    def _from_unconstrained(cls, theta: NDArray[np.float64]) -> Cauchy:
+        """Return the Cauchy with the unbounded parameters `theta`."""
+        return cls(loc=float(theta[0]), scale=exp(float(theta[1])))
 
     @classmethod
     def fit_brackets(cls, edges: ArrayLike, counts: ArrayLike) -> Fit[Cauchy]:
@@ -272,11 +286,7 @@ class Cauchy(UnivariateDistribution[np.float64]):
         e, c = check_brackets(edges, counts)
         start = cls.from_quantiles(*bracket_quantiles(e, c))
 
-        def make(theta: NDArray[np.float64]) -> Cauchy:
-            """Return the Cauchy with location `theta[0]` and scale `exp(theta[1])`."""
-            return cls(loc=float(theta[0]), scale=exp(float(theta[1])))
-
-        return fit_grouped(make, [start.loc, log(start.scale)], e, c)
+        return fit_grouped(cls._from_unconstrained, start._unconstrained(), e, c)
 
     @classmethod
     def from_quantiles(cls, low: Quantile, high: Quantile) -> Self:

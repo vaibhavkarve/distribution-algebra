@@ -69,7 +69,23 @@ EXPECTED: dict[str, dict[str, tuple[float, float]]] = {
         # Exact, not sampled: the average is the same Cauchy as one spot.
         "average == Cauchy(loc=0, scale=2)": (1, EXACT),
     },
+    "Laplace": {
+        "either_way[0]": (stats.laplace(scale=4).ppf(0.05), EXACT),
+        "either_way[1]": (stats.laplace(scale=4).ppf(0.95), EXACT),
+        "much_slower": (stats.laplace(scale=4).sf(8), EXACT),
+    },
+    "StudentT": {
+        "multiplier": (stats.t(4).ppf(0.975), EXACT),
+        "low": (170 + 3 * stats.t(4).ppf(0.025), EXACT),
+        "high": (170 + 3 * stats.t(4).ppf(0.975), EXACT),
+        # Exact, not sampled: the ratio is the StudentT itself.
+        "error == StudentT(df=4)": (1, EXACT),
+    },
     "Binomial": {"p_reject": (stats.binom(20, 0.15).sf(5), EXACT)},
+    "Hypergeometric": {
+        "average": (3.25, EXACT),
+        "long_suit": (stats.hypergeom(52, 13, 13).sf(5), EXACT),
+    },
     "PoissonBinomial": {
         "average": (4.6, EXACT),
         "at_least_eight": (_REDEVELOPED[8:].sum(), EXACT),
@@ -92,6 +108,11 @@ EXPECTED: dict[str, dict[str, tuple[float, float]]] = {
         "average": (_REPAIR.mean(), 1e-6),
         "bad_case": (_REPAIR.ppf(0.95), 1e-6),
     },
+    "Pareto": {
+        "average": (stats.pareto(2.5, scale=10).mean(), EXACT),
+        "typical": (stats.pareto(2.5, scale=10).median(), EXACT),
+        "huge": (stats.pareto(2.5, scale=10).sf(100), EXACT),
+    },
     "Exponential": {
         "average": (_WAIT.mean(), EXACT),
         "typical": (_WAIT.median(), EXACT),
@@ -100,6 +121,19 @@ EXPECTED: dict[str, dict[str, tuple[float, float]]] = {
     "Gamma": {
         "average": (_GAMMA.mean(), EXACT),
         "slow": (_GAMMA.ppf(0.95), EXACT),
+    },
+    "Weibull": {
+        "average": (stats.weibull_min(2, scale=10 / sqrt(2)).mean(), EXACT),
+        "early": (stats.weibull_min(2, scale=10 / sqrt(2)).cdf(2), EXACT),
+    },
+    "Rayleigh": {
+        "average": (stats.rayleigh(scale=2).mean(), EXACT),
+        "inside": (stats.rayleigh(scale=2).cdf(3), EXACT),
+    },
+    "Lomax": {
+        "average": (2, EXACT),
+        "typical": (stats.lomax(3, scale=4).median(), EXACT),
+        "long_job": (stats.lomax(3, scale=4).sf(8), EXACT),
     },
     "ChiSquared": {
         "average": (_SQUARED_DISTANCE.mean(), EXACT),
@@ -115,6 +149,11 @@ EXPECTED: dict[str, dict[str, tuple[float, float]]] = {
     "Uniform": {
         "average": (_TRIP.mean(), EXACT),
         "on_time": (_TRIP.ppf(0.9), EXACT),
+    },
+    "IrwinHall": {
+        "average": (45, EXACT),
+        "on_time": (stats.irwinhall(3, loc=30, scale=10).ppf(0.95), EXACT),
+        "type(trip).__name__ == 'IrwinHall'": (1, EXACT),
     },
     "Beta4": {
         # Means add, even when the sum itself is sampled.
@@ -147,9 +186,9 @@ def test_every_distribution_has_a_section() -> None:
         and cls is not distribution_algebra.Truncated
         and cls is not distribution_algebra.Mixture
     }
-    # Exponential and Geometric return a Gamma and a NegativeBinomial rather than
-    # being classes, but readers still choose them by name.
-    assert exported | {"Exponential", "Geometric"} == set(SECTIONS)
+    # Exponential, Geometric, Rayleigh and Lomax return a Gamma, a NegativeBinomial, a
+    # Weibull and a Pareto rather than being classes, but readers still choose them by name.
+    assert exported | {"Exponential", "Geometric", "Rayleigh", "Lomax"} == set(SECTIONS)
 
 
 def test_every_section_is_checked() -> None:

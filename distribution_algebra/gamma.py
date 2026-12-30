@@ -19,6 +19,14 @@ Exact rules, for independent operands:
 * $\mathrm{Gamma}(k_1, \theta) + \mathrm{Gamma}(k_2, \theta) = \mathrm{Gamma}(k_1 + k_2, \theta)$
   when both have the same scale. A `ChiSquared` with $\nu$ degrees of freedom counts
   as $\mathrm{Gamma}(\nu / 2, 2)$ here.
+* $\mathrm{Gamma}(1, \theta) - \mathrm{Gamma}(1, \theta) = \mathrm{Laplace}(0, \theta)$, the
+  difference of two Exponentials with the same rate. A `ChiSquared` with 2 degrees of
+  freedom counts as $\mathrm{Gamma}(1, 2)$ here.
+* $\mathrm{Gamma}(1, \theta)^p = \mathrm{Weibull}(1 / p, \theta^p)$ for $p > 0$. A
+  `ChiSquared` with 2 degrees of freedom counts as $\mathrm{Gamma}(1, 2)$ here.
+* $e^{\mathrm{Gamma}(1, \theta)} = \mathrm{Pareto}(1 / \theta, 1)$: the exponential of an
+  Exponential is a Pareto. A `ChiSquared` with 2 degrees of freedom counts as
+  $\mathrm{Gamma}(1, 2)$ here.
 
 Every other operation falls back to Monte Carlo sampling.
 """
@@ -53,6 +61,9 @@ from distribution_algebra.fitting import (
     solve,
     summarize,
 )
+from distribution_algebra.laplace import Laplace
+from distribution_algebra.pareto import Pareto
+from distribution_algebra.weibull import Weibull, power_of_weibull
 
 
 @frozen(kw_only=True)
@@ -86,6 +97,12 @@ class Gamma(UnivariateDistribution[np.float64]):
     shape: float = field(validator=validators.gt(0.0))
     scale: float = field(validator=validators.gt(0.0))
 
+    _scipy = scipy.stats.gamma
+
+    def _scipy_params(self) -> dict[str, float]:
+        """Return scipy's `gamma` keyword arguments for these parameters."""
+        return {"a": self.shape, "scale": self.scale}
+
     def draw(self, size: int, rng: RngLike = None) -> NDArray[np.float64]:
         """Draw `size` independent values from this Gamma distribution."""
         return resolve_rng(rng).gamma(shape=self.shape, scale=self.scale, size=size)
@@ -96,30 +113,6 @@ class Gamma(UnivariateDistribution[np.float64]):
             NDArray[np.float64],
             scipy.stats.gamma.pdf(linspace, a=self.shape, scale=self.scale),
         )
-
-    def cdf(self, x: Any) -> NDArray[np.float64]:
-        r"""Return scipy's exact cumulative distribution function $P(X \le x)$ at each point of `x`."""
-        return np.asarray(
-            scipy.stats.gamma.cdf(x, a=self.shape, scale=self.scale),
-            dtype=np.float64,
-        )
-
-    def _sf(self, x: Any) -> NDArray[np.float64]:
-        """Return scipy's exact survival function $P(X > x)$, accurate far into the upper tail."""
-        return np.asarray(
-            scipy.stats.gamma.sf(x, a=self.shape, scale=self.scale),
-            dtype=np.float64,
-        )
-
-    def _isf(self, q: float) -> float:
-        """Return scipy's exact inverse survival function at `q`."""
-        return float(
-            scipy.stats.gamma.isf(q, a=self.shape, scale=self.scale)
-        )
-
-    def _ppf(self, q: float) -> float:
-        """Return scipy's exact inverse CDF at `q`."""
-        return float(scipy.stats.gamma.ppf(q, a=self.shape, scale=self.scale))
 
     @property
     def mean(self) -> float:
@@ -170,8 +163,31 @@ class Gamma(UnivariateDistribution[np.float64]):
                 return Gamma(shape=self.shape + other.shape, scale=self.scale)
             case ChiSquared() if self.scale == 2:
                 return Gamma(shape=self.shape + other.df / 2, scale=self.scale)
+            case Weibull(shape=1) if other.scale == self.scale:
+                return Gamma(shape=self.shape + 1, scale=self.scale)
             case _:
                 return super().__add__(other)
+
+    def __sub__(self, other: Any) -> Any:
+        r"""Return `self - other`.
+
+        The difference of two independent Exponentials with the same rate,
+        $\mathrm{Gamma}(1, \theta) - \mathrm{Gamma}(1, \theta)$, is
+        $\mathrm{Laplace}(0, \theta)$. A `ChiSquared` with 2 degrees of freedom is
+        $\mathrm{Gamma}(1, 2)$. Anything else falls back to sampling.
+        """
+        # Imported here because `chisquared` imports this module.
+        from distribution_algebra.chisquared import ChiSquared
+
+        match other:
+            case Gamma(shape=1) if self.shape == 1 and other.scale == self.scale:
+                return Laplace(loc=0.0, scale=self.scale)
+            case ChiSquared(df=2) if self.shape == 1 and self.scale == 2:
+                return Laplace(loc=0.0, scale=2.0)
+            case Weibull(shape=1) if self.shape == 1 and other.scale == self.scale:
+                return Laplace(loc=0.0, scale=self.scale)
+            case _:
+                return super().__sub__(other)
 
     def __mul__(self, other: Any) -> Any:
         r"""Return `self * other`.
@@ -198,6 +214,28 @@ class Gamma(UnivariateDistribution[np.float64]):
                 return Gamma(shape=self.shape, scale=self.scale / other)
             case _:
                 return super().__truediv__(other)
+
+    def __pow__(self, other: Any) -> Any:
+        r"""Return `self ** other`.
+
+        A power $p > 0$ of an Exponential is Weibull,
+        $\mathrm{Gamma}(1, \theta)^p = \mathrm{Weibull}(1 / p, \theta^p)$. Other
+        shapes and powers fall back to sampling.
+        """
+        match other:
+            case int() | float() if self.shape == 1 and (powered := power_of_weibull(1.0, self.scale, other)):
+                return powered
+            case _:
+                return super().__pow__(other)
+
+    def _exp(self) -> Any:
+        r"""Return $e^X$: the Pareto with shape $1 / \theta$ for an Exponential, $k = 1$.
+
+        Other shapes are sampled.
+        """
+        if self.shape == 1:
+            return Pareto(shape=1 / self.scale)
+        return super()._exp()
 
     @classmethod
     def fit(
@@ -282,6 +320,15 @@ class Gamma(UnivariateDistribution[np.float64]):
         shape = solve(ratio_gap, 1e-2, 1e5, "shape")
         return cls(shape=shape, scale=x2 / float(scipy.stats.gamma.ppf(p2, shape)))
 
+    def _unconstrained(self) -> list[float]:
+        """Return the parameters as unbounded numbers, for a likelihood search to move."""
+        return [log(self.shape), log(self.scale)]
+
+    @classmethod
+    def _from_unconstrained(cls, theta: NDArray[np.float64]) -> Gamma:
+        """Return the Gamma with the unbounded parameters `theta`."""
+        return cls(shape=exp(float(theta[0])), scale=exp(float(theta[1])))
+
     @classmethod
     def fit_brackets(cls, edges: ArrayLike, counts: ArrayLike) -> Fit[Gamma]:
         """Fit a Gamma to counts of observations in value ranges, by maximum likelihood.
@@ -297,8 +344,4 @@ class Gamma(UnivariateDistribution[np.float64]):
         e, c = check_brackets(edges, counts)
         start = cls.from_quantiles(*bracket_quantiles(e, c))
 
-        def make(theta: NDArray[np.float64]) -> Gamma:
-            """Return the Gamma with shape `exp(theta[0])` and scale `exp(theta[1])`."""
-            return cls(shape=exp(float(theta[0])), scale=exp(float(theta[1])))
-
-        return fit_grouped(make, [log(start.shape), log(start.scale)], e, c)
+        return fit_grouped(cls._from_unconstrained, start._unconstrained(), e, c)

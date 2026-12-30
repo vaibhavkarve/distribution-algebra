@@ -21,6 +21,15 @@ Exact rules:
 * The minimum of independent Exponentials is Exponential, with the rates added:
   $\min\bigl(\mathrm{Exp}(\lambda_1), \mathrm{Exp}(\lambda_2)\bigr) = \mathrm{Exp}(\lambda_1 + \lambda_2)$.
   The first of several independent waits ends at the combined rate.
+* The minimum of independent Weibulls with the same shape $k$ is Weibull:
+  $\min\bigl(\mathrm{Weibull}(k, \lambda_1), \mathrm{Weibull}(k, \lambda_2)\bigr) =
+  \mathrm{Weibull}\bigl(k, (\lambda_1^{-k} + \lambda_2^{-k})^{-1/k}\bigr)$. A Weibull with
+  shape 1 is an Exponential.
+* $e^{\mathrm{Exp}(\lambda)} = \mathrm{Pareto}(\lambda, 1)$, and $\log$ of that Pareto is
+  the Exponential again.
+* The minimum of independent Paretos with the same scale and location is Pareto, with
+  the shapes added: $\min\bigl(\mathrm{Pareto}(\alpha_1, x_m), \mathrm{Pareto}(\alpha_2, x_m)\bigr)
+  = \mathrm{Pareto}(\alpha_1 + \alpha_2, x_m)$.
 * The minimum of independent Geometrics, `NegativeBinomial(1, p)`, is Geometric:
   $\min\bigl(\mathrm{Geom}(p_1), \mathrm{Geom}(p_2)\bigr) = \mathrm{Geom}\bigl(1 - (1 - p_1)(1 - p_2)\bigr)$.
   Running both trials each round, the first success of either comes when
@@ -36,10 +45,17 @@ Exact rules:
 
 * The minimum or maximum of independent Categoricals (dice), or of a Categorical
   and a whole number, is a Categorical.
+* A `Hypergeometric` counts as a Categorical in that rule.
 * The minimum or maximum of a `PoissonBinomial` and another `PoissonBinomial` or
   a `Binomial` is a Categorical. For independent $X$ and $Y$,
   $P(\max = k) = P(X = k) P(Y \le k) + P(X < k) P(Y = k)$ and
   $P(\min = k) = P(X = k) P(Y \ge k) + P(X > k) P(Y = k)$.
+
+* The minimum or maximum of a `Mixture` and an independent variable, number or
+  `Mixture` is the `Mixture` of the minimum or maximum of each pair of components, with
+  the weights multiplied, whenever each of those is exact. This holds because
+  $P(\max \le t) = F_{M}(t) F_Y(t) = \sum_i w_i F_i(t) F_Y(t)$, and the same for the
+  survival function of the minimum.
 
 Everything else, including every `sin` and `cos`, the minimum or maximum with a
 number, and the maximum of Exponentials, falls back to Monte Carlo sampling.
@@ -61,9 +77,13 @@ from distribution_algebra.binomial import Binomial
 from distribution_algebra.categorical import Categorical
 from distribution_algebra.distribution import UnivariateDistribution, VectorizedDistribution
 from distribution_algebra.gamma import Gamma
+from distribution_algebra.hypergeometric import Hypergeometric
+from distribution_algebra.mixture import Mixture
 from distribution_algebra.negative_binomial import NegativeBinomial
+from distribution_algebra.pareto import Pareto
 from distribution_algebra.poisson_binomial import PoissonBinomial
 from distribution_algebra.uniform import Uniform
+from distribution_algebra.weibull import Weibull
 
 Variable = UnivariateDistribution[Any] | VectorizedDistribution[Any]
 Extremum = Literal["minimum", "maximum"]
@@ -240,13 +260,38 @@ def _extremum_of_counts(
     return Categorical({int(i): float(m) for i, m in zip(k, mass, strict=True)})
 
 
+def _extremum_of_mixture(kind: Extremum, x: Any, y: Any) -> Any:
+    """Return the `kind` of `x` and `y` as a `Mixture`, where one is a mixture, or None.
+
+    The other may be a number or an independent distribution. The result is the
+    mixture of the `kind` of every pair of components, so it is None if any pair
+    is not exact.
+    """
+    if not isinstance(x, Mixture):
+        x, y = y, x
+    if isinstance(y, VectorizedDistribution):
+        return None
+    if isinstance(y, Mixture):
+        others, weights = y.components, [u * v for u in x.weights for v in y.weights]
+    else:
+        others, weights = (y,), x.weights
+    results = [_extremum(kind, a, b) for a in x.components for b in others]
+    if any(isinstance(r, VectorizedDistribution) for r in results):
+        return None
+    return Mixture(results, weights)
+
+
 def _exact_extremum(kind: Extremum, x: UnivariateDistribution[Any], y: Any) -> Any:
     """Return the exact `kind` (minimum or maximum) of independent `x` and `y`, or None.
 
     `y` may be any distribution or a number. The rules are listed in the module docs.
     """
+    if isinstance(x, Mixture) or isinstance(y, Mixture):
+        return _extremum_of_mixture(kind, x, y)
+    if isinstance(x, Hypergeometric) and isinstance(y, Categorical | Hypergeometric | int):
+        x = x._as_categorical() or x
     match kind, x, y:
-        case _, Categorical(), Categorical() | int():
+        case _, Categorical(), Categorical() | Hypergeometric() | int():
             # Every pair of outcomes is listed (a whole number is a one-outcome Categorical).
             exact = x._combine(y, np.minimum if kind == "minimum" else np.maximum)
             if exact is not None:
@@ -254,6 +299,18 @@ def _exact_extremum(kind: Extremum, x: UnivariateDistribution[Any], y: Any) -> A
         case "minimum", Gamma(shape=1), Gamma(shape=1):
             # Exponentials: the rates 1 / scale add up.
             return Gamma(shape=1.0, scale=1 / (1 / x.scale + 1 / y.scale))
+        case ("minimum", Weibull(shape=1), Gamma(shape=1)) | ("minimum", Gamma(shape=1), Weibull(shape=1)):
+            return Gamma(shape=1.0, scale=1 / (1 / x.scale + 1 / y.scale))
+        case "minimum", Weibull(), Weibull() if x.shape == y.shape:
+            # P(min > t) multiplies, so the powers scale ** -shape add up. Written
+            # relative to the smaller scale, which cannot overflow.
+            small, large = sorted((x.scale, y.scale))
+            scale = small * (1 + (small / large) ** x.shape) ** (-1 / x.shape)
+            if scale > 0:
+                return Weibull(shape=x.shape, scale=scale)
+        case "minimum", Pareto(), Pareto() if (x.scale, x.loc) == (y.scale, y.loc):
+            # P(min > t) multiplies, so the exponents of the same power law add.
+            return Pareto(shape=x.shape + y.shape, scale=x.scale, loc=x.loc)
         case "minimum", NegativeBinomial(r=1), NegativeBinomial(r=1):
             # Geometrics: a round fails only when both trials fail.
             return NegativeBinomial(r=1.0, p=1 - (1 - x.p) * (1 - y.p))

@@ -114,10 +114,11 @@ EXPECTED: dict[str, dict[str, tuple[float, float]]] = {
     },
     # Sums and limits.
     "Central limit theorem": {
-        "mean": (0, SAMPLED),
-        "var": (1, 0.02),
-        "upper": (1.959964, 0.05),
+        "mean": (0, EXACT),
+        "var": (1, EXACT),
+        "upper": (stats.irwinhall(12, loc=-6).ppf(0.975), EXACT),
         "normal_upper": (1.959964, 1e-6),
+        "gap": (0.0023359253, EXACT),
     },
     "Brownian motion as the limit of small steps": {
         "var": (1, 0.02),
@@ -190,8 +191,7 @@ EXPECTED: dict[str, dict[str, tuple[float, float]]] = {
     },
     "Rounding errors grow like $\\sqrt{n}$": {
         "worst_case": (50, EXACT),
-        "typical": (sqrt(100 / 12), 0.03),
-        "exact_typical": (sqrt(100 / 12), EXACT),
+        "typical": (sqrt(100 / 12), EXACT),
     },
     # Coins.
     "Is this coin fair?": {

@@ -17,6 +17,8 @@ Exact rules, for independent operands and numbers $a \ne 0$, $b$:
 * $|\mathcal{N}(0, \sigma^2)|$ is $\mathcal{N}(0, \sigma^2)$ truncated to $[0, \infty)$,
   exactly (see `distribution_algebra.truncate`).
 * $\mathcal{N}(0, \sigma_1^2) / \mathcal{N}(0, \sigma_2^2) = \mathrm{Cauchy}(0, \sigma_1 / \sigma_2)$.
+* $\mathcal{N}(0, s^2) / \sqrt{\mathrm{Gamma}(k/2, \theta)} = \mathrm{t}_k\bigl(0,\ s\sqrt{2 / (k\theta)}\bigr)$,
+  Student's t; a $\chi^2(k)$ is the Gamma with scale $2$.
 * $c^{\mathcal{N}(\mu, \sigma^2)}$ is Lognormal for a positive base $c \ne 1$, and
   so is $\exp\bigl(\mathcal{N}(\mu, \sigma^2)\bigr)$ (see `distribution_algebra.exp`).
 
@@ -36,7 +38,11 @@ from numpy.typing import ArrayLike, NDArray
 from distribution_algebra.cauchy import Cauchy
 from distribution_algebra.chisquared import ChiSquared
 from distribution_algebra.config import RngLike, resolve_rng
-from distribution_algebra.distribution import UnivariateDistribution, point_mass
+from distribution_algebra.distribution import (
+    UnivariateDistribution,
+    gamma_under_square_root,
+    point_mass,
+)
 from distribution_algebra.fitting import (
     Fit,
     Quantile,
@@ -50,6 +56,7 @@ from distribution_algebra.fitting import (
 )
 from distribution_algebra.gamma import Gamma
 from distribution_algebra.lognormal import Lognormal
+from distribution_algebra.studentt import StudentT
 
 
 @frozen(kw_only=True)
@@ -68,13 +75,19 @@ class Normal(UnivariateDistribution[np.float64]):
        # Two independent measurement errors add up exactly: Normal(0, 5).
        error = Normal(mean=0, var=1) + Normal(mean=0, var=4)
 
-       # Converting centimetres to millimetres scales the variance by 10**2: Normal(0, 500).
+       # Converting centimeters to millimeters scales the variance by 10**2: Normal(0, 500).
        error_mm = 10 * error
        ```
     """
 
     mean: float
     var: float = field(validator=validators.gt(0.0))
+
+    _scipy = scipy.stats.norm
+
+    def _scipy_params(self) -> dict[str, float]:
+        """Return scipy's `norm` keyword arguments for these parameters."""
+        return {"loc": self.mean, "scale": sqrt(self.var)}
 
     def draw(self, size: int, rng: RngLike = None) -> NDArray[np.float64]:
         """Draw `size` independent values from this Normal distribution."""
@@ -88,24 +101,6 @@ class Normal(UnivariateDistribution[np.float64]):
                 linspace, loc=self.mean, scale=sqrt(self.var)
             ),
         )
-
-    def cdf(self, x: Any) -> NDArray[np.float64]:
-        r"""Return scipy's exact cumulative distribution function $P(X \le x)$ at each point of `x`."""
-        return np.asarray(
-            scipy.stats.norm.cdf(x, loc=self.mean, scale=sqrt(self.var)),
-            dtype=np.float64,
-        )
-
-    def _sf(self, x: Any) -> NDArray[np.float64]:
-        """Return scipy's exact survival function $P(X > x)$, accurate far into the upper tail."""
-        return np.asarray(
-            scipy.stats.norm.sf(x, loc=self.mean, scale=sqrt(self.var)),
-            dtype=np.float64,
-        )
-
-    def _ppf(self, q: float) -> float:
-        """Return scipy's exact inverse CDF at `q`."""
-        return float(scipy.stats.norm.ppf(q, loc=self.mean, scale=sqrt(self.var)))
 
     def __add__(self, other: Any) -> Any:
         """Return `self + other`.
@@ -161,14 +156,22 @@ class Normal(UnivariateDistribution[np.float64]):
         r"""Return `self / other`.
 
         Dividing by a number $c$ gives $\mathcal{N}(\mu / c, \sigma^2 / c^2)$. The ratio
-        of two independent centred Normals is Cauchy,
+        of two independent centered Normals is Cauchy,
         $\mathcal{N}(0, \sigma_1^2) / \mathcal{N}(0, \sigma_2^2) = \mathrm{Cauchy}(0, \sigma_1 / \sigma_2)$.
+        A centered Normal over the square root of an independent Gamma is Student's t,
+        $\mathcal{N}(0, s^2) / \sqrt{\mathrm{Gamma}(k/2, \theta)} =
+        \mathrm{t}_k(0, s\sqrt{2 / (k\theta)})$, and likewise for a $\chi^2$ (a
+        Gamma with scale $2$) or either one scaled by a positive number.
         Anything else, including the ratio of Normals with nonzero means, falls back
         to sampling.
         """
         match other:
             case Normal() if self.mean == 0 and other.mean == 0:
                 return Cauchy(loc=0.0, scale=sqrt(self.var) / sqrt(other.var))
+            case _ if self.mean == 0 and (gamma := gamma_under_square_root(other)) is not None:
+                return StudentT(
+                    df=2 * gamma.shape, loc=0.0, scale=sqrt(self.var / (gamma.shape * gamma.scale))
+                )
             case int() | float():
                 return Normal(
                     mean=self.mean / other, var=self.var / other**2
@@ -180,7 +183,7 @@ class Normal(UnivariateDistribution[np.float64]):
         r"""Return `self ** other`.
 
         The square of a standard Normal is Chi-squared with one degree of freedom,
-        $\mathcal{N}(0, 1)^2 = \chi^2(1)$. More generally a centred Normal squares to
+        $\mathcal{N}(0, 1)^2 = \chi^2(1)$. More generally a centered Normal squares to
         $\mathcal{N}(0, \sigma^2)^2 = \sigma^2 \chi^2(1) = \mathrm{Gamma}(1/2, 2\sigma^2)$.
         Other powers, and squares of Normals with a nonzero mean, fall back to sampling.
         """
@@ -232,7 +235,7 @@ class Normal(UnivariateDistribution[np.float64]):
     def __abs__(self) -> Any:
         r"""Return `abs(self)`.
 
-        A centred Normal folds onto its upper half, so
+        A centered Normal folds onto its upper half, so
         $|\mathcal{N}(0, \sigma^2)|$ is $\mathcal{N}(0, \sigma^2)$ truncated to
         $[0, \infty)$, an exact `Truncated`. A Normal with a nonzero mean falls back
         to sampling.
@@ -319,6 +322,15 @@ class Normal(UnivariateDistribution[np.float64]):
         sd = (x2 - x1) / (z2 - z1)
         return cls(mean=x1 - sd * z1, var=sd**2)
 
+    def _unconstrained(self) -> list[float]:
+        """Return the parameters as unbounded numbers, for a likelihood search to move."""
+        return [self.mean, log(self.var)]
+
+    @classmethod
+    def _from_unconstrained(cls, theta: NDArray[np.float64]) -> Normal:
+        """Return the Normal with the unbounded parameters `theta`."""
+        return cls(mean=float(theta[0]), var=exp(float(theta[1])))
+
     @classmethod
     def fit_brackets(cls, edges: ArrayLike, counts: ArrayLike) -> Fit[Normal]:
         """Fit a Normal to counts of observations in value ranges, by maximum likelihood.
@@ -334,8 +346,4 @@ class Normal(UnivariateDistribution[np.float64]):
         e, c = check_brackets(edges, counts)
         start = cls.from_quantiles(*bracket_quantiles(e, c))
 
-        def make(theta: NDArray[np.float64]) -> Normal:
-            """Return the Normal with mean `theta[0]` and variance `exp(theta[1])`."""
-            return cls(mean=float(theta[0]), var=exp(float(theta[1])))
-
-        return fit_grouped(make, [start.mean, log(start.var)], e, c)
+        return fit_grouped(cls._from_unconstrained, start._unconstrained(), e, c)

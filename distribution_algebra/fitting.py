@@ -76,6 +76,9 @@ class Fit(Generic[D]):
        edges: the bracket edges, or `None` for raw observations.
        counts: the number of observations in each bracket, or `None` for raw
           observations.
+       converged: `False` if the expectation-maximization of a mixture fit stopped at
+          its iteration cap while the likelihood was still improving. `True` for
+          every other fit.
     """
 
     distribution: D
@@ -86,6 +89,7 @@ class Fit(Generic[D]):
     weights: NDArray[np.float64] | None = None
     edges: NDArray[np.float64] | None = None
     counts: NDArray[np.float64] | None = None
+    converged: bool = True
 
 
 def prepare(
@@ -197,14 +201,23 @@ def check_quantiles(low: Quantile, high: Quantile, *, positive: bool = False) ->
 
 
 def maximize(
-    neg_log_likelihood: Callable[[NDArray[np.float64]], float], start: Sequence[float]
+    neg_log_likelihood: Callable[[NDArray[np.float64]], float],
+    start: Sequence[float],
+    *,
+    xatol: float = 1e-10,
+    fatol: float = 1e-12,
+    maxiter: int = 5_000,
 ) -> NDArray[np.float64]:
-    """Return the parameters minimising `neg_log_likelihood`, searching from `start`."""
+    """Return the parameters minimizing `neg_log_likelihood`, searching from `start`.
+
+    The search stops when its steps in the parameters are below `xatol` and in the
+    value below `fatol`, or after `maxiter` steps.
+    """
     result = scipy.optimize.minimize(
         neg_log_likelihood,
         np.asarray(start, dtype=np.float64),
         method="Nelder-Mead",
-        options={"xatol": 1e-10, "fatol": 1e-12, "maxiter": 5_000},
+        options={"xatol": xatol, "fatol": fatol, "maxiter": maxiter},
     )
     return np.asarray(result.x, dtype=np.float64)
 
@@ -338,6 +351,10 @@ def fit_grouped(
     start: Sequence[float],
     edges: NDArray[np.float64],
     counts: NDArray[np.float64],
+    *,
+    xatol: float = 1e-10,
+    fatol: float = 1e-12,
+    maxiter: int = 5_000,
 ) -> Fit[D]:
     """Return the maximum likelihood `Fit` to counts of observations per bracket.
 
@@ -347,6 +364,9 @@ def fit_grouped(
        edges: the bracket edges, increasing. The first may be `-inf` and the last
           `inf`.
        counts: the number of observations in each bracket.
+       xatol: the step in the parameters below which the search stops.
+       fatol: the gain in log-likelihood per observation below which it stops.
+       maxiter: the most steps the search takes.
     """
 
     def neg_log_likelihood(theta: NDArray[np.float64]) -> float:
@@ -364,5 +384,5 @@ def fit_grouped(
         """Return minus the log-likelihood per observation, so tolerances do not depend on the counts."""
         return neg_log_likelihood(theta) / total
 
-    theta = maximize(average, start)
+    theta = maximize(average, start, xatol=xatol, fatol=fatol, maxiter=maxiter)
     return bracket_summary(make(theta), edges, counts)

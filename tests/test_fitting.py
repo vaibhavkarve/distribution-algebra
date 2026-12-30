@@ -10,7 +10,7 @@ from typing import Any
 import attrs
 import numpy as np
 import pytest
-from hypothesis import example, given, settings
+from hypothesis import assume, example, given, settings
 from hypothesis import strategies as st
 
 from distribution_algebra import (
@@ -156,6 +156,7 @@ def test_maximum_likelihood_beats_nearby_parameters(
 @example((Gamma(shape=2.0, scale=1.5), Gamma.fit), 0)
 @example((Beta(alpha=2.0, beta=5.0), Beta.fit), 0)
 @example((Cauchy(loc=1.0, scale=2.0), Cauchy.fit), 0)
+@example((Cauchy(loc=-11.0, scale=41.75), Cauchy.fit), 19238)
 @settings(max_examples=max(10, settings().max_examples * 3 // 10))
 def test_whole_number_weights_act_like_repeated_values(
     case: tuple[UnivariateDistribution[Any], Callable[..., Fit[Any]]], seed: int
@@ -169,6 +170,13 @@ def test_whole_number_weights_act_like_repeated_values(
     repeated = fit_to(np.repeat(data, weights)).distribution
     for a, b in zip(parameters(weighted), parameters(repeated), strict=True):
         assert isclose(a, b, rel_tol=1e-4, abs_tol=1e-6)
+
+
+def test_cauchy_fit_of_values_near_the_smallest_floats_is_finite() -> None:
+    fit = Cauchy.fit([0.0, 1.2265700683407441e-236, 1.3251105595364146e-243])
+    assert fit.distribution.scale > 0
+    assert np.isfinite(fit.distribution.loc)
+    assert np.isfinite(fit.log_likelihood)
 
 
 def test_zero_weight_values_are_ignored() -> None:
@@ -200,6 +208,7 @@ def test_method_of_moments_matches_the_mean_and_variance(data: list[float], name
 
 @given(st.lists(st.floats(0.01, 0.99), min_size=2, max_size=40, unique=True))
 @example([0.2, 0.4, 0.5])
+@example([0.010000000000000002, 0.01])  # Nearly equal data fits shapes near 1e33.
 def test_beta_method_of_moments_matches_the_mean_and_variance(data: list[float]) -> None:
     fitted = Beta.fit(data, method="moments").distribution
     assert isclose(float(fitted.mean), np.mean(data), rel_tol=1e-9)
@@ -208,9 +217,12 @@ def test_beta_method_of_moments_matches_the_mean_and_variance(data: list[float])
 
 @given(st.lists(st.integers(0, 60), min_size=2, max_size=40))
 @example([0, 1, 5, 9, 2])
+@example([36, 49, 49, 51, 60, 49])  # The mean and the variance are equal up to rounding.
 def test_negative_binomial_method_of_moments_matches_the_mean_and_variance(
     data: list[int],
 ) -> None:
+    # Leave out data whose variance equals its mean up to rounding: either outcome is right.
+    assume(not isclose(np.var(data), np.mean(data), rel_tol=1e-9, abs_tol=0.0) or np.var(data) == 0)
     if not np.var(data) > np.mean(data):
         with pytest.raises(ValueError, match="spread to fit|needs 0 < mean < var"):
             NegativeBinomial.fit(data, method="moments")
@@ -227,6 +239,118 @@ def test_beta4_fit_recovers_the_range_and_shapes() -> None:
     assert isclose(fit.distribution.beta, 5.0, rel_tol=0.1)
     moments = Beta4.fit(draws(truth, 0, 20_000), -3.0, 7.0, method="moments").distribution
     assert isclose(moments.alpha, 2.0, rel_tol=0.1)
+
+
+def test_beta4_fit_estimates_the_end_points() -> None:
+    truth = Beta4(alpha=2.0, beta=5.0, minimum=-3.0, maximum=7.0)
+    data = draws(truth, 0, 5_000)
+    fitted = Beta4.fit(data).distribution
+    assert isclose(fitted.minimum, -3.0, abs_tol=0.3)
+    assert isclose(fitted.maximum, 7.0, abs_tol=0.3)
+    assert isclose(fitted.alpha, 2.0, rel_tol=0.25)
+    assert isclose(fitted.beta, 5.0, rel_tol=0.25)
+
+
+@given(
+    data=st.lists(st.floats(-1e3, 1e3), min_size=3, max_size=30, unique=True),
+    method=st.sampled_from(["mle", "moments"]),
+)
+@settings(max_examples=max(10, settings().max_examples * 3 // 10))
+def test_beta4_fit_with_free_ends_encloses_the_data(data: list[float], method: Any) -> None:
+    assume(max(data) - min(data) > 1e-6)
+    fit = Beta4.fit(data, method=method)
+    low, high = fit.distribution.support
+    assert low < min(data)
+    assert high > max(data)
+    assert np.isfinite(fit.log_likelihood)
+
+
+def test_beta4_fit_with_free_ends_never_fits_worse_than_the_widened_data() -> None:
+    data = draws(Beta4(alpha=0.6, beta=0.8, minimum=0.0, maximum=1.0), 3, 200)
+    gap = (data.max() - data.min()) / (len(data) + 1)
+    widened = Beta4.fit(data, minimum=data.min() - gap, maximum=data.max() + gap)
+    assert Beta4.fit(data).log_likelihood >= widened.log_likelihood - 1e-9
+
+
+def test_beta4_fit_keeps_the_end_point_it_is_given() -> None:
+    data = draws(Beta4(alpha=2.0, beta=5.0, minimum=10.0, maximum=20.0), 1, 300)
+    only_minimum = Beta4.fit(data, minimum=10.0).distribution
+    assert only_minimum.minimum == 10.0
+    assert only_minimum.maximum > data.max()
+    only_maximum = Beta4.fit(data, maximum=20.0).distribution
+    assert only_maximum.maximum == 20.0
+    assert only_maximum.minimum < data.min()
+
+
+@pytest.mark.parametrize("minimum, maximum", [(10.0, None), (None, 20.0)])
+def test_beta4_fit_with_one_end_given_searches_for_the_other(
+    minimum: float | None, maximum: float | None
+) -> None:
+    data = draws(Beta4(alpha=3.0, beta=3.0, minimum=10.0, maximum=20.0), 1, 300)
+    gap = (data.max() - data.min()) / (len(data) + 1)
+    widened = Beta4.fit(
+        data,
+        data.min() - gap if minimum is None else minimum,
+        data.max() + gap if maximum is None else maximum,
+    )
+    fit = Beta4.fit(data, minimum, maximum)
+    assert fit.log_likelihood > widened.log_likelihood + 1e-3
+
+
+@given(
+    data=st.lists(st.floats(-1e3, 1e3), min_size=3, max_size=30, unique=True),
+    given_ends=st.sampled_from([(None, None), (-2e3, None), (None, 2e3), (-2e3, 2e3)]),
+)
+@example([0.0, 1.0, 5.0], (None, None))
+@example([0.0, 1.0, 5.0], (-2.0, None))
+@example([0.0, 1.0, 5.0], (None, 8.0))
+@example([0.0, 1.0, 5.0], (-2.0, 8.0))
+@settings(max_examples=max(10, settings().max_examples * 3 // 10))
+def test_beta4_moments_fit_only_widens_the_data_by_one_gap(
+    data: list[float], given_ends: tuple[float | None, float | None]
+) -> None:
+    assume(max(data) - min(data) > 1e-6)
+    gap = (max(data) - min(data)) / (len(data) + 1)
+    minimum, maximum = given_ends
+    low, high = Beta4.fit(data, minimum, maximum, method="moments").distribution.support
+    assert isclose(low, min(data) - gap if minimum is None else minimum)
+    assert isclose(high, max(data) + gap if maximum is None else maximum)
+
+
+@given(
+    st.lists(st.floats(0.01, 0.99), min_size=3, max_size=30, unique=True),
+    st.floats(-100.0, 100.0),
+    st.floats(0.5, 100.0),
+    st.sampled_from(["mle", "moments"]),
+)
+@example([0.1, 0.4, 0.5, 0.9], 0.0, 1.0, "mle")
+@example([0.1, 0.4, 0.5, 0.9], 0.0, 1.0, "moments")
+@settings(max_examples=max(10, settings().max_examples * 3 // 10))
+def test_beta4_fit_with_both_ends_given_is_a_beta_fit_of_the_rescaled_data(
+    unit: list[float], minimum: float, width: float, method: Any
+) -> None:
+    assume(max(unit) - min(unit) > 1e-3)
+    fit = Beta4.fit([minimum + width * u for u in unit], minimum, minimum + width, method=method)
+    reference = Beta.fit(unit, method=method).distribution
+    assert isclose(fit.distribution.alpha, reference.alpha, rel_tol=1e-6)
+    assert isclose(fit.distribution.beta, reference.beta, rel_tol=1e-6)
+
+
+def test_beta4_fit_falls_back_to_the_widened_data_when_the_likelihood_has_no_maximum() -> None:
+    data = draws(Normal(mean=0.0, var=1.0), 0, 2_000)
+    gap = (data.max() - data.min()) / (len(data) + 1)
+    distribution = Beta4.fit(data).distribution
+    assert isclose(distribution.minimum, data.min() - gap)
+    assert isclose(distribution.maximum, data.max() + gap)
+
+
+def test_beta4_fit_rejects_a_value_outside_the_given_end_point() -> None:
+    with pytest.raises(ValueError, match="needs values in"):
+        Beta4.fit([1.0, 2.0, 3.0], minimum=2.0)
+    with pytest.raises(ValueError, match="needs values in"):
+        Beta4.fit([1.0, 2.0, 3.0], maximum=2.0)
+    with pytest.raises(ValueError, match="spread to fit"):
+        Beta4.fit([2.0, 2.0])
 
 
 def test_fit_recovers_parameters_from_a_large_sample() -> None:
@@ -248,6 +372,25 @@ def test_fit_recovers_parameters_from_a_large_sample() -> None:
 
 def test_binomial_fit_estimates_p() -> None:
     assert Binomial.fit([2, 3, 4], n=10).distribution == Binomial(n=10, p=0.3)
+
+
+@given(
+    st.integers(min_value=5, max_value=30),
+    st.floats(0.3, 0.9),
+    st.integers(min_value=0, max_value=2**32 - 1),
+)
+@example(20, 0.5, 0)
+@settings(max_examples=max(10, settings().max_examples * 3 // 10))
+def test_binomial_fit_estimates_the_number_of_tries(n: int, p: float, seed: int) -> None:
+    data = draws(Binomial(n=n, p=p), seed, 5_000)
+    fitted = Binomial.fit(data).distribution
+    assert isclose(fitted.n * fitted.p, data.mean(), rel_tol=1e-9)
+    assert abs(fitted.n - n) <= max(2, 0.3 * n)
+    assert fitted.n >= data.max()
+
+
+def test_binomial_fit_with_known_tries_ignores_the_search() -> None:
+    assert Binomial.fit([2, 3, 4], 10, max_tries=1).distribution == Binomial(n=10, p=0.3)
 
 
 def test_categorical_fit_is_the_weighted_frequency() -> None:
@@ -430,6 +573,8 @@ def test_fit_brackets_fits_households_per_income_bracket() -> None:
         (lambda: Poisson.fit([0, 0]), "Every count is 0"),
         (lambda: Binomial.fit([1, 11], n=10), "whole numbers"),
         (lambda: Binomial.fit([1, 2], n=0), "at least 1"),
+        (lambda: Binomial.fit([0, 1, 1, 4]), "less spread out"),
+        (lambda: Binomial.fit([1, 2, 2, 3], max_tries=3), "still rising"),
         (lambda: NegativeBinomial.fit([1, 1, 2]), "use Poisson.fit"),
         (lambda: NegativeBinomial.fit([0, 0], method="moments"), "all equal"),
         (lambda: NegativeBinomial.fit([1, 1, 2], method="moments"), "needs 0 < mean < var"),
@@ -477,7 +622,7 @@ def test_a_uniform_cannot_be_fitted_to_an_open_ended_bracket() -> None:
         Uniform.fit_brackets([-inf, 1, 2, 3], [5, 5, 5])
 
 
-def test_a_uniform_fitted_to_two_neighbouring_brackets_keeps_their_ratio() -> None:
+def test_a_uniform_fitted_to_two_neighboring_brackets_keeps_their_ratio() -> None:
     fit = Uniform.fit_brackets([0, 1, 2, 3, 4], [0, 30, 10, 0])
     low, high = fit.distribution.low, fit.distribution.high
     assert 1 <= low < 2 < high <= 3
@@ -500,7 +645,7 @@ def test_fit_brackets_survives_a_search_that_overflows() -> None:
 def test_every_code_block_on_the_fitting_page_runs() -> None:
     page = (Path(__file__).resolve().parent.parent / "docs" / "fitting-data.md").read_text()
     blocks = re.findall(r"```python\n(.*?)```", page, flags=re.DOTALL)
-    assert len(blocks) == 7
+    assert len(blocks) == 12
     for block in blocks:
         exec(block, {})  # noqa: S102 (the documented examples)
 

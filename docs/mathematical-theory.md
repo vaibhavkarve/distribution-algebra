@@ -233,7 +233,15 @@ that jumps by $p_X(x)$ at each $x$.
 
 See [Probability mass function](https://en.wikipedia.org/wiki/Probability_mass_function).
 
-Related pages: [Binomial](which-distribution.md#binomial), [Categorical](which-distribution.md#categorical), [Poisson](which-distribution.md#poisson), [Geometric](which-distribution.md#geometric), [NegativeBinomial](which-distribution.md#negativebinomial).
+Drawing $n$ items without replacement from $N$, of which $K$ are marked, gives the
+**Hypergeometric** mass function
+
+$$p_X(k) = \frac{\binom{K}{k} \binom{N - K}{n - k}}{\binom{N}{n}}$$
+
+for the number $k$ of marked items drawn. See
+[Hypergeometric distribution](https://en.wikipedia.org/wiki/Hypergeometric_distribution).
+
+Related pages: [Hypergeometric](which-distribution.md#hypergeometric), [Binomial](which-distribution.md#binomial), [Categorical](which-distribution.md#categorical), [Poisson](which-distribution.md#poisson), [Geometric](which-distribution.md#geometric), [NegativeBinomial](which-distribution.md#negativebinomial).
 
 ### Probability density function
 
@@ -263,7 +271,7 @@ Related pages: [Normal](which-distribution.md#normal), [Lognormal](which-distrib
 ### Quantile function
 
 The **quantile function** (or **percent point function**, ppf) of $X$ is the
-generalised inverse of its cdf,
+generalized inverse of its cdf,
 
 $$F_X^{-1}(q) = \inf\lbrace x \in \mathbb{R} : F_X(x) \ge q \rbrace, \qquad 0 < q < 1.$$
 
@@ -353,7 +361,7 @@ Related pages: [Why sample variance divides by n - 1](puzzles-and-paradoxes.md#w
 A **median** of $X$ is a number $m$ with $P(X \le m) \ge \tfrac12$ and
 $P(X \ge m) \ge \tfrac12$. The number
 $F_X^{-1}(\tfrac12)$, the $\tfrac12$-quantile, is always a median, and we call
-it *the* median when several numbers qualify. A **mode** is a maximiser of the pmf (for a
+it *the* median when several numbers qualify. A **mode** is a maximizer of the pmf (for a
 discrete variable) or of the pdf (for a continuous one); it need not be unique.
 
 The median splits the probability in half, and unlike the mean it always
@@ -374,7 +382,7 @@ $E\big[(X - E[X])^k\big]$. The mean is the first moment and the variance is the
 second central moment. If the $k$-th moment exists then so does every moment of
 lower order.
 
-Higher moments describe shape. The third standardised central moment,
+Higher moments describe shape. The third standardized central moment,
 $E[(X - E[X])^3]/\sigma_X^3$, measures lopsidedness, and the fourth measures how
 heavy the tails are.
 
@@ -563,11 +571,124 @@ grouped in any order. Many named distributions are closed under it: the sum of
 two independent Normal variables is Normal, with the means and the variances
 added.
 
+The difference $X - Y = X + (-Y)$ is a convolution too. For two independent
+$\mathrm{Exponential}(\lambda)$ waiting times it has density
+$\frac{\lambda}{2} e^{-\lambda |z|}$, the
+[Laplace distribution](https://en.wikipedia.org/wiki/Laplace_distribution) with
+location $0$ and scale $1 / \lambda$.
+
 ![The distribution of one die and of the sum of two independent dice](assets/theory/convolution.png)
 
 See [Convolution of probability distributions](https://en.wikipedia.org/wiki/Convolution_of_probability_distributions).
 
-Related pages: [Sicherman dice](puzzles-and-paradoxes.md#sicherman-dice), [Highest of several dice](puzzles-and-paradoxes.md#highest-of-several-dice), [Counting events](use-cases.md#counting-events), [Growth and compounding](use-cases.md#growth-and-compounding).
+Related pages: [Laplace](which-distribution.md#laplace), [Sicherman dice](puzzles-and-paradoxes.md#sicherman-dice), [Highest of several dice](puzzles-and-paradoxes.md#highest-of-several-dice), [Counting events](use-cases.md#counting-events), [Growth and compounding](use-cases.md#growth-and-compounding).
+
+### Weibull distribution and weakest links
+
+The **Weibull distribution** with shape $k > 0$ and scale $\lambda > 0$ has survival
+function
+
+$$P(X > x) = e^{-(x / \lambda)^k}, \qquad x \ge 0.$$
+
+It is what a power of an Exponential looks like: if $E$ is Exponential with mean 1,
+then $X = \lambda E^{1/k}$. So $c X$ and $X^p$, for $c, p > 0$, are Weibull again. Its
+**hazard rate**, the rate of failure among those still working, is
+$\frac{k}{\lambda} (x / \lambda)^{k - 1}$. With $k = 2$ and $\lambda = \sigma \sqrt{2}$ it is the
+**Rayleigh distribution**, the distance from the origin of a point whose two coordinates
+are independent $\mathcal{N}(0, \sigma^2)$.
+
+A chain breaks at its weakest link, and independent survival functions multiply,
+$P(\min(X, Y) > x) = P(X > x) \cdot P(Y > x)$. For two Weibulls with the same shape
+the exponents add, so the minimum is Weibull with
+$\lambda^{-k} = \lambda_1^{-k} + \lambda_2^{-k}$. The Weibull is one of the few
+limits that the smallest of many independent positive values can have, which is why it
+models the strength of materials.
+
+See [Weibull distribution](https://en.wikipedia.org/wiki/Weibull_distribution).
+
+Related pages: [Weibull](which-distribution.md#weibull), [Rayleigh](which-distribution.md#rayleigh).
+
+### Power laws and the Pareto distribution
+
+The **Pareto distribution** with shape $\alpha > 0$ and scale $x_m > 0$ has survival
+function
+
+$$P(X > x) = (x / x_m)^{-\alpha}, \qquad x \ge x_m.$$
+
+Such a **power law** looks the same at every scale: given $X > t$ with $t \ge x_m$,
+the ratio $X / t$ is Pareto with scale 1 and the same $\alpha$. The $n$-th moment is
+finite only when $n < \alpha$. So the mean is infinite for $\alpha \le 1$, and for
+$\alpha \le 2$ the variance is infinite and the central limit theorem fails.
+
+It is the exponential of an Exponential: if $E$ is Exponential with rate $\alpha$,
+then $x_m e^{E}$ is Pareto, so the logarithm of a Pareto is a shifted Exponential.
+Independent survival functions multiply, so the minimum of two Paretos with the same
+$x_m$ has shape $\alpha_1 + \alpha_2$. Shifted down to start at 0, $X - x_m$, it is the
+**Lomax distribution**.
+
+See [Pareto distribution](https://en.wikipedia.org/wiki/Pareto_distribution).
+
+Related pages: [Pareto](which-distribution.md#pareto), [Lomax](which-distribution.md#lomax).
+
+### Numerical convolution
+
+Most sums have no closed form, but the convolution can still be computed. Replace
+each $X_i$ by the nearest point $\hat X_i$ of a grid with step $h$, so
+$\hat X_i$ is discrete with
+$P(\hat X_i = jh) = P\bigl((j - \tfrac12) h < X_i \le (j + \tfrac12) h\bigr)$.
+The mass function of $\hat S = \hat X_1 + \dots + \hat X_k$ is then a discrete
+convolution. A [fast Fourier transform](https://en.wikipedia.org/wiki/Fast_Fourier_transform)
+turns convolution into multiplication, so $n$ grid points cost about $n \log n$
+operations instead of $n^2$, and equal terms cost one power of one transform.
+
+Each rounding moves a term by at most $h/2$, so $|S - \hat S| \le kh/2$, and therefore
+
+$$P\bigl(\hat S \le s - kh/2\bigr) \le P(S \le s) \le P\bigl(\hat S \le s + kh/2\bigr).$$
+
+The two outer probabilities are known, which bounds the error of the computed cdf
+with no assumption on the densities. Unbounded terms are first cut at quantiles
+that leave a tiny probability $\varepsilon$ in each tail, which adds at most
+$2k\varepsilon$ to the error. A very heavy tail needs a range so wide that the step
+becomes too coarse, and then sampling is the better tool.
+
+Related pages: [numeric](numeric.md).
+
+### Random sums
+
+A **random sum** adds up a random number of terms,
+
+$$S = X_1 + X_2 + \dots + X_N,$$
+
+with $S = 0$ when $N = 0$. Here the count $N$ takes the values $0, 1, 2, \dots$ and the
+$X_i$ are independent copies of one variable $X$, independent of $N$. The yearly total
+of insurance claims is one: a random number of claims, each of a random size. The
+distribution of $S$ is called a **compound distribution**. Conditioning on $N = n$
+leaves an ordinary sum of $n$ terms, so by the
+[law of total probability](#total-probability-and-bayes-theorem) its mean and variance are
+
+$$E[S] = E[N] \cdot E[X], \qquad \operatorname{Var}(S) = E[N] \cdot \operatorname{Var}(X) + \operatorname{Var}(N) \cdot E[X]^2.$$
+
+The second variance term comes from not knowing how many terms there are. A random sum
+is not the product $N \cdot X$, which multiplies the count by a single draw and so has
+a larger spread. The same conditioning gives the whole distribution as a
+[mixture](https://en.wikipedia.org/wiki/Mixture_distribution) of sums:
+$P(S \le s) = \sum_n P(N = n) \cdot P(X_1 + \dots + X_n \le s)$.
+
+![A Poisson number of claims, the size of one claim, and their total](assets/theory/random-sum.png)
+
+Some pairs have a closed form. When each term is $1$ with probability $q$ and $0$
+otherwise, $S$ counts the events that survive an independent coin toss each, which is
+called **thinning**: a Poisson count with rate $\lambda$ becomes Poisson with rate
+$\lambda q$, a Binomial$(n, p)$ count becomes Binomial$(n, pq)$, and a Negative
+Binomial$(r, p)$ count becomes Negative Binomial$(r, p / (p + q(1 - p)))$. When $N$ can
+be $0$ and the terms are continuous, $S$ has both a point mass $P(S = 0) = P(N = 0)$ and
+a density, so it is neither discrete nor continuous. A Poisson number of Gamma terms is
+the [Tweedie](https://en.wikipedia.org/wiki/Tweedie_distribution) case of this.
+
+See [Compound probability distribution](https://en.wikipedia.org/wiki/Compound_probability_distribution)
+and [Compound Poisson distribution](https://en.wikipedia.org/wiki/Compound_Poisson_distribution).
+
+Related pages: [Risk estimation](use-cases.md#risk-estimation), [Counting events](use-cases.md#counting-events).
 
 ### Dependence changes the result
 
@@ -675,7 +796,7 @@ Related pages: [Monte Carlo simulation, minus the loops](use-cases.md#monte-carl
 ### Central limit theorem
 
 Let $X_1, X_2, \dots$ be i.i.d. with mean $\mu$ and finite variance
-$\sigma^2 > 0$. Then the standardised sample mean converges in distribution to
+$\sigma^2 > 0$. Then the standardized sample mean converges in distribution to
 the standard Normal:
 
 $$\frac{\bar X_n - \mu}{\sigma/\sqrt n} \longrightarrow N(0, 1) \quad\text{in distribution},$$
@@ -695,6 +816,31 @@ and [Central Limit Theorem, MathWorld](https://mathworld.wolfram.com/CentralLimi
 
 Related pages: [Central limit theorem](puzzles-and-paradoxes.md#central-limit-theorem), [Brownian motion as the limit of small steps](puzzles-and-paradoxes.md#brownian-motion-as-the-limit-of-small-steps), [Normal](which-distribution.md#normal).
 
+### Normal approximation
+
+The central limit theorem suggests replacing a sum $S$ of many independent terms
+by the Normal with the same mean and variance,
+
+$$S \approx \mathcal{N}\big(E[S], \mathrm{Var}(S)\big).$$
+
+This is an approximation and not an identity. Its error is measured by the
+[Kolmogorov–Smirnov distance](#goodness-of-fit) $\sup_x |F_S(x) - \Phi_S(x)|$
+between the cdf of $S$ and that of the Normal, the largest amount by which any
+probability $P(S \le x)$ can be off. For a sum of i.i.d. terms with a finite third
+moment, the Berry–Esseen theorem says it shrinks at least as fast as $1/\sqrt n$.
+
+A whole-number $S$ has a cdf with jumps, which no continuous curve can follow. The
+**continuity correction** compares $P(S \le k)$ with the Normal cdf at
+$k + \tfrac12$.
+
+Unlike [fitting](#method-of-moments), which estimates parameters from observed
+data, an approximation starts from a known distribution and has no sampling noise.
+
+See [Berry–Esseen theorem](https://en.wikipedia.org/wiki/Berry%E2%80%93Esseen_theorem)
+and [Continuity correction](https://en.wikipedia.org/wiki/Continuity_correction).
+
+Related pages: [Central limit theorem](puzzles-and-paradoxes.md#central-limit-theorem), [Fitting versus approximating](fitting-data.md#fitting-versus-approximating), [Normal](which-distribution.md#normal).
+
 ### When the theorems do not apply
 
 The **Cauchy distribution** has density $f(x) = \dfrac{1}{\pi(1 + x^2)}$. The
@@ -711,7 +857,14 @@ finite variance for the central limit theorem, cannot be dropped.
 
 See [Cauchy distribution](https://en.wikipedia.org/wiki/Cauchy_distribution).
 
-Related pages: [Cauchy](which-distribution.md#cauchy), [Ratio of Normals is heavy-tailed](puzzles-and-paradoxes.md#ratio-of-normals-is-heavy-tailed), [Lighthouse problem](puzzles-and-paradoxes.md#lighthouse-problem).
+The **Student's t distribution** with $\nu$ degrees of freedom sits between the
+Cauchy and the Normal. It is the law of $Z / \sqrt{V / \nu}$ for independent
+$Z \sim \mathcal{N}(0, 1)$ and $V \sim \chi^2(\nu)$. It has a mean only for
+$\nu > 1$ and a variance only for $\nu > 2$, and $\nu = 1$ is the Cauchy. As
+$\nu \to \infty$ it approaches the standard Normal. See
+[Student's t-distribution](https://en.wikipedia.org/wiki/Student%27s_t-distribution).
+
+Related pages: [StudentT](which-distribution.md#studentt), [Cauchy](which-distribution.md#cauchy), [Ratio of Normals is heavy-tailed](puzzles-and-paradoxes.md#ratio-of-normals-is-heavy-tailed), [Lighthouse problem](puzzles-and-paradoxes.md#lighthouse-problem).
 
 ## 7. Fitting
 
@@ -725,7 +878,7 @@ $$L(\theta) = \prod_{i=1}^n f(x_i; \theta),$$
 
 and the **log-likelihood** is $\ell(\theta) = \sum_{i=1}^n \log f(x_i; \theta)$.
 The **maximum likelihood estimate** $\hat\theta$ is the value of $\theta$ that
-maximises $L$, equivalently $\ell$.
+maximizes $L$, equivalently $\ell$.
 
 The likelihood scores each candidate parameter by how probable the observed
 values would be under it, and the estimate is the candidate that makes the data
@@ -794,13 +947,36 @@ log-likelihood of the counts is
 
 $$\ell(\theta) = \sum_j c_j \log\big(F(a_j; \theta) - F(a_{j-1}; \theta)\big).$$
 
-Maximising it is maximum likelihood on the counts. Since only the cumulative
+Maximizing it is maximum likelihood on the counts. Since only the cumulative
 distribution function enters, an open top range needs no upper edge.
 
 See [Grouped data](https://en.wikipedia.org/wiki/Data_binning) and
 [Maximum likelihood estimation](https://en.wikipedia.org/wiki/Maximum_likelihood_estimation).
 
 Related pages: [Fitting distributions to data](fitting-data.md#counts-per-bracket).
+
+### Fitting a mixture
+
+A [mixture](https://en.wikipedia.org/wiki/Mixture_distribution) has the density or
+mass function $f(x) = \sum_k w_k f_k(x; \theta_k)$. Its likelihood has no
+closed-form maximum, because which component produced each observation is unknown.
+**Expectation-maximization** alternates two steps, and neither lowers the
+likelihood. First, each observation $x_i$ gets a share in each component,
+
+$$
+r_{ik} = \frac{w_k f_k(x_i; \theta_k)}{f(x_i)}.
+$$
+
+Then each weight becomes the average share, $w_k = \frac1n \sum_i r_{ik}$, and each
+$\theta_k$ the maximum likelihood estimate from the observations weighted by their
+shares. For counts, $f_k$ is a mass function, and the steps are the same.
+
+The rounds climb to a local maximum, which depends on where they start, so it helps
+to start from several splits of the data and keep the most likely result. A
+continuous component can also shrink onto a single value, where its density, and
+with it the likelihood, grows without limit. Such a solution describes one
+observation rather than a cluster, and is rejected. See
+[Expectation-maximization algorithm](https://en.wikipedia.org/wiki/Expectation%E2%80%93maximization_algorithm).
 
 ### Goodness of fit
 
@@ -825,3 +1001,36 @@ See [Kolmogorov–Smirnov test](https://en.wikipedia.org/wiki/Kolmogorov%E2%80%9
 [Kolmogorov-Smirnov Test, MathWorld](https://mathworld.wolfram.com/Kolmogorov-SmirnovTest.html).
 
 Related pages: [Fitting distributions to data](fitting-data.md).
+
+### Comparing models: AIC
+
+A family with more parameters can always match the data at least as well as one
+with fewer, so the maximized log-likelihood $\ell(\hat\theta)$ alone favors the
+richer family even when it has only learned the noise. The **Akaike information
+criterion** corrects for this:
+
+$$\mathrm{AIC} = 2k - 2\ell(\hat\theta),$$
+
+where $k$ is the number of fitted parameters. Lower is better, and only
+differences between candidates matter, not the value itself. AIC estimates how
+well each fitted model would predict new data from the same source, up to a
+constant shared by all candidates. Fitting and scoring on the same data is
+optimistic, and the $2k$ term is the correction for that. A difference of
+about $2$ or less is weak evidence for either family, and $10$ or more is strong.
+
+Ranking by $\ell(\hat\theta)$ alone has no penalty, so it suits candidates with
+the same number of parameters. Ranking by the Kolmogorov–Smirnov statistic
+looks only at the largest gap between the curves and ignores both the number of
+parameters and the rest of the likelihood; it shows how closely the fitted
+curve follows the data. Three cautions apply. Candidates must be fitted to the
+same data: a discrete family's mass function and a continuous family's
+density are on different scales, so their likelihoods cannot be compared. For
+small $n$ the corrected criterion $\mathrm{AIC} + \frac{2k(k+1)}{n-k-1}$ (AICc)
+penalizes more heavily, and the library does not apply it. And AIC only ranks
+the candidates: the winner may still fit badly, so check it with the
+Kolmogorov–Smirnov statistic or a plot.
+
+See [Akaike information criterion](https://en.wikipedia.org/wiki/Akaike_information_criterion) and
+[Akaike Information Criterion, MathWorld](https://mathworld.wolfram.com/AkaikeInformationCriterion.html).
+
+Related pages: [Fitting distributions to data](fitting-data.md#choosing-the-family).

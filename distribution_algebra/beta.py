@@ -45,8 +45,13 @@ from distribution_algebra.fitting import (
     summarize,
 )
 
-# Natural log of 1e-20. Below this, Beta quantiles are given by a closed form.
-_LOG_TINY = log(1e-20)
+# Where $(\beta + 1) x$ is at most this, the cdf is computed from its power series in $x$.
+# Scipy's `betainc` loses accuracy there once the cdf is tiny (a relative error of
+# 4e-4 at cdf 1e-294 for shapes (19, 19)), and the series does not.
+_SERIES_LIMIT = 0.1
+
+# Terms of the power series. Each is at most `_SERIES_LIMIT` times the one before.
+_SERIES_TERMS = 20
 
 # Natural log of the smallest normal float: the bottom of the bisection in `Beta._ppf`.
 _LOG_FLOAT_MIN = log(float(np.finfo(np.float64).tiny))
@@ -55,15 +60,28 @@ _LOG_FLOAT_MIN = log(float(np.finfo(np.float64).tiny))
 _PPF_TOLERANCE = 1e-9
 
 
+def _series(alpha: float, beta: float, x: Any) -> Any:
+    r"""Return $S(x)$, where the Beta cdf is $x^\alpha S(x) / (\alpha B(\alpha, \beta))$.
+
+    $S$ is the hypergeometric series ${}_2F_1(\alpha, 1 - \beta; \alpha + 1; x)$,
+    summed over `_SERIES_TERMS` terms. Needs $(\beta + 1) x \le$ `_SERIES_LIMIT`.
+    """
+    total = term = np.ones_like(x)
+    for k in range(_SERIES_TERMS):
+        term = term * ((alpha + k) / (alpha + k + 1)) * ((k + 1 - beta) / (k + 1)) * x
+        total = total + term
+    return total
+
+
 @frozen(kw_only=True)
 class Beta(UnivariateDistribution[np.float64]):
     r"""Beta distribution with shape parameters $\alpha$ and $\beta$.
 
     Params:
        alpha: the first shape parameter $\alpha > 0$. Larger values push mass
-          towards 1.
+          toward 1.
        beta: the second shape parameter $\beta > 0$. Larger values push mass
-          towards 0.
+          toward 0.
 
     Example:
        ```python
@@ -79,6 +97,12 @@ class Beta(UnivariateDistribution[np.float64]):
 
     alpha: float = field(validator=validators.gt(0.0))
     beta: float = field(validator=validators.gt(0.0))
+
+    _scipy = scipy.stats.beta
+
+    def _scipy_params(self) -> dict[str, float]:
+        """Return scipy's `beta` keyword arguments for these parameters."""
+        return {"a": self.alpha, "b": self.beta}
 
     def draw(self, size: int, rng: RngLike = None) -> NDArray[np.float64]:
         """Draw `size` independent values from this Beta distribution."""
@@ -110,9 +134,11 @@ class Beta(UnivariateDistribution[np.float64]):
         r"""Exact median, computed from the inverse CDF.
 
         The closed form $(\alpha - 1/3) / (\alpha + \beta - 2/3)$ is only an approximation, so we
-        use scipy's exact value instead.
+        use the exact inverse CDF at one half instead. Not `scipy.stats.beta.median`, whose root
+        finder stops early (the same family as scipy issue 26531) and is off by about
+        $4 \times 10^{-9}$ for $\alpha = \beta \approx 1.117$.
         """
-        return float(scipy.stats.beta.median(a=self.alpha, b=self.beta))
+        return self._ppf(0.5)
 
     @property
     def mode(self) -> float:
@@ -134,26 +160,6 @@ class Beta(UnivariateDistribution[np.float64]):
         """The closed interval $[0, 1]$."""
         return np.float64(0.0), np.float64(1.0)
 
-    def cdf(self, x: Any) -> NDArray[np.float64]:
-        r"""Return scipy's exact cumulative distribution function $P(X \le x)$ at each point of `x`."""
-        return np.asarray(
-            scipy.stats.beta.cdf(x, a=self.alpha, b=self.beta),
-            dtype=np.float64,
-        )
-
-    def _sf(self, x: Any) -> NDArray[np.float64]:
-        """Return scipy's exact survival function $P(X > x)$, accurate far into the upper tail."""
-        return np.asarray(
-            scipy.stats.beta.sf(x, a=self.alpha, b=self.beta),
-            dtype=np.float64,
-        )
-
-    def _isf(self, q: float) -> float:
-        """Return scipy's exact inverse survival function at `q`."""
-        return float(
-            scipy.stats.beta.isf(q, a=self.alpha, b=self.beta)
-        )
-
     def _ppf(self, q: float) -> float:
         r"""Return the exact inverse CDF at `q`.
 
@@ -172,11 +178,15 @@ class Beta(UnivariateDistribution[np.float64]):
         bisection on the cdf instead.
         """
         if q > 0:
-            log_x = log(q) + log(self.alpha) + scipy.special.betaln(self.alpha, self.beta)
-            if log_x < self.alpha * _LOG_TINY:
-                return exp(log_x / self.alpha)
+            log_c = log(q) + log(self.alpha) + scipy.special.betaln(self.alpha, self.beta)
+            x = exp(log_c / self.alpha)
+            if x * (self.beta + 1) <= _SERIES_LIMIT:
+                # Solve x^alpha S(x) = q alpha B by fixed-point iteration from the leading term.
+                for _ in range(_SERIES_TERMS):
+                    x = exp((log_c - log(_series(self.alpha, self.beta, x))) / self.alpha)
+                return x
         x = float(scipy.special.betaincinv(self.alpha, self.beta, q))
-        if abs(scipy.special.betainc(self.alpha, self.beta, x) - q) <= _PPF_TOLERANCE * q:
+        if abs(float(self.cdf(x)) - q) <= _PPF_TOLERANCE * q:
             return x
         # Bisect on log x, between the smallest normal float and 1, where cdf(1) = 1 >= q.
         low, high = _LOG_FLOAT_MIN, 0.0
@@ -184,10 +194,33 @@ class Beta(UnivariateDistribution[np.float64]):
             middle = (low + high) / 2
             if middle in (low, high):
                 return exp(high)
-            if scipy.special.betainc(self.alpha, self.beta, exp(middle)) >= q:
+            if self.cdf(exp(middle)) >= q:
                 high = middle
             else:
                 low = middle
+
+    def cdf(self, x: Any) -> NDArray[np.float64]:
+        r"""Return the cumulative distribution function $P(X \le x)$ at each point of `x`.
+
+        Near 0 this is computed from its power series, $x^\alpha S(x) / (\alpha
+        B(\alpha, \beta))$, which stays accurate where scipy's `betainc` does not.
+        Elsewhere it is scipy's.
+
+        Params:
+           x: a number or an array of points.
+        """
+        points = np.asarray(x, dtype=np.float64)
+        near_zero = (points > 0) & (points * (self.beta + 1) <= _SERIES_LIMIT)
+        safe = np.where(near_zero, points, 1.0)
+        log_cdf = (
+            self.alpha * np.log(safe)
+            - log(self.alpha)
+            - scipy.special.betaln(self.alpha, self.beta)
+        )
+        series = np.exp(np.where(near_zero, log_cdf, -np.inf)) * _series(
+            self.alpha, self.beta, np.where(near_zero, points, 0.0)
+        )
+        return np.where(near_zero, series, super().cdf(points))
 
     def __rsub__(self, other: Any) -> Any:
         r"""Return `other - self`.
@@ -207,7 +240,7 @@ class Beta(UnivariateDistribution[np.float64]):
     ) -> Fit[Beta]:
         """Fit a Beta to `data` strictly between 0 and 1.
 
-        Maximum likelihood searches for the shapes that maximise the likelihood. The
+        Maximum likelihood searches for the shapes that maximize the likelihood. The
         method of moments matches the mean and variance.
 
         Params:
@@ -234,6 +267,15 @@ class Beta(UnivariateDistribution[np.float64]):
         require_range(x, low=0.0, high=1.0)
         alpha, beta = estimate_beta(x, w, method)
         return summarize(cls(alpha=alpha, beta=beta), x, w)
+
+    def _unconstrained(self) -> list[float]:
+        """Return the parameters as unbounded numbers, for a likelihood search to move."""
+        return [log(self.alpha), log(self.beta)]
+
+    @classmethod
+    def _from_unconstrained(cls, theta: NDArray[np.float64]) -> Beta:
+        """Return the Beta with the unbounded parameters `theta`."""
+        return cls(alpha=exp(float(theta[0])), beta=exp(float(theta[1])))
 
     @classmethod
     def fit_brackets(cls, edges: ArrayLike, counts: ArrayLike) -> Fit[Beta]:
@@ -266,11 +308,7 @@ class Beta(UnivariateDistribution[np.float64]):
         spread = min(max(((x2 - x1) / 1.35) ** 2, 1e-6), middle * (1 - middle) / 2)
         start = cls.from_moments(middle, spread)
 
-        def make(theta: NDArray[np.float64]) -> Beta:
-            """Return the Beta with shapes `exp(theta)`."""
-            return cls(alpha=exp(float(theta[0])), beta=exp(float(theta[1])))
-
-        return fit_grouped(make, [log(start.alpha), log(start.beta)], e, c)
+        return fit_grouped(cls._from_unconstrained, start._unconstrained(), e, c)
 
     @classmethod
     def from_moments(cls, mean: float, var: float) -> Self:

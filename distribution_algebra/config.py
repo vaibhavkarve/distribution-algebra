@@ -48,7 +48,7 @@ class Config:
        rng: the shared random-number generator. Reseed it with `seed`.
        sample_size: number of samples drawn whenever a distribution has to be
           turned into a `VectorizedDistribution`, for example to compute a
-          combination with no closed form. Larger values are more accurate and
+          product with no closed form. Larger values are more accurate and
           slower.
        support_min: left edge of the plotting window for distributions whose
           support reaches further left, such as `Normal`.
@@ -56,6 +56,13 @@ class Config:
           support reaches further right.
        abs_tol: absolute tolerance used when comparing distribution parameters
           for equality.
+       numeric_tolerance: the most by which the cdf of a numeric sum (see
+          `NumericSum`) may differ from the truth. A sum that can't be computed this
+          accurately is sampled instead, so 0 always samples.
+       grid_points: the most grid steps a numeric sum may use. More is more
+          accurate and slower.
+       tail_probability: the probability a numeric sum cuts from each tail of each
+          term, to give the grid a finite range.
     """
 
     rng: ClassVar[np.random.Generator] = np.random.default_rng(None)
@@ -63,6 +70,9 @@ class Config:
     support_min: ClassVar[float] = -20.0
     support_max: ClassVar[float] = +20.0
     abs_tol: ClassVar[float] = 1e-7
+    numeric_tolerance: ClassVar[float] = 1e-3
+    grid_points: ClassVar[int] = 2**20
+    tail_probability: ClassVar[float] = 1e-9
 
 
 def seed(value: int | None = None) -> None:
@@ -83,6 +93,9 @@ def config_context(
     support_min: float | None = None,
     support_max: float | None = None,
     abs_tol: float | None = None,
+    numeric_tolerance: float | None = None,
+    grid_points: int | None = None,
+    tail_probability: float | None = None,
 ) -> Generator[None]:
     """Change library-wide settings inside a `with` block, and restore them on exit.
 
@@ -100,24 +113,32 @@ def config_context(
           to keep the current one.
        abs_tol: the `Config.abs_tol` to use inside the block, or `None` to keep
           the current one.
+       numeric_tolerance: the `Config.numeric_tolerance` to use inside the block, or
+          `None` to keep the current one.
+       grid_points: the `Config.grid_points` to use inside the block, or `None` to
+          keep the current one.
+       tail_probability: the `Config.tail_probability` to use inside the block, or
+          `None` to keep the current one.
     """
-    saved = (Config.rng, Config.sample_size, Config.support_min, Config.support_max, Config.abs_tol)
-    if rng is not None:
-        Config.rng = resolve_rng(rng)
-    if sample_size is not None:
-        Config.sample_size = sample_size
-    if support_min is not None:
-        Config.support_min = support_min
-    if support_max is not None:
-        Config.support_max = support_max
-    if abs_tol is not None:
-        Config.abs_tol = abs_tol
+    changes = {
+        "rng": None if rng is None else resolve_rng(rng),
+        "sample_size": sample_size,
+        "support_min": support_min,
+        "support_max": support_max,
+        "abs_tol": abs_tol,
+        "numeric_tolerance": numeric_tolerance,
+        "grid_points": grid_points,
+        "tail_probability": tail_probability,
+    }
+    saved = {name: getattr(Config, name) for name in changes}
+    for name, value in changes.items():
+        if value is not None:
+            setattr(Config, name, value)
     try:
         yield
     finally:
-        Config.rng, Config.sample_size, Config.support_min, Config.support_max, Config.abs_tol = (
-            saved
-        )
+        for name, value in saved.items():
+            setattr(Config, name, value)
 
 
 def resolve_rng(rng: RngLike = None) -> np.random.Generator:

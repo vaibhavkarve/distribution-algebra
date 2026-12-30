@@ -21,6 +21,10 @@ Exact rules, for independent operands:
 * $c \cdot \chi^2(k) = \mathrm{Gamma}(k / 2, 2c)$ for $c > 0$, and so
   $\chi^2(k) / c = \mathrm{Gamma}(k / 2, 2 / c)$.
 * $Z^2 = \chi^2(1)$ for a standard Normal $Z$ (see `Normal.__pow__`).
+* $\chi^2(2) - \chi^2(2) = \mathrm{Laplace}(0, 2)$, and the same when one side is a
+  $\mathrm{Gamma}(1, 2)$.
+* $\chi^2(2)^p = \mathrm{Weibull}(1 / p, 2^p)$ for $p > 0$.
+* $e^{\chi^2(2)} = \mathrm{Pareto}(1 / 2, 1)$.
 
 Every other operation falls back to Monte Carlo sampling.
 """
@@ -51,6 +55,9 @@ from distribution_algebra.fitting import (
     summarize,
 )
 from distribution_algebra.gamma import Gamma
+from distribution_algebra.laplace import Laplace
+from distribution_algebra.pareto import Pareto
+from distribution_algebra.weibull import Weibull, power_of_weibull
 
 
 @frozen(kw_only=True)
@@ -84,6 +91,12 @@ class ChiSquared(UnivariateDistribution[np.float64]):
         r"""Return the same distribution as $\mathrm{Gamma}(k / 2, 2)$."""
         return Gamma(shape=self.df / 2, scale=2.0)
 
+    _scipy = scipy.stats.chi2
+
+    def _scipy_params(self) -> dict[str, float]:
+        """Return scipy's `chi2` keyword arguments for these parameters."""
+        return {"df": self.df}
+
     def draw(self, size: int, rng: RngLike = None) -> NDArray[np.float64]:
         """Draw `size` independent values from this Chi-squared distribution."""
         return resolve_rng(rng).chisquare(df=self.df, size=size)
@@ -91,22 +104,6 @@ class ChiSquared(UnivariateDistribution[np.float64]):
     def pdf(self, linspace: NDArray[np.float64]) -> NDArray[np.float64]:
         """Return the density at each point of `linspace`."""
         return cast(NDArray[np.float64], scipy.stats.chi2.pdf(linspace, df=self.df))
-
-    def cdf(self, x: Any) -> NDArray[np.float64]:
-        r"""Return scipy's exact cumulative distribution function $P(X \le x)$ at each point of `x`."""
-        return np.asarray(scipy.stats.chi2.cdf(x, df=self.df), dtype=np.float64)
-
-    def _sf(self, x: Any) -> NDArray[np.float64]:
-        """Return scipy's exact survival function $P(X > x)$, accurate far into the upper tail."""
-        return np.asarray(scipy.stats.chi2.sf(x, df=self.df), dtype=np.float64)
-
-    def _isf(self, q: float) -> float:
-        """Return scipy's exact inverse survival function at `q`."""
-        return float(scipy.stats.chi2.isf(q, df=self.df))
-
-    def _ppf(self, q: float) -> float:
-        """Return scipy's exact inverse CDF at `q`."""
-        return float(scipy.stats.chi2.ppf(q, df=self.df))
 
     @property
     def mean(self) -> float:
@@ -153,8 +150,23 @@ class ChiSquared(UnivariateDistribution[np.float64]):
                 return ChiSquared(df=self.df + other.df)
             case Gamma() if other.scale == 2:
                 return Gamma(shape=other.shape + self.df / 2, scale=2.0)
+            case Weibull(shape=1, scale=2):
+                return Gamma(shape=1 + self.df / 2, scale=2.0)
             case _:
                 return super().__add__(other)
+
+    def __sub__(self, other: Any) -> Any:
+        r"""Return `self - other`.
+
+        With 2 degrees of freedom this is an Exponential with rate $1 / 2$, so
+        subtracting an independent one of those, or another $\chi^2(2)$, gives
+        $\mathrm{Laplace}(0, 2)$. Anything else falls back to sampling.
+        """
+        if self.df == 2:
+            match other:
+                case ChiSquared(df=2) | Gamma(shape=1, scale=2) | Weibull(shape=1, scale=2):
+                    return Laplace(loc=0.0, scale=2.0)
+        return super().__sub__(other)
 
     def __mul__(self, other: Any) -> Any:
         r"""Return `self * other`.
@@ -182,6 +194,28 @@ class ChiSquared(UnivariateDistribution[np.float64]):
                 return Gamma(shape=self.df / 2, scale=2.0 / other)
             case _:
                 return super().__truediv__(other)
+
+    def __pow__(self, other: Any) -> Any:
+        r"""Return `self ** other`.
+
+        With 2 degrees of freedom this is $\mathrm{Gamma}(1, 2)$, an Exponential, so a
+        power $p > 0$ is $\mathrm{Weibull}(1 / p, 2^p)$. Anything else falls back to
+        sampling.
+        """
+        match other:
+            case int() | float() if self.df == 2 and (powered := power_of_weibull(1.0, 2.0, other)):
+                return powered
+            case _:
+                return super().__pow__(other)
+
+    def _exp(self) -> Any:
+        r"""Return $e^X$: with 2 degrees of freedom, an Exponential, this is $\mathrm{Pareto}(1 / 2, 1)$.
+
+        Other degrees of freedom are sampled.
+        """
+        if self.df == 2:
+            return Pareto(shape=0.5)
+        return super()._exp()
 
     @classmethod
     def fit(
@@ -215,6 +249,15 @@ class ChiSquared(UnivariateDistribution[np.float64]):
 
         return summarize(cls(df=solve(df_equation, 1e-10, 1e12, "degrees of freedom")), x, w)
 
+    def _unconstrained(self) -> list[float]:
+        """Return the parameters as unbounded numbers, for a likelihood search to move."""
+        return [log(self.df)]
+
+    @classmethod
+    def _from_unconstrained(cls, theta: NDArray[np.float64]) -> ChiSquared:
+        """Return the ChiSquared with the unbounded parameters `theta`."""
+        return cls(df=exp(float(theta[0])))
+
     @classmethod
     def fit_brackets(cls, edges: ArrayLike, counts: ArrayLike) -> Fit[ChiSquared]:
         """Fit a Chi-squared to counts of observations in value ranges, by maximum likelihood.
@@ -230,8 +273,4 @@ class ChiSquared(UnivariateDistribution[np.float64]):
         e, c = check_brackets(edges, counts)
         (_, x1), (_, x2) = bracket_quantiles(e, c)
 
-        def make(theta: NDArray[np.float64]) -> ChiSquared:
-            """Return the Chi-squared with `exp(theta[0])` degrees of freedom."""
-            return cls(df=exp(float(theta[0])))
-
-        return fit_grouped(make, [log(max((x1 + x2) / 2, 1e-3))], e, c)
+        return fit_grouped(cls._from_unconstrained, [log(max((x1 + x2) / 2, 1e-3))], e, c)

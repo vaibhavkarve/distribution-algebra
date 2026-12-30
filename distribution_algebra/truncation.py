@@ -8,7 +8,8 @@ $$f_{T}(x) = \frac{f_X(x)}{P(low \le X \le high)} \text{ for } low \le x \le hig
 
 For a named distribution the result is an exact `Truncated` distribution with its
 own `pdf`, `cdf`, `quantile`, `mean` and `var`. A truncated Normal has closed-form
-moments.
+moments. Truncating a `Mixture` gives a `Mixture` of the truncated components, each
+weighted by its old weight times the probability it keeps, then rescaled to add up to 1.
 
 ```python
 from distribution_algebra import Normal, truncate
@@ -23,12 +24,13 @@ from __future__ import annotations
 
 import warnings
 from collections.abc import Callable
-from math import ceil, floor, inf, isfinite, nan, sqrt
+from math import asinh, ceil, cosh, floor, inf, isfinite, nan, sinh, sqrt
 from typing import Any, cast
 
 import attr
 import numpy as np
 import scipy
+import scipy.special
 from numpy.typing import NDArray
 
 from distribution_algebra.cauchy import Cauchy
@@ -38,7 +40,11 @@ from distribution_algebra.distribution import (
     UnivariateDistribution,
     VectorizedDistribution,
 )
+from distribution_algebra.mixture import Mixture
 from distribution_algebra.normal import Normal
+from distribution_algebra.pareto import Pareto
+from distribution_algebra.studentt import StudentT
+from distribution_algebra.weibull import Weibull
 
 # Rejection sampling keeps one draw in every 1 / mass. Below this mass it is too
 # wasteful, so `Truncated.draw` samples the inverse cdf instead.
@@ -48,6 +54,61 @@ _MIN_REJECTION_MASS = 1e-3
 _MAX_DISCRETE_VALUES = 1_000_000
 # Discrete upper tails beyond this probability are ignored when summing.
 _DISCRETE_TAIL = 1e-15
+# Below this many degrees of freedom, a Student's t truncated to an unbounded interval
+# takes its moments from a closed form. Above it, numerical integration is accurate, and
+# the closed form would lose digits subtracting two nearly equal numbers.
+_CLOSED_FORM_T_DF = 10
+
+
+def _weibull_tail_moments(base: Weibull, low: float) -> tuple[float, float]:
+    r"""Return the `(mean, variance)` of a Weibull conditioned to be above `low`.
+
+    With a shape below 1 the tail is too long for numerical integration. With
+    $z = (a / \lambda)^k$ at the cut $a$, the moments are $E[X^n \mid X > a] =
+    \lambda^n e^{z}\, \Gamma(1 + n / k, z)$, where $\Gamma(s, z)$ is the upper
+    incomplete gamma function. Moments beyond the float range are infinite.
+    """
+    z = (low / base.scale) ** base.shape
+
+    def moment(n: int) -> float:
+        """Return the `n`-th moment in units of the scale, computed through logarithms."""
+        order = 1 + n / base.shape
+        log_upper = scipy.special.gammaln(order) + np.log(scipy.special.gammaincc(order, z))
+        with np.errstate(over="ignore"):
+            return float(np.exp(log_upper + z))
+
+    first, second = moment(1), moment(2)
+    var = inf if second == inf else second - first * first
+    return base.scale * first, base.scale * base.scale * var
+
+
+def _t_tail_moments(base: StudentT, low: float, high: float) -> tuple[float, float]:
+    r"""Return the `(mean, variance)` of a Student's t truncated to an interval with an unbounded side.
+
+    With few degrees of freedom the tail is too heavy for numerical integration. The
+    mean is infinite when $\nu \le 1$, and otherwise $\mu + \sigma m$ with
+    $m = (\nu + a^2) f_\nu(a) / ((\nu - 1)\, S_\nu(a))$, for the standard density
+    $f_\nu$ and survival function $S_\nu$ at the finite end $a$, reflected for an
+    interval that is unbounded on the left. The variance is infinite when
+    $\nu \le 2$, and otherwise $\sigma^2 (s - m^2)$ with
+    $s = (\nu + a (\nu - 1) m) / (\nu - 2)$. With both sides unbounded this is the
+    untruncated distribution.
+    """
+    if not (isfinite(low) or isfinite(high)):
+        return base.mean, base.var
+    sign = 1.0 if isfinite(low) else -1.0
+    nu = base.df
+    if nu <= 1:
+        return sign * inf, inf
+    a = (low - base.loc) / base.scale if isfinite(low) else (base.loc - high) / base.scale
+    standard = scipy.stats.t(nu)
+    edge = float((nu + a * a) * standard.pdf(a) / standard.sf(a))
+    m = edge / (nu - 1)
+    mean = base.loc + sign * base.scale * m
+    if nu <= 2:
+        return mean, inf
+    second = (nu + a * edge) / (nu - 2)
+    return mean, base.scale**2 * (second - m * m)
 
 
 def _as_infinite(value: float) -> float:
@@ -173,21 +234,13 @@ class Truncated(UnivariateDistribution[T_in]):
 
     # ---- Closed form for the truncated Normal ---------------------------------
 
-    def _truncnorm_ends(self) -> tuple[float, float] | None:
-        """Return the standardized ends of a truncated Normal, or None for other bases."""
-        if not isinstance(self.base, Normal):
-            return None
-        std = sqrt(self.base.var)
-        return (self.low - self.base.mean) / std, (self.high - self.base.mean) / std
-
     def _truncnorm(self) -> Any:
         """Return scipy's frozen truncated Normal, or None for other bases."""
-        ends = self._truncnorm_ends()
-        if ends is None:
+        if not isinstance(self.base, Normal):
             return None
-        assert isinstance(self.base, Normal)
+        mean, std = self.base.mean, sqrt(self.base.var)
         return scipy.stats.truncnorm(
-            ends[0], ends[1], loc=self.base.mean, scale=sqrt(self.base.var)
+            (self.low - mean) / std, (self.high - mean) / std, loc=mean, scale=std
         )
 
     # ---- Discrete helpers ------------------------------------------------------
@@ -248,12 +301,6 @@ class Truncated(UnivariateDistribution[T_in]):
         if truncnorm is not None:
             return np.asarray(truncnorm.cdf(x), dtype=np.float64)
         points = np.asarray(x, dtype=np.float64)
-        table = self._discrete_table()
-        if table is not None:
-            values, probabilities = table
-            cumulative = np.concatenate(([0.0], np.cumsum(probabilities)))
-            index = np.searchsorted(values, points, side="right")
-            return np.asarray(np.clip(cumulative[index], 0.0, 1.0), dtype=np.float64)
         clipped = np.clip(points, self.low, self.high)
         if self._in_upper_tail:
             kept = self._sf_from - np.asarray(self.base._sf(clipped), dtype=np.float64)
@@ -369,7 +416,8 @@ class Truncated(UnivariateDistribution[T_in]):
         """Return the exact `(mean, variance)` of the truncated distribution.
 
         Truncated Normals use scipy's closed form. A Cauchy truncated to an unbounded
-        interval has an infinite or undefined mean. Discrete bases sum over their
+        interval has an infinite or undefined mean. A Student's t with few degrees of
+        freedom has a closed form there (see `_t_tail_moments`). Discrete bases sum over their
         probability mass table. Other continuous bases integrate the density
         numerically between quantiles.
         """
@@ -387,6 +435,18 @@ class Truncated(UnivariateDistribution[T_in]):
             if isfinite(high):
                 return -inf, inf
             return nan, nan
+        if isinstance(self.base, Weibull) and self.base.shape < 1 and not isfinite(high):
+            return _weibull_tail_moments(self.base, low)
+        if isinstance(self.base, Pareto) and not isfinite(high):
+            # Above any point a Pareto is a Pareto again, starting there.
+            tail = Pareto(shape=self.base.shape, scale=low - self.base.loc, loc=self.base.loc)
+            return tail.mean, tail.var
+        if (
+            isinstance(self.base, StudentT)
+            and self.base.df < _CLOSED_FORM_T_DF
+            and not (isfinite(low) and isfinite(high))
+        ):
+            return _t_tail_moments(self.base, low, high)
         if not self.is_continuous:
             table = self._discrete_table()
             if table is not None:
@@ -397,13 +457,15 @@ class Truncated(UnivariateDistribution[T_in]):
             return float(sample.mean), float(sample.var)
         # Integrate piece by piece between quantiles, so that every piece holds a
         # known share of the probability and narrow peaks are not missed. Where the
-        # base has an exact inverse cdf, a piece with finite ends is first integrated
+        # base has an exact inverse cdf, a piece with finite ends is integrated
         # over probability, as the integral of the inverse cdf, which is bounded there.
         # The density need not be: Beta, Gamma and Chi-squared densities with a shape
         # below 1 are infinite at 0 or 1, and integrating them over x silently loses
-        # accuracy. If `quad` cannot integrate the inverse cdf (in a far heavy tail it
-        # rises too steeply), or the piece reaches infinity, or the base's inverse cdf
-        # is itself sampled, the piece is integrated over x instead.
+        # accuracy. If the piece reaches infinity or far out into an unbounded tail,
+        # or the base's inverse cdf is itself sampled, the piece is integrated over x
+        # instead. A heavy tail can stretch such a piece over many orders of
+        # magnitude, so a finite piece is stepped through on a sinh scale: linear near
+        # the median, logarithmic far out.
         low, high = self.support
         probabilities = (0.0, 0.001, 0.1, 0.5, 0.9, 0.999, 1.0)
         cuts = [
@@ -411,9 +473,15 @@ class Truncated(UnivariateDistribution[T_in]):
             *(float(self.quantile(q)) for q in probabilities[1:-1]),
             _as_infinite(float(high)),
         ]
-        exact_ppf = type(self.base)._ppf is not UnivariateDistribution._ppf
+        exact_ppf = type(self.base)._has_exact_ppf()
         inverse = self._inverse_cdf_from_base()
         mass = self.mass
+        base_low, base_high = (_as_infinite(float(end)) for end in self.base.support)
+        # `quad` stops at an absolute error `epsabs`, so integrate x measured from the
+        # median in units of the 10%-90% spread, whatever the scale of x. Its default
+        # of 1.5e-8 left variances off by up to 1e-6; 1e-13 is near double precision.
+        center = cuts[3]
+        scale = (cuts[4] - cuts[2]) or 1.0
 
         def density(x: float) -> float:
             """Return the truncated density at a single point `x` inside the interval."""
@@ -427,33 +495,49 @@ class Truncated(UnivariateDistribution[T_in]):
             x_high: float,
         ) -> float:
             """Return the integral of `function` against the distribution over one piece."""
-            if exact_ppf and isfinite(x_low) and isfinite(x_high):
-                with warnings.catch_warnings():
-                    warnings.simplefilter("error", scipy.integrate.IntegrationWarning)
-                    try:
-                        return float(
-                            scipy.integrate.quad(
-                                lambda q: function(inverse(q)), q_low, q_high, epsabs=1e-13, limit=200
-                            )[0]
-                        )
-                    except scipy.integrate.IntegrationWarning:
-                        pass
-            return float(
-                scipy.integrate.quad(
-                    lambda x: function(x) * density(x), x_low, x_high, epsabs=1e-13, limit=200
-                )[0]
+            # The inverse cdf is too steep to integrate on a piece that reaches far
+            # out into an unbounded tail, and `quad` does not always notice.
+            far_out = (x_high > center + 10 * scale and base_high == inf) or (
+                x_low < center - 10 * scale and base_low == -inf
             )
+            if exact_ppf and not far_out and isfinite(x_low) and isfinite(x_high):
+                # The inverse cdf is bounded and monotone here, so a warning that `quad`
+                # cannot reach its tolerance is about rounding, not a wrong answer.
+                with warnings.catch_warnings():
+                    warnings.simplefilter("ignore", scipy.integrate.IntegrationWarning)
+                    return float(
+                        scipy.integrate.quad(
+                            lambda q: function(inverse(q)), q_low, q_high, epsabs=1e-13, limit=200
+                        )[0]
+                    )
+
+            def integrand(x: float) -> float:
+                """Return `function` weighted by the density at `x`."""
+                return function(x) * density(x)
+
+            if not (isfinite(x_low) and isfinite(x_high)):
+                # `quad` looks for the mass of an infinite piece about one unit from its
+                # end, so step through it in units of the spread.
+                end, sign = (x_low, 1.0) if isfinite(x_low) else (x_high, -1.0)
+
+                def tail(t: float) -> float:
+                    """Return `integrand` after substituting `x = end + sign * scale * t`."""
+                    return integrand(end + sign * scale * t) * scale
+
+                return float(scipy.integrate.quad(tail, 0.0, inf, epsabs=1e-13, limit=200)[0])
+
+            def stretched(u: float) -> float:
+                """Return `integrand` after substituting `x = center + scale * sinh(u)`."""
+                return integrand(center + scale * sinh(u)) * scale * cosh(u)
+
+            u_low, u_high = (asinh((x - center) / scale) for x in (x_low, x_high))
+            return float(scipy.integrate.quad(stretched, u_low, u_high, epsabs=1e-13, limit=200)[0])
 
         def integrate(function: Callable[[float], float]) -> float:
             """Return the expectation of `function` of the truncated variable, piece by piece."""
             pieces = zip(probabilities, probabilities[1:], cuts, cuts[1:], strict=False)
             return sum(integrate_piece(function, *piece) for piece in pieces)
 
-        # `quad` stops at an absolute error `epsabs`, so integrate x measured from the
-        # median in units of the 10%-90% spread, whatever the scale of x. Its default
-        # of 1.5e-8 left variances off by up to 1e-6; 1e-13 is near double precision.
-        center = cuts[3]
-        scale = (cuts[4] - cuts[2]) or 1.0
         mean = center + scale * integrate(lambda x: (x - center) / scale)
         var = scale**2 * integrate(lambda x: ((x - mean) / scale) ** 2)
         return float(mean), float(var)
@@ -553,6 +637,30 @@ class Truncated(UnivariateDistribution[T_in]):
         return super().__neg__() if result is None else result
 
 
+def _truncated_mixture(mixture: Mixture[Any], low: float, high: float) -> Mixture[Any]:
+    """Return `mixture` given that it lies in [`low`, `high`], as a mixture of truncated components.
+
+    Each component is truncated, and its weight is multiplied by the probability
+    it keeps, then all weights are rescaled to add up to 1. Components with no
+    probability in the interval drop out.
+
+    Raises:
+       ValueError: if no component has probability in the interval.
+    """
+    parts, weights = [], []
+    for weight, component in zip(mixture.weights, mixture.components, strict=True):
+        try:
+            kept = Truncated(base=component, low=low, high=high).mass
+        except ValueError:
+            continue
+        parts.append(truncate(component, low, high))
+        weights.append(weight * kept)
+    total = sum(weights)
+    if not total > 0:
+        raise ValueError(f"{mixture} has no probability in [{low}, {high}], so it cannot be truncated there.")
+    return Mixture(parts, [w / total for w in weights])
+
+
 def truncate(
     distribution: UnivariateDistribution[Any] | VectorizedDistribution[Any],
     low: float = -inf,
@@ -576,6 +684,8 @@ def truncate(
        ValueError: if no probability (or no sample value) lies in [`low`, `high`].
     """
     match distribution:
+        case Mixture():
+            return _truncated_mixture(distribution, low, high)
         case Truncated():
             return Truncated(
                 base=distribution.base,

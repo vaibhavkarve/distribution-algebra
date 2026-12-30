@@ -54,6 +54,12 @@ class Poisson(UnivariateDistribution[np.int_]):
 
     lam: float = attr.field(validator=attr.validators.gt(0.0))
 
+    _scipy = scipy.stats.poisson
+
+    def _scipy_params(self) -> dict[str, float]:
+        """Return scipy's `poisson` keyword arguments for these parameters."""
+        return {"mu": self.lam}
+
     def draw(self, size: int, rng: RngLike = None) -> NDArray[np.int_]:
         """Draw `size` independent event counts."""
         return resolve_rng(rng).poisson(lam=self.lam, size=size)
@@ -86,34 +92,9 @@ class Poisson(UnivariateDistribution[np.int_]):
         """
         return floor(self.lam)
 
-    def pdf(self, arange: NDArray[np.int_]) -> NDArray[np.float64]:  # type: ignore
+    def pdf(self, arange: NDArray[np.int_]) -> NDArray[np.float64]:  # ty: ignore[lost-keyword-for-regular-parameter]
         """Return the probability mass $P(X = k)$ at each whole number $k$ in `arange`."""
         return scipy.stats.poisson.pmf(arange, mu=self.lam)
-
-    def cdf(self, x: Any) -> NDArray[np.float64]:
-        r"""Return scipy's exact cumulative distribution function $P(X \le x)$ at each point of `x`."""
-        return np.asarray(
-            scipy.stats.poisson.cdf(x, mu=self.lam),
-            dtype=np.float64,
-        )
-
-    def _sf(self, x: Any) -> NDArray[np.float64]:
-        """Return scipy's exact survival function $P(X > x)$, accurate far into the upper tail."""
-        return np.asarray(
-            scipy.stats.poisson.sf(x, mu=self.lam),
-            dtype=np.float64,
-        )
-
-    def _isf(self, q: float) -> float:
-        """Return scipy's exact inverse survival function at `q`."""
-        return float(
-            scipy.stats.poisson.isf(q, mu=self.lam)
-        )
-
-    def _ppf(self, q: float) -> float:
-        """Return scipy's exact inverse CDF at `q`."""
-        # scipy returns -1 at q = 0 and inf at q = 1; `quantile` clips both to the support.
-        return float(scipy.stats.poisson.ppf(q, mu=self.lam))
 
     def __add__(self, other: Any) -> Any:
         """Return `self + other`.

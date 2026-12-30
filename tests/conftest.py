@@ -19,13 +19,21 @@ from distribution_algebra import (
     Exponential,
     Gamma,
     Geometric,
+    Hypergeometric,
+    IrwinHall,
+    Laplace,
     Lognormal,
+    Lomax,
     NegativeBinomial,
     Normal,
+    Pareto,
     Poisson,
     PoissonBinomial,
+    Rayleigh,
+    StudentT,
     Uniform,
     UnivariateDistribution,
+    Weibull,
 )
 
 # Some properties integrate or invert a distribution numerically, which can take
@@ -170,12 +178,18 @@ def named_distributions(draw: st.DrawFn) -> tuple[UnivariateDistribution[Any], A
                 "Beta4",
                 "Gamma",
                 "Exponential",
+                "Weibull",
+                "Pareto",
                 "ChiSquared",
                 "Uniform",
+                "IrwinHall",
                 "Cauchy",
+                "Laplace",
+                "StudentT",
                 "Binomial",
                 "NegativeBinomial",
                 "Geometric",
+                "Hypergeometric",
                 "Poisson",
                 "PoissonBinomial",
                 "Categorical",
@@ -202,9 +216,12 @@ def named_distributions(draw: st.DrawFn) -> tuple[UnivariateDistribution[Any], A
             return Beta(alpha=alpha, beta=beta), scipy.stats.beta(alpha, beta)
         case "Beta4":
             alpha, beta, low, width = draw(shapes), draw(shapes), draw(locations), draw(widths)
+            # The library only has the ends, and `high - low` differs from the drawn
+            # width by rounding, which shows in the cdf where it is steep.
+            high = low + width
             return (
-                Beta4(alpha=alpha, beta=beta, minimum=low, maximum=low + width),
-                scipy.stats.beta(alpha, beta, loc=low, scale=width),
+                Beta4(alpha=alpha, beta=beta, minimum=low, maximum=high),
+                scipy.stats.beta(alpha, beta, loc=low, scale=high - low),
             )
         case "Gamma":
             shape, scale = draw(shapes), draw(scales)
@@ -212,15 +229,36 @@ def named_distributions(draw: st.DrawFn) -> tuple[UnivariateDistribution[Any], A
         case "Exponential":
             rate = draw(scales)
             return Exponential(rate=rate), scipy.stats.expon(scale=1 / rate)
+        case "Weibull":
+            shape, scale = draw(shapes), draw(scales)
+            return Weibull(shape=shape, scale=scale), scipy.stats.weibull_min(shape, scale=scale)
+        case "Pareto":
+            # A location of 0 is the classic Pareto, which has rules of its own.
+            shape, scale = draw(shapes), draw(scales)
+            loc = draw(st.one_of(st.just(0.0), st.just(-scale), locations))
+            return Pareto(shape=shape, scale=scale, loc=loc), scipy.stats.pareto(shape, loc=loc, scale=scale)
         case "ChiSquared":
             df = draw(shapes)
             return ChiSquared(df=df), scipy.stats.chi2(df)
         case "Uniform":
             low, width = draw(locations), draw(widths)
-            return Uniform(low=low, high=low + width), scipy.stats.uniform(low, width)
+            high = low + width
+            return Uniform(low=low, high=high), scipy.stats.uniform(low, high - low)
+        case "IrwinHall":
+            n, low, width = draw(st.integers(min_value=2, max_value=40)), draw(locations), draw(widths)
+            return IrwinHall(n=n, low=low, width=width), scipy.stats.irwinhall(n, loc=low, scale=width)
         case "Cauchy":
             loc, scale = draw(locations), draw(scales)
             return Cauchy(loc=loc, scale=scale), scipy.stats.cauchy(loc, scale)
+        case "Laplace":
+            loc, scale = draw(locations), draw(scales)
+            return Laplace(loc=loc, scale=scale), scipy.stats.laplace(loc, scale)
+        case "StudentT":
+            # Degrees of freedom of exactly 1 would be a Cauchy. Below 1 the tails are
+            # so heavy that there is no mean; between 1 and 2 no variance.
+            df = draw(st.floats(min_value=1.05, max_value=60.0))
+            loc, scale = draw(locations), draw(scales)
+            return StudentT(df=df, loc=loc, scale=scale), scipy.stats.t(df, loc, scale)
         case "Binomial":
             # For a tiny p > 0, scipy's Binomial pmf overflows (p < 1e-307) and its
             # inverse cdf fails to bracket a root near q = 1 (p around 1e-15).
@@ -233,6 +271,16 @@ def named_distributions(draw: st.DrawFn) -> tuple[UnivariateDistribution[Any], A
         case "Geometric":
             p = draw(success_probabilities)
             return Geometric(p=p), scipy.stats.nbinom(1, p)
+        case "Hypergeometric":
+            # scipy divides by zero in the moments of a degenerate urn (nothing or
+            # everything marked or drawn) and of a population below 4.
+            population = draw(st.integers(min_value=4, max_value=2_000))
+            successes = draw(st.integers(min_value=1, max_value=population - 1))
+            draws = draw(st.integers(min_value=1, max_value=population - 1))
+            return (
+                Hypergeometric(population=population, successes=successes, draws=draws),
+                scipy.stats.hypergeom(population, successes, draws),
+            )
         case "PoissonBinomial":
             trials = PoissonBinomial(draw(st.lists(trial_probabilities, min_size=1, max_size=30)))
             counts = np.arange(len(trials.probabilities) + 1)
@@ -276,12 +324,27 @@ EVERY_NAMED: list[tuple[UnivariateDistribution[Any], Any]] = [
     ),
     (Gamma(shape=2.0, scale=1.5), scipy.stats.gamma(2.0, scale=1.5)),
     (ChiSquared(df=3), scipy.stats.chi2(3)),
+    (Weibull(shape=1.5, scale=2.0), scipy.stats.weibull_min(1.5, scale=2.0)),
+    (Rayleigh(scale=2.0), scipy.stats.rayleigh(scale=2.0)),
+    (Pareto(shape=2.5, scale=1.5), scipy.stats.pareto(2.5, scale=1.5)),
+    (Lomax(shape=0.8, scale=2.0), scipy.stats.pareto(0.8, loc=-2.0, scale=2.0)),
     (Exponential(rate=0.5), scipy.stats.expon(scale=2.0)),
     (Uniform(low=-1.0, high=3.0), scipy.stats.uniform(loc=-1.0, scale=4.0)),
+    (
+        IrwinHall(n=4, low=-1.0, width=0.5),
+        scipy.stats.irwinhall(4, loc=-1.0, scale=0.5),
+    ),
     (Cauchy(loc=1.0, scale=2.0), scipy.stats.cauchy(loc=1.0, scale=2.0)),
+    (Laplace(loc=1.0, scale=2.0), scipy.stats.laplace(loc=1.0, scale=2.0)),
+    (StudentT(df=1.5, loc=1.0, scale=2.0), scipy.stats.t(1.5, loc=1.0, scale=2.0)),
+    (StudentT(df=5.0, loc=-1.0, scale=0.5), scipy.stats.t(5.0, loc=-1.0, scale=0.5)),
     (Binomial(n=20, p=0.3), scipy.stats.binom(20, 0.3)),
     (NegativeBinomial(r=3.5, p=0.4), scipy.stats.nbinom(3.5, 0.4)),
     (Geometric(p=0.25), scipy.stats.nbinom(1, 0.25)),
+    (
+        Hypergeometric(population=30, successes=12, draws=10),
+        scipy.stats.hypergeom(30, 12, 10),
+    ),
     (Poisson(lam=4.5), scipy.stats.poisson(4.5)),
     (
         _EXAMPLE_PB,

@@ -2,7 +2,7 @@
 """Check `truncate`, the `Truncated` distribution and every `cdf`."""
 
 from collections.abc import Iterator
-from math import exp, inf, isclose, isnan, sqrt
+from math import exp, inf, isclose, isinf, isnan, sqrt
 from typing import Any
 
 import numpy as np
@@ -20,11 +20,14 @@ from distribution_algebra import (
     Gamma,
     Lognormal,
     Normal,
+    Pareto,
     Poisson,
+    StudentT,
     Truncated,
     Uniform,
     UnivariateDistribution,
     VectorizedDistribution,
+    Weibull,
     truncate,
 )
 from distribution_algebra.config import config_context
@@ -86,6 +89,8 @@ def test_upper_tail_truncation_matches_scipy(named: tuple[Any, Any], p: float) -
 # got wrong (an infinite mean, or a variance off by 0.02%).
 @example(named=(Beta(alpha=2.0, beta=0.1), None))
 @example(named=(Gamma(shape=0.2, scale=1.0), None))
+# A narrow tail to infinity, far thinner than one unit.
+@example(named=(Weibull(shape=15.0, scale=0.015625), None))
 @with_every_named_distribution()
 def test_truncating_to_the_whole_support_changes_nothing(named: tuple[Any, Any]) -> None:
     dist, _ = named
@@ -94,6 +99,9 @@ def test_truncating_to_the_whole_support_changes_nothing(named: tuple[Any, Any])
     if isnan(dist.mean):  # A Cauchy has neither a mean nor a variance, truncated or not.
         assert isnan(whole.mean)
         assert isnan(whole.var)
+        return
+    if isinf(dist.mean):  # A heavy Pareto has neither one finite.
+        assert (whole.mean, whole.var) == (dist.mean, dist.var)
         return
     std = sqrt(dist.var)
     assert abs(whole.mean - dist.mean) <= 1e-5 * std
@@ -105,6 +113,11 @@ def test_truncating_to_the_whole_support_changes_nothing(named: tuple[Any, Any])
 # A heavy upper tail, cut off far out, where the inverse cdf rises too steeply to
 # integrate.
 @example(named=(Lognormal(mean=1.0, var=11.0), None), p=0.5, q=0.9999999999999999)
+# A tail so heavy that the last piece spans ten orders of magnitude, which numerical
+# integration over x on a linear scale did not converge on.
+@example(named=(StudentT(df=1.0625), None), p=0.5, q=0.9999999999999998)
+# `quad` cannot reach its tolerance for rounding, and must not warn about it.
+@example(named=(Beta(alpha=15.0, beta=1.0), None), p=0.75, q=10**-10.875)
 @with_every_named_distribution(p=0.1, q=0.8)
 def test_truncated_summaries_stay_in_the_interval(
     named: tuple[Any, Any], p: float, q: float
@@ -146,6 +159,34 @@ def test_truncated_normal_matches_scipy() -> None:
     np.testing.assert_allclose(t.cdf([186.0, 195.0]), reference.cdf([186.0, 195.0]))
     np.testing.assert_allclose(t.pdf(np.array([186.0, 195.0])), reference.pdf([186.0, 195.0]))
     assert t.mode == 185.0
+
+
+@given(
+    st.floats(min_value=-50.0, max_value=50.0),
+    st.floats(min_value=0.5, max_value=5.0),
+    st.floats(min_value=-45.0, max_value=45.0),
+    st.floats(min_value=0.1, max_value=3.0),
+    inner_probabilities,
+)
+@example(0.0, 1.0, -40.0, 2.0, 0.5)
+@example(0.0, 1.0, 38.0, 2.0, 0.5)
+@example(41.99999999999999, 0.5, 44.99999999999999, 1.0, 2.2250738585072014e-308)
+def test_truncated_normal_cdf_is_exact_when_the_interval_has_no_base_mass(
+    mean: float, std: float, z_low: float, width: float, q: float
+) -> None:
+    # Beyond about 38 standard deviations the base's cdf rounds to 0 or 1, so only the
+    # truncated Normal's own formula still gives the right answer.
+    low, high = mean + z_low * std, mean + (z_low + width) * std
+    t = truncate(Normal(mean=mean, var=std**2), low=low, high=high)
+    reference = scipy.stats.truncnorm(z_low, z_low + width, loc=mean, scale=std)
+    x = float(reference.ppf(q))
+    # x can only be a float, and the density is so high here that one unit in the last place
+    # of x moves the cdf by more than 1e-12.
+    slack = float(reference.pdf(x)) * rounding(t, x)
+    assert isclose(float(t.cdf(x)), q, rel_tol=1e-9, abs_tol=1e-12 + slack)
+    np.testing.assert_allclose(
+        t.cdf([low, x, high]), reference.cdf([low, x, high]), rtol=1e-9, atol=1e-12
+    )
 
 
 def test_truncated_normal_far_in_the_tail_stays_exact() -> None:
@@ -378,3 +419,52 @@ def test_truncated_chi_squared_matches_scipy() -> None:
     assert isclose(t.mean, mean, rel_tol=1e-9)
     assert isclose(t.var, second - mean**2, rel_tol=1e-7)
     assert isclose(t.mass, reference.cdf(6.0) - reference.cdf(1.0), rel_tol=1e-12)
+
+
+def test_truncated_moments_of_a_very_heavy_tail_far_out() -> None:
+    t = StudentT(df=1.0625)
+    kept = truncate(t, low=float(t.quantile(0.5)), high=float(t.quantile(0.9999999999999998)))
+    # Reference values from 50-digit integration.
+    assert isclose(kept.mean, 9.540594494106633, rel_tol=1e-9)
+    assert isclose(kept.var, 17477063984711.24, rel_tol=1e-9)
+
+
+@pytest.mark.parametrize(
+    ("low_q", "high_q", "mean", "var"),
+    [
+        (0.5, 0.9999999999999998, 1.2060290789141013, 3.539807488679568),
+        (1e-12, 0.9999999, -9.208466348241293e-05, 4.831768160053537),
+    ],
+)
+@pytest.mark.parametrize("sign", [1, -1])
+def test_student_t_moments_on_a_very_wide_interval(
+    low_q: float, high_q: float, mean: float, var: float, sign: int
+) -> None:
+    """The reference values are 50-digit integrals."""
+    t = StudentT(df=2.5)
+    low, high = sorted((sign * float(t.quantile(low_q)), sign * float(t.quantile(high_q))))
+    kept = truncate(t, low=low, high=high)
+    assert kept.mean == pytest.approx(sign * mean, rel=1e-9)
+    assert kept.var == pytest.approx(var, rel=1e-9)
+
+
+@given(st.floats(min_value=1.2, max_value=6.0), st.floats(min_value=1.0, max_value=15.0))
+@example(shape=1.5, digits=15.0)
+def test_pareto_mean_far_into_the_tail(shape: float, digits: float) -> None:
+    high = float(Pareto(shape=shape, scale=1.0).quantile(1.0 - 10.0**-digits))
+    # The integrals of the Pareto density and of x times it, from 1 to `high`.
+    mass = 1.0 - high**-shape
+    first = shape / (shape - 1.0) * (1.0 - high ** (1.0 - shape))
+    kept = truncate(Pareto(shape=shape, scale=1.0), high=high)
+    assert kept.mean == pytest.approx(first / mass, rel=1e-9)
+
+
+# So far from zero the draws land on few floats, and `quad` warns of roundoff.
+@pytest.mark.filterwarnings("ignore::scipy.integrate.IntegrationWarning")
+def test_truncated_moments_of_a_narrow_distribution_far_from_zero() -> None:
+    far = Beta4(alpha=0.05, beta=0.05, minimum=1e8, maximum=1e8 + 1.0)
+    near = Beta4(alpha=0.05, beta=0.05, minimum=0.0, maximum=1.0)
+    kept = truncate(far, high=1e8 + 0.5)
+    reference = truncate(near, high=0.5)
+    assert kept.mean - 1e8 == pytest.approx(reference.mean, rel=1e-5)
+    assert kept.var == pytest.approx(reference.var, rel=1e-5)

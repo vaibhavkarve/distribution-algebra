@@ -6,6 +6,11 @@ whoever or whatever makes it.
 ## Workflow
 
 - One pull request per change.
+- Use American English spelling everywhere: code, identifiers, comments,
+  docstrings, docs, images, commit messages, pull requests and issues (for
+  example "centered", "behavior", "maximize" and "labeled", with "toward"
+  rather than "towards"). Keep the spelling that a third-party name or setting
+  requires, such as the `blue grey` theme color in `mkdocs.yml`.
 - After every change, run these three in this order, and fix each before moving on:
 
   ```shell
@@ -24,6 +29,9 @@ whoever or whatever makes it.
   `distribution_algebra/`, `pyproject.toml`, `README.md` or `LICENSE`.
   Docs-, test- and CI-only merges don't release. Put `[skip release]` in the
   PR title to skip a release anyway.
+- In `.github/workflows`, pin every action to a full commit hash with its
+  version in a comment, and set `persist-credentials: false` on checkouts in
+  jobs that don't push.
 - `CHANGELOG.md` is written by the release workflow (git-cliff, `cliff.toml`):
   each merged PR's squash-commit title becomes a line, linked to its PR, in the
   new version's section. Write PR titles as changelog lines and don't edit the
@@ -42,7 +50,7 @@ whoever or whatever makes it.
 
 ## Tests
 
-- Test public behaviour and invariants only, never private helpers or internal
+- Test public behavior and invariants only, never private helpers or internal
   state.
 - 100% line and branch coverage is enforced on every run. New code needs a
   test for every branch, and coverage must never depend on random draws.
@@ -71,8 +79,14 @@ whoever or whatever makes it.
 
 ## Adding a named distribution
 
-1. Implement `draw`, `pdf`, `cdf`, `_sf`, `_isf`, `_ppf`, `mean`, `var`,
-   `median`, `mode` and `support`, plus any exact algebra rules.
+Don't add a `Bernoulli` distribution: `Binomial(1, p)` covers it. In labels and
+docs, write it as `Bin(1, p)`, not `Bern(p)`.
+
+1. Implement `draw`, `pdf`, `mean`, `var`, `median`, `mode` and `support`, plus any
+   exact algebra rules. For `cdf`, `_sf`, `_isf` and `_ppf`, set `_scipy` to the
+   matching `scipy.stats` distribution and implement `_scipy_params`, which returns
+   its keyword arguments; override a method only where scipy's answer is not exact.
+   Without scipy, implement all four.
    For a distribution that is a special case of an existing one, consider a
    constructor function instead of a class, as `Exponential` returns a `Gamma`.
 2. Export it from `distribution_algebra/__init__.py`, and add it to the API
@@ -89,13 +103,18 @@ whoever or whatever makes it.
   - `scipy.stats.binom.ppf` can be off by one far in a tail, so check it
     against the cdf.
   - `scipy.stats.binom.pmf` overflows for `0 < p < 1e-307`.
+  - `scipy.stats.hypergeom.cdf` and `sf` return `nan` between whole numbers, so
+    round down first.
 
 ## Infographic
 
-- The README infographic (`docs/assets/algebra.png` and `.svg`) lists every
-  exact rule. Any change that adds, removes or changes an exact rule, an
+- The README infographics (`docs/assets/algebra-combining`,
+  `algebra-transforming` and `algebra-inference`, each `.png` and `.svg`) list
+  every exact rule. `docs/assets/algebra.png` and `.svg` are frozen copies of
+  the old single image, which the PyPI pages of past releases load from `main`:
+  don't delete or redraw them. Any change that adds, removes or changes an exact rule, an
   operation or a distribution updates it in the same pull request: edit the rows
-  in `scripts/make_brand_assets.py`, run `just brand`, and update the image's
+  in `scripts/make_brand_assets.py`, run `just brand`, and update the images'
   alt text in `README.md`.
 - Check the infographic against the code whenever a PR touches an exact rule.
   The source of truth is the "Exact rules" list in each module's docstring (and
@@ -114,8 +133,8 @@ whoever or whatever makes it.
   - Draw the most general rule the code supports. If the code handles `Beta`
     with one shape equal to 1, the row is the Beta rule, and `Uniform` is a
     special case of it.
-  - Update the image's alt text in `README.md` so it lists the same rules.
-  - View the redrawn `docs/assets/algebra.png` before committing, and check that
+  - Update the images' alt text in `README.md` so it lists the same rules.
+  - View the redrawn PNGs before committing, and check that
     no label is cut off and no bars overflow their frame.
   - Before opening the PR, list in the PR description which rows you added,
     changed or removed (or that no exact rule changed).
@@ -126,22 +145,28 @@ whoever or whatever makes it.
 - Don't edit the version in its footer by hand. The release workflow redraws
   it on every release.
 
-## Affordability page
-
-- `docs/affordability.md` quotes numbers and figures computed from the Census
-  and HUD tables in `data/affordability/`. After changing the data or the
-  library's fitting, run `just affordability-plots` to redraw the figures and
-  `uv run python scripts/make_affordability_plots.py --numbers` to see the
-  figures to update in the text.
-- Refresh the data with `just affordability-data`. The keys come from
-  `CENSUS_API_KEY` and `HUD_API_TOKEN`; never write them to a file.
-
 ## Docs
 
 - Pages speak only to the reader. Never describe how a page was built,
   plotted or tested.
 - Images use plain Markdown, with no `{ width=... }` attributes or raw `<img>`
   tags.
+
+## Issues
+
+Always open an issue for a failing test, including a flaky one that passes when
+run again. Do this even if you fix it straight away. Check first that no open
+issue already covers it.
+
+Every issue you open gets exactly one effort label, set when you open it:
+
+- `effort: S`: under about an hour.
+- `effort: M`: a few hours to a day.
+- `effort: L`: several days.
+- `effort: XL`: a week or more, or needs design first.
+
+Judge it from the scope of the issue, and match how older issues were
+labeled.
 
 ## Contributions
 

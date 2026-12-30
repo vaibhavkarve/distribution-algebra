@@ -31,7 +31,6 @@ lint flags="":
 # Create website docs and serve on localhost.
 docs:
     just _write_md
-    uv install
     uv run mkdocs serve
 
 # Create website docs and push to github-pages. The Release workflow does
@@ -40,14 +39,6 @@ publish:
     # Run `just docs` if you need to debug this command.
     just _write_md
     uv run mkdocs gh-deploy --force
-
-# Refresh the Census and HUD data behind the affordability page. Needs CENSUS_API_KEY and HUD_API_TOKEN.
-affordability-data:
-    uv run python scripts/pull_affordability_data.py
-
-# Redraw the figures on the "Who can afford the rent?" docs page.
-affordability-plots:
-    uv run python scripts/make_affordability_plots.py
 
 # Write the markdown files.
 _write_md:
@@ -77,9 +68,6 @@ bump type="minor":
     git push -u origin HEAD
 
 
-_badges:
-    uv run python -m make_badges
-
 # Redraw the logo, banner and README infographic in docs/assets/.
 brand:
     uv run python scripts/make_brand_assets.py
@@ -91,3 +79,7 @@ distribution-plots:
 # Redraw the figures on the "Mathematical theory" docs page.
 theory-plots:
     uv run python scripts/make_theory_plots.py
+
+# Redraw the figures on the "Fitting distributions to data" docs page.
+fitting-plots:
+    uv run python scripts/make_fitting_plots.py

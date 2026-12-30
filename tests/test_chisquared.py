@@ -40,7 +40,7 @@ def test_standard_normal_squared_is_chi_squared_one() -> None:
 
 
 @given(var=positive.filter(lambda v: v != 1))
-def test_centred_normal_squared_is_scaled_chi_squared(var: float) -> None:
+def test_centered_normal_squared_is_scaled_chi_squared(var: float) -> None:
     # N(0, s^2)^2 = s^2 * ChiSquared(1) = Gamma(1/2, 2 s^2).
     assert Normal(mean=0.0, var=var) ** 2 == Gamma(shape=0.5, scale=2 * var)
 
@@ -96,7 +96,7 @@ def test_times_zero_is_point_mass() -> None:
         pytest.param(lambda: ChiSquared(df=2.0) / -2.0, id="negative-divisor"),
         pytest.param(lambda: ChiSquared(df=2.0) + 1.0, id="shift"),
         pytest.param(lambda: ChiSquared(df=2.0) * ChiSquared(df=2.0), id="product"),
-        pytest.param(lambda: ChiSquared(df=2.0) - ChiSquared(df=2.0), id="difference"),
+        pytest.param(lambda: ChiSquared(df=3.0) - ChiSquared(df=2.0), id="difference"),
         pytest.param(lambda: Normal(mean=1.0, var=1.0) ** 2, id="noncentral-square"),
         pytest.param(lambda: Normal(mean=0.0, var=1.0) ** 3, id="cube"),
     ],

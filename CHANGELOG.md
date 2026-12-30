@@ -3,6 +3,184 @@
 Each published version of `distribution-algebra` and what it added, newest first.
 Every merged pull request is released as a new patch version.
 
+## 0.1.134 (2026-12-30)
+
+
+## 0.1.133 (2026-12-30)
+
+- Compute sums with no closed form numerically, with an error bound ([#265](https://github.com/vaibhavkarve/distribution-algebra/pull/265)).
+
+## 0.1.132 (2026-12-28)
+
+- Make mixture fitting faster and more robust ([#263](https://github.com/vaibhavkarve/distribution-algebra/pull/263)).
+
+## 0.1.131 (2026-12-28)
+
+- Fit mixtures of count distributions ([#262](https://github.com/vaibhavkarve/distribution-algebra/pull/262)).
+
+## 0.1.130 (2026-12-28)
+
+- Show the exp and log rules once in the infographic ([#257](https://github.com/vaibhavkarve/distribution-algebra/pull/257)).
+
+## 0.1.129 (2026-12-28)
+
+- Add the Pareto distribution ([#249](https://github.com/vaibhavkarve/distribution-algebra/pull/249)).
+
+## 0.1.128 (2026-12-28)
+
+- Add the Weibull distribution ([#248](https://github.com/vaibhavkarve/distribution-algebra/pull/248)).
+
+## 0.1.127 (2026-12-28)
+
+- Fix truncated moments that fail to converge on a very wide interval ([#256](https://github.com/vaibhavkarve/distribution-algebra/pull/256)).
+
+## 0.1.126 (2026-12-28)
+
+- Add figures to the fitting data page ([#253](https://github.com/vaibhavkarve/distribution-algebra/pull/253)).
+
+## 0.1.125 (2026-12-27)
+
+- List code contributors in the README ([#252](https://github.com/vaibhavkarve/distribution-algebra/pull/252)).
+
+## 0.1.124 (2026-12-27)
+
+- Give a Mixture with an infinite mean an infinite variance ([#251](https://github.com/vaibhavkarve/distribution-algebra/pull/251)).
+
+## 0.1.123 (2026-12-27)
+
+- Add normal_approx and ks_distance ([#245](https://github.com/vaibhavkarve/distribution-algebra/pull/245)).
+
+## 0.1.122 (2026-12-27)
+
+- Use American English spelling throughout ([#244](https://github.com/vaibhavkarve/distribution-algebra/pull/244)).
+
+## 0.1.121 (2026-12-27)
+
+- Fix a flaky cdf test next to a steep Beta4 or Uniform end ([#243](https://github.com/vaibhavkarve/distribution-algebra/pull/243)).
+
+## 0.1.120 (2026-12-26)
+
+- Fix truncated StudentT moments that did not converge ([#242](https://github.com/vaibhavkarve/distribution-algebra/pull/242)).
+
+## 0.1.119 (2026-12-26)
+
+- Add the Hypergeometric distribution ([#240](https://github.com/vaibhavkarve/distribution-algebra/pull/240)).
+
+## 0.1.118 (2026-12-26)
+
+- Fix IrwinHall quantiles that failed to converge far in the tail ([#241](https://github.com/vaibhavkarve/distribution-algebra/pull/241)).
+
+## 0.1.117 (2026-12-26)
+
+- Add the Laplace distribution ([#238](https://github.com/vaibhavkarve/distribution-algebra/pull/238)).
+
+## 0.1.116 (2026-12-26)
+
+- Add agent rules on failing-test issues and Bernoulli ([#235](https://github.com/vaibhavkarve/distribution-algebra/pull/235)).
+
+## 0.1.115 (2026-12-26)
+
+- Add random_sum for sums of a random number of independent terms ([#230](https://github.com/vaibhavkarve/distribution-algebra/pull/230)).
+
+## 0.1.114 (2026-12-26)
+
+- Allow one ulp of rounding in the truncated Normal cdf test ([#233](https://github.com/vaibhavkarve/distribution-algebra/pull/233)).
+
+## 0.1.113 (2026-12-26)
+
+- Pin GitHub Actions to commit hashes and limit credentials in CI ([#231](https://github.com/vaibhavkarve/distribution-algebra/pull/231)).
+
+## 0.1.112 (2026-12-26)
+
+- Seed the volatility-drag test ([#229](https://github.com/vaibhavkarve/distribution-algebra/pull/229)).
+
+## 0.1.111 (2026-12-25)
+
+- Fix Cauchy.fit tolerance for data far from unit scale ([#222](https://github.com/vaibhavkarve/distribution-algebra/pull/222)).
+- Test Beta4 fixed ends and bracket family selection ([#225](https://github.com/vaibhavkarve/distribution-algebra/pull/225)).
+
+## 0.1.110 (2026-12-25)
+
+- Test that a fit's histogram is on the density scale ([#227](https://github.com/vaibhavkarve/distribution-algebra/pull/227)).
+
+## 0.1.109 (2026-12-25)
+
+- Test truncated Normal cdf in the far tail, drop redundant discrete table in cdf ([#223](https://github.com/vaibhavkarve/distribution-algebra/pull/223)).
+- Test conditioning near-degenerate and wide-support cases ([#224](https://github.com/vaibhavkarve/distribution-algebra/pull/224)).
+
+## 0.1.108 (2026-12-25)
+
+- Add Student's t distribution ([#216](https://github.com/vaibhavkarve/distribution-algebra/pull/216)).
+
+## 0.1.107 (2026-12-25)
+
+- Credit author in README intro sentence ([#215](https://github.com/vaibhavkarve/distribution-algebra/pull/215)).
+
+## 0.1.106 (2026-12-23)
+
+- Add the logo and banner to every infographic image ([#214](https://github.com/vaibhavkarve/distribution-algebra/pull/214)).
+
+## 0.1.105 (2026-12-23)
+
+- Credit SciPy and point users to scipy.stats for advanced needs ([#206](https://github.com/vaibhavkarve/distribution-algebra/pull/206)).
+
+## 0.1.104 (2026-12-23)
+
+- Add IrwinHall and exact sums of equally wide Uniforms ([#205](https://github.com/vaibhavkarve/distribution-algebra/pull/205)).
+
+## 0.1.103 (2026-12-23)
+
+- Explain AIC in the Mathematical theory page ([#204](https://github.com/vaibhavkarve/distribution-algebra/pull/204)).
+
+## 0.1.102 (2026-12-22)
+
+- Keep mixtures exact under products, powers, functions, extrema and truncation ([#203](https://github.com/vaibhavkarve/distribution-algebra/pull/203)).
+
+## 0.1.101 (2026-12-22)
+
+- Estimate the number of tries in Binomial.fit ([#202](https://github.com/vaibhavkarve/distribution-algebra/pull/202)).
+
+## 0.1.100 (2026-12-22)
+
+- Estimate the end points in Beta4.fit (#152) ([#201](https://github.com/vaibhavkarve/distribution-algebra/pull/201)).
+
+## 0.1.99 (2026-12-22)
+
+- Compute Beta.median from the exact inverse CDF ([#199](https://github.com/vaibhavkarve/distribution-algebra/pull/199)).
+
+## 0.1.98 (2026-12-22)
+
+- Leave rounding-level mean/variance ties out of the Negative Binomial moments test ([#198](https://github.com/vaibhavkarve/distribution-algebra/pull/198)).
+- Clamp scipy reference variance at 0 in moments test ([#200](https://github.com/vaibhavkarve/distribution-algebra/pull/200)).
+
+## 0.1.97 (2026-12-21)
+
+- Stop Binomial support at the counts that can happen when p is 0 or 1 ([#196](https://github.com/vaibhavkarve/distribution-algebra/pull/196)).
+
+## 0.1.96 (2026-12-21)
+
+- Stop PoissonBinomial support at the last count that can happen ([#194](https://github.com/vaibhavkarve/distribution-algebra/pull/194)).
+
+## 0.1.95 (2026-12-21)
+
+
+## 0.1.94 (2026-12-21)
+
+- Require an effort label on every issue ([#190](https://github.com/vaibhavkarve/distribution-algebra/pull/190)).
+- Fix Beta tail quantile accuracy ([#189](https://github.com/vaibhavkarve/distribution-algebra/pull/189)).
+
+## 0.1.93 (2026-12-21)
+
+- Choose the best-fitting family with best_fit and best_fit_brackets ([#186](https://github.com/vaibhavkarve/distribution-algebra/pull/186)).
+
+## 0.1.92 (2026-12-21)
+
+- Remove the "Who can afford the rent?" docs page ([#184](https://github.com/vaibhavkarve/distribution-algebra/pull/184)).
+
+## 0.1.91 (2026-12-21)
+
+- Simplify repeated code: shared scipy methods, operator helpers, plotting layers ([#185](https://github.com/vaibhavkarve/distribution-algebra/pull/185)).
+
 ## 0.1.90 (2026-12-21)
 
 - Seed the sampled puzzle blocks that never seeded ([#182](https://github.com/vaibhavkarve/distribution-algebra/pull/182)).

@@ -125,6 +125,12 @@ class Lognormal(UnivariateDistribution[np.float64]):
             )
         return cls(mean=exp(μ + σ̂2 / 2), var=var)
 
+    _scipy = scipy.stats.lognorm
+
+    def _scipy_params(self) -> dict[str, float]:
+        """Return scipy's `lognorm` keyword arguments for these parameters."""
+        return {"s": sqrt(self.normal_var), "scale": exp(self.normal_mean)}
+
     def draw(self, size: int, rng: RngLike = None) -> NDArray[np.float64]:
         """Draw `size` independent values, as exponentials of Normal draws."""
         return resolve_rng(rng).lognormal(
@@ -149,28 +155,6 @@ class Lognormal(UnivariateDistribution[np.float64]):
             - (log_x - self.normal_mean) ** 2 / (2 * self.normal_var)
         )
         return np.where(positive, np.exp(log_pdf), 0.0)
-
-    def cdf(self, x: Any) -> NDArray[np.float64]:
-        r"""Return scipy's exact cumulative distribution function $P(X \le x)$ at each point of `x`."""
-        return np.asarray(
-            scipy.stats.lognorm.cdf(
-                x, s=sqrt(self.normal_var), scale=exp(self.normal_mean)
-            ),
-            dtype=np.float64,
-        )
-
-    def _sf(self, x: Any) -> NDArray[np.float64]:
-        """Return scipy's exact survival function $P(X > x)$, accurate far into the upper tail."""
-        return np.asarray(
-            scipy.stats.lognorm.sf(x, s=sqrt(self.normal_var), scale=exp(self.normal_mean)),
-            dtype=np.float64,
-        )
-
-    def _isf(self, q: float) -> float:
-        """Return scipy's exact inverse survival function at `q`."""
-        return float(
-            scipy.stats.lognorm.isf(q, s=sqrt(self.normal_var), scale=exp(self.normal_mean))
-        )
 
     def _ppf(self, q: float) -> float:
         """Return the exact inverse CDF at `q`, the exponential of the Normal quantile."""
@@ -320,6 +304,15 @@ class Lognormal(UnivariateDistribution[np.float64]):
         sigma = (log(x2) - log(x1)) / (z2 - z1)
         return cls.from_normal_mean_var(log(x1) - sigma * z1, sigma**2)
 
+    def _unconstrained(self) -> list[float]:
+        """Return the parameters as unbounded numbers, for a likelihood search to move."""
+        return [self.normal_mean, log(self.normal_var)]
+
+    @classmethod
+    def _from_unconstrained(cls, theta: NDArray[np.float64]) -> Lognormal:
+        """Return the Lognormal with the unbounded parameters `theta`."""
+        return cls.from_normal_mean_var(float(theta[0]), exp(float(theta[1])))
+
     @classmethod
     def fit_brackets(cls, edges: ArrayLike, counts: ArrayLike) -> Fit[Lognormal]:
         """Fit a Lognormal to counts of observations in value ranges, by maximum likelihood.
@@ -350,8 +343,4 @@ class Lognormal(UnivariateDistribution[np.float64]):
         e, c = check_brackets(edges, counts)
         start = cls.from_quantiles(*bracket_quantiles(e, c))
 
-        def make(theta: NDArray[np.float64]) -> Lognormal:
-            """Return the Lognormal whose log has mean `theta[0]` and variance `exp(theta[1])`."""
-            return cls.from_normal_mean_var(float(theta[0]), exp(float(theta[1])))
-
-        return fit_grouped(make, [start.normal_mean, log(start.normal_var)], e, c)
+        return fit_grouped(cls._from_unconstrained, start._unconstrained(), e, c)

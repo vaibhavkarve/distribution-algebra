@@ -28,8 +28,10 @@ Almost every use follows the same three steps:
    [quantile function](mathematical-theory.md#quantile-function) behind them.
 
 When a combination has a known formula, such as a sum of Normals or a product
-of Lognormals, the result is that exact distribution. Otherwise the result is a
-large random sample of possible outcomes. You summarize both kinds the same way.
+of Lognormals, the result is that exact distribution. Other sums and differences
+of independent variables are [computed numerically](mathematical-theory.md#numerical-convolution),
+and give the same answer on every run. Everything else is a large random sample of
+possible outcomes. You summarize all three the same way.
 
 ## Risk estimation
 
@@ -38,20 +40,36 @@ it does*. The same model applies to equipment failures, insurance claims,
 supply-chain disruptions, security incidents and fraud.
 
 ```python
-from distribution_algebra import Lognormal, Poisson, seed
+from distribution_algebra import Lognormal, Poisson, random_sum, seed
 
 seed(0)
 incidents_per_year = Poisson(lam=3.0)                  # About 3 a year.
 cost_per_incident = Lognormal(mean=20_000, var=15_000**2)  # Usually modest, sometimes huge.
 
-annual_loss = incidents_per_year * cost_per_incident
+# Each incident has its own cost, so this is a random sum, not a product.
+annual_loss = random_sum(count=incidents_per_year, summand=cost_per_incident)
 
-annual_loss.mean            # Expected annual loss.
+annual_loss.mean            # 60000, the expected annual loss, exact.
 annual_loss.quantile(0.95)  # A bad year: the 95th percentile.
 ```
 
+See [random sums](mathematical-theory.md#random-sums) for why `incidents_per_year * cost_per_incident`
+would overstate the spread.
+
 The tail percentiles are what make this useful: two risks with the same expected
 loss can have very different worst cases.
+
+For a quick bell-curve summary of a total, `normal_approx` gives the Normal with the
+same mean and variance, and `ks_distance` says how much any probability can be off.
+See [Normal approximation](mathematical-theory.md#normal-approximation).
+
+For reliability questions, lifetimes are often `Weibull`, and `minimum` gives the
+lifetime of a system that stops at its first failure. See
+[weakest links](mathematical-theory.md#weibull-distribution-and-weakest-links).
+
+When rare huge losses matter most, a `Pareto` has the heavy power-law tail that a
+`Lognormal` lacks. See
+[power laws](mathematical-theory.md#power-laws-and-the-pareto-distribution).
 
 ## Conditioning on what you observe
 
@@ -114,6 +132,11 @@ total = design + build + test  # Normal(mean=43.0, var=38.0), exact.
 
 total.quantile(0.8)  # A date you can commit to with 80% confidence.
 ```
+
+Parts need not be Normal. Task durations are often skewed, and a sum such as
+`Gamma(shape=4, scale=2) + Lognormal(mean=25, var=25)` has no named answer, so it is
+computed numerically: `quantile`, `ci` and `P` still need no seed, and `error_bound`
+says how far off the probabilities can be.
 
 ## Counting events
 

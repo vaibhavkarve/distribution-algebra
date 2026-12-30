@@ -28,12 +28,20 @@ from distribution_algebra import (
     Exponential,
     Gamma,
     Geometric,
+    Hypergeometric,
+    IrwinHall,
+    Laplace,
     Lognormal,
+    Lomax,
     NegativeBinomial,
     Normal,
+    Pareto,
     Poisson,
     PoissonBinomial,
+    Rayleigh,
+    StudentT,
     Uniform,
+    Weibull,
     config_context,
     seed,
 )
@@ -57,8 +65,13 @@ EXPON = "#007a7a"
 CHI2 = "#b2182b"
 UNIFORM = "#857f00"
 CAUCHY = "#6a3d9a"
+LAPLACE = "#a3323d"
+HYPERGEOMETRIC = "#2e7d32"
+STUDENT = "#4a7a96"
 NEGBIN = "#8c564b"
 CATEGORICAL = "#3a4a8a"
+WEIBULL = "#7b3f00"
+PARETO = "#9d4edd"
 
 STYLES = ["-", "--", ":"]
 MARKERS = ["o", "s", "^"]
@@ -146,6 +159,40 @@ PLOTS: dict[str, Callable[[], None]] = {
         xlim=(-5, 9),
     ),
     "cauchy": lambda: draw_cauchy(),
+    "laplace": lambda: draw(
+        "laplace",
+        LAPLACE,
+        [
+            (r"$\mathrm{Laplace}(0, 1)$", Laplace(loc=0, scale=1)),
+            (r"$\mathrm{Laplace}(2, 0.5)$", Laplace(loc=2, scale=0.5)),
+        ],
+        xlim=(-6, 6),
+    ),
+    "studentt": lambda: draw(
+        "studentt",
+        STUDENT,
+        [
+            (r"$\mathrm{StudentT}(3)$", StudentT(df=3)),
+            (r"$\mathrm{StudentT}(10, 2, 0.5)$", StudentT(df=10, loc=2, scale=0.5)),
+        ],
+        xlim=(-6, 6),
+    ),
+    "hypergeometric": lambda: draw(
+        "hypergeometric",
+        HYPERGEOMETRIC,
+        [
+            (
+                r"$\mathrm{Hypergeometric}(52, 13, 13)$",
+                Hypergeometric(population=52, successes=13, draws=13),
+            ),
+            (
+                r"$\mathrm{Hypergeometric}(100, 60, 20)$",
+                Hypergeometric(population=100, successes=60, draws=20),
+            ),
+        ],
+        xlim=(-0.5, 20.5),
+        discrete=True,
+    ),
     "binomial": lambda: draw(
         "binomial",
         BINOMIAL,
@@ -218,6 +265,16 @@ PLOTS: dict[str, Callable[[], None]] = {
         ],
         xlim=(0, 4),
     ),
+    "pareto": lambda: draw(
+        "pareto",
+        PARETO,
+        [
+            (r"$\mathrm{Pareto}(1, 1)$", Pareto(shape=1)),
+            (r"$\mathrm{Pareto}(2, 1)$", Pareto(shape=2)),
+            (r"$\mathrm{Pareto}(4, 1)$", Pareto(shape=4)),
+        ],
+        xlim=(0, 6),
+    ),
     "exponential": lambda: draw(
         "exponential",
         EXPON,
@@ -237,6 +294,38 @@ PLOTS: dict[str, Callable[[], None]] = {
             (r"$\mathrm{Gamma}(9, 0.5)$", Gamma(shape=9, scale=0.5)),
         ],
         xlim=(0, 10),
+    ),
+    "weibull": lambda: draw(
+        "weibull",
+        WEIBULL,
+        [
+            (r"$\mathrm{Weibull}(0.8, 1)$", Weibull(shape=0.8, scale=1)),
+            (r"$\mathrm{Weibull}(2, 1)$", Weibull(shape=2, scale=1)),
+            (r"$\mathrm{Weibull}(5, 1)$", Weibull(shape=5, scale=1)),
+        ],
+        xlim=(0, 2.5),
+        # Weibull(0.8, 1) goes to infinity at 0, so cap the y-axis.
+        ymax=2.0,
+    ),
+    "rayleigh": lambda: draw(
+        "rayleigh",
+        WEIBULL,
+        [
+            (r"$\mathrm{Rayleigh}(0.5)$", Rayleigh(scale=0.5)),
+            (r"$\mathrm{Rayleigh}(1)$", Rayleigh(scale=1)),
+            (r"$\mathrm{Rayleigh}(2)$", Rayleigh(scale=2)),
+        ],
+        xlim=(0, 6),
+    ),
+    "lomax": lambda: draw(
+        "lomax",
+        PARETO,
+        [
+            (r"$\mathrm{Lomax}(1, 1)$", Lomax(shape=1, scale=1)),
+            (r"$\mathrm{Lomax}(2, 1)$", Lomax(shape=2, scale=1)),
+            (r"$\mathrm{Lomax}(4, 1)$", Lomax(shape=4, scale=1)),
+        ],
+        xlim=(0, 4),
     ),
     "chisquared": lambda: draw(
         "chisquared",
@@ -272,6 +361,16 @@ PLOTS: dict[str, Callable[[], None]] = {
             (r"$\mathrm{Uniform}(-1, 4)$", Uniform(low=-1, high=4)),
         ],
         xlim=(-2, 5),
+    ),
+    "irwinhall": lambda: draw(
+        "irwinhall",
+        UNIFORM,
+        [
+            (r"$n=2$", IrwinHall(n=2, low=0, width=1)),
+            (r"$n=3$", IrwinHall(n=3, low=0, width=1)),
+            (r"$n=6$", IrwinHall(n=6, low=0, width=1)),
+        ],
+        xlim=(-0.5, 6.5),
     ),
     "beta4": lambda: draw(
         "beta4",
