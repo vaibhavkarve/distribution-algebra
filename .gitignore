@@ -6,3 +6,11 @@ typings
 dist/
 site/
 __pycache__/
+# API reference pages, written by `just _write_md`. Hand-written pages are listed here.
+docs/*.md
+!docs/fitting-data.md
+!docs/index.md
+!docs/mathematical-theory.md
+!docs/puzzles-and-paradoxes.md
+!docs/use-cases.md
+!docs/which-distribution.md

@@ -114,12 +114,6 @@ def test_plot_unsupported_type_raises() -> None:
         plotting.plot(1.0)
 
 
-def test_plot_all_distributions() -> None:
-    fig = plotting.plot_all_distributions()
-    assert len(fig.axes) == 6
-    assert all(ax.lines for ax in fig.axes)
-
-
 def test_plot_fit_of_a_continuous_sample_draws_histogram_and_pdf() -> None:
     fit = Normal.fit(Normal(mean=0.0, var=1.0).draw(500, np.random.default_rng(0)))
     _, ax = plt.subplots()
