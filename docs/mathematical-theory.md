@@ -630,6 +630,29 @@ See [Pareto distribution](https://en.wikipedia.org/wiki/Pareto_distribution).
 
 Related pages: [Pareto](which-distribution.md#pareto), [Lomax](which-distribution.md#lomax).
 
+### Numerical convolution
+
+Most sums have no closed form, but the convolution can still be computed. Replace
+each $X_i$ by the nearest point $\hat X_i$ of a grid with step $h$, so
+$\hat X_i$ is discrete with
+$P(\hat X_i = jh) = P\bigl((j - \tfrac12) h < X_i \le (j + \tfrac12) h\bigr)$.
+The mass function of $\hat S = \hat X_1 + \dots + \hat X_k$ is then a discrete
+convolution. A [fast Fourier transform](https://en.wikipedia.org/wiki/Fast_Fourier_transform)
+turns convolution into multiplication, so $n$ grid points cost about $n \log n$
+operations instead of $n^2$, and equal terms cost one power of one transform.
+
+Each rounding moves a term by at most $h/2$, so $|S - \hat S| \le kh/2$, and therefore
+
+$$P\bigl(\hat S \le s - kh/2\bigr) \le P(S \le s) \le P\bigl(\hat S \le s + kh/2\bigr).$$
+
+The two outer probabilities are known, which bounds the error of the computed cdf
+with no assumption on the densities. Unbounded terms are first cut at quantiles
+that leave a tiny probability $\varepsilon$ in each tail, which adds at most
+$2k\varepsilon$ to the error. A very heavy tail needs a range so wide that the step
+becomes too coarse, and then sampling is the better tool.
+
+Related pages: [numeric](numeric.md).
+
 ### Random sums
 
 A **random sum** adds up a random number of terms,

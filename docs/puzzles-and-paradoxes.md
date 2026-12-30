@@ -21,8 +21,7 @@ The library has no notion of doors or of a host who knows where the car is, so
 the one step of reasoning that makes the puzzle work is done by hand: the host
 always opens an empty door, so switching wins exactly when your first pick was
 wrong. With that, "your first pick is right" is a `Binomial(n=1, p=1/3)` and
-"switching wins" is one minus it. The answer is a sampled estimate of the exact
-$2/3$, so it moves slightly with the seed.
+"switching wins" is one minus it.
 
 ```python
 from distribution_algebra import Binomial, seed
@@ -43,7 +42,7 @@ switch_wins = 1 - first_pick_right
 
 # The mean of a 0/1 variable is the probability that it is 1.
 p_stay = first_pick_right.mean  # 1/3, exact.
-p_switch = switch_wins.mean     # About 0.667, sampled: switching doubles your chances.
+p_switch = switch_wins.mean     # 2/3, exact: switching doubles your chances.
 ```
 
 ### de Méré's dice bets
@@ -364,9 +363,8 @@ Theory: [Mean](mathematical-theory.md#mean), [Expectation of a function and line
 How many rolls of a fair die does it take to see every face? Split the wait
 into stages: with $k$ faces seen, the rolls wasted on old faces before a new
 one are `Geometric((6 - k) / 6)`. The stages have different success
-probabilities, so their sum is sampled, but the mean of a sum is the sum of
-the means, so the average, $6 \left(1 + \tfrac12 + \dots + \tfrac16\right) = 14.7$
-rolls, is exact. The chance of needing more than 18 rolls is sampled.
+probabilities, so their sum has no closed form and is computed numerically. The
+average is $6 \left(1 + \tfrac12 + \dots + \tfrac16\right) = 14.7$ rolls.
 
 ```python
 from distribution_algebra import Geometric, P, seed
@@ -381,7 +379,7 @@ wasted = [Geometric(p=(faces - k) / faces) for k in range(faces)]
 
 # Every face costs one successful roll, plus the rolls wasted before it.
 # The Geometrics have different success probabilities, so their sum has no
-# closed form and is sampled.
+# closed form and is computed numerically.
 rolls = faces + sum(wasted)
 
 # A mean of a sum is the sum of the means, so the average is exact:
@@ -393,7 +391,7 @@ average = faces + sum(w.mean for w in wasted)
 last_face = 1 + wasted[-1].mean  # 6.0, exact.
 
 # The spread is wide: about 1 time in 5 it takes more than 18 rolls.
-p_more_than_18 = P(rolls > 18)  # About 0.22, sampled.
+p_more_than_18 = P(rolls > 18)  # About 0.23.
 ```
 
 ## Sums and limits
