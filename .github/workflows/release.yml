@@ -47,7 +47,7 @@ jobs:
         with:
           ref: main
           fetch-depth: 0  # git-cliff reads the commits since the last tag.
-      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78  # v7.6.0
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
         with:
           enable-cache: false
       - id: bump
@@ -85,7 +85,7 @@ jobs:
         with:
           ref: ${{ needs.bump.outputs.sha }}
           persist-credentials: false
-      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78  # v7.6.0
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
         with:
           enable-cache: false  # No cache can reach the published files.
       - name: Run tests
@@ -141,7 +141,7 @@ jobs:
         with:
           ref: ${{ needs.bump.outputs.sha }}
           fetch-depth: 0  # git-revision-date plugin needs full history.
-      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78  # v7.6.0
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
         with:
           enable-cache: false
       - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3  # v4.0.0
