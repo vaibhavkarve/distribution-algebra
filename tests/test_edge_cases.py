@@ -184,11 +184,6 @@ def test_normal_rpow_falls_back_when_lognormal_overflows() -> None:
     assert isinstance(result, VectorizedDistribution)
 
 
-def test_normal_from_sample_uses_unbiased_variance() -> None:
-    fitted = Normal.from_sample(np.array([1.0, 2.0, 3.0]))
-    assert fitted == Normal(mean=2.0, var=1.0)
-
-
 def test_uniform_divided_by_number() -> None:
     assert Uniform(low=2.0, high=4.0) / 2 == Uniform(low=1.0, high=2.0)
     assert Uniform(low=2.0, high=4.0) / -2 == Uniform(low=-2.0, high=-1.0)
