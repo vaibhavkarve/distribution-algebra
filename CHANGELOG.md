@@ -3,6 +3,13 @@
 Each published version of `distribution-algebra` and what it added, newest first.
 Every merged pull request is released as a new patch version.
 
+## 0.1.134 (2026-12-30)
+
+
+## 0.1.133 (2026-12-30)
+
+- Compute sums with no closed form numerically, with an error bound ([#265](https://github.com/vaibhavkarve/distribution-algebra/pull/265)).
+
 ## 0.1.132 (2026-12-28)
 
 - Make mixture fitting faster and more robust ([#263](https://github.com/vaibhavkarve/distribution-algebra/pull/263)).

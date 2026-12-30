@@ -31,6 +31,7 @@ from numpy.typing import NDArray
 
 from distribution_algebra.distribution import UnivariateDistribution, VectorizedDistribution
 from distribution_algebra.normal import Normal
+from distribution_algebra.numeric import NumericSum
 
 # `ks_distance` between two distributions is within this much of the true value.
 _TOLERANCE = 1e-5
@@ -70,7 +71,7 @@ def normal_approx(x: UnivariateDistribution[Any] | VectorizedDistribution[Any]) 
 
 
 def _cdfs(
-    dist: UnivariateDistribution[Any], points: NDArray[np.float64]
+    dist: UnivariateDistribution[Any] | NumericSum, points: NDArray[np.float64]
 ) -> tuple[NDArray[np.float64], NDArray[np.float64]]:
     r"""Return $P(X < t)$ and $P(X \le t)$ at each point $t$ for the distribution `dist`."""
     at = np.asarray(dist.cdf(points), dtype=np.float64)
@@ -106,6 +107,8 @@ def ks_distance(
        ```
     """
     match x:
+        case NumericSum() if x.error_bound is not None:
+            return _supremum(x, y)
         case VectorizedDistribution():
             values, counts = np.unique(x.sample.astype(np.float64), return_counts=True)
             after = np.cumsum(counts) / counts.sum()
@@ -119,7 +122,7 @@ def ks_distance(
             return _supremum(x, y)
 
 
-def _supremum(x: UnivariateDistribution[Any], y: UnivariateDistribution[Any]) -> float:
+def _supremum(x: UnivariateDistribution[Any] | NumericSum, y: UnivariateDistribution[Any]) -> float:
     r"""Return $\sup_t |F_X(t) - F_Y(t)|$ by branch and bound.
 
     Both cdfs only increase, so on an interval $(a, b)$ the gap is at most

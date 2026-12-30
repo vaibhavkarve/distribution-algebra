@@ -98,7 +98,7 @@ raises an `AttributeError`. Use the alternative in the right-hand column.
 | `Geometric` | a constructor that returns a `NegativeBinomial`, not a class | `Geometric(p=1 / (1 + mean))` with the sample mean, or `NegativeBinomial.fit` |
 | `Die` | a constructor that returns a `Categorical`, not a class | `Categorical.fit(data)` |
 | `truncate(...)` results | a truncated distribution is its base distribution restricted to a range | fit the base distribution to data that has not been cut, then truncate it |
-| Sampled results of combining distributions, such as `Normal * Gamma`, `given`, `minimum`, `maximum`, `exp` and `log` | the result is a set of draws derived from its inputs, with no parameters of its own | fit each input, then combine the fits |
+| Numeric and sampled results of combining distributions, such as `Gamma + Lognormal`, `Normal * Gamma`, `given`, `minimum`, `maximum`, `exp` and `log` | the result is derived from its inputs, with no parameters of its own | fit each input, then combine the fits |
 
 A combination that comes out as a named distribution, such as the sum of two
 `Normal`s, is an ordinary instance of that class. Its `fit` is the class's, so

@@ -39,8 +39,9 @@
 [Vaibhav Karve](https://vaibhavkarve.github.io).** Write uncertain
 quantities as probability distributions, then add, subtract, multiply, divide
 and exponentiate them like ordinary numbers. Where a sum or product has an exact
-closed form, you get it back exactly. Everywhere else, the library falls back to
-Monte Carlo sampling, with the same operators.
+closed form, you get it back exactly. Other sums are computed numerically, with a
+stated error bound. Everywhere else, the library falls back to Monte Carlo
+sampling, with the same operators.
 
 ```python
 from distribution_algebra import Normal, Poisson
@@ -57,7 +58,7 @@ z.mean, z.quantile(0.95)
 <summary><b>Combining variables</b></summary>
 <p align="center">
   <img src="https://github.com/vaibhavkarve/distribution-algebra/raw/main/docs/assets/algebra-combining.png"
-       alt="Exact rules that combine variables; separate variables are independent. aX+bY+c of Normals is Normal; aX+bY+c of Cauchys is Cauchy; aX+bY+c of Categoricals with whole numbers a, b and c is a Categorical; Poisson plus Poisson is Poisson; Binomial plus Binomial with the same p is Binomial, and with different p it is Poisson-binomial; Poisson-binomial plus Poisson-binomial is Poisson-binomial; Gamma plus Gamma with the same scale is Gamma; Negative Binomial plus Negative Binomial with the same p is Negative Binomial; Uniform plus Uniform of the same width w is an Irwin-Hall with n = 2, and Irwin-Hall(m) plus Irwin-Hall(n) of the same width is Irwin-Hall(m+n); c times X to the a times Y to the b of Lognormals (c positive, a and b not 0, Y optional) is Lognormal; a centered Normal divided by a centered Normal is Cauchy; a centered Normal divided by the square root of a Gamma(k/2, theta) is Student's t with k degrees of freedom and scale s times the square root of 2/(k theta); the product of Categoricals is a Categorical; an Exponential minus an Exponential with the same rate is Laplace. Special cases: an Exponential is a Gamma with shape 1; a Weibull with shape 1 is a Gamma with shape 1; a Rayleigh with scale sigma is a Weibull with shape 2 and scale sigma times the square root of 2; a Lomax is a Pareto shifted down by its scale; a Chi-squared with k degrees of freedom is a Gamma with shape k/2 and scale 2; a Student's t with 1 degree of freedom is a Cauchy; a Geometric is a Negative Binomial with r = 1; a Hypergeometric with population N, K successes and n draws is a Categorical; a Uniform is a Beta with both shapes 1, and an Irwin-Hall with n = 1; a Binomial with n trials is a Poisson-binomial whose n probabilities are all p. Adding the same variable n times gives nX, and X-X is 0"
+       alt="Exact rules that combine variables; separate variables are independent. aX+bY+c of Normals is Normal; aX+bY+c of Cauchys is Cauchy; aX+bY+c of Categoricals with whole numbers a, b and c is a Categorical; Poisson plus Poisson is Poisson; Binomial plus Binomial with the same p is Binomial, and with different p it is Poisson-binomial; Poisson-binomial plus Poisson-binomial is Poisson-binomial; Gamma plus Gamma with the same scale is Gamma; Negative Binomial plus Negative Binomial with the same p is Negative Binomial; Uniform plus Uniform of the same width w is an Irwin-Hall with n = 2, and Irwin-Hall(m) plus Irwin-Hall(n) of the same width is Irwin-Hall(m+n); c times X to the a times Y to the b of Lognormals (c positive, a and b not 0, Y optional) is Lognormal; a centered Normal divided by a centered Normal is Cauchy; a centered Normal divided by the square root of a Gamma(k/2, theta) is Student's t with k degrees of freedom and scale s times the square root of 2/(k theta); the product of Categoricals is a Categorical; an Exponential minus an Exponential with the same rate is Laplace. Sums with no closed form: any sum or difference of independent named variables, scaled or shifted, such as a Gamma plus a Lognormal, gets a pdf, cdf and quantile from an FFT convolution with a stated error bound. Special cases: an Exponential is a Gamma with shape 1; a Weibull with shape 1 is a Gamma with shape 1; a Rayleigh with scale sigma is a Weibull with shape 2 and scale sigma times the square root of 2; a Lomax is a Pareto shifted down by its scale; a Chi-squared with k degrees of freedom is a Gamma with shape k/2 and scale 2; a Student's t with 1 degree of freedom is a Cauchy; a Geometric is a Negative Binomial with r = 1; a Hypergeometric with population N, K successes and n draws is a Categorical; a Uniform is a Beta with both shapes 1, and an Irwin-Hall with n = 1; a Binomial with n trials is a Poisson-binomial whose n probabilities are all p. Adding the same variable n times gives nX, and X-X is 0"
        width="600">
 </p>
 </details>
@@ -73,7 +74,7 @@ z.mean, z.quantile(0.95)
 <summary><b>Conditioning, mixtures and fitting</b></summary>
 <p align="center">
   <img src="https://github.com/vaibhavkarve/distribution-algebra/raw/main/docs/assets/algebra-inference.png"
-       alt="Exact rules for conditioning, mixtures and fitting. Truncating any distribution to an interval is exact; the probability P(X > c) is an exact number; a Normal given an observed value of a jointly Normal variable is Normal; a variable with finitely many values given an event about such variables is a Categorical. A mixture stays a mixture under a sum, difference, product, quotient, power, minimum or maximum with a variable, and under exp, log and absolute value, when every component has an exact rule for the operation. A random sum of independent terms keeps its exact mean and variance, and is exact for a Poisson, Binomial or Negative Binomial count of Bernoulli terms (thinning) and for a finite count of Categorical terms. A distribution can be fitted to data: fit to observed values, fit_brackets to counts in value ranges, and from_quantiles to two quantiles. Mixture.fit fits a mixture to clusters of values or of counts. Anything else becomes Monte Carlo samples"
+       alt="Exact rules for conditioning, mixtures and fitting. Truncating any distribution to an interval is exact; the probability P(X > c) is an exact number; a Normal given an observed value of a jointly Normal variable is Normal; a variable with finitely many values given an event about such variables is a Categorical. A mixture stays a mixture under a sum, difference, product, quotient, power, minimum or maximum with a variable, and under exp, log and absolute value, when every component has an exact rule for the operation. A random sum of independent terms keeps its exact mean and variance, and is exact for a Poisson, Binomial or Negative Binomial count of Bernoulli terms (thinning) and for a finite count of Categorical terms. A distribution can be fitted to data: fit to observed values, fit_brackets to counts in value ranges, and from_quantiles to two quantiles. Mixture.fit fits a mixture to clusters of values or of counts. A combination with no rule, such as a product of a Beta and a Poisson, becomes Monte Carlo samples"
        width="600">
 </p>
 </details>
@@ -205,8 +206,13 @@ For the definitions and results behind the library, see
 - **Probabilities of events:** `P(X > 3)`, `P(X <= Y)` and so on, exact from the cdf
   for named distributions and for differences with a closed form (see
   [Probabilities](#probabilities)).
-- **Monte Carlo everywhere else:** any other combination becomes a `Vectorized`
-  distribution backed by random samples. Exact and sampled results are
+- **Numeric sums:** a sum or difference of independent variables with no closed
+  form, such as `Gamma + Lognormal`, gets a `pdf`, `cdf` and `quantile` from an FFT
+  convolution, the same on every run, with `error_bound` saying how far off the `cdf`
+  can be.
+- **Monte Carlo everywhere else:** products, quotients, powers and most functions with
+  no exact rule, and expressions that reuse a variable, become a `Vectorized`
+  distribution backed by random samples. Exact, numeric and sampled results are
   summarized the same way, with `mean`, `median`, `quantile` and `ci`.
 - **`draw`** samples of any size from any distribution, and **`plot`** its density
   or mass function with matplotlib or [Vega-Altair](https://altair-viz.github.io/)
@@ -279,13 +285,32 @@ wins = Binomial(n=20, p=0.5)
 wealth = 1.5**wins * 0.6 ** (20 - wins)  # Mean about 1.05**20.
 ```
 
+## Sums with no closed form
+
+A sum or difference of independent variables that has no named answer is computed
+on a grid instead of by sampling, so it needs no seed:
+
+```python
+from distribution_algebra import Gamma, Lognormal, P
+
+total = Gamma(shape=2, scale=1) + Lognormal(mean=1, var=0.5)
+total.mean            # 3.0, exact.
+total.quantile(0.99)  # 8.01..., the same on every run.
+total.error_bound     # 0.00085...: the cdf is within this of the truth.
+P(total > 10)
+```
+
+When `Config.numeric_tolerance` (default 0.001) can't be met, as with a `Cauchy`
+term, `error_bound` is None and the answers come from a sample. See
+[numeric](https://vaibhavkarve.github.io/distribution-algebra/numeric/).
+
 When both sides of an operation share a variable, the result is sampled with
 each shared variable drawn once. Otherwise the exact closed forms still apply.
 
 ## Reproducible results and summaries
 
-Operations without a closed form (for example `Normal * Poisson`) are
-computed from random samples, so by default each run gives slightly
+Operations with no closed form or numeric sum (for example `Normal * Poisson`)
+are computed from random samples, so by default each run gives slightly
 different numbers. Call `seed` to make them reproducible, or pass a
 generator to `to_vectorized` or `draw` directly:
 

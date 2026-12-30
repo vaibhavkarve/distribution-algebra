@@ -61,7 +61,7 @@ CATEGORICAL = "#3a4a8a"  # Indigo.
 MIXTURE = "#c2185b"  # Deep pink.
 WEIBULL = "#7b3f00"  # Dark brown.
 PARETO = "#9d4edd"  # Violet.
-SAMPLES = "#4b5563"  # Slate: no family, just a sample.
+SAMPLES = "#4b5563"  # Slate: no family, just a sample or a grid.
 
 # Operator and function keys carry white glyphs, so each has at least 5:1
 # contrast with white. The glyph itself, not the color, says which operator.
@@ -678,6 +678,14 @@ def samples(ax, a, b, y, h, c):
         4, size=40000, random_state=rng
     )
     hist(ax, a, b, y, h, c, s[s < 3.2], nbins=26)
+
+
+def gamma_plus_lognormal(ax, a, b, y, h, c):
+    """Draw the density of Gamma(2, 1) plus Lognormal(0, 0.36), a sum computed on a grid."""
+    step = 0.01
+    t = (np.arange(900) + 0.5) * step
+    density = np.convolve(stats.gamma.pdf(t, 2), stats.lognorm.pdf(t, 0.6))[: len(t)] * step
+    curve(ax, a, b, y, h, c, lambda x: np.interp(x, t, density), 0, 9)
 
 
 NREF = stats.norm.pdf(0, 0, 0.8)
@@ -1595,6 +1603,16 @@ RANDOM_SUMS = [
         (CATEGORICAL, random_sum_of_coin_flips_and_faces(), r"$S\sim\mathrm{Cat}$"),
     ),
 ]
+NUMERIC_SUMS = [
+    (
+        "op",
+        (GAMMA, gamma(2, 1), LABEL["Ga"]),
+        r"$+$",
+        OP_ADD,
+        (LOGNORMAL, lognorm(0.6), LABEL["L"]),
+        (SAMPLES, gamma_plus_lognormal, r"$\mathrm{pdf\ on\ a\ grid}$"),
+    ),
+]
 FALLBACK = [
     (
         "op",
@@ -1611,6 +1629,14 @@ FALLBACK = [
 INFOGRAPHICS = {
     "algebra-combining": [
         ("Sums of independent variables", SUMS, []),
+        (
+            "Sums with no closed form",
+            NUMERIC_SUMS,
+            [
+                r"Any sum or difference of independent named variables, scaled or shifted, gets a",
+                r"$\mathrm{pdf}$, $\mathrm{cdf}$ and quantile from an FFT convolution, with a stated error bound.",
+            ],
+        ),
         ("Products and quotients", PRODUCTS, []),
         ("Special cases", SPECIAL, []),
         ("The same variable, reused", SAME, []),
