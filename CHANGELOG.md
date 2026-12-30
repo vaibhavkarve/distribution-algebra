@@ -3,6 +3,12 @@
 Each published version of `distribution-algebra` and what it added, newest first.
 Every merged pull request is released as a new patch version.
 
+## 0.1.135 (2026-12-30)
+
+- Release only when the package changes, and push bumps with a deploy key ([#75](https://github.com/vaibhavkarve/distribution-algebra/pull/75)).
+- Skip a release only when the commit title asks for it ([#268](https://github.com/vaibhavkarve/distribution-algebra/pull/268)).
+- Remove unused assets, the demo plot gallery, Normal.from_sample and duplicate README sections ([#269](https://github.com/vaibhavkarve/distribution-algebra/pull/269)).
+
 ## 0.1.134 (2026-12-30)
 
 
