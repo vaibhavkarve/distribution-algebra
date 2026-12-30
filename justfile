@@ -1,5 +1,3 @@
-set dotenv-load := true
-
 # List all recipes.
 list:
     @just --list
@@ -32,13 +30,6 @@ lint flags="":
 docs:
     just _write_md
     uv run mkdocs serve
-
-# Create website docs and push to github-pages. The Release workflow does
-# this automatically on every release; use this for manual redeploys.
-publish:
-    # Run `just docs` if you need to debug this command.
-    just _write_md
-    uv run mkdocs gh-deploy --force
 
 # Write the markdown files.
 _write_md:
