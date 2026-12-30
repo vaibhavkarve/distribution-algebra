@@ -3,7 +3,7 @@ name: Release
 # Every push to main (i.e. every merged PR) that changes the package
 # (distribution_algebra/, pyproject.toml, README.md or LICENSE) publishes a
 # new release. Docs-, test- or CI-only merges just redeploy the docs. Put
-# "[skip release]" in the PR title (the squash-merge commit message) to skip
+# "[skip release]" in the PR title (the squash-merge commit title) to skip
 # a release anyway; run the workflow by hand to force one.
 #
 # A release:
@@ -76,8 +76,10 @@ jobs:
           elif [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
             echo "Manual run; releasing."
             release=true
-          elif printf '%s' "$MESSAGE" | grep -qiF '[skip release]'; then
-            echo "Commit message says [skip release]; not releasing."
+          elif printf '%s' "${MESSAGE%%$'\n'*}" | grep -qiF '[skip release]'; then
+            # Only the title counts: the body lists the branch's commit
+            # messages, which may just mention the marker.
+            echo "Commit title says [skip release]; not releasing."
             release=false
           elif ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
             echo "Can't diff against $BEFORE; releasing to be safe."
