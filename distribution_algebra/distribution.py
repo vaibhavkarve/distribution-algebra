@@ -25,8 +25,9 @@ Independence:
    `2 * X`, `X * X` is `X ** 2`, `X - X` is always 0, `(X + 1) + X` is
    `2 * X + 1` and `(2 * X) - X` is `X`. Every result remembers which variables
    it was built from. When both operands of an operation share a variable, the
-   result is computed by sampling, with every shared variable drawn once.
-   Otherwise each operation keeps its exact closed form.
+   result is computed by sampling, with every shared variable drawn once, unless
+   there is a closed form, such as `X / (X + Y)` being a Beta for Gammas `X` and
+   `Y` with the same scale. Otherwise each operation keeps its exact closed form.
 
    A truncated distribution (see `truncate`) is a new variable, independent
    of the one it was truncated from.
@@ -944,6 +945,73 @@ def _fold_normal(op_name: str, left: Any, right: Any) -> Any:
     return Normal(mean=_form_mean(form), var=var)
 
 
+def _gamma_term(ref: Any) -> Any:
+    """Return the `Gamma` that the stored operand `ref` is distributed as, or None.
+
+    Besides what `_as_gamma` recognizes, this takes any result known to be a Gamma,
+    such as the square of a centered Normal, and a Weibull with shape 1.
+    """
+    from distribution_algebra.gamma import Gamma  # noqa: PLC0415 (circular import)
+    from distribution_algebra.weibull import Weibull  # noqa: PLC0415 (circular import)
+
+    scaled = _as_gamma(ref)
+    if scaled is not None:
+        return scaled
+    law = ref.law if isinstance(ref, _Node) else ref
+    match law:
+        case Weibull(shape=1, scale=scale):
+            return Gamma(shape=1.0, scale=scale)
+    return _as_gamma(law)
+
+
+def _summands(ref: Any) -> list[Any]:
+    """Return the stored operands that add up to `ref`, or `[ref]` if it is not a sum.
+
+    Walks with a stack, so long sums are fine.
+    """
+    terms: list[Any] = []
+    stack = [ref]
+    while stack:
+        match stack.pop():
+            case _Node(op_name="__add__", operands=(left, right)):
+                stack.extend((right, left))
+            case term:
+                terms.append(term)
+    return terms
+
+
+def _fold_beta(op_name: str, left: Any, right: Any) -> Any:
+    """Return `left / right` as a Beta when it is a share of a sum of Gammas.
+
+    That is `S / (S + T)`, where `S` and `T` are sums of independent Gammas with one
+    common scale: it is `Beta(a, b)`, with `a` and `b` the total shapes of `S` and `T`.
+    Returns None for anything else.
+    """
+    from distribution_algebra.beta import Beta  # noqa: PLC0415 (circular import)
+
+    if op_name != "__truediv__":
+        return None
+    part, whole = _summands(_ref(left)), _summands(_ref(right))
+    part_ids = {id(term) for term in part}
+    rest = [term for term in whole if id(term) not in part_ids]
+    # Every term of `left` has to be a term of `right`, with others left over.
+    if not rest or len(rest) + len(part) != len(whole):
+        return None
+    seen: set[int] = set()
+    for term in whole:
+        leaves = _leaves(term)
+        if seen & leaves:  # Terms that share a variable are not independent.
+            return None
+        seen |= leaves
+    gammas = {id(term): _gamma_term(term) for term in whole}
+    if None in gammas.values() or len({gamma.scale for gamma in gammas.values()}) != 1:
+        return None
+    return Beta(
+        alpha=sum(gammas[id(term)].shape for term in part),
+        beta=sum(gammas[id(term)].shape for term in rest),
+    )
+
+
 def _evaluate_refs(
     roots: tuple[Any, ...], size: int, leaf_values: dict[int, Any] | None = None
 ) -> tuple[Any, ...]:
@@ -1086,6 +1154,8 @@ def _tracked(op_name: str, method: Callable[..., Any]) -> Callable[..., Any]:
             if folded is not None:
                 return folded
             result = _fold_normal(op_name, self, args[0])
+            if result is None:
+                result = _fold_beta(op_name, self, args[0])
             if result is None:
                 result = _evaluate_jointly(op_name, operands)
         else:

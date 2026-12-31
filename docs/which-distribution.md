@@ -674,6 +674,8 @@ rate, such as a Poisson's $\lambda$.
   independent Gammas with the same scale add up,
   $\mathrm{Gamma}(k_1, \theta) + \mathrm{Gamma}(k_2, \theta) = \mathrm{Gamma}(k_1 + k_2, \theta)$.
   Adding an Exponential with rate $1 / \theta$ adds $1$ to the shape.
+* Shares of a total are Beta: for Gammas $X$ and $Y$ with shapes $k_1$ and
+  $k_2$ and the same scale, $X / (X + Y)$ is exactly [$\mathrm{Beta}(k_1, k_2)$](#beta).
 
 ```python
 from distribution_algebra import Exponential
@@ -845,6 +847,8 @@ $p$.
   ends (U-shaped).
 * Larger $\alpha + \beta$ means a narrower distribution, the way more data
   means more certainty.
+* A share of a total of [Gammas](#gamma) is Beta: $X / (X + Y)$ for two Gammas
+  with the same scale.
 * No exact rules for arithmetic between Betas: sums are computed numerically and
   other results are sampled.
 
