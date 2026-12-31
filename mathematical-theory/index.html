@@ -856,6 +856,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#reciprocals-and-the-inverse-gamma-distribution" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reciprocals and the inverse gamma distribution
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#numerical-convolution" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1713,6 +1724,34 @@
     
   
     hypergeometric
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../inverse_gamma/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    inverse_gamma
   
 
     
@@ -2607,6 +2646,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#reciprocals-and-the-inverse-gamma-distribution" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reciprocals and the inverse gamma distribution
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#numerical-convolution" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3282,6 +3332,17 @@ Independent survival functions multiply, so the minimum of two Paretos with the 
 <strong>Lomax distribution</strong>.</p>
 <p>See <a href="https://en.wikipedia.org/wiki/Pareto_distribution">Pareto distribution</a>.</p>
 <p>Related pages: <a href="../which-distribution/#pareto">Pareto</a>, <a href="../which-distribution/#lomax">Lomax</a>.</p>
+<h3 id="reciprocals-and-the-inverse-gamma-distribution">Reciprocals and the inverse gamma distribution</h3>
+<p>If <span class="arithmatex">\(X\)</span> is positive with density <span class="arithmatex">\(f_X\)</span>, its reciprocal <span class="arithmatex">\(Y = 1 / X\)</span> has density
+<span class="arithmatex">\(f_Y(y) = f_X(1 / y) / y^2\)</span>, and <span class="arithmatex">\(P(Y \le y) = P(X \ge 1 / y)\)</span>. When <span class="arithmatex">\(X\)</span> is Gamma with
+shape <span class="arithmatex">\(\alpha\)</span> and scale <span class="arithmatex">\(1 / \beta\)</span>, the result is the <strong>inverse gamma distribution</strong>,</p>
+<div class="arithmatex">\[f_Y(y) = \frac{\beta^{\alpha}}{\Gamma(\alpha)} y^{-\alpha - 1} e^{-\beta / y}, \qquad y &gt; 0.\]</div>
+<p>So <span class="arithmatex">\(c / X\)</span> and <span class="arithmatex">\(c Y\)</span>, for <span class="arithmatex">\(c &gt; 0\)</span>, stay within the pair of families. Small values of <span class="arithmatex">\(X\)</span>
+become large values of <span class="arithmatex">\(Y\)</span>, which gives <span class="arithmatex">\(Y\)</span> a power-law tail: its <span class="arithmatex">\(n\)</span>-th moment is
+finite only when <span class="arithmatex">\(n &lt; \alpha\)</span>. It is the conjugate prior for the unknown variance of a
+Normal with known mean: after seeing data, the variance is still inverse gamma.</p>
+<p>See <a href="https://en.wikipedia.org/wiki/Inverse-gamma_distribution">Inverse-gamma distribution</a>.</p>
+<p>Related pages: <a href="../which-distribution/#inversegamma">InverseGamma</a>, <a href="../which-distribution/#gamma">Gamma</a>.</p>
 <h3 id="numerical-convolution">Numerical convolution</h3>
 <p>Most sums have no closed form, but the convolution can still be computed. Replace
 each <span class="arithmatex">\(X_i\)</span> by the nearest point <span class="arithmatex">\(\hat X_i\)</span> of a grid with step <span class="arithmatex">\(h\)</span>, so
@@ -3590,7 +3651,7 @@ Kolmogorov–Smirnov statistic or a plot.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 31, 2026 03:31:19 UTC">December 31, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 31, 2026 16:08:56 UTC">December 31, 2026</span>
   </span>
 
     
