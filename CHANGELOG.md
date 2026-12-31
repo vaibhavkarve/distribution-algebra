@@ -3,6 +3,10 @@
 Each published version of `distribution-algebra` and what it added, newest first.
 Every merged pull request is released as a new patch version.
 
+## 0.1.137 (2026-12-31)
+
+- Return Beta for a Gamma's share of a sum of same-scale Gammas ([#271](https://github.com/vaibhavkarve/distribution-algebra/pull/271)).
+
 ## 0.1.136 (2026-12-31)
 
 - Return an event when comparing a sampled random sum with a number ([#270](https://github.com/vaibhavkarve/distribution-algebra/pull/270)).
