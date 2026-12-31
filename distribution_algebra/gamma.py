@@ -24,6 +24,10 @@ Exact rules, for independent operands:
   freedom counts as $\mathrm{Gamma}(1, 2)$ here.
 * $\mathrm{Gamma}(1, \theta)^p = \mathrm{Weibull}(1 / p, \theta^p)$ for $p > 0$. A
   `ChiSquared` with 2 degrees of freedom counts as $\mathrm{Gamma}(1, 2)$ here.
+* $X / (X + Y) = \mathrm{Beta}(k_1, k_2)$ for $X = \mathrm{Gamma}(k_1, \theta)$ and
+  $Y = \mathrm{Gamma}(k_2, \theta)$ with the same scale, where both uses of $X$ are the
+  same variable. `X` and `Y` may be sums, as in $X_1 / (X_1 + X_2 + X_3)$, and a
+  `ChiSquared` with $\nu$ degrees of freedom counts as $\mathrm{Gamma}(\nu / 2, 2)$.
 * $e^{\mathrm{Gamma}(1, \theta)} = \mathrm{Pareto}(1 / \theta, 1)$: the exponential of an
   Exponential is a Pareto. A `ChiSquared` with 2 degrees of freedom counts as
   $\mathrm{Gamma}(1, 2)$ here.

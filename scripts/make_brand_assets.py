@@ -1096,6 +1096,14 @@ SAME = [
         FN_SAME,
     ),
     ("fn", r"$X\!-\!X$", (NORMAL, _n(0, 0.8), r"$X$"), (INK, point, r"$0$")),
+    (
+        "op",
+        (GAMMA, gamma(2, 0.8, GREF), r"$X\sim\mathrm{Gamma}(k_1,\theta)$"),
+        r"$\div$",
+        OP_DIV,
+        (GAMMA, gamma(5, 0.8, GREF), r"$X\!+\!\mathrm{Gamma}(k_2,\theta)$"),
+        (BETA, beta_key(2, 3), r"$\mathrm{Beta}(k_1,k_2)$"),
+    ),
 ]
 CONSTANT = [
     (
