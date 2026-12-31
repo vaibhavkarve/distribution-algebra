@@ -641,6 +641,23 @@ See [Pareto distribution](https://en.wikipedia.org/wiki/Pareto_distribution).
 
 Related pages: [Pareto](which-distribution.md#pareto), [Lomax](which-distribution.md#lomax).
 
+### Reciprocals and the inverse gamma distribution
+
+If $X$ is positive with density $f_X$, its reciprocal $Y = 1 / X$ has density
+$f_Y(y) = f_X(1 / y) / y^2$, and $P(Y \le y) = P(X \ge 1 / y)$. When $X$ is Gamma with
+shape $\alpha$ and scale $1 / \beta$, the result is the **inverse gamma distribution**,
+
+$$f_Y(y) = \frac{\beta^{\alpha}}{\Gamma(\alpha)} y^{-\alpha - 1} e^{-\beta / y}, \qquad y > 0.$$
+
+So $c / X$ and $c Y$, for $c > 0$, stay within the pair of families. Small values of $X$
+become large values of $Y$, which gives $Y$ a power-law tail: its $n$-th moment is
+finite only when $n < \alpha$. It is the conjugate prior for the unknown variance of a
+Normal with known mean: after seeing data, the variance is still inverse gamma.
+
+See [Inverse-gamma distribution](https://en.wikipedia.org/wiki/Inverse-gamma_distribution).
+
+Related pages: [InverseGamma](which-distribution.md#inversegamma), [Gamma](which-distribution.md#gamma).
+
 ### Numerical convolution
 
 Most sums have no closed form, but the convolution can still be computed. Replace

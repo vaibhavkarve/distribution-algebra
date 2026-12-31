@@ -49,6 +49,7 @@ from distribution_algebra.cauchy import Cauchy
 from distribution_algebra.chisquared import ChiSquared
 from distribution_algebra.fitting import Fit, check_brackets, prepare
 from distribution_algebra.gamma import Gamma
+from distribution_algebra.inverse_gamma import InverseGamma
 from distribution_algebra.lognormal import Lognormal
 from distribution_algebra.negative_binomial import NegativeBinomial
 from distribution_algebra.normal import Normal
@@ -59,6 +60,7 @@ Family = (
     type[Normal]
     | type[Lognormal]
     | type[Gamma]
+    | type[InverseGamma]
     | type[Beta]
     | type[ChiSquared]
     | type[Uniform]
@@ -72,6 +74,7 @@ BracketFamily = (
     type[Normal]
     | type[Lognormal]
     | type[Gamma]
+    | type[InverseGamma]
     | type[Beta]
     | type[ChiSquared]
     | type[Uniform]

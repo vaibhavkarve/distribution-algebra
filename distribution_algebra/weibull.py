@@ -15,6 +15,8 @@ shape 2.
 
 Exact rules, for independent operands:
 
+* $c / \mathrm{Weibull}(1, \lambda) = \mathrm{InverseGamma}(1, c / \lambda)$ for $c > 0$,
+  and likewise for the power $-1$.
 * $c \cdot \mathrm{Weibull}(k, \lambda) = \mathrm{Weibull}(k, c\lambda)$ for $c > 0$,
   and likewise for division by $c$.
 * $\mathrm{Weibull}(k, \lambda)^p = \mathrm{Weibull}(k / p, \lambda^p)$ for $p > 0$.
@@ -42,6 +44,7 @@ from numpy.typing import NDArray
 
 from distribution_algebra.config import RngLike, resolve_rng
 from distribution_algebra.distribution import UnivariateDistribution, point_mass
+from distribution_algebra.inverse_gamma import InverseGamma
 from distribution_algebra.pareto import Pareto
 
 
@@ -171,6 +174,19 @@ class Weibull(UnivariateDistribution[np.float64]):
             case _:
                 return super().__truediv__(other)
 
+    def __rtruediv__(self, other: Any) -> Any:
+        r"""Return `other / self`.
+
+        For a number $c > 0$ and an Exponential, $k = 1$,
+        $c / \mathrm{Weibull}(1, \lambda) = \mathrm{InverseGamma}(1, c / \lambda)$.
+        Anything else falls back to sampling.
+        """
+        match other:
+            case int() | float() if other > 0 and self.shape == 1:
+                return InverseGamma(shape=1.0, scale=other / self.scale)
+            case _:
+                return super().__rtruediv__(other)
+
     def _exp(self) -> Any:
         r"""Return $e^X$: the Pareto with shape $1 / \lambda$ for an Exponential, $k = 1$.
 
@@ -184,9 +200,12 @@ class Weibull(UnivariateDistribution[np.float64]):
         r"""Return `self ** other`.
 
         For a number $p > 0$, $\mathrm{Weibull}(k, \lambda)^p = \mathrm{Weibull}(k / p, \lambda^p)$.
+        The power $-1$ of an Exponential is $\mathrm{InverseGamma}(1, 1 / \lambda)$.
         Anything else falls back to sampling.
         """
         match other:
+            case int() | float() if other == -1 and self.shape == 1:
+                return 1 / self
             case int() | float() if (powered := power_of_weibull(self.shape, self.scale, other)):
                 return powered
             case _:

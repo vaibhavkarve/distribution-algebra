@@ -24,6 +24,8 @@ Exact rules, for independent operands:
   freedom counts as $\mathrm{Gamma}(1, 2)$ here.
 * $\mathrm{Gamma}(1, \theta)^p = \mathrm{Weibull}(1 / p, \theta^p)$ for $p > 0$. A
   `ChiSquared` with 2 degrees of freedom counts as $\mathrm{Gamma}(1, 2)$ here.
+* $c / \mathrm{Gamma}(k, \theta) = \mathrm{InverseGamma}(k, c / \theta)$ for $c > 0$, and
+  $\mathrm{Gamma}(k, \theta)^{-1} = \mathrm{InverseGamma}(k, 1 / \theta)$.
 * $X / (X + Y) = \mathrm{Beta}(k_1, k_2)$ for $X = \mathrm{Gamma}(k_1, \theta)$ and
   $Y = \mathrm{Gamma}(k_2, \theta)$ with the same scale, where both uses of $X$ are the
   same variable. `X` and `Y` may be sums, as in $X_1 / (X_1 + X_2 + X_3)$, and a
@@ -65,6 +67,7 @@ from distribution_algebra.fitting import (
     solve,
     summarize,
 )
+from distribution_algebra.inverse_gamma import InverseGamma
 from distribution_algebra.laplace import Laplace
 from distribution_algebra.pareto import Pareto
 from distribution_algebra.weibull import Weibull, power_of_weibull
@@ -219,14 +222,29 @@ class Gamma(UnivariateDistribution[np.float64]):
             case _:
                 return super().__truediv__(other)
 
+    def __rtruediv__(self, other: Any) -> Any:
+        r"""Return `other / self`.
+
+        For a number $c > 0$, $c / \mathrm{Gamma}(k, \theta) = \mathrm{InverseGamma}(k, c / \theta)$.
+        Anything else falls back to sampling.
+        """
+        match other:
+            case int() | float() if other > 0:
+                return InverseGamma(shape=self.shape, scale=other / self.scale)
+            case _:
+                return super().__rtruediv__(other)
+
     def __pow__(self, other: Any) -> Any:
         r"""Return `self ** other`.
 
         A power $p > 0$ of an Exponential is Weibull,
-        $\mathrm{Gamma}(1, \theta)^p = \mathrm{Weibull}(1 / p, \theta^p)$. Other
-        shapes and powers fall back to sampling.
+        $\mathrm{Gamma}(1, \theta)^p = \mathrm{Weibull}(1 / p, \theta^p)$. The power
+        $-1$ of any Gamma is $\mathrm{InverseGamma}(k, 1 / \theta)$. Other shapes and
+        powers fall back to sampling.
         """
         match other:
+            case int() | float() if other == -1:
+                return 1 / self
             case int() | float() if self.shape == 1 and (powered := power_of_weibull(1.0, self.scale, other)):
                 return powered
             case _:

@@ -48,6 +48,7 @@ _WAIT = stats.expon(scale=10)
 _GAMMA = stats.gamma(a=3, scale=2)
 _SQUARED_DISTANCE = stats.chi2(df=3)
 _RATE = stats.beta(13, 189)
+_VARIANCE = stats.invgamma(5, scale=2)
 _TRIP = stats.uniform(loc=25, scale=12)
 _SPOT = stats.cauchy(loc=0, scale=2)
 
@@ -121,6 +122,11 @@ EXPECTED: dict[str, dict[str, tuple[float, float]]] = {
     "Gamma": {
         "average": (_GAMMA.mean(), EXACT),
         "slow": (_GAMMA.ppf(0.95), EXACT),
+    },
+    "InverseGamma": {
+        "average": (_VARIANCE.mean(), EXACT),
+        "high": (_VARIANCE.ppf(0.95), EXACT),
+        "noisy": (_VARIANCE.sf(1), EXACT),
     },
     "Weibull": {
         "average": (stats.weibull_min(2, scale=10 / sqrt(2)).mean(), EXACT),

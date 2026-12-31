@@ -15,6 +15,8 @@ rate $1 / 2$, $\mathrm{Gamma}(1, 2)$.
 
 Exact rules, for independent operands:
 
+* $c / \chi^2(k) = \mathrm{InverseGamma}(k / 2, c / 2)$ for $c > 0$, and
+  $\chi^2(k)^{-1} = \mathrm{InverseGamma}(k / 2, 1 / 2)$.
 * $\chi^2(k_1) + \chi^2(k_2) = \chi^2(k_1 + k_2)$, and adding a $\mathrm{Gamma}(a, 2)$
   gives $\mathrm{Gamma}(a + k / 2, 2)$. That covers an `Exponential` with rate $1 / 2$,
   which is $\mathrm{Gamma}(1, 2)$.
@@ -55,6 +57,7 @@ from distribution_algebra.fitting import (
     summarize,
 )
 from distribution_algebra.gamma import Gamma
+from distribution_algebra.inverse_gamma import InverseGamma
 from distribution_algebra.laplace import Laplace
 from distribution_algebra.pareto import Pareto
 from distribution_algebra.weibull import Weibull, power_of_weibull
@@ -195,14 +198,29 @@ class ChiSquared(UnivariateDistribution[np.float64]):
             case _:
                 return super().__truediv__(other)
 
+    def __rtruediv__(self, other: Any) -> Any:
+        r"""Return `other / self`.
+
+        For a number $c > 0$, $c / \chi^2(k) = \mathrm{InverseGamma}(k / 2, c / 2)$.
+        Anything else falls back to sampling.
+        """
+        match other:
+            case int() | float() if other > 0:
+                return InverseGamma(shape=self.df / 2, scale=other / 2)
+            case _:
+                return super().__rtruediv__(other)
+
     def __pow__(self, other: Any) -> Any:
         r"""Return `self ** other`.
 
         With 2 degrees of freedom this is $\mathrm{Gamma}(1, 2)$, an Exponential, so a
         power $p > 0$ is $\mathrm{Weibull}(1 / p, 2^p)$. Anything else falls back to
-        sampling.
+        sampling. The power $-1$, with any degrees of freedom, is
+        $\mathrm{InverseGamma}(k / 2, 1 / 2)$.
         """
         match other:
+            case int() | float() if other == -1:
+                return 1 / self
             case int() | float() if self.df == 2 and (powered := power_of_weibull(1.0, 2.0, other)):
                 return powered
             case _:

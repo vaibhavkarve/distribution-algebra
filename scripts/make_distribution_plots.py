@@ -29,6 +29,7 @@ from distribution_algebra import (
     Gamma,
     Geometric,
     Hypergeometric,
+    InverseGamma,
     IrwinHall,
     Laplace,
     Lognormal,
@@ -61,6 +62,7 @@ BINOMIAL = "#0072b2"
 BETA = "#b07a00"
 POISSON = "#b04e8d"
 GAMMA = "#2c7fb8"
+INVGAMMA = "#3f7f2f"
 EXPON = "#007a7a"
 CHI2 = "#b2182b"
 UNIFORM = "#857f00"
@@ -294,6 +296,16 @@ PLOTS: dict[str, Callable[[], None]] = {
             (r"$\mathrm{Gamma}(9, 0.5)$", Gamma(shape=9, scale=0.5)),
         ],
         xlim=(0, 10),
+    ),
+    "inverse_gamma": lambda: draw(
+        "inverse_gamma",
+        INVGAMMA,
+        [
+            (r"$\mathrm{InverseGamma}(1, 1)$", InverseGamma(shape=1, scale=1)),
+            (r"$\mathrm{InverseGamma}(3, 3)$", InverseGamma(shape=3, scale=3)),
+            (r"$\mathrm{InverseGamma}(9, 9)$", InverseGamma(shape=9, scale=9)),
+        ],
+        xlim=(0, 4),
     ),
     "weibull": lambda: draw(
         "weibull",

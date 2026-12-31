@@ -24,7 +24,7 @@ from __future__ import annotations
 
 import warnings
 from collections.abc import Callable
-from math import asinh, ceil, cosh, floor, inf, isfinite, nan, sinh, sqrt
+from math import asinh, ceil, cosh, floor, inf, isfinite, nan, prod, sinh, sqrt
 from typing import Any, cast
 
 import attr
@@ -40,6 +40,7 @@ from distribution_algebra.distribution import (
     UnivariateDistribution,
     VectorizedDistribution,
 )
+from distribution_algebra.inverse_gamma import InverseGamma
 from distribution_algebra.mixture import Mixture
 from distribution_algebra.normal import Normal
 from distribution_algebra.pareto import Pareto
@@ -109,6 +110,35 @@ def _t_tail_moments(base: StudentT, low: float, high: float) -> tuple[float, flo
         return mean, inf
     second = (nu + a * edge) / (nu - 2)
     return mean, base.scale**2 * (second - m * m)
+
+
+def _inverse_gamma_tail_moments(base: InverseGamma, low: float) -> tuple[float, float]:
+    r"""Return the `(mean, variance)` of an inverse gamma conditioned to be above `low`.
+
+    The tail is too heavy for numerical integration when the shape $\alpha$ is small.
+    With $z = \beta / a$ at the cut $a$ and $P$ the regularized lower incomplete gamma
+    function, $E[X^n \mid X > a]$ is infinite for $\alpha \le n$, and otherwise
+    $\beta^n \frac{\Gamma(\alpha - n)}{\Gamma(\alpha)} \frac{P(\alpha - n, z)}{P(\alpha, z)}$.
+    For small $z$ both values of $P$ underflow, so there it is computed as
+    $a^n \frac{\alpha}{\alpha - n} \frac{M(1, \alpha - n + 1, z)}{M(1, \alpha + 1, z)}$,
+    with Kummer's function $M$.
+    """
+    alpha, z = base.shape, base.scale / low if low > 0 else inf
+
+    def moment(n: int) -> float:
+        r"""Return $E[X^n \mid X > a]$."""
+        if alpha <= n:
+            return inf
+        if z < alpha:
+            kummer = scipy.special.hyp1f1(1, alpha - n + 1, z) / scipy.special.hyp1f1(1, alpha + 1, z)
+            return float(low**n * (alpha / (alpha - n)) * kummer)
+        ratio = scipy.special.gammainc(alpha - n, z) / scipy.special.gammainc(alpha, z)
+        poles = prod(alpha - i for i in range(1, n + 1))
+        return float(base.scale**n / poles * ratio)
+
+    first, second = moment(1), moment(2)
+    var = inf if second == inf else second - first * first
+    return first, var
 
 
 def _as_infinite(value: float) -> float:
@@ -437,6 +467,8 @@ class Truncated(UnivariateDistribution[T_in]):
             return nan, nan
         if isinstance(self.base, Weibull) and self.base.shape < 1 and not isfinite(high):
             return _weibull_tail_moments(self.base, low)
+        if isinstance(self.base, InverseGamma) and not isfinite(high):
+            return _inverse_gamma_tail_moments(self.base, low)
         if isinstance(self.base, Pareto) and not isfinite(high):
             # Above any point a Pareto is a Pareto again, starting there.
             tail = Pareto(shape=self.base.shape, scale=low - self.base.loc, loc=self.base.loc)

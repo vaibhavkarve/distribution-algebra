@@ -40,6 +40,7 @@ These classes have a `fit` classmethod:
 | `Normal` | `Normal.fit(data)` | maximum likelihood (the same as moments) |
 | `Lognormal` | `Lognormal.fit(data)` | `"mle"`, `"moments"` |
 | `Gamma` | `Gamma.fit(data)` | `"mle"`, `"moments"` |
+| `InverseGamma` | `InverseGamma.fit(data)` | `"mle"`, `"moments"` |
 | `Beta` | `Beta.fit(data)` | `"mle"`, `"moments"` |
 | `Beta4` | `Beta4.fit(data)` | `"mle"`, `"moments"`; pass `minimum` and `maximum` when the end points are known |
 | `ChiSquared` | `ChiSquared.fit(data)` | `"mle"`, `"moments"` |
@@ -117,6 +118,7 @@ Which of the other ways to build a distribution each class has:
 | `Normal` | no, use the constructor | yes | yes |
 | `Lognormal` | no, use the constructor | yes | yes |
 | `Gamma` | yes | yes | yes |
+| `InverseGamma` | yes | yes | yes |
 | `Beta` | yes | no | yes |
 | `ChiSquared` | no, use the constructor | no | yes |
 | `Uniform` | yes | no | yes |

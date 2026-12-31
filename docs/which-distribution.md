@@ -26,6 +26,7 @@ it.
 | A positive amount with a long right tail, built up by multiplying factors | [Lognormal](#lognormal) | $x > 0$ |
 | The waiting time until the next random event | [Exponential](#exponential) | $x \ge 0$ |
 | A total of several waiting times, or a skewed positive amount | [Gamma](#gamma) | $x > 0$ |
+| A positive quantity that is one over a Gamma, such as an unknown variance | [InverseGamma](#inversegamma) | $x > 0$ |
 | A sum of squared standard Normal errors, such as a squared distance | [ChiSquared](#chisquared) | $x \ge 0$ |
 | A probability, rate or fraction | [Beta](#beta) | $0 \le x \le 1$ |
 | A quantity known only to lie in a range, with no value in it more likely than another | [Uniform](#uniform) | $a \le x \le b$ |
@@ -676,6 +677,7 @@ rate, such as a Poisson's $\lambda$.
   Adding an Exponential with rate $1 / \theta$ adds $1$ to the shape.
 * Shares of a total are Beta: for Gammas $X$ and $Y$ with shapes $k_1$ and
   $k_2$ and the same scale, $X / (X + Y)$ is exactly [$\mathrm{Beta}(k_1, k_2)$](#beta).
+* One over a Gamma is an [InverseGamma](#inversegamma).
 
 ```python
 from distribution_algebra import Exponential
@@ -692,6 +694,46 @@ third_arrival = first_gap + second_gap + third_gap
 
 average = third_arrival.mean         # 6 minutes.
 slow = third_arrival.quantile(0.95)  # About 12.6 minutes.
+```
+
+## InverseGamma
+
+![InverseGamma(1, 1), InverseGamma(3, 3) and InverseGamma(9, 9)](assets/distributions/inverse_gamma.png)
+
+`InverseGamma(shape, scale)`: with shape $\alpha$ and scale $\beta$, one over a
+$\mathrm{Gamma}(\alpha, 1 / \beta)$ variable. Its mean is $\beta / (\alpha - 1)$.
+
+**Typical quantities.** An unknown variance in Bayesian work, where it is the
+standard prior for the variance of a Normal, and one over a rate, such as the hours
+per unit of output when the units per hour are Gamma.
+
+**Theory.** [Reciprocals and the inverse gamma distribution](mathematical-theory.md#reciprocals-and-the-inverse-gamma-distribution).
+
+**Keep in mind.**
+
+* Positive values only, skewed to the right.
+* The tail is a power law, much heavier than a Gamma's. The mean is infinite for
+  $\alpha \le 1$ and the variance for $\alpha \le 2$.
+* `scale` is the rate of the Gamma it is one over: $1 / \mathrm{Gamma}(k, \theta)$ is
+  $\mathrm{InverseGamma}(k, 1 / \theta)$.
+* Exact rules: $c / \mathrm{Gamma}(k, \theta) = \mathrm{InverseGamma}(k, c / \theta)$ for
+  $c > 0$, and $c$ divided by an InverseGamma is a Gamma again. Multiplying or
+  dividing by a positive number stays InverseGamma. Sums are computed
+  numerically, or sampled when a tail is too heavy.
+
+```python
+from distribution_algebra import Gamma, P
+
+# What past runs say about the precision (1 / variance) of a sensor's noise,
+# in 1 / cm^2.
+precision = Gamma(shape=5, scale=0.5)
+
+# The variance is exactly InverseGamma(shape=5, scale=2).
+variance = 1 / precision
+
+average = variance.mean           # 0.5 cm^2.
+high = variance.quantile(0.95)    # About 1.02 cm^2.
+noisy = P(variance > 1)           # About 5.3%.
 ```
 
 ## Weibull
