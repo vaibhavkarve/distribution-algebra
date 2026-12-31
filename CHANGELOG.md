@@ -3,6 +3,10 @@
 Each published version of `distribution-algebra` and what it added, newest first.
 Every merged pull request is released as a new patch version.
 
+## 0.1.136 (2026-12-31)
+
+- Return an event when comparing a sampled random sum with a number ([#270](https://github.com/vaibhavkarve/distribution-algebra/pull/270)).
+
 ## 0.1.135 (2026-12-30)
 
 - Release only when the package changes, and push bumps with a deploy key ([#75](https://github.com/vaibhavkarve/distribution-algebra/pull/75)).
