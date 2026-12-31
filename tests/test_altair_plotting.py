@@ -1,7 +1,6 @@
 """Smoke tests for distribution_algebra.altair_plotting."""
 
 import json
-from pathlib import Path
 from typing import Any
 
 import altair as alt
@@ -127,15 +126,6 @@ def test_plot_passes_title_and_properties() -> None:
 def test_plot_unsupported_type_raises() -> None:
     with pytest.raises(NotImplementedError):
         altair_plotting.plot(1.0)
-
-
-def test_plot_all_distributions(tmp_path: Path) -> None:
-    chart = altair_plotting.plot_all_distributions()
-    spec = chart.to_dict()
-    assert [len(row["hconcat"]) for row in spec["vconcat"]] == [3, 3]
-    out = tmp_path / "chart.html"
-    chart.save(out)
-    assert "vega" in out.read_text()
 
 
 def test_plot_fit_of_a_continuous_sample_layers_histogram_and_pdf_line() -> None:

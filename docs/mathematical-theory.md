@@ -577,11 +577,22 @@ $\frac{\lambda}{2} e^{-\lambda |z|}$, the
 [Laplace distribution](https://en.wikipedia.org/wiki/Laplace_distribution) with
 location $0$ and scale $1 / \lambda$.
 
+A quotient can be exact too. Let $X \sim \mathrm{Gamma}(k_1, \theta)$ and
+$Y \sim \mathrm{Gamma}(k_2, \theta)$ be independent, and put $S = X + Y$ and
+$W = X / S$, so that $X = ws$ and $Y = (1 - w)s$. The change of variables has
+Jacobian $s$, and the joint density splits into two factors,
+
+$$f_{W,S}(w, s) = \frac{w^{k_1 - 1} (1 - w)^{k_2 - 1}}{B(k_1, k_2)} \cdot
+\frac{s^{k_1 + k_2 - 1} e^{-s / \theta}}{\Gamma(k_1 + k_2)\, \theta^{k_1 + k_2}}.$$
+
+So the share $X / (X + Y)$ is $\mathrm{Beta}(k_1, k_2)$, the total $X + Y$ is
+$\mathrm{Gamma}(k_1 + k_2, \theta)$, and the two are independent.
+
 ![The distribution of one die and of the sum of two independent dice](assets/theory/convolution.png)
 
 See [Convolution of probability distributions](https://en.wikipedia.org/wiki/Convolution_of_probability_distributions).
 
-Related pages: [Laplace](which-distribution.md#laplace), [Sicherman dice](puzzles-and-paradoxes.md#sicherman-dice), [Highest of several dice](puzzles-and-paradoxes.md#highest-of-several-dice), [Counting events](use-cases.md#counting-events), [Growth and compounding](use-cases.md#growth-and-compounding).
+Related pages: [Laplace](which-distribution.md#laplace), [Gamma](which-distribution.md#gamma), [Beta](which-distribution.md#beta), [Sicherman dice](puzzles-and-paradoxes.md#sicherman-dice), [Highest of several dice](puzzles-and-paradoxes.md#highest-of-several-dice), [Counting events](use-cases.md#counting-events), [Growth and compounding](use-cases.md#growth-and-compounding).
 
 ### Weibull distribution and weakest links
 

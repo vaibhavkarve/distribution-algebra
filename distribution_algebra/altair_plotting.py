@@ -45,15 +45,9 @@ except ModuleNotFoundError as err:  # pragma: no cover
     ) from err
 from numpy.typing import NDArray
 
-from distribution_algebra.beta import Beta
-from distribution_algebra.beta4 import Beta4
-from distribution_algebra.binomial import Binomial
 from distribution_algebra.config import Config
 from distribution_algebra.distribution import T_in, UnivariateDistribution, VectorizedDistribution
 from distribution_algebra.fitting import Fit
-from distribution_algebra.lognormal import Lognormal
-from distribution_algebra.normal import Normal
-from distribution_algebra.poisson import Poisson
 
 BINS: int = 100
 """Number of histogram bins used for continuous samples."""
@@ -203,26 +197,3 @@ def plot_fit(fit: Fit[Any], title: str | None = None, **kwargs: Any) -> alt.Laye
     fit_chart = _pdf_chart(dist, lower, upper)
     properties: dict[str, Any] = {"title": title or str(dist), **kwargs}
     return alt.LayerChart(layer=[data_chart, fit_chart], **properties)
-
-
-def plot_all_distributions() -> alt.VConcatChart:
-    """Return a grid of charts, one for each named distribution."""
-    distributions: list[UnivariateDistribution[Any]] = [
-        Normal(mean=1.0, var=4.0),
-        Lognormal(mean=10, var=10.0),
-        Beta(alpha=9, beta=3),
-        Poisson(lam=4),
-        Beta4(alpha=9, beta=3, minimum=5, maximum=8),
-        Binomial(n=16, p=0.5),
-    ]
-    charts = [
-        plot(dist, title=type(dist).__name__, width=260, height=180) for dist in distributions
-    ]
-    return alt.vconcat(alt.hconcat(*charts[:3]), alt.hconcat(*charts[3:])).properties(
-        title="Plotting various univariate random distributions"
-    )
-
-
-if __name__ == "__main__":
-    plot_all_distributions().save("distributions.html")
-    print("Wrote distributions.html")

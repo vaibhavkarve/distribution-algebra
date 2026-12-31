@@ -58,7 +58,7 @@ z.mean, z.quantile(0.95)
 <summary><b>Combining variables</b></summary>
 <p align="center">
   <img src="https://github.com/vaibhavkarve/distribution-algebra/raw/main/docs/assets/algebra-combining.png"
-       alt="Exact rules that combine variables; separate variables are independent. aX+bY+c of Normals is Normal; aX+bY+c of Cauchys is Cauchy; aX+bY+c of Categoricals with whole numbers a, b and c is a Categorical; Poisson plus Poisson is Poisson; Binomial plus Binomial with the same p is Binomial, and with different p it is Poisson-binomial; Poisson-binomial plus Poisson-binomial is Poisson-binomial; Gamma plus Gamma with the same scale is Gamma; Negative Binomial plus Negative Binomial with the same p is Negative Binomial; Uniform plus Uniform of the same width w is an Irwin-Hall with n = 2, and Irwin-Hall(m) plus Irwin-Hall(n) of the same width is Irwin-Hall(m+n); c times X to the a times Y to the b of Lognormals (c positive, a and b not 0, Y optional) is Lognormal; a centered Normal divided by a centered Normal is Cauchy; a centered Normal divided by the square root of a Gamma(k/2, theta) is Student's t with k degrees of freedom and scale s times the square root of 2/(k theta); the product of Categoricals is a Categorical; an Exponential minus an Exponential with the same rate is Laplace. Sums with no closed form: any sum or difference of independent named variables, scaled or shifted, such as a Gamma plus a Lognormal, gets a pdf, cdf and quantile from an FFT convolution with a stated error bound. Special cases: an Exponential is a Gamma with shape 1; a Weibull with shape 1 is a Gamma with shape 1; a Rayleigh with scale sigma is a Weibull with shape 2 and scale sigma times the square root of 2; a Lomax is a Pareto shifted down by its scale; a Chi-squared with k degrees of freedom is a Gamma with shape k/2 and scale 2; a Student's t with 1 degree of freedom is a Cauchy; a Geometric is a Negative Binomial with r = 1; a Hypergeometric with population N, K successes and n draws is a Categorical; a Uniform is a Beta with both shapes 1, and an Irwin-Hall with n = 1; a Binomial with n trials is a Poisson-binomial whose n probabilities are all p. Adding the same variable n times gives nX, and X-X is 0"
+       alt="Exact rules that combine variables; separate variables are independent. aX+bY+c of Normals is Normal; aX+bY+c of Cauchys is Cauchy; aX+bY+c of Categoricals with whole numbers a, b and c is a Categorical; Poisson plus Poisson is Poisson; Binomial plus Binomial with the same p is Binomial, and with different p it is Poisson-binomial; Poisson-binomial plus Poisson-binomial is Poisson-binomial; Gamma plus Gamma with the same scale is Gamma; Negative Binomial plus Negative Binomial with the same p is Negative Binomial; Uniform plus Uniform of the same width w is an Irwin-Hall with n = 2, and Irwin-Hall(m) plus Irwin-Hall(n) of the same width is Irwin-Hall(m+n); c times X to the a times Y to the b of Lognormals (c positive, a and b not 0, Y optional) is Lognormal; a centered Normal divided by a centered Normal is Cauchy; a centered Normal divided by the square root of a Gamma(k/2, theta) is Student's t with k degrees of freedom and scale s times the square root of 2/(k theta); the product of Categoricals is a Categorical; an Exponential minus an Exponential with the same rate is Laplace. Sums with no closed form: any sum or difference of independent named variables, scaled or shifted, such as a Gamma plus a Lognormal, gets a pdf, cdf and quantile from an FFT convolution with a stated error bound. Special cases: an Exponential is a Gamma with shape 1; a Weibull with shape 1 is a Gamma with shape 1; a Rayleigh with scale sigma is a Weibull with shape 2 and scale sigma times the square root of 2; a Lomax is a Pareto shifted down by its scale; a Chi-squared with k degrees of freedom is a Gamma with shape k/2 and scale 2; a Student's t with 1 degree of freedom is a Cauchy; a Geometric is a Negative Binomial with r = 1; a Hypergeometric with population N, K successes and n draws is a Categorical; a Uniform is a Beta with both shapes 1, and an Irwin-Hall with n = 1; a Binomial with n trials is a Poisson-binomial whose n probabilities are all p. Adding the same variable n times gives nX, and X-X is 0; X divided by X plus Y, for Gammas X with shape k1 and Y with shape k2 of the same scale, is Beta(k1, k2)"
        width="600">
 </p>
 </details>
@@ -89,136 +89,22 @@ pip install "distribution-algebra[altair]"  # Adds Vega-Altair plotting.
 
 Python 3.11 or newer is required.
 
-## What can you use it for?
+## What's included
 
-Any time a number in your model is really a range of possible values, you can
-write it as a distribution and let the arithmetic carry the uncertainty through.
-A few common shapes of problem:
+Distributions: `Normal`, `Lognormal`, `Gamma`, `InverseGamma`, `Exponential`, `Weibull` (and `Rayleigh`), `Pareto` (and `Lomax`), `ChiSquared`, `Uniform`, `Cauchy`, `Laplace`, `StudentT`, `Beta`, `Beta4` (a Beta stretched onto any
+interval), `IrwinHall` (a sum of equally wide Uniforms), `Poisson`, `Binomial`, `PoissonBinomial` (successes among trials with different probabilities), `NegativeBinomial`, `Geometric`, `Hypergeometric` (draws without replacement) and `Categorical` (a whole number from a list with given
+probabilities; `Die(6)` is a fair die), as well as user-defined univariate distributions and sample-based `Vectorized`
+distributions.
 
-- **Risk estimation.** Combine how likely an event is with how costly it would
-  be, and read off the expected loss and the bad-case tail (say, the 95th
-  percentile). The same pattern fits operational, financial, safety and
-  security risk.
-- **Monte Carlo simulation without the boilerplate.** Instead of writing sampling
-  loops, write the formula. `revenue = units * price - costs` works when every
-  term is a distribution.
-- **Forecasting and planning.** Project timelines, budgets, demand and capacity
-  are sums and products of uncertain parts. Add up task durations, multiply
-  demand by unit cost, and get a distribution of outcomes instead of a single
-  guess.
-- **Counting things.** Arrivals, failures, defects or support tickets per day are
-  often Poisson, Binomial or Negative Binomial. Their sums stay in the same
-  family, so totals across teams, machines or days come out exact.
-- **Growth and compounding.** Quantities that multiply, such as returns, growth
-  rates and scaling factors, are naturally Lognormal, and products of Lognormals
-  stay Lognormal.
-- **Teaching and exploring probability.** See what happens to a distribution's
-  shape, mean and spread when you add, scale or multiply it, and plot the result.
+It also has `exp`, `log`, `sin`, `cos`, `abs`, `minimum`, `maximum`, mixtures, random
+sums, truncation, conditioning, fitting to data, normal approximation and plotting.
 
-For worked examples of each, see [Use cases](https://vaibhavkarve.github.io/distribution-algebra/use-cases/).
-For classic probability puzzles solved with the library, see
-[Puzzles and paradoxes](https://vaibhavkarve.github.io/distribution-algebra/puzzles-and-paradoxes/).
-For the definitions and results behind the library, see
-[Mathematical theory](https://vaibhavkarve.github.io/distribution-algebra/mathematical-theory/).
-
-## Features
-
-- **Distributions:** `Normal`, `Lognormal`, `Gamma`, `InverseGamma`, `Exponential`, `Weibull` (and `Rayleigh`), `Pareto` (and `Lomax`), `ChiSquared`, `Uniform`, `Cauchy`, `Laplace`, `StudentT`, `Beta`, `Beta4` (a Beta stretched onto any
-  interval), `IrwinHall` (a sum of equally wide Uniforms), `Poisson`, `Binomial`, `PoissonBinomial` (successes among trials with different probabilities), `NegativeBinomial`, `Geometric`, `Hypergeometric` (draws without replacement) and `Categorical` (a whole number from a list with given
-  probabilities; `Die(6)` is a fair die), as well as user-defined univariate distributions and sample-based `Vectorized`
-  distributions.
-- **Exact algebra where it exists:**
-  - Normal ± Normal is Normal, and so is any affine transform `a * X + b`.
-  - Poisson + Poisson is Poisson.
-  - Binomial + Binomial with the same success probability `p` is Binomial. With different
-    probabilities the sum is a `PoissonBinomial`, exact too.
-  - NegativeBinomial + NegativeBinomial with the same `p` is NegativeBinomial. It
-    counts the failures before the `r`-th success, and `Geometric(p)` is
-    `NegativeBinomial(1, p)`, so Geometric + Geometric with the same `p` is
-    `NegativeBinomial(2, p)`.
-  - Categorical ± Categorical and Categorical × Categorical list every pair of outcomes, so
-    two dice add up to the triangular pmf on 2..12, exactly. The same goes for
-    adding, subtracting or multiplying by a whole number.
-  - Gamma + Gamma with the same scale is Gamma, and so is `c * Gamma` for `c > 0`.
-  - `c / Gamma` for `c > 0` is `InverseGamma`, `c / InverseGamma` is Gamma, and
-    `c * InverseGamma` stays InverseGamma.
-  - `Exponential(rate)` is `Gamma(1, 1 / rate)`, so it follows the Gamma rules:
-    Exponential + Exponential with the same rate is Gamma, and `c * Exponential` is
-    Exponential for `c > 0`.
-  - `c * Weibull` for `c > 0` and `Weibull ** p` for `p > 0` are Weibull, and so is a
-    positive power of an Exponential. The minimum of independent Weibulls with the same
-    shape is Weibull.
-  - `a * Pareto + b` for `a > 0` is Pareto, a positive power of a Pareto is Pareto, the
-    minimum of independent Paretos with the same scale and location is Pareto, `exp` of an
-    Exponential is Pareto and `log` of `Pareto(shape)` is Exponential.
-  - ChiSquared + ChiSquared is ChiSquared, `c * ChiSquared` is Gamma for `c > 0`, and
-    the square of a standard Normal, `Normal(0, 1) ** 2`, is `ChiSquared(1)`.
-  - `a * Uniform + b` is Uniform for any number `a ≠ 0` (the ends swap when `a < 0`).
-  - Uniform + Uniform of the same width is `IrwinHall(2, ...)`, and more Uniforms or
-    Irwin-Halls of that width add to `n`. `a * IrwinHall + b` stays Irwin-Hall.
-  - Lognormal × Lognormal and Lognormal ÷ Lognormal are Lognormal, as are
-    `Lognormal ** c` and `c ** Normal`.
-  - `a * StudentT + b` is Student's t, `StudentT(df=1)` is a Cauchy, and a centered
-    Normal divided by the square root of a Gamma (or a `ChiSquared`) is Student's t.
-  - `a * Laplace + c` is Laplace, and the difference of two Exponentials with the same
-    rate is Laplace.
-  - A Hypergeometric combines like the Categorical with the same probabilities.
-  - Cauchy ± Cauchy is Cauchy, and so are `a * Cauchy + b` and `c / Cauchy` for
-    numbers `a, c ≠ 0`. The ratio of two centered Normals is Cauchy. A Cauchy has no
-    mean or variance (both are `nan`), so describe it with quantiles.
-- **Functions of a variable:** `exp`, `log`, `sin`, `cos` and `abs`. `exp(Normal)` is
-  Lognormal and `log(Lognormal)` is Normal, exactly; the rest are sampled. `log`
-  refuses a variable that can be zero or negative. `abs` of a centered Normal is
-  a truncated Normal (`truncate(X, low=0)`), `abs(Uniform(-h, h))` is `Uniform(0, h)`, and `abs(X)` of a variable
-  that is never negative is `X` itself.
-- **Minimum and maximum:** `minimum(X, Y, ...)` and `maximum(X, Y, ...)`, also
-  against numbers. The minimum of independent Exponentials is Exponential, the
-  minimum of independent Geometrics is Geometric, the minimum or maximum of
-  Bernoullis (`Binomial(1, p)`) is a Bernoulli, and the minimum or maximum of
-  independent Uniforms on one interval is a Beta4 (a Beta on `[0, 1]`), and the
-  minimum or maximum of Categoricals (dice) is a Categorical; the rest
-  are sampled.
-- **Mixtures:** `Mixture([X, Y], [0.3, 0.7])` is X with probability 0.3 and Y otherwise, for
-  any number of components of one kind (all continuous or all discrete). Its pdf, cdf,
-  quantiles, mean and variance are exact (weighted sums, and the law of total variance).
-  Adding, subtracting, multiplying, dividing or raising to a power with a number or an
-  independent variable, negation, `abs`, `exp`, `log`, the minimum or maximum with an
-  independent variable, `truncate` and `given` apply to every component (truncation also
-  reweights them), wherever the components have an exact rule. `Mixture.fit(data, Lognormal, components=2)` and `Mixture.fit_brackets` fit two
-  clusters, of continuous values or counts, by expectation-maximization; `components=range(1, 4)` lets the data choose, and
-  `Mixture.fit(data, [Normal, Cauchy])` gives each cluster its own family.
-- **Random sums:** `random_sum(count=N, summand=X)` is the total of a random number `N` of independent
-  copies of `X`, such as the claims in a year. Its mean and variance are always exact. A Poisson,
-  Binomial or Negative Binomial `N` of Bernoulli terms (`Binomial(1, q)`) is again a Poisson,
-  Binomial or Negative Binomial, and a finite `N` (Binomial, Poisson-binomial, Categorical)
-  of Categorical terms is a Categorical; the rest is sampled.
-- **Truncation:** `truncate(X, low, high)` is X given that it lies in `[low, high]`,
-  with an exact pdf, cdf, quantiles, mean and variance (closed form for a truncated
-  Normal).
-- **Conditioning:** `given(X, X + Y > c)` is X given an event about other variables
-  that it depends on, and `given(skill, score == 90)` is X given an observed
-  value. Both are exact for variables with finitely many values (dice, coins) and
-  for observed Normals, and sampled otherwise. `P(A, given=B)` is a conditional
-  probability, and `correlation` and `covariance` measure dependence (see
-  [Conditioning](#conditioning)).
-- **Normal approximation:** `normal_approx(X)` is the Normal with the mean and variance
-  of `X`, and `ks_distance(X, Y)` is the largest gap between two cumulative distributions.
-- **Probabilities of events:** `P(X > 3)`, `P(X <= Y)` and so on, exact from the cdf
-  for named distributions and for differences with a closed form (see
-  [Probabilities](#probabilities)).
-- **Numeric sums:** a sum or difference of independent variables with no closed
-  form, such as `Gamma + Lognormal`, gets a `pdf`, `cdf` and `quantile` from an FFT
-  convolution, the same on every run, with `error_bound` saying how far off the `cdf`
-  can be.
-- **Monte Carlo everywhere else:** products, quotients, powers and most functions with
-  no exact rule, and expressions that reuse a variable, become a `Vectorized`
-  distribution backed by random samples. Exact, numeric and sampled results are
-  summarized the same way, with `mean`, `median`, `quantile` and `ci`.
-- **`draw`** samples of any size from any distribution, and **`plot`** its density
-  or mass function with matplotlib or [Vega-Altair](https://altair-viz.github.io/)
-  (see [Plotting](#plotting)).
-- **Fully typed** and checked with ty, with a docstring on every module, class
-  and function, and 100% line and branch test coverage.
+- [Use cases](https://vaibhavkarve.github.io/distribution-algebra/use-cases/): worked
+  examples in risk, forecasting, counting and more.
+- [Puzzles and paradoxes](https://vaibhavkarve.github.io/distribution-algebra/puzzles-and-paradoxes/):
+  classic probability puzzles solved with the library.
+- [Mathematical theory](https://vaibhavkarve.github.io/distribution-algebra/mathematical-theory/):
+  the definitions and results behind it.
 
 ## Built on SciPy
 

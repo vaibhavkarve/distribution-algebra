@@ -115,7 +115,7 @@ jobs:
                 printf '\n' >> "$RUNNER_TEMP/section.md"
                 sed -i "5r $RUNNER_TEMP/section.md" CHANGELOG.md
               fi
-              git add pyproject.toml uv.lock CHANGELOG.md docs/assets/algebra-*.png docs/assets/algebra-*.svg
+              git add pyproject.toml uv.lock CHANGELOG.md docs/assets/algebra-*.png
               git commit -m "Release $version [skip ci]"
               git push origin HEAD:main
             else

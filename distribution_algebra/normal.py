@@ -262,20 +262,6 @@ class Normal(UnivariateDistribution[np.float64]):
         return np.finfo(np.float64).min, np.finfo(np.float64).max  # (-inf, +inf)
 
     @classmethod
-    def from_sample(cls, sample: NDArray[np.float64]) -> Self:
-        """Fit a Normal to `sample` by its mean and unbiased (n - 1) variance.
-
-        Params:
-           sample: observed values. Needs at least two values that are not all equal,
-              since the variance must be positive.
-        """
-        sample_mean: float = sample.mean()
-        sample_variance: float = sample.var()
-        sample_length: int = len(sample)
-        unbiased_variance = sample_length * sample_variance / (sample_length - 1)
-        return cls(mean=sample_mean, var=unbiased_variance)
-
-    @classmethod
     def fit(cls, data: ArrayLike, *, weights: ArrayLike | None = None) -> Fit[Normal]:
         r"""Fit a Normal to `data` by maximum likelihood.
 

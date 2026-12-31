@@ -32,14 +32,12 @@ For an alternative backend that returns Vega-Altair charts, see
 
 from collections import Counter as counter
 from functools import singledispatch
-from textwrap import wrap
 from typing import Any, cast
 
 import numpy as np
 
 try:
     import matplotlib.pyplot as plt
-    from matplotlib.figure import Figure
     from matplotlib.lines import Line2D
     from matplotlib.patches import Polygon
 except ModuleNotFoundError as err:  # pragma: no cover
@@ -49,15 +47,9 @@ except ModuleNotFoundError as err:  # pragma: no cover
     ) from err
 from numpy.typing import NDArray
 
-from distribution_algebra.beta import Beta
-from distribution_algebra.beta4 import Beta4
-from distribution_algebra.binomial import Binomial
 from distribution_algebra.config import Config
 from distribution_algebra.distribution import T_in, UnivariateDistribution, VectorizedDistribution
 from distribution_algebra.fitting import Fit
-from distribution_algebra.lognormal import Lognormal
-from distribution_algebra.normal import Normal
-from distribution_algebra.poisson import Poisson
 
 
 @singledispatch
@@ -191,69 +183,3 @@ def plot_vectorized_distribution(
             **kwargs,
         ),
     )
-
-
-def plot_all_distributions() -> Figure:
-    """Return a gallery of every named distribution, one per subplot.
-
-    Run `python -m distribution_algebra.plotting` to see it.
-    """
-    plt.xkcd()
-    axes: tuple[tuple[plt.Axes, ...], ...]
-    fig, axes = plt.subplots(2, 3, figsize=(16, 9))  # type: ignore[assignment]
-
-    # Normal distributions.
-    ax: plt.Axes = axes[0][0]
-    a: Normal = Normal(mean=-5.0, var=9.0)
-    b: Normal = Normal(mean=1.0, var=4.0)
-    plot(a, ax=ax, label=f"{a}")
-    b_plot = plot(b, ax=ax, label=f"{b}")
-    b_plot[0].set_label("Prob. density func.")
-    ax.legend()
-
-    # Lognormal distributions.
-    ax = axes[0][1]
-    l1: Lognormal = Lognormal(mean=10, var=10.0)
-    l1_plot = plot(l1, ax=ax, label=f"{l1}")
-    l1_plot[0].set_label("Prob. density func.")
-    ax.legend()
-
-    # Beta distributions.
-    ax = axes[0][2]
-    b1: Beta = Beta(alpha=1, beta=1)
-    b2: Beta = Beta(alpha=9, beta=3)
-    plot(b1, ax=ax, label=f"{b1}")
-    b2_plot = plot(b2, ax=ax, label=f"{b2}")
-    b2_plot[0].set_label("Prob. density func.")
-    ax.legend()
-
-    # Poisson distributions.
-    ax = axes[1][0]
-    ax.set_xticks(range(20))
-    p1: Poisson = Poisson(lam=4)
-    p1_plot = plot(p1, ax=ax, label=f"{p1}")
-    p1_plot[0].set_label("Prob. mass func.")
-    ax.legend()
-
-    # Beta4 distributions.
-    ax = axes[1][1]
-    b41: Beta4 = Beta4(alpha=9, beta=3, minimum=5, maximum=8)
-    b41_plot = plot(b41, ax=ax, label="\n".join(wrap(f"{b41}", width=30)))
-    b41_plot[0].set_label("Prob. density func.")
-    ax.legend()
-
-    # Binomial distributions.
-    ax = axes[1][2]
-    binom: Binomial = Binomial(n=16, p=0.5)
-    binom_plot = plot(binom, ax=ax, label=f"{binom}")
-    binom_plot[0].set_label("Prob. mass func.")
-    ax.legend()
-
-    plt.tight_layout(rect=(0, 0.03, 1, 0.95))
-    plt.suptitle("Plotting various univariate random distributions")
-    return fig
-
-
-if __name__ == "__main__":
-    plot_all_distributions()
-    plt.show()

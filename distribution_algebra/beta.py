@@ -14,6 +14,10 @@ about the success rate is $\mathrm{Beta}(1 + s, 1 + f)$.
 Exact rules:
 
 * $1 - \mathrm{Beta}(\alpha, \beta) = \mathrm{Beta}(\beta, \alpha)$.
+* $X / (X + Y) = \mathrm{Beta}(a, b)$ for independent $X = \mathrm{Gamma}(a, \theta)$ and
+  $Y = \mathrm{Gamma}(b, \theta)$ with the same scale. $X$ and $Y$ may themselves be sums, as
+  in $X_1 / (X_1 + X_2 + X_3)$, and a `ChiSquared` with $\nu$ degrees of freedom counts as
+  $\mathrm{Gamma}(\nu / 2, 2)$.
 
 Every other operation falls back to Monte Carlo sampling.
 """

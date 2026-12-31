@@ -34,8 +34,6 @@ Call `seed` to make sampled results reproducible, and `config_context` to change
 settings such as the sample size for one block of code.
 """
 
-import logging
-
 from distribution_algebra.approximation import ks_distance, normal_approx
 from distribution_algebra.beta import Beta
 from distribution_algebra.beta4 import Beta4
@@ -125,5 +123,3 @@ __all__ = [
     "normal_approx",
     "ks_distance",
 ]
-
-logging.getLogger("matplotlib").setLevel(logging.ERROR)

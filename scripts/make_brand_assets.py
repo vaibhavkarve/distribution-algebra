@@ -2,7 +2,7 @@
 
 Run from the repository root with `just brand`. Needs matplotlib and scipy,
 which the dev dependency group installs. Text is set in Computer Modern
-(matplotlib's mathtext) and saved as outlines, so the SVGs render the same
+(matplotlib's mathtext) and saved as outlines, so the SVG logo renders the same
 everywhere.
 """
 
@@ -304,7 +304,7 @@ def banner(path: Path) -> None:
     """Draw the README banner (logo, name, tagline and an example rule) and save it to `path`."""
     fig, ax = canvas(BANNER_W / 100, BANNER_H / 100)
     banner_content(ax)
-    save(fig, path, dpi=100 if path.suffix == ".svg" else 200, facecolor=PAPER)
+    save(fig, path, dpi=200, facecolor=PAPER)
 
 
 rng = np.random.default_rng(3)
@@ -1104,6 +1104,14 @@ SAME = [
         FN_SAME,
     ),
     ("fn", r"$X\!-\!X$", (NORMAL, _n(0, 0.8), r"$X$"), (INK, point, r"$0$")),
+    (
+        "op",
+        (GAMMA, gamma(2, 0.8, GREF), r"$X\sim\mathrm{Gamma}(k_1,\theta)$"),
+        r"$\div$",
+        OP_DIV,
+        (GAMMA, gamma(5, 0.8, GREF), r"$X\!+\!\mathrm{Gamma}(k_2,\theta)$"),
+        (BETA, beta_key(2, 3), r"$\mathrm{Beta}(k_1,k_2)$"),
+    ),
 ]
 CONSTANT = [
     (
@@ -1785,7 +1793,7 @@ def infographic(path: Path) -> None:
             draw_row(ax, x, y - KEY_H - 10, row)
             y -= PITCH + (NOTE_ROOM if noted(row) else 0)
     label(ax, width / 2, 45, footer(), MUTED, 16, 0.4)
-    save(fig, path, dpi=100 if path.suffix == ".svg" else 110, facecolor=PAPER)
+    save(fig, path, dpi=110, facecolor=PAPER)
 
 
 # The AI:W mark from https://0rwx.com/ (CC0), copied from its SVG. Its letters
@@ -1823,15 +1831,14 @@ def ai_w(path: Path) -> None:
         verts.append((xy[0], 1000 - xy[1]))
         codes.append(MplPath.MOVETO if cmd == "M" else MplPath.LINETO)
     ax.add_patch(PathPatch(MplPath(verts, codes), fc=INK, ec="none"))
-    save(fig, path, dpi=100 if path.suffix == ".svg" else 32, transparent=True)
+    save(fig, path, dpi=32, transparent=True)
 
 
 if __name__ == "__main__":
     out = Path(__file__).resolve().parent.parent / "docs" / "assets"
     out.mkdir(parents=True, exist_ok=True)
-    for ext in ("svg", "png"):
-        logo(out / f"logo.{ext}")
-        banner(out / f"banner.{ext}")
-        for name in INFOGRAPHICS:
-            infographic(out / f"{name}.{ext}")
-        ai_w(out / f"ai-w.{ext}")
+    logo(out / "logo.svg")
+    banner(out / "banner.png")
+    for name in INFOGRAPHICS:
+        infographic(out / f"{name}.png")
+    ai_w(out / "ai-w.png")
