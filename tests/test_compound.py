@@ -14,6 +14,7 @@ from distribution_algebra import (
     Geometric,
     NegativeBinomial,
     Normal,
+    P,
     Poisson,
     PoissonBinomial,
     random_sum,
@@ -198,3 +199,11 @@ def test_thinning_agrees_with_sampling(lam, q):
         [term.draw(int(n)).sum() for n in count.draw(5_000)]
     )
     assert isclose(float(sampled_totals.mean()), exact.mean, rel_tol=0.15, abs_tol=0.05)
+
+
+@settings(max_examples=max(10, settings().max_examples * 3 // 10))
+@given(lam=st.floats(0.5, 5))
+def test_sampled_sum_compares_with_a_number_as_an_event(lam):
+    """`P(S == 0)` of a sampled random sum is the chance that nothing is counted."""
+    total = random_sum(count=Poisson(lam=lam), summand=Gamma(shape=1.0, scale=1.0))
+    assert P(total == 0) == pytest.approx(np.exp(-lam), abs=0.02)
