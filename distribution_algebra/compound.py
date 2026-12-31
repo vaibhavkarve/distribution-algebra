@@ -66,7 +66,7 @@ _MAX_TABLE = 10_000
 _MAX_DRAWS = 100_000_000
 
 
-@attr.frozen
+@attr.frozen(eq=False)
 class RandomSum(VectorizedDistribution[Any]):
     """A sampled random sum that reports the exact mean and variance.
 
