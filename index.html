@@ -327,21 +327,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#what-can-you-use-it-for" class="md-nav__link">
+  <a href="#whats-included" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What can you use it for?
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#features" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Features
+        What's included
       
     </span>
   </a>
@@ -1751,21 +1740,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#what-can-you-use-it-for" class="md-nav__link">
+  <a href="#whats-included" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What can you use it for?
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#features" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Features
+        What's included
       
     </span>
   </a>
@@ -2010,132 +1988,20 @@ sampling, with the same operators.</p>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">&quot;distribution-algebra[altair]&quot;</span><span class="w">  </span><span class="c1"># Adds Vega-Altair plotting.</span>
 </code></pre></div>
 <p>Python 3.11 or newer is required.</p>
-<h2 id="what-can-you-use-it-for">What can you use it for?</h2>
-<p>Any time a number in your model is really a range of possible values, you can
-write it as a distribution and let the arithmetic carry the uncertainty through.
-A few common shapes of problem:</p>
+<h2 id="whats-included">What's included</h2>
+<p>Distributions: <code>Normal</code>, <code>Lognormal</code>, <code>Gamma</code>, <code>Exponential</code>, <code>Weibull</code> (and <code>Rayleigh</code>), <code>Pareto</code> (and <code>Lomax</code>), <code>ChiSquared</code>, <code>Uniform</code>, <code>Cauchy</code>, <code>Laplace</code>, <code>StudentT</code>, <code>Beta</code>, <code>Beta4</code> (a Beta stretched onto any
+interval), <code>IrwinHall</code> (a sum of equally wide Uniforms), <code>Poisson</code>, <code>Binomial</code>, <code>PoissonBinomial</code> (successes among trials with different probabilities), <code>NegativeBinomial</code>, <code>Geometric</code>, <code>Hypergeometric</code> (draws without replacement) and <code>Categorical</code> (a whole number from a list with given
+probabilities; <code>Die(6)</code> is a fair die), as well as user-defined univariate distributions and sample-based <code>Vectorized</code>
+distributions.</p>
+<p>It also has <code>exp</code>, <code>log</code>, <code>sin</code>, <code>cos</code>, <code>abs</code>, <code>minimum</code>, <code>maximum</code>, mixtures, random
+sums, truncation, conditioning, fitting to data, normal approximation and plotting.</p>
 <ul>
-<li><strong>Risk estimation.</strong> Combine how likely an event is with how costly it would
-  be, and read off the expected loss and the bad-case tail (say, the 95th
-  percentile). The same pattern fits operational, financial, safety and
-  security risk.</li>
-<li><strong>Monte Carlo simulation without the boilerplate.</strong> Instead of writing sampling
-  loops, write the formula. <code>revenue = units * price - costs</code> works when every
-  term is a distribution.</li>
-<li><strong>Forecasting and planning.</strong> Project timelines, budgets, demand and capacity
-  are sums and products of uncertain parts. Add up task durations, multiply
-  demand by unit cost, and get a distribution of outcomes instead of a single
-  guess.</li>
-<li><strong>Counting things.</strong> Arrivals, failures, defects or support tickets per day are
-  often Poisson, Binomial or Negative Binomial. Their sums stay in the same
-  family, so totals across teams, machines or days come out exact.</li>
-<li><strong>Growth and compounding.</strong> Quantities that multiply, such as returns, growth
-  rates and scaling factors, are naturally Lognormal, and products of Lognormals
-  stay Lognormal.</li>
-<li><strong>Teaching and exploring probability.</strong> See what happens to a distribution's
-  shape, mean and spread when you add, scale or multiply it, and plot the result.</li>
-</ul>
-<p>For worked examples of each, see <a href="https://vaibhavkarve.github.io/distribution-algebra/use-cases/">Use cases</a>.
-For classic probability puzzles solved with the library, see
-<a href="https://vaibhavkarve.github.io/distribution-algebra/puzzles-and-paradoxes/">Puzzles and paradoxes</a>.
-For the definitions and results behind the library, see
-<a href="https://vaibhavkarve.github.io/distribution-algebra/mathematical-theory/">Mathematical theory</a>.</p>
-<h2 id="features">Features</h2>
-<ul>
-<li><strong>Distributions:</strong> <code>Normal</code>, <code>Lognormal</code>, <code>Gamma</code>, <code>Exponential</code>, <code>Weibull</code> (and <code>Rayleigh</code>), <code>Pareto</code> (and <code>Lomax</code>), <code>ChiSquared</code>, <code>Uniform</code>, <code>Cauchy</code>, <code>Laplace</code>, <code>StudentT</code>, <code>Beta</code>, <code>Beta4</code> (a Beta stretched onto any
-  interval), <code>IrwinHall</code> (a sum of equally wide Uniforms), <code>Poisson</code>, <code>Binomial</code>, <code>PoissonBinomial</code> (successes among trials with different probabilities), <code>NegativeBinomial</code>, <code>Geometric</code>, <code>Hypergeometric</code> (draws without replacement) and <code>Categorical</code> (a whole number from a list with given
-  probabilities; <code>Die(6)</code> is a fair die), as well as user-defined univariate distributions and sample-based <code>Vectorized</code>
-  distributions.</li>
-<li><strong>Exact algebra where it exists:</strong></li>
-<li>Normal ± Normal is Normal, and so is any affine transform <code>a * X + b</code>.</li>
-<li>Poisson + Poisson is Poisson.</li>
-<li>Binomial + Binomial with the same success probability <code>p</code> is Binomial. With different
-    probabilities the sum is a <code>PoissonBinomial</code>, exact too.</li>
-<li>NegativeBinomial + NegativeBinomial with the same <code>p</code> is NegativeBinomial. It
-    counts the failures before the <code>r</code>-th success, and <code>Geometric(p)</code> is
-    <code>NegativeBinomial(1, p)</code>, so Geometric + Geometric with the same <code>p</code> is
-    <code>NegativeBinomial(2, p)</code>.</li>
-<li>Categorical ± Categorical and Categorical × Categorical list every pair of outcomes, so
-    two dice add up to the triangular pmf on 2..12, exactly. The same goes for
-    adding, subtracting or multiplying by a whole number.</li>
-<li>Gamma + Gamma with the same scale is Gamma, and so is <code>c * Gamma</code> for <code>c &gt; 0</code>.</li>
-<li><code>Exponential(rate)</code> is <code>Gamma(1, 1 / rate)</code>, so it follows the Gamma rules:
-    Exponential + Exponential with the same rate is Gamma, and <code>c * Exponential</code> is
-    Exponential for <code>c &gt; 0</code>.</li>
-<li><code>c * Weibull</code> for <code>c &gt; 0</code> and <code>Weibull ** p</code> for <code>p &gt; 0</code> are Weibull, and so is a
-    positive power of an Exponential. The minimum of independent Weibulls with the same
-    shape is Weibull.</li>
-<li><code>a * Pareto + b</code> for <code>a &gt; 0</code> is Pareto, a positive power of a Pareto is Pareto, the
-    minimum of independent Paretos with the same scale and location is Pareto, <code>exp</code> of an
-    Exponential is Pareto and <code>log</code> of <code>Pareto(shape)</code> is Exponential.</li>
-<li>ChiSquared + ChiSquared is ChiSquared, <code>c * ChiSquared</code> is Gamma for <code>c &gt; 0</code>, and
-    the square of a standard Normal, <code>Normal(0, 1) ** 2</code>, is <code>ChiSquared(1)</code>.</li>
-<li><code>a * Uniform + b</code> is Uniform for any number <code>a ≠ 0</code> (the ends swap when <code>a &lt; 0</code>).</li>
-<li>Uniform + Uniform of the same width is <code>IrwinHall(2, ...)</code>, and more Uniforms or
-    Irwin-Halls of that width add to <code>n</code>. <code>a * IrwinHall + b</code> stays Irwin-Hall.</li>
-<li>Lognormal × Lognormal and Lognormal ÷ Lognormal are Lognormal, as are
-    <code>Lognormal ** c</code> and <code>c ** Normal</code>.</li>
-<li><code>a * StudentT + b</code> is Student's t, <code>StudentT(df=1)</code> is a Cauchy, and a centered
-    Normal divided by the square root of a Gamma (or a <code>ChiSquared</code>) is Student's t.</li>
-<li><code>a * Laplace + c</code> is Laplace, and the difference of two Exponentials with the same
-    rate is Laplace.</li>
-<li>A Hypergeometric combines like the Categorical with the same probabilities.</li>
-<li>Cauchy ± Cauchy is Cauchy, and so are <code>a * Cauchy + b</code> and <code>c / Cauchy</code> for
-    numbers <code>a, c ≠ 0</code>. The ratio of two centered Normals is Cauchy. A Cauchy has no
-    mean or variance (both are <code>nan</code>), so describe it with quantiles.</li>
-<li><strong>Functions of a variable:</strong> <code>exp</code>, <code>log</code>, <code>sin</code>, <code>cos</code> and <code>abs</code>. <code>exp(Normal)</code> is
-  Lognormal and <code>log(Lognormal)</code> is Normal, exactly; the rest are sampled. <code>log</code>
-  refuses a variable that can be zero or negative. <code>abs</code> of a centered Normal is
-  a truncated Normal (<code>truncate(X, low=0)</code>), <code>abs(Uniform(-h, h))</code> is <code>Uniform(0, h)</code>, and <code>abs(X)</code> of a variable
-  that is never negative is <code>X</code> itself.</li>
-<li><strong>Minimum and maximum:</strong> <code>minimum(X, Y, ...)</code> and <code>maximum(X, Y, ...)</code>, also
-  against numbers. The minimum of independent Exponentials is Exponential, the
-  minimum of independent Geometrics is Geometric, the minimum or maximum of
-  Bernoullis (<code>Binomial(1, p)</code>) is a Bernoulli, and the minimum or maximum of
-  independent Uniforms on one interval is a Beta4 (a Beta on <code>[0, 1]</code>), and the
-  minimum or maximum of Categoricals (dice) is a Categorical; the rest
-  are sampled.</li>
-<li><strong>Mixtures:</strong> <code>Mixture([X, Y], [0.3, 0.7])</code> is X with probability 0.3 and Y otherwise, for
-  any number of components of one kind (all continuous or all discrete). Its pdf, cdf,
-  quantiles, mean and variance are exact (weighted sums, and the law of total variance).
-  Adding, subtracting, multiplying, dividing or raising to a power with a number or an
-  independent variable, negation, <code>abs</code>, <code>exp</code>, <code>log</code>, the minimum or maximum with an
-  independent variable, <code>truncate</code> and <code>given</code> apply to every component (truncation also
-  reweights them), wherever the components have an exact rule. <code>Mixture.fit(data, Lognormal, components=2)</code> and <code>Mixture.fit_brackets</code> fit two
-  clusters, of continuous values or counts, by expectation-maximization; <code>components=range(1, 4)</code> lets the data choose, and
-  <code>Mixture.fit(data, [Normal, Cauchy])</code> gives each cluster its own family.</li>
-<li><strong>Random sums:</strong> <code>random_sum(count=N, summand=X)</code> is the total of a random number <code>N</code> of independent
-  copies of <code>X</code>, such as the claims in a year. Its mean and variance are always exact. A Poisson,
-  Binomial or Negative Binomial <code>N</code> of Bernoulli terms (<code>Binomial(1, q)</code>) is again a Poisson,
-  Binomial or Negative Binomial, and a finite <code>N</code> (Binomial, Poisson-binomial, Categorical)
-  of Categorical terms is a Categorical; the rest is sampled.</li>
-<li><strong>Truncation:</strong> <code>truncate(X, low, high)</code> is X given that it lies in <code>[low, high]</code>,
-  with an exact pdf, cdf, quantiles, mean and variance (closed form for a truncated
-  Normal).</li>
-<li><strong>Conditioning:</strong> <code>given(X, X + Y &gt; c)</code> is X given an event about other variables
-  that it depends on, and <code>given(skill, score == 90)</code> is X given an observed
-  value. Both are exact for variables with finitely many values (dice, coins) and
-  for observed Normals, and sampled otherwise. <code>P(A, given=B)</code> is a conditional
-  probability, and <code>correlation</code> and <code>covariance</code> measure dependence (see
-  <a href="#conditioning">Conditioning</a>).</li>
-<li><strong>Normal approximation:</strong> <code>normal_approx(X)</code> is the Normal with the mean and variance
-  of <code>X</code>, and <code>ks_distance(X, Y)</code> is the largest gap between two cumulative distributions.</li>
-<li><strong>Probabilities of events:</strong> <code>P(X &gt; 3)</code>, <code>P(X &lt;= Y)</code> and so on, exact from the cdf
-  for named distributions and for differences with a closed form (see
-  <a href="#probabilities">Probabilities</a>).</li>
-<li><strong>Numeric sums:</strong> a sum or difference of independent variables with no closed
-  form, such as <code>Gamma + Lognormal</code>, gets a <code>pdf</code>, <code>cdf</code> and <code>quantile</code> from an FFT
-  convolution, the same on every run, with <code>error_bound</code> saying how far off the <code>cdf</code>
-  can be.</li>
-<li><strong>Monte Carlo everywhere else:</strong> products, quotients, powers and most functions with
-  no exact rule, and expressions that reuse a variable, become a <code>Vectorized</code>
-  distribution backed by random samples. Exact, numeric and sampled results are
-  summarized the same way, with <code>mean</code>, <code>median</code>, <code>quantile</code> and <code>ci</code>.</li>
-<li><strong><code>draw</code></strong> samples of any size from any distribution, and <strong><code>plot</code></strong> its density
-  or mass function with matplotlib or <a href="https://altair-viz.github.io/">Vega-Altair</a>
-  (see <a href="#plotting">Plotting</a>).</li>
-<li><strong>Fully typed</strong> and checked with ty, with a docstring on every module, class
-  and function, and 100% line and branch test coverage.</li>
+<li><a href="https://vaibhavkarve.github.io/distribution-algebra/use-cases/">Use cases</a>: worked
+  examples in risk, forecasting, counting and more.</li>
+<li><a href="https://vaibhavkarve.github.io/distribution-algebra/puzzles-and-paradoxes/">Puzzles and paradoxes</a>:
+  classic probability puzzles solved with the library.</li>
+<li><a href="https://vaibhavkarve.github.io/distribution-algebra/mathematical-theory/">Mathematical theory</a>:
+  the definitions and results behind it.</li>
 </ul>
 <h2 id="built-on-scipy">Built on SciPy</h2>
 <p>distribution-algebra relies on <a href="https://scipy.org/">SciPy</a> for the named

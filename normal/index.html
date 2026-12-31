@@ -1417,17 +1417,6 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#distribution_algebra.normal.Normal.from_sample" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        from_sample
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
   <a href="#distribution_algebra.normal.Normal.pdf" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1980,17 +1969,6 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#distribution_algebra.normal.Normal.from_sample" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        from_sample
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
   <a href="#distribution_algebra.normal.Normal.pdf" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2435,21 +2413,7 @@ the variance, not the standard deviation.</p>
 <span class="normal"><a href="#distribution_algebra.normal.Normal--source--__codelineno-0-332">332</a></span>
 <span class="normal"><a href="#distribution_algebra.normal.Normal--source--__codelineno-0-333">333</a></span>
 <span class="normal"><a href="#distribution_algebra.normal.Normal--source--__codelineno-0-334">334</a></span>
-<span class="normal"><a href="#distribution_algebra.normal.Normal--source--__codelineno-0-335">335</a></span>
-<span class="normal"><a href="#distribution_algebra.normal.Normal--source--__codelineno-0-336">336</a></span>
-<span class="normal"><a href="#distribution_algebra.normal.Normal--source--__codelineno-0-337">337</a></span>
-<span class="normal"><a href="#distribution_algebra.normal.Normal--source--__codelineno-0-338">338</a></span>
-<span class="normal"><a href="#distribution_algebra.normal.Normal--source--__codelineno-0-339">339</a></span>
-<span class="normal"><a href="#distribution_algebra.normal.Normal--source--__codelineno-0-340">340</a></span>
-<span class="normal"><a href="#distribution_algebra.normal.Normal--source--__codelineno-0-341">341</a></span>
-<span class="normal"><a href="#distribution_algebra.normal.Normal--source--__codelineno-0-342">342</a></span>
-<span class="normal"><a href="#distribution_algebra.normal.Normal--source--__codelineno-0-343">343</a></span>
-<span class="normal"><a href="#distribution_algebra.normal.Normal--source--__codelineno-0-344">344</a></span>
-<span class="normal"><a href="#distribution_algebra.normal.Normal--source--__codelineno-0-345">345</a></span>
-<span class="normal"><a href="#distribution_algebra.normal.Normal--source--__codelineno-0-346">346</a></span>
-<span class="normal"><a href="#distribution_algebra.normal.Normal--source--__codelineno-0-347">347</a></span>
-<span class="normal"><a href="#distribution_algebra.normal.Normal--source--__codelineno-0-348">348</a></span>
-<span class="normal"><a href="#distribution_algebra.normal.Normal--source--__codelineno-0-349">349</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="distribution_algebra.normal.Normal--source--__codelineno-0-62" name="distribution_algebra.normal.Normal--source--__codelineno-0-62"></a><span class="nd">@frozen</span><span class="p">(</span><span class="n">kw_only</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="normal"><a href="#distribution_algebra.normal.Normal--source--__codelineno-0-335">335</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="distribution_algebra.normal.Normal--source--__codelineno-0-62" name="distribution_algebra.normal.Normal--source--__codelineno-0-62"></a><span class="nd">@frozen</span><span class="p">(</span><span class="n">kw_only</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <a id="distribution_algebra.normal.Normal--source--__codelineno-0-63" name="distribution_algebra.normal.Normal--source--__codelineno-0-63"></a><span class="k">class</span><span class="w"> </span><span class="nc">Normal</span><span class="p">(</span><span class="n">UnivariateDistribution</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]):</span>
 <a id="distribution_algebra.normal.Normal--source--__codelineno-0-64" name="distribution_algebra.normal.Normal--source--__codelineno-0-64"></a><span class="w">    </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;Normal distribution with mean $\mu$ and variance $\sigma^2$.</span>
 <a id="distribution_algebra.normal.Normal--source--__codelineno-0-65" name="distribution_algebra.normal.Normal--source--__codelineno-0-65"></a>
@@ -2652,91 +2616,77 @@ the variance, not the standard deviation.</p>
 <a id="distribution_algebra.normal.Normal--source--__codelineno-0-262" name="distribution_algebra.normal.Normal--source--__codelineno-0-262"></a>        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">finfo</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span><span class="o">.</span><span class="n">min</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">finfo</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span><span class="o">.</span><span class="n">max</span>  <span class="c1"># (-inf, +inf)</span>
 <a id="distribution_algebra.normal.Normal--source--__codelineno-0-263" name="distribution_algebra.normal.Normal--source--__codelineno-0-263"></a>
 <a id="distribution_algebra.normal.Normal--source--__codelineno-0-264" name="distribution_algebra.normal.Normal--source--__codelineno-0-264"></a>    <span class="nd">@classmethod</span>
-<a id="distribution_algebra.normal.Normal--source--__codelineno-0-265" name="distribution_algebra.normal.Normal--source--__codelineno-0-265"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">from_sample</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">sample</span><span class="p">:</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Self</span><span class="p">:</span>
-<a id="distribution_algebra.normal.Normal--source--__codelineno-0-266" name="distribution_algebra.normal.Normal--source--__codelineno-0-266"></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;Fit a Normal to `sample` by its mean and unbiased (n - 1) variance.</span>
+<a id="distribution_algebra.normal.Normal--source--__codelineno-0-265" name="distribution_algebra.normal.Normal--source--__codelineno-0-265"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">fit</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">ArrayLike</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">weights</span><span class="p">:</span> <span class="n">ArrayLike</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Fit</span><span class="p">[</span><span class="n">Normal</span><span class="p">]:</span>
+<a id="distribution_algebra.normal.Normal--source--__codelineno-0-266" name="distribution_algebra.normal.Normal--source--__codelineno-0-266"></a><span class="w">        </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;Fit a Normal to `data` by maximum likelihood.</span>
 <a id="distribution_algebra.normal.Normal--source--__codelineno-0-267" name="distribution_algebra.normal.Normal--source--__codelineno-0-267"></a>
-<a id="distribution_algebra.normal.Normal--source--__codelineno-0-268" name="distribution_algebra.normal.Normal--source--__codelineno-0-268"></a><span class="sd">        Params:</span>
-<a id="distribution_algebra.normal.Normal--source--__codelineno-0-269" name="distribution_algebra.normal.Normal--source--__codelineno-0-269"></a><span class="sd">           sample: observed values. Needs at least two values that are not all equal,</span>
-<a id="distribution_algebra.normal.Normal--source--__codelineno-0-270" name="distribution_algebra.normal.Normal--source--__codelineno-0-270"></a><span class="sd">              since the variance must be positive.</span>
-<a id="distribution_algebra.normal.Normal--source--__codelineno-0-271" name="distribution_algebra.normal.Normal--source--__codelineno-0-271"></a><span class="sd">        &quot;&quot;&quot;</span>
-<a id="distribution_algebra.normal.Normal--source--__codelineno-0-272" name="distribution_algebra.normal.Normal--source--__codelineno-0-272"></a>        <span class="n">sample_mean</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">sample</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
-<a id="distribution_algebra.normal.Normal--source--__codelineno-0-273" name="distribution_algebra.normal.Normal--source--__codelineno-0-273"></a>        <span class="n">sample_variance</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">sample</span><span class="o">.</span><span class="n">var</span><span class="p">()</span>
-<a id="distribution_algebra.normal.Normal--source--__codelineno-0-274" name="distribution_algebra.normal.Normal--source--__codelineno-0-274"></a>        <span class="n">sample_length</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">sample</span><span class="p">)</span>
-<a id="distribution_algebra.normal.Normal--source--__codelineno-0-275" name="distribution_algebra.normal.Normal--source--__codelineno-0-275"></a>        <span class="n">unbiased_variance</span> <span class="o">=</span> <span class="n">sample_length</span> <span class="o">*</span> <span class="n">sample_variance</span> <span class="o">/</span> <span class="p">(</span><span class="n">sample_length</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
-<a id="distribution_algebra.normal.Normal--source--__codelineno-0-276" name="distribution_algebra.normal.Normal--source--__codelineno-0-276"></a>        <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="n">sample_mean</span><span class="p">,</span> <span class="n">var</span><span class="o">=</span><span class="n">unbiased_variance</span><span class="p">)</span>
-<a id="distribution_algebra.normal.Normal--source--__codelineno-0-277" name="distribution_algebra.normal.Normal--source--__codelineno-0-277"></a>
-<a id="distribution_algebra.normal.Normal--source--__codelineno-0-278" name="distribution_algebra.normal.Normal--source--__codelineno-0-278"></a>    <span class="nd">@classmethod</span>
-<a id="distribution_algebra.normal.Normal--source--__codelineno-0-279" name="distribution_algebra.normal.Normal--source--__codelineno-0-279"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">fit</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">ArrayLike</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">weights</span><span class="p">:</span> <span class="n">ArrayLike</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Fit</span><span class="p">[</span><span class="n">Normal</span><span class="p">]:</span>
-<a id="distribution_algebra.normal.Normal--source--__codelineno-0-280" name="distribution_algebra.normal.Normal--source--__codelineno-0-280"></a><span class="w">        </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;Fit a Normal to `data` by maximum likelihood.</span>
-<a id="distribution_algebra.normal.Normal--source--__codelineno-0-281" name="distribution_algebra.normal.Normal--source--__codelineno-0-281"></a>
-<a id="distribution_algebra.normal.Normal--source--__codelineno-0-282" name="distribution_algebra.normal.Normal--source--__codelineno-0-282"></a><span class="sd">        The estimates are the sample mean and the sample variance with divisor $n$</span>
-<a id="distribution_algebra.normal.Normal--source--__codelineno-0-283" name="distribution_algebra.normal.Normal--source--__codelineno-0-283"></a><span class="sd">        (not $n - 1$), which are also the method of moments estimates.</span>
-<a id="distribution_algebra.normal.Normal--source--__codelineno-0-284" name="distribution_algebra.normal.Normal--source--__codelineno-0-284"></a>
-<a id="distribution_algebra.normal.Normal--source--__codelineno-0-285" name="distribution_algebra.normal.Normal--source--__codelineno-0-285"></a><span class="sd">        Params:</span>
-<a id="distribution_algebra.normal.Normal--source--__codelineno-0-286" name="distribution_algebra.normal.Normal--source--__codelineno-0-286"></a><span class="sd">           data: the observed values.</span>
-<a id="distribution_algebra.normal.Normal--source--__codelineno-0-287" name="distribution_algebra.normal.Normal--source--__codelineno-0-287"></a><span class="sd">           weights: how much each value counts. Defaults to equal weights.</span>
-<a id="distribution_algebra.normal.Normal--source--__codelineno-0-288" name="distribution_algebra.normal.Normal--source--__codelineno-0-288"></a>
-<a id="distribution_algebra.normal.Normal--source--__codelineno-0-289" name="distribution_algebra.normal.Normal--source--__codelineno-0-289"></a><span class="sd">        Raises:</span>
-<a id="distribution_algebra.normal.Normal--source--__codelineno-0-290" name="distribution_algebra.normal.Normal--source--__codelineno-0-290"></a><span class="sd">           ValueError: if there is no data, a value is not finite, the weights are</span>
-<a id="distribution_algebra.normal.Normal--source--__codelineno-0-291" name="distribution_algebra.normal.Normal--source--__codelineno-0-291"></a><span class="sd">              invalid, or the values are all equal.</span>
-<a id="distribution_algebra.normal.Normal--source--__codelineno-0-292" name="distribution_algebra.normal.Normal--source--__codelineno-0-292"></a>
-<a id="distribution_algebra.normal.Normal--source--__codelineno-0-293" name="distribution_algebra.normal.Normal--source--__codelineno-0-293"></a><span class="sd">        Example:</span>
-<a id="distribution_algebra.normal.Normal--source--__codelineno-0-294" name="distribution_algebra.normal.Normal--source--__codelineno-0-294"></a><span class="sd">           ```python</span>
-<a id="distribution_algebra.normal.Normal--source--__codelineno-0-295" name="distribution_algebra.normal.Normal--source--__codelineno-0-295"></a><span class="sd">           from distribution_algebra import Fit, Normal</span>
-<a id="distribution_algebra.normal.Normal--source--__codelineno-0-296" name="distribution_algebra.normal.Normal--source--__codelineno-0-296"></a>
-<a id="distribution_algebra.normal.Normal--source--__codelineno-0-297" name="distribution_algebra.normal.Normal--source--__codelineno-0-297"></a><span class="sd">           readings: list[float] = [4.9, 5.1, 5.4, 4.7, 5.0]</span>
-<a id="distribution_algebra.normal.Normal--source--__codelineno-0-298" name="distribution_algebra.normal.Normal--source--__codelineno-0-298"></a><span class="sd">           fit: Fit[Normal] = Normal.fit(readings)</span>
-<a id="distribution_algebra.normal.Normal--source--__codelineno-0-299" name="distribution_algebra.normal.Normal--source--__codelineno-0-299"></a><span class="sd">           fit.distribution  # Normal(mean=5.02, var=0.0536)</span>
-<a id="distribution_algebra.normal.Normal--source--__codelineno-0-300" name="distribution_algebra.normal.Normal--source--__codelineno-0-300"></a><span class="sd">           ```</span>
-<a id="distribution_algebra.normal.Normal--source--__codelineno-0-301" name="distribution_algebra.normal.Normal--source--__codelineno-0-301"></a><span class="sd">        &quot;&quot;&quot;</span>
-<a id="distribution_algebra.normal.Normal--source--__codelineno-0-302" name="distribution_algebra.normal.Normal--source--__codelineno-0-302"></a>        <span class="n">x</span><span class="p">,</span> <span class="n">w</span> <span class="o">=</span> <span class="n">prepare</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">weights</span><span class="p">)</span>
-<a id="distribution_algebra.normal.Normal--source--__codelineno-0-303" name="distribution_algebra.normal.Normal--source--__codelineno-0-303"></a>        <span class="n">mean</span><span class="p">,</span> <span class="n">var</span> <span class="o">=</span> <span class="n">mean_var</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">w</span><span class="p">)</span>
-<a id="distribution_algebra.normal.Normal--source--__codelineno-0-304" name="distribution_algebra.normal.Normal--source--__codelineno-0-304"></a>        <span class="k">return</span> <span class="n">summarize</span><span class="p">(</span><span class="bp">cls</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="n">mean</span><span class="p">,</span> <span class="n">var</span><span class="o">=</span><span class="n">var</span><span class="p">),</span> <span class="n">x</span><span class="p">,</span> <span class="n">w</span><span class="p">)</span>
-<a id="distribution_algebra.normal.Normal--source--__codelineno-0-305" name="distribution_algebra.normal.Normal--source--__codelineno-0-305"></a>
-<a id="distribution_algebra.normal.Normal--source--__codelineno-0-306" name="distribution_algebra.normal.Normal--source--__codelineno-0-306"></a>    <span class="nd">@classmethod</span>
-<a id="distribution_algebra.normal.Normal--source--__codelineno-0-307" name="distribution_algebra.normal.Normal--source--__codelineno-0-307"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">from_quantiles</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">low</span><span class="p">:</span> <span class="n">Quantile</span><span class="p">,</span> <span class="n">high</span><span class="p">:</span> <span class="n">Quantile</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Self</span><span class="p">:</span>
-<a id="distribution_algebra.normal.Normal--source--__codelineno-0-308" name="distribution_algebra.normal.Normal--source--__codelineno-0-308"></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;Return the Normal with the given two quantiles.</span>
-<a id="distribution_algebra.normal.Normal--source--__codelineno-0-309" name="distribution_algebra.normal.Normal--source--__codelineno-0-309"></a>
-<a id="distribution_algebra.normal.Normal--source--__codelineno-0-310" name="distribution_algebra.normal.Normal--source--__codelineno-0-310"></a><span class="sd">        Params:</span>
-<a id="distribution_algebra.normal.Normal--source--__codelineno-0-311" name="distribution_algebra.normal.Normal--source--__codelineno-0-311"></a><span class="sd">           low: a probability and the value below which that share lies, such as</span>
-<a id="distribution_algebra.normal.Normal--source--__codelineno-0-312" name="distribution_algebra.normal.Normal--source--__codelineno-0-312"></a><span class="sd">              `(0.1, 40.0)` for a 10th percentile of 40.</span>
-<a id="distribution_algebra.normal.Normal--source--__codelineno-0-313" name="distribution_algebra.normal.Normal--source--__codelineno-0-313"></a><span class="sd">           high: the same for a larger probability and value.</span>
+<a id="distribution_algebra.normal.Normal--source--__codelineno-0-268" name="distribution_algebra.normal.Normal--source--__codelineno-0-268"></a><span class="sd">        The estimates are the sample mean and the sample variance with divisor $n$</span>
+<a id="distribution_algebra.normal.Normal--source--__codelineno-0-269" name="distribution_algebra.normal.Normal--source--__codelineno-0-269"></a><span class="sd">        (not $n - 1$), which are also the method of moments estimates.</span>
+<a id="distribution_algebra.normal.Normal--source--__codelineno-0-270" name="distribution_algebra.normal.Normal--source--__codelineno-0-270"></a>
+<a id="distribution_algebra.normal.Normal--source--__codelineno-0-271" name="distribution_algebra.normal.Normal--source--__codelineno-0-271"></a><span class="sd">        Params:</span>
+<a id="distribution_algebra.normal.Normal--source--__codelineno-0-272" name="distribution_algebra.normal.Normal--source--__codelineno-0-272"></a><span class="sd">           data: the observed values.</span>
+<a id="distribution_algebra.normal.Normal--source--__codelineno-0-273" name="distribution_algebra.normal.Normal--source--__codelineno-0-273"></a><span class="sd">           weights: how much each value counts. Defaults to equal weights.</span>
+<a id="distribution_algebra.normal.Normal--source--__codelineno-0-274" name="distribution_algebra.normal.Normal--source--__codelineno-0-274"></a>
+<a id="distribution_algebra.normal.Normal--source--__codelineno-0-275" name="distribution_algebra.normal.Normal--source--__codelineno-0-275"></a><span class="sd">        Raises:</span>
+<a id="distribution_algebra.normal.Normal--source--__codelineno-0-276" name="distribution_algebra.normal.Normal--source--__codelineno-0-276"></a><span class="sd">           ValueError: if there is no data, a value is not finite, the weights are</span>
+<a id="distribution_algebra.normal.Normal--source--__codelineno-0-277" name="distribution_algebra.normal.Normal--source--__codelineno-0-277"></a><span class="sd">              invalid, or the values are all equal.</span>
+<a id="distribution_algebra.normal.Normal--source--__codelineno-0-278" name="distribution_algebra.normal.Normal--source--__codelineno-0-278"></a>
+<a id="distribution_algebra.normal.Normal--source--__codelineno-0-279" name="distribution_algebra.normal.Normal--source--__codelineno-0-279"></a><span class="sd">        Example:</span>
+<a id="distribution_algebra.normal.Normal--source--__codelineno-0-280" name="distribution_algebra.normal.Normal--source--__codelineno-0-280"></a><span class="sd">           ```python</span>
+<a id="distribution_algebra.normal.Normal--source--__codelineno-0-281" name="distribution_algebra.normal.Normal--source--__codelineno-0-281"></a><span class="sd">           from distribution_algebra import Fit, Normal</span>
+<a id="distribution_algebra.normal.Normal--source--__codelineno-0-282" name="distribution_algebra.normal.Normal--source--__codelineno-0-282"></a>
+<a id="distribution_algebra.normal.Normal--source--__codelineno-0-283" name="distribution_algebra.normal.Normal--source--__codelineno-0-283"></a><span class="sd">           readings: list[float] = [4.9, 5.1, 5.4, 4.7, 5.0]</span>
+<a id="distribution_algebra.normal.Normal--source--__codelineno-0-284" name="distribution_algebra.normal.Normal--source--__codelineno-0-284"></a><span class="sd">           fit: Fit[Normal] = Normal.fit(readings)</span>
+<a id="distribution_algebra.normal.Normal--source--__codelineno-0-285" name="distribution_algebra.normal.Normal--source--__codelineno-0-285"></a><span class="sd">           fit.distribution  # Normal(mean=5.02, var=0.0536)</span>
+<a id="distribution_algebra.normal.Normal--source--__codelineno-0-286" name="distribution_algebra.normal.Normal--source--__codelineno-0-286"></a><span class="sd">           ```</span>
+<a id="distribution_algebra.normal.Normal--source--__codelineno-0-287" name="distribution_algebra.normal.Normal--source--__codelineno-0-287"></a><span class="sd">        &quot;&quot;&quot;</span>
+<a id="distribution_algebra.normal.Normal--source--__codelineno-0-288" name="distribution_algebra.normal.Normal--source--__codelineno-0-288"></a>        <span class="n">x</span><span class="p">,</span> <span class="n">w</span> <span class="o">=</span> <span class="n">prepare</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">weights</span><span class="p">)</span>
+<a id="distribution_algebra.normal.Normal--source--__codelineno-0-289" name="distribution_algebra.normal.Normal--source--__codelineno-0-289"></a>        <span class="n">mean</span><span class="p">,</span> <span class="n">var</span> <span class="o">=</span> <span class="n">mean_var</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">w</span><span class="p">)</span>
+<a id="distribution_algebra.normal.Normal--source--__codelineno-0-290" name="distribution_algebra.normal.Normal--source--__codelineno-0-290"></a>        <span class="k">return</span> <span class="n">summarize</span><span class="p">(</span><span class="bp">cls</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="n">mean</span><span class="p">,</span> <span class="n">var</span><span class="o">=</span><span class="n">var</span><span class="p">),</span> <span class="n">x</span><span class="p">,</span> <span class="n">w</span><span class="p">)</span>
+<a id="distribution_algebra.normal.Normal--source--__codelineno-0-291" name="distribution_algebra.normal.Normal--source--__codelineno-0-291"></a>
+<a id="distribution_algebra.normal.Normal--source--__codelineno-0-292" name="distribution_algebra.normal.Normal--source--__codelineno-0-292"></a>    <span class="nd">@classmethod</span>
+<a id="distribution_algebra.normal.Normal--source--__codelineno-0-293" name="distribution_algebra.normal.Normal--source--__codelineno-0-293"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">from_quantiles</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">low</span><span class="p">:</span> <span class="n">Quantile</span><span class="p">,</span> <span class="n">high</span><span class="p">:</span> <span class="n">Quantile</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Self</span><span class="p">:</span>
+<a id="distribution_algebra.normal.Normal--source--__codelineno-0-294" name="distribution_algebra.normal.Normal--source--__codelineno-0-294"></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;Return the Normal with the given two quantiles.</span>
+<a id="distribution_algebra.normal.Normal--source--__codelineno-0-295" name="distribution_algebra.normal.Normal--source--__codelineno-0-295"></a>
+<a id="distribution_algebra.normal.Normal--source--__codelineno-0-296" name="distribution_algebra.normal.Normal--source--__codelineno-0-296"></a><span class="sd">        Params:</span>
+<a id="distribution_algebra.normal.Normal--source--__codelineno-0-297" name="distribution_algebra.normal.Normal--source--__codelineno-0-297"></a><span class="sd">           low: a probability and the value below which that share lies, such as</span>
+<a id="distribution_algebra.normal.Normal--source--__codelineno-0-298" name="distribution_algebra.normal.Normal--source--__codelineno-0-298"></a><span class="sd">              `(0.1, 40.0)` for a 10th percentile of 40.</span>
+<a id="distribution_algebra.normal.Normal--source--__codelineno-0-299" name="distribution_algebra.normal.Normal--source--__codelineno-0-299"></a><span class="sd">           high: the same for a larger probability and value.</span>
+<a id="distribution_algebra.normal.Normal--source--__codelineno-0-300" name="distribution_algebra.normal.Normal--source--__codelineno-0-300"></a>
+<a id="distribution_algebra.normal.Normal--source--__codelineno-0-301" name="distribution_algebra.normal.Normal--source--__codelineno-0-301"></a><span class="sd">        Raises:</span>
+<a id="distribution_algebra.normal.Normal--source--__codelineno-0-302" name="distribution_algebra.normal.Normal--source--__codelineno-0-302"></a><span class="sd">           ValueError: if the probabilities are not increasing inside (0, 1) or the</span>
+<a id="distribution_algebra.normal.Normal--source--__codelineno-0-303" name="distribution_algebra.normal.Normal--source--__codelineno-0-303"></a><span class="sd">              values are not increasing.</span>
+<a id="distribution_algebra.normal.Normal--source--__codelineno-0-304" name="distribution_algebra.normal.Normal--source--__codelineno-0-304"></a><span class="sd">        &quot;&quot;&quot;</span>
+<a id="distribution_algebra.normal.Normal--source--__codelineno-0-305" name="distribution_algebra.normal.Normal--source--__codelineno-0-305"></a>        <span class="n">check_quantiles</span><span class="p">(</span><span class="n">low</span><span class="p">,</span> <span class="n">high</span><span class="p">)</span>
+<a id="distribution_algebra.normal.Normal--source--__codelineno-0-306" name="distribution_algebra.normal.Normal--source--__codelineno-0-306"></a>        <span class="p">(</span><span class="n">p1</span><span class="p">,</span> <span class="n">x1</span><span class="p">),</span> <span class="p">(</span><span class="n">p2</span><span class="p">,</span> <span class="n">x2</span><span class="p">)</span> <span class="o">=</span> <span class="n">low</span><span class="p">,</span> <span class="n">high</span>
+<a id="distribution_algebra.normal.Normal--source--__codelineno-0-307" name="distribution_algebra.normal.Normal--source--__codelineno-0-307"></a>        <span class="n">z1</span><span class="p">,</span> <span class="n">z2</span> <span class="o">=</span> <span class="n">scipy</span><span class="o">.</span><span class="n">stats</span><span class="o">.</span><span class="n">norm</span><span class="o">.</span><span class="n">ppf</span><span class="p">([</span><span class="n">p1</span><span class="p">,</span> <span class="n">p2</span><span class="p">])</span>
+<a id="distribution_algebra.normal.Normal--source--__codelineno-0-308" name="distribution_algebra.normal.Normal--source--__codelineno-0-308"></a>        <span class="n">sd</span> <span class="o">=</span> <span class="p">(</span><span class="n">x2</span> <span class="o">-</span> <span class="n">x1</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">z2</span> <span class="o">-</span> <span class="n">z1</span><span class="p">)</span>
+<a id="distribution_algebra.normal.Normal--source--__codelineno-0-309" name="distribution_algebra.normal.Normal--source--__codelineno-0-309"></a>        <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="n">x1</span> <span class="o">-</span> <span class="n">sd</span> <span class="o">*</span> <span class="n">z1</span><span class="p">,</span> <span class="n">var</span><span class="o">=</span><span class="n">sd</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span>
+<a id="distribution_algebra.normal.Normal--source--__codelineno-0-310" name="distribution_algebra.normal.Normal--source--__codelineno-0-310"></a>
+<a id="distribution_algebra.normal.Normal--source--__codelineno-0-311" name="distribution_algebra.normal.Normal--source--__codelineno-0-311"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">_unconstrained</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]:</span>
+<a id="distribution_algebra.normal.Normal--source--__codelineno-0-312" name="distribution_algebra.normal.Normal--source--__codelineno-0-312"></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;Return the parameters as unbounded numbers, for a likelihood search to move.&quot;&quot;&quot;</span>
+<a id="distribution_algebra.normal.Normal--source--__codelineno-0-313" name="distribution_algebra.normal.Normal--source--__codelineno-0-313"></a>        <span class="k">return</span> <span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">mean</span><span class="p">,</span> <span class="n">log</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">var</span><span class="p">)]</span>
 <a id="distribution_algebra.normal.Normal--source--__codelineno-0-314" name="distribution_algebra.normal.Normal--source--__codelineno-0-314"></a>
-<a id="distribution_algebra.normal.Normal--source--__codelineno-0-315" name="distribution_algebra.normal.Normal--source--__codelineno-0-315"></a><span class="sd">        Raises:</span>
-<a id="distribution_algebra.normal.Normal--source--__codelineno-0-316" name="distribution_algebra.normal.Normal--source--__codelineno-0-316"></a><span class="sd">           ValueError: if the probabilities are not increasing inside (0, 1) or the</span>
-<a id="distribution_algebra.normal.Normal--source--__codelineno-0-317" name="distribution_algebra.normal.Normal--source--__codelineno-0-317"></a><span class="sd">              values are not increasing.</span>
-<a id="distribution_algebra.normal.Normal--source--__codelineno-0-318" name="distribution_algebra.normal.Normal--source--__codelineno-0-318"></a><span class="sd">        &quot;&quot;&quot;</span>
-<a id="distribution_algebra.normal.Normal--source--__codelineno-0-319" name="distribution_algebra.normal.Normal--source--__codelineno-0-319"></a>        <span class="n">check_quantiles</span><span class="p">(</span><span class="n">low</span><span class="p">,</span> <span class="n">high</span><span class="p">)</span>
-<a id="distribution_algebra.normal.Normal--source--__codelineno-0-320" name="distribution_algebra.normal.Normal--source--__codelineno-0-320"></a>        <span class="p">(</span><span class="n">p1</span><span class="p">,</span> <span class="n">x1</span><span class="p">),</span> <span class="p">(</span><span class="n">p2</span><span class="p">,</span> <span class="n">x2</span><span class="p">)</span> <span class="o">=</span> <span class="n">low</span><span class="p">,</span> <span class="n">high</span>
-<a id="distribution_algebra.normal.Normal--source--__codelineno-0-321" name="distribution_algebra.normal.Normal--source--__codelineno-0-321"></a>        <span class="n">z1</span><span class="p">,</span> <span class="n">z2</span> <span class="o">=</span> <span class="n">scipy</span><span class="o">.</span><span class="n">stats</span><span class="o">.</span><span class="n">norm</span><span class="o">.</span><span class="n">ppf</span><span class="p">([</span><span class="n">p1</span><span class="p">,</span> <span class="n">p2</span><span class="p">])</span>
-<a id="distribution_algebra.normal.Normal--source--__codelineno-0-322" name="distribution_algebra.normal.Normal--source--__codelineno-0-322"></a>        <span class="n">sd</span> <span class="o">=</span> <span class="p">(</span><span class="n">x2</span> <span class="o">-</span> <span class="n">x1</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">z2</span> <span class="o">-</span> <span class="n">z1</span><span class="p">)</span>
-<a id="distribution_algebra.normal.Normal--source--__codelineno-0-323" name="distribution_algebra.normal.Normal--source--__codelineno-0-323"></a>        <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="n">x1</span> <span class="o">-</span> <span class="n">sd</span> <span class="o">*</span> <span class="n">z1</span><span class="p">,</span> <span class="n">var</span><span class="o">=</span><span class="n">sd</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span>
-<a id="distribution_algebra.normal.Normal--source--__codelineno-0-324" name="distribution_algebra.normal.Normal--source--__codelineno-0-324"></a>
-<a id="distribution_algebra.normal.Normal--source--__codelineno-0-325" name="distribution_algebra.normal.Normal--source--__codelineno-0-325"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">_unconstrained</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]:</span>
-<a id="distribution_algebra.normal.Normal--source--__codelineno-0-326" name="distribution_algebra.normal.Normal--source--__codelineno-0-326"></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;Return the parameters as unbounded numbers, for a likelihood search to move.&quot;&quot;&quot;</span>
-<a id="distribution_algebra.normal.Normal--source--__codelineno-0-327" name="distribution_algebra.normal.Normal--source--__codelineno-0-327"></a>        <span class="k">return</span> <span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">mean</span><span class="p">,</span> <span class="n">log</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">var</span><span class="p">)]</span>
+<a id="distribution_algebra.normal.Normal--source--__codelineno-0-315" name="distribution_algebra.normal.Normal--source--__codelineno-0-315"></a>    <span class="nd">@classmethod</span>
+<a id="distribution_algebra.normal.Normal--source--__codelineno-0-316" name="distribution_algebra.normal.Normal--source--__codelineno-0-316"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">_from_unconstrained</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">theta</span><span class="p">:</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Normal</span><span class="p">:</span>
+<a id="distribution_algebra.normal.Normal--source--__codelineno-0-317" name="distribution_algebra.normal.Normal--source--__codelineno-0-317"></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;Return the Normal with the unbounded parameters `theta`.&quot;&quot;&quot;</span>
+<a id="distribution_algebra.normal.Normal--source--__codelineno-0-318" name="distribution_algebra.normal.Normal--source--__codelineno-0-318"></a>        <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">theta</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="n">var</span><span class="o">=</span><span class="n">exp</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">theta</span><span class="p">[</span><span class="mi">1</span><span class="p">])))</span>
+<a id="distribution_algebra.normal.Normal--source--__codelineno-0-319" name="distribution_algebra.normal.Normal--source--__codelineno-0-319"></a>
+<a id="distribution_algebra.normal.Normal--source--__codelineno-0-320" name="distribution_algebra.normal.Normal--source--__codelineno-0-320"></a>    <span class="nd">@classmethod</span>
+<a id="distribution_algebra.normal.Normal--source--__codelineno-0-321" name="distribution_algebra.normal.Normal--source--__codelineno-0-321"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">fit_brackets</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">edges</span><span class="p">:</span> <span class="n">ArrayLike</span><span class="p">,</span> <span class="n">counts</span><span class="p">:</span> <span class="n">ArrayLike</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Fit</span><span class="p">[</span><span class="n">Normal</span><span class="p">]:</span>
+<a id="distribution_algebra.normal.Normal--source--__codelineno-0-322" name="distribution_algebra.normal.Normal--source--__codelineno-0-322"></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;Fit a Normal to counts of observations in value ranges, by maximum likelihood.</span>
+<a id="distribution_algebra.normal.Normal--source--__codelineno-0-323" name="distribution_algebra.normal.Normal--source--__codelineno-0-323"></a>
+<a id="distribution_algebra.normal.Normal--source--__codelineno-0-324" name="distribution_algebra.normal.Normal--source--__codelineno-0-324"></a><span class="sd">        Params:</span>
+<a id="distribution_algebra.normal.Normal--source--__codelineno-0-325" name="distribution_algebra.normal.Normal--source--__codelineno-0-325"></a><span class="sd">           edges: the range boundaries in increasing order, one more than `counts`.</span>
+<a id="distribution_algebra.normal.Normal--source--__codelineno-0-326" name="distribution_algebra.normal.Normal--source--__codelineno-0-326"></a><span class="sd">              The first may be `-inf` and the last `inf`.</span>
+<a id="distribution_algebra.normal.Normal--source--__codelineno-0-327" name="distribution_algebra.normal.Normal--source--__codelineno-0-327"></a><span class="sd">           counts: the number of observations between each pair of edges.</span>
 <a id="distribution_algebra.normal.Normal--source--__codelineno-0-328" name="distribution_algebra.normal.Normal--source--__codelineno-0-328"></a>
-<a id="distribution_algebra.normal.Normal--source--__codelineno-0-329" name="distribution_algebra.normal.Normal--source--__codelineno-0-329"></a>    <span class="nd">@classmethod</span>
-<a id="distribution_algebra.normal.Normal--source--__codelineno-0-330" name="distribution_algebra.normal.Normal--source--__codelineno-0-330"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">_from_unconstrained</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">theta</span><span class="p">:</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Normal</span><span class="p">:</span>
-<a id="distribution_algebra.normal.Normal--source--__codelineno-0-331" name="distribution_algebra.normal.Normal--source--__codelineno-0-331"></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;Return the Normal with the unbounded parameters `theta`.&quot;&quot;&quot;</span>
-<a id="distribution_algebra.normal.Normal--source--__codelineno-0-332" name="distribution_algebra.normal.Normal--source--__codelineno-0-332"></a>        <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">theta</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="n">var</span><span class="o">=</span><span class="n">exp</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">theta</span><span class="p">[</span><span class="mi">1</span><span class="p">])))</span>
-<a id="distribution_algebra.normal.Normal--source--__codelineno-0-333" name="distribution_algebra.normal.Normal--source--__codelineno-0-333"></a>
-<a id="distribution_algebra.normal.Normal--source--__codelineno-0-334" name="distribution_algebra.normal.Normal--source--__codelineno-0-334"></a>    <span class="nd">@classmethod</span>
-<a id="distribution_algebra.normal.Normal--source--__codelineno-0-335" name="distribution_algebra.normal.Normal--source--__codelineno-0-335"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">fit_brackets</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">edges</span><span class="p">:</span> <span class="n">ArrayLike</span><span class="p">,</span> <span class="n">counts</span><span class="p">:</span> <span class="n">ArrayLike</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Fit</span><span class="p">[</span><span class="n">Normal</span><span class="p">]:</span>
-<a id="distribution_algebra.normal.Normal--source--__codelineno-0-336" name="distribution_algebra.normal.Normal--source--__codelineno-0-336"></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;Fit a Normal to counts of observations in value ranges, by maximum likelihood.</span>
-<a id="distribution_algebra.normal.Normal--source--__codelineno-0-337" name="distribution_algebra.normal.Normal--source--__codelineno-0-337"></a>
-<a id="distribution_algebra.normal.Normal--source--__codelineno-0-338" name="distribution_algebra.normal.Normal--source--__codelineno-0-338"></a><span class="sd">        Params:</span>
-<a id="distribution_algebra.normal.Normal--source--__codelineno-0-339" name="distribution_algebra.normal.Normal--source--__codelineno-0-339"></a><span class="sd">           edges: the range boundaries in increasing order, one more than `counts`.</span>
-<a id="distribution_algebra.normal.Normal--source--__codelineno-0-340" name="distribution_algebra.normal.Normal--source--__codelineno-0-340"></a><span class="sd">              The first may be `-inf` and the last `inf`.</span>
-<a id="distribution_algebra.normal.Normal--source--__codelineno-0-341" name="distribution_algebra.normal.Normal--source--__codelineno-0-341"></a><span class="sd">           counts: the number of observations between each pair of edges.</span>
-<a id="distribution_algebra.normal.Normal--source--__codelineno-0-342" name="distribution_algebra.normal.Normal--source--__codelineno-0-342"></a>
-<a id="distribution_algebra.normal.Normal--source--__codelineno-0-343" name="distribution_algebra.normal.Normal--source--__codelineno-0-343"></a><span class="sd">        Raises:</span>
-<a id="distribution_algebra.normal.Normal--source--__codelineno-0-344" name="distribution_algebra.normal.Normal--source--__codelineno-0-344"></a><span class="sd">           ValueError: if the edges and counts are invalid.</span>
-<a id="distribution_algebra.normal.Normal--source--__codelineno-0-345" name="distribution_algebra.normal.Normal--source--__codelineno-0-345"></a><span class="sd">        &quot;&quot;&quot;</span>
-<a id="distribution_algebra.normal.Normal--source--__codelineno-0-346" name="distribution_algebra.normal.Normal--source--__codelineno-0-346"></a>        <span class="n">e</span><span class="p">,</span> <span class="n">c</span> <span class="o">=</span> <span class="n">check_brackets</span><span class="p">(</span><span class="n">edges</span><span class="p">,</span> <span class="n">counts</span><span class="p">)</span>
-<a id="distribution_algebra.normal.Normal--source--__codelineno-0-347" name="distribution_algebra.normal.Normal--source--__codelineno-0-347"></a>        <span class="n">start</span> <span class="o">=</span> <span class="bp">cls</span><span class="o">.</span><span class="n">from_quantiles</span><span class="p">(</span><span class="o">*</span><span class="n">bracket_quantiles</span><span class="p">(</span><span class="n">e</span><span class="p">,</span> <span class="n">c</span><span class="p">))</span>
-<a id="distribution_algebra.normal.Normal--source--__codelineno-0-348" name="distribution_algebra.normal.Normal--source--__codelineno-0-348"></a>
-<a id="distribution_algebra.normal.Normal--source--__codelineno-0-349" name="distribution_algebra.normal.Normal--source--__codelineno-0-349"></a>        <span class="k">return</span> <span class="n">fit_grouped</span><span class="p">(</span><span class="bp">cls</span><span class="o">.</span><span class="n">_from_unconstrained</span><span class="p">,</span> <span class="n">start</span><span class="o">.</span><span class="n">_unconstrained</span><span class="p">(),</span> <span class="n">e</span><span class="p">,</span> <span class="n">c</span><span class="p">)</span>
+<a id="distribution_algebra.normal.Normal--source--__codelineno-0-329" name="distribution_algebra.normal.Normal--source--__codelineno-0-329"></a><span class="sd">        Raises:</span>
+<a id="distribution_algebra.normal.Normal--source--__codelineno-0-330" name="distribution_algebra.normal.Normal--source--__codelineno-0-330"></a><span class="sd">           ValueError: if the edges and counts are invalid.</span>
+<a id="distribution_algebra.normal.Normal--source--__codelineno-0-331" name="distribution_algebra.normal.Normal--source--__codelineno-0-331"></a><span class="sd">        &quot;&quot;&quot;</span>
+<a id="distribution_algebra.normal.Normal--source--__codelineno-0-332" name="distribution_algebra.normal.Normal--source--__codelineno-0-332"></a>        <span class="n">e</span><span class="p">,</span> <span class="n">c</span> <span class="o">=</span> <span class="n">check_brackets</span><span class="p">(</span><span class="n">edges</span><span class="p">,</span> <span class="n">counts</span><span class="p">)</span>
+<a id="distribution_algebra.normal.Normal--source--__codelineno-0-333" name="distribution_algebra.normal.Normal--source--__codelineno-0-333"></a>        <span class="n">start</span> <span class="o">=</span> <span class="bp">cls</span><span class="o">.</span><span class="n">from_quantiles</span><span class="p">(</span><span class="o">*</span><span class="n">bracket_quantiles</span><span class="p">(</span><span class="n">e</span><span class="p">,</span> <span class="n">c</span><span class="p">))</span>
+<a id="distribution_algebra.normal.Normal--source--__codelineno-0-334" name="distribution_algebra.normal.Normal--source--__codelineno-0-334"></a>
+<a id="distribution_algebra.normal.Normal--source--__codelineno-0-335" name="distribution_algebra.normal.Normal--source--__codelineno-0-335"></a>        <span class="k">return</span> <span class="n">fit_grouped</span><span class="p">(</span><span class="bp">cls</span><span class="o">.</span><span class="n">_from_unconstrained</span><span class="p">,</span> <span class="n">start</span><span class="o">.</span><span class="n">_unconstrained</span><span class="p">(),</span> <span class="n">e</span><span class="p">,</span> <span class="n">c</span><span class="p">)</span>
 </code></pre></div></td></tr></table></div>
               </details>
 
@@ -3424,7 +3374,21 @@ invalid, or the values are all equal.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>distribution_algebra/normal.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#distribution_algebra.normal.Normal.fit--source--__codelineno-0-278">278</a></span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#distribution_algebra.normal.Normal.fit--source--__codelineno-0-264">264</a></span>
+<span class="normal"><a href="#distribution_algebra.normal.Normal.fit--source--__codelineno-0-265">265</a></span>
+<span class="normal"><a href="#distribution_algebra.normal.Normal.fit--source--__codelineno-0-266">266</a></span>
+<span class="normal"><a href="#distribution_algebra.normal.Normal.fit--source--__codelineno-0-267">267</a></span>
+<span class="normal"><a href="#distribution_algebra.normal.Normal.fit--source--__codelineno-0-268">268</a></span>
+<span class="normal"><a href="#distribution_algebra.normal.Normal.fit--source--__codelineno-0-269">269</a></span>
+<span class="normal"><a href="#distribution_algebra.normal.Normal.fit--source--__codelineno-0-270">270</a></span>
+<span class="normal"><a href="#distribution_algebra.normal.Normal.fit--source--__codelineno-0-271">271</a></span>
+<span class="normal"><a href="#distribution_algebra.normal.Normal.fit--source--__codelineno-0-272">272</a></span>
+<span class="normal"><a href="#distribution_algebra.normal.Normal.fit--source--__codelineno-0-273">273</a></span>
+<span class="normal"><a href="#distribution_algebra.normal.Normal.fit--source--__codelineno-0-274">274</a></span>
+<span class="normal"><a href="#distribution_algebra.normal.Normal.fit--source--__codelineno-0-275">275</a></span>
+<span class="normal"><a href="#distribution_algebra.normal.Normal.fit--source--__codelineno-0-276">276</a></span>
+<span class="normal"><a href="#distribution_algebra.normal.Normal.fit--source--__codelineno-0-277">277</a></span>
+<span class="normal"><a href="#distribution_algebra.normal.Normal.fit--source--__codelineno-0-278">278</a></span>
 <span class="normal"><a href="#distribution_algebra.normal.Normal.fit--source--__codelineno-0-279">279</a></span>
 <span class="normal"><a href="#distribution_algebra.normal.Normal.fit--source--__codelineno-0-280">280</a></span>
 <span class="normal"><a href="#distribution_algebra.normal.Normal.fit--source--__codelineno-0-281">281</a></span>
@@ -3436,47 +3400,33 @@ invalid, or the values are all equal.</p>
 <span class="normal"><a href="#distribution_algebra.normal.Normal.fit--source--__codelineno-0-287">287</a></span>
 <span class="normal"><a href="#distribution_algebra.normal.Normal.fit--source--__codelineno-0-288">288</a></span>
 <span class="normal"><a href="#distribution_algebra.normal.Normal.fit--source--__codelineno-0-289">289</a></span>
-<span class="normal"><a href="#distribution_algebra.normal.Normal.fit--source--__codelineno-0-290">290</a></span>
-<span class="normal"><a href="#distribution_algebra.normal.Normal.fit--source--__codelineno-0-291">291</a></span>
-<span class="normal"><a href="#distribution_algebra.normal.Normal.fit--source--__codelineno-0-292">292</a></span>
-<span class="normal"><a href="#distribution_algebra.normal.Normal.fit--source--__codelineno-0-293">293</a></span>
-<span class="normal"><a href="#distribution_algebra.normal.Normal.fit--source--__codelineno-0-294">294</a></span>
-<span class="normal"><a href="#distribution_algebra.normal.Normal.fit--source--__codelineno-0-295">295</a></span>
-<span class="normal"><a href="#distribution_algebra.normal.Normal.fit--source--__codelineno-0-296">296</a></span>
-<span class="normal"><a href="#distribution_algebra.normal.Normal.fit--source--__codelineno-0-297">297</a></span>
-<span class="normal"><a href="#distribution_algebra.normal.Normal.fit--source--__codelineno-0-298">298</a></span>
-<span class="normal"><a href="#distribution_algebra.normal.Normal.fit--source--__codelineno-0-299">299</a></span>
-<span class="normal"><a href="#distribution_algebra.normal.Normal.fit--source--__codelineno-0-300">300</a></span>
-<span class="normal"><a href="#distribution_algebra.normal.Normal.fit--source--__codelineno-0-301">301</a></span>
-<span class="normal"><a href="#distribution_algebra.normal.Normal.fit--source--__codelineno-0-302">302</a></span>
-<span class="normal"><a href="#distribution_algebra.normal.Normal.fit--source--__codelineno-0-303">303</a></span>
-<span class="normal"><a href="#distribution_algebra.normal.Normal.fit--source--__codelineno-0-304">304</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="distribution_algebra.normal.Normal.fit--source--__codelineno-0-278" name="distribution_algebra.normal.Normal.fit--source--__codelineno-0-278"></a><span class="nd">@classmethod</span>
-<a id="distribution_algebra.normal.Normal.fit--source--__codelineno-0-279" name="distribution_algebra.normal.Normal.fit--source--__codelineno-0-279"></a><span class="k">def</span><span class="w"> </span><span class="nf">fit</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">ArrayLike</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">weights</span><span class="p">:</span> <span class="n">ArrayLike</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Fit</span><span class="p">[</span><span class="n">Normal</span><span class="p">]:</span>
-<a id="distribution_algebra.normal.Normal.fit--source--__codelineno-0-280" name="distribution_algebra.normal.Normal.fit--source--__codelineno-0-280"></a><span class="w">    </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;Fit a Normal to `data` by maximum likelihood.</span>
-<a id="distribution_algebra.normal.Normal.fit--source--__codelineno-0-281" name="distribution_algebra.normal.Normal.fit--source--__codelineno-0-281"></a>
-<a id="distribution_algebra.normal.Normal.fit--source--__codelineno-0-282" name="distribution_algebra.normal.Normal.fit--source--__codelineno-0-282"></a><span class="sd">    The estimates are the sample mean and the sample variance with divisor $n$</span>
-<a id="distribution_algebra.normal.Normal.fit--source--__codelineno-0-283" name="distribution_algebra.normal.Normal.fit--source--__codelineno-0-283"></a><span class="sd">    (not $n - 1$), which are also the method of moments estimates.</span>
-<a id="distribution_algebra.normal.Normal.fit--source--__codelineno-0-284" name="distribution_algebra.normal.Normal.fit--source--__codelineno-0-284"></a>
-<a id="distribution_algebra.normal.Normal.fit--source--__codelineno-0-285" name="distribution_algebra.normal.Normal.fit--source--__codelineno-0-285"></a><span class="sd">    Params:</span>
-<a id="distribution_algebra.normal.Normal.fit--source--__codelineno-0-286" name="distribution_algebra.normal.Normal.fit--source--__codelineno-0-286"></a><span class="sd">       data: the observed values.</span>
-<a id="distribution_algebra.normal.Normal.fit--source--__codelineno-0-287" name="distribution_algebra.normal.Normal.fit--source--__codelineno-0-287"></a><span class="sd">       weights: how much each value counts. Defaults to equal weights.</span>
-<a id="distribution_algebra.normal.Normal.fit--source--__codelineno-0-288" name="distribution_algebra.normal.Normal.fit--source--__codelineno-0-288"></a>
-<a id="distribution_algebra.normal.Normal.fit--source--__codelineno-0-289" name="distribution_algebra.normal.Normal.fit--source--__codelineno-0-289"></a><span class="sd">    Raises:</span>
-<a id="distribution_algebra.normal.Normal.fit--source--__codelineno-0-290" name="distribution_algebra.normal.Normal.fit--source--__codelineno-0-290"></a><span class="sd">       ValueError: if there is no data, a value is not finite, the weights are</span>
-<a id="distribution_algebra.normal.Normal.fit--source--__codelineno-0-291" name="distribution_algebra.normal.Normal.fit--source--__codelineno-0-291"></a><span class="sd">          invalid, or the values are all equal.</span>
-<a id="distribution_algebra.normal.Normal.fit--source--__codelineno-0-292" name="distribution_algebra.normal.Normal.fit--source--__codelineno-0-292"></a>
-<a id="distribution_algebra.normal.Normal.fit--source--__codelineno-0-293" name="distribution_algebra.normal.Normal.fit--source--__codelineno-0-293"></a><span class="sd">    Example:</span>
-<a id="distribution_algebra.normal.Normal.fit--source--__codelineno-0-294" name="distribution_algebra.normal.Normal.fit--source--__codelineno-0-294"></a><span class="sd">       ```python</span>
-<a id="distribution_algebra.normal.Normal.fit--source--__codelineno-0-295" name="distribution_algebra.normal.Normal.fit--source--__codelineno-0-295"></a><span class="sd">       from distribution_algebra import Fit, Normal</span>
-<a id="distribution_algebra.normal.Normal.fit--source--__codelineno-0-296" name="distribution_algebra.normal.Normal.fit--source--__codelineno-0-296"></a>
-<a id="distribution_algebra.normal.Normal.fit--source--__codelineno-0-297" name="distribution_algebra.normal.Normal.fit--source--__codelineno-0-297"></a><span class="sd">       readings: list[float] = [4.9, 5.1, 5.4, 4.7, 5.0]</span>
-<a id="distribution_algebra.normal.Normal.fit--source--__codelineno-0-298" name="distribution_algebra.normal.Normal.fit--source--__codelineno-0-298"></a><span class="sd">       fit: Fit[Normal] = Normal.fit(readings)</span>
-<a id="distribution_algebra.normal.Normal.fit--source--__codelineno-0-299" name="distribution_algebra.normal.Normal.fit--source--__codelineno-0-299"></a><span class="sd">       fit.distribution  # Normal(mean=5.02, var=0.0536)</span>
-<a id="distribution_algebra.normal.Normal.fit--source--__codelineno-0-300" name="distribution_algebra.normal.Normal.fit--source--__codelineno-0-300"></a><span class="sd">       ```</span>
-<a id="distribution_algebra.normal.Normal.fit--source--__codelineno-0-301" name="distribution_algebra.normal.Normal.fit--source--__codelineno-0-301"></a><span class="sd">    &quot;&quot;&quot;</span>
-<a id="distribution_algebra.normal.Normal.fit--source--__codelineno-0-302" name="distribution_algebra.normal.Normal.fit--source--__codelineno-0-302"></a>    <span class="n">x</span><span class="p">,</span> <span class="n">w</span> <span class="o">=</span> <span class="n">prepare</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">weights</span><span class="p">)</span>
-<a id="distribution_algebra.normal.Normal.fit--source--__codelineno-0-303" name="distribution_algebra.normal.Normal.fit--source--__codelineno-0-303"></a>    <span class="n">mean</span><span class="p">,</span> <span class="n">var</span> <span class="o">=</span> <span class="n">mean_var</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">w</span><span class="p">)</span>
-<a id="distribution_algebra.normal.Normal.fit--source--__codelineno-0-304" name="distribution_algebra.normal.Normal.fit--source--__codelineno-0-304"></a>    <span class="k">return</span> <span class="n">summarize</span><span class="p">(</span><span class="bp">cls</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="n">mean</span><span class="p">,</span> <span class="n">var</span><span class="o">=</span><span class="n">var</span><span class="p">),</span> <span class="n">x</span><span class="p">,</span> <span class="n">w</span><span class="p">)</span>
+<span class="normal"><a href="#distribution_algebra.normal.Normal.fit--source--__codelineno-0-290">290</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="distribution_algebra.normal.Normal.fit--source--__codelineno-0-264" name="distribution_algebra.normal.Normal.fit--source--__codelineno-0-264"></a><span class="nd">@classmethod</span>
+<a id="distribution_algebra.normal.Normal.fit--source--__codelineno-0-265" name="distribution_algebra.normal.Normal.fit--source--__codelineno-0-265"></a><span class="k">def</span><span class="w"> </span><span class="nf">fit</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">ArrayLike</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">weights</span><span class="p">:</span> <span class="n">ArrayLike</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Fit</span><span class="p">[</span><span class="n">Normal</span><span class="p">]:</span>
+<a id="distribution_algebra.normal.Normal.fit--source--__codelineno-0-266" name="distribution_algebra.normal.Normal.fit--source--__codelineno-0-266"></a><span class="w">    </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;Fit a Normal to `data` by maximum likelihood.</span>
+<a id="distribution_algebra.normal.Normal.fit--source--__codelineno-0-267" name="distribution_algebra.normal.Normal.fit--source--__codelineno-0-267"></a>
+<a id="distribution_algebra.normal.Normal.fit--source--__codelineno-0-268" name="distribution_algebra.normal.Normal.fit--source--__codelineno-0-268"></a><span class="sd">    The estimates are the sample mean and the sample variance with divisor $n$</span>
+<a id="distribution_algebra.normal.Normal.fit--source--__codelineno-0-269" name="distribution_algebra.normal.Normal.fit--source--__codelineno-0-269"></a><span class="sd">    (not $n - 1$), which are also the method of moments estimates.</span>
+<a id="distribution_algebra.normal.Normal.fit--source--__codelineno-0-270" name="distribution_algebra.normal.Normal.fit--source--__codelineno-0-270"></a>
+<a id="distribution_algebra.normal.Normal.fit--source--__codelineno-0-271" name="distribution_algebra.normal.Normal.fit--source--__codelineno-0-271"></a><span class="sd">    Params:</span>
+<a id="distribution_algebra.normal.Normal.fit--source--__codelineno-0-272" name="distribution_algebra.normal.Normal.fit--source--__codelineno-0-272"></a><span class="sd">       data: the observed values.</span>
+<a id="distribution_algebra.normal.Normal.fit--source--__codelineno-0-273" name="distribution_algebra.normal.Normal.fit--source--__codelineno-0-273"></a><span class="sd">       weights: how much each value counts. Defaults to equal weights.</span>
+<a id="distribution_algebra.normal.Normal.fit--source--__codelineno-0-274" name="distribution_algebra.normal.Normal.fit--source--__codelineno-0-274"></a>
+<a id="distribution_algebra.normal.Normal.fit--source--__codelineno-0-275" name="distribution_algebra.normal.Normal.fit--source--__codelineno-0-275"></a><span class="sd">    Raises:</span>
+<a id="distribution_algebra.normal.Normal.fit--source--__codelineno-0-276" name="distribution_algebra.normal.Normal.fit--source--__codelineno-0-276"></a><span class="sd">       ValueError: if there is no data, a value is not finite, the weights are</span>
+<a id="distribution_algebra.normal.Normal.fit--source--__codelineno-0-277" name="distribution_algebra.normal.Normal.fit--source--__codelineno-0-277"></a><span class="sd">          invalid, or the values are all equal.</span>
+<a id="distribution_algebra.normal.Normal.fit--source--__codelineno-0-278" name="distribution_algebra.normal.Normal.fit--source--__codelineno-0-278"></a>
+<a id="distribution_algebra.normal.Normal.fit--source--__codelineno-0-279" name="distribution_algebra.normal.Normal.fit--source--__codelineno-0-279"></a><span class="sd">    Example:</span>
+<a id="distribution_algebra.normal.Normal.fit--source--__codelineno-0-280" name="distribution_algebra.normal.Normal.fit--source--__codelineno-0-280"></a><span class="sd">       ```python</span>
+<a id="distribution_algebra.normal.Normal.fit--source--__codelineno-0-281" name="distribution_algebra.normal.Normal.fit--source--__codelineno-0-281"></a><span class="sd">       from distribution_algebra import Fit, Normal</span>
+<a id="distribution_algebra.normal.Normal.fit--source--__codelineno-0-282" name="distribution_algebra.normal.Normal.fit--source--__codelineno-0-282"></a>
+<a id="distribution_algebra.normal.Normal.fit--source--__codelineno-0-283" name="distribution_algebra.normal.Normal.fit--source--__codelineno-0-283"></a><span class="sd">       readings: list[float] = [4.9, 5.1, 5.4, 4.7, 5.0]</span>
+<a id="distribution_algebra.normal.Normal.fit--source--__codelineno-0-284" name="distribution_algebra.normal.Normal.fit--source--__codelineno-0-284"></a><span class="sd">       fit: Fit[Normal] = Normal.fit(readings)</span>
+<a id="distribution_algebra.normal.Normal.fit--source--__codelineno-0-285" name="distribution_algebra.normal.Normal.fit--source--__codelineno-0-285"></a><span class="sd">       fit.distribution  # Normal(mean=5.02, var=0.0536)</span>
+<a id="distribution_algebra.normal.Normal.fit--source--__codelineno-0-286" name="distribution_algebra.normal.Normal.fit--source--__codelineno-0-286"></a><span class="sd">       ```</span>
+<a id="distribution_algebra.normal.Normal.fit--source--__codelineno-0-287" name="distribution_algebra.normal.Normal.fit--source--__codelineno-0-287"></a><span class="sd">    &quot;&quot;&quot;</span>
+<a id="distribution_algebra.normal.Normal.fit--source--__codelineno-0-288" name="distribution_algebra.normal.Normal.fit--source--__codelineno-0-288"></a>    <span class="n">x</span><span class="p">,</span> <span class="n">w</span> <span class="o">=</span> <span class="n">prepare</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">weights</span><span class="p">)</span>
+<a id="distribution_algebra.normal.Normal.fit--source--__codelineno-0-289" name="distribution_algebra.normal.Normal.fit--source--__codelineno-0-289"></a>    <span class="n">mean</span><span class="p">,</span> <span class="n">var</span> <span class="o">=</span> <span class="n">mean_var</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">w</span><span class="p">)</span>
+<a id="distribution_algebra.normal.Normal.fit--source--__codelineno-0-290" name="distribution_algebra.normal.Normal.fit--source--__codelineno-0-290"></a>    <span class="k">return</span> <span class="n">summarize</span><span class="p">(</span><span class="bp">cls</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="n">mean</span><span class="p">,</span> <span class="n">var</span><span class="o">=</span><span class="n">var</span><span class="p">),</span> <span class="n">x</span><span class="p">,</span> <span class="n">w</span><span class="p">)</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -3578,37 +3528,37 @@ The first may be <code>-inf</code> and the last <code>inf</code>.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>distribution_algebra/normal.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-334">334</a></span>
-<span class="normal"><a href="#distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-335">335</a></span>
-<span class="normal"><a href="#distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-336">336</a></span>
-<span class="normal"><a href="#distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-337">337</a></span>
-<span class="normal"><a href="#distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-338">338</a></span>
-<span class="normal"><a href="#distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-339">339</a></span>
-<span class="normal"><a href="#distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-340">340</a></span>
-<span class="normal"><a href="#distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-341">341</a></span>
-<span class="normal"><a href="#distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-342">342</a></span>
-<span class="normal"><a href="#distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-343">343</a></span>
-<span class="normal"><a href="#distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-344">344</a></span>
-<span class="normal"><a href="#distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-345">345</a></span>
-<span class="normal"><a href="#distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-346">346</a></span>
-<span class="normal"><a href="#distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-347">347</a></span>
-<span class="normal"><a href="#distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-348">348</a></span>
-<span class="normal"><a href="#distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-349">349</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-334" name="distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-334"></a><span class="nd">@classmethod</span>
-<a id="distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-335" name="distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-335"></a><span class="k">def</span><span class="w"> </span><span class="nf">fit_brackets</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">edges</span><span class="p">:</span> <span class="n">ArrayLike</span><span class="p">,</span> <span class="n">counts</span><span class="p">:</span> <span class="n">ArrayLike</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Fit</span><span class="p">[</span><span class="n">Normal</span><span class="p">]:</span>
-<a id="distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-336" name="distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-336"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;Fit a Normal to counts of observations in value ranges, by maximum likelihood.</span>
-<a id="distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-337" name="distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-337"></a>
-<a id="distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-338" name="distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-338"></a><span class="sd">    Params:</span>
-<a id="distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-339" name="distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-339"></a><span class="sd">       edges: the range boundaries in increasing order, one more than `counts`.</span>
-<a id="distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-340" name="distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-340"></a><span class="sd">          The first may be `-inf` and the last `inf`.</span>
-<a id="distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-341" name="distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-341"></a><span class="sd">       counts: the number of observations between each pair of edges.</span>
-<a id="distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-342" name="distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-342"></a>
-<a id="distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-343" name="distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-343"></a><span class="sd">    Raises:</span>
-<a id="distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-344" name="distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-344"></a><span class="sd">       ValueError: if the edges and counts are invalid.</span>
-<a id="distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-345" name="distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-345"></a><span class="sd">    &quot;&quot;&quot;</span>
-<a id="distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-346" name="distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-346"></a>    <span class="n">e</span><span class="p">,</span> <span class="n">c</span> <span class="o">=</span> <span class="n">check_brackets</span><span class="p">(</span><span class="n">edges</span><span class="p">,</span> <span class="n">counts</span><span class="p">)</span>
-<a id="distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-347" name="distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-347"></a>    <span class="n">start</span> <span class="o">=</span> <span class="bp">cls</span><span class="o">.</span><span class="n">from_quantiles</span><span class="p">(</span><span class="o">*</span><span class="n">bracket_quantiles</span><span class="p">(</span><span class="n">e</span><span class="p">,</span> <span class="n">c</span><span class="p">))</span>
-<a id="distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-348" name="distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-348"></a>
-<a id="distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-349" name="distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-349"></a>    <span class="k">return</span> <span class="n">fit_grouped</span><span class="p">(</span><span class="bp">cls</span><span class="o">.</span><span class="n">_from_unconstrained</span><span class="p">,</span> <span class="n">start</span><span class="o">.</span><span class="n">_unconstrained</span><span class="p">(),</span> <span class="n">e</span><span class="p">,</span> <span class="n">c</span><span class="p">)</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-320">320</a></span>
+<span class="normal"><a href="#distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-321">321</a></span>
+<span class="normal"><a href="#distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-322">322</a></span>
+<span class="normal"><a href="#distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-323">323</a></span>
+<span class="normal"><a href="#distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-324">324</a></span>
+<span class="normal"><a href="#distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-325">325</a></span>
+<span class="normal"><a href="#distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-326">326</a></span>
+<span class="normal"><a href="#distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-327">327</a></span>
+<span class="normal"><a href="#distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-328">328</a></span>
+<span class="normal"><a href="#distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-329">329</a></span>
+<span class="normal"><a href="#distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-330">330</a></span>
+<span class="normal"><a href="#distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-331">331</a></span>
+<span class="normal"><a href="#distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-332">332</a></span>
+<span class="normal"><a href="#distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-333">333</a></span>
+<span class="normal"><a href="#distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-334">334</a></span>
+<span class="normal"><a href="#distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-335">335</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-320" name="distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-320"></a><span class="nd">@classmethod</span>
+<a id="distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-321" name="distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-321"></a><span class="k">def</span><span class="w"> </span><span class="nf">fit_brackets</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">edges</span><span class="p">:</span> <span class="n">ArrayLike</span><span class="p">,</span> <span class="n">counts</span><span class="p">:</span> <span class="n">ArrayLike</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Fit</span><span class="p">[</span><span class="n">Normal</span><span class="p">]:</span>
+<a id="distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-322" name="distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-322"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;Fit a Normal to counts of observations in value ranges, by maximum likelihood.</span>
+<a id="distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-323" name="distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-323"></a>
+<a id="distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-324" name="distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-324"></a><span class="sd">    Params:</span>
+<a id="distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-325" name="distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-325"></a><span class="sd">       edges: the range boundaries in increasing order, one more than `counts`.</span>
+<a id="distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-326" name="distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-326"></a><span class="sd">          The first may be `-inf` and the last `inf`.</span>
+<a id="distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-327" name="distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-327"></a><span class="sd">       counts: the number of observations between each pair of edges.</span>
+<a id="distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-328" name="distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-328"></a>
+<a id="distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-329" name="distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-329"></a><span class="sd">    Raises:</span>
+<a id="distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-330" name="distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-330"></a><span class="sd">       ValueError: if the edges and counts are invalid.</span>
+<a id="distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-331" name="distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-331"></a><span class="sd">    &quot;&quot;&quot;</span>
+<a id="distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-332" name="distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-332"></a>    <span class="n">e</span><span class="p">,</span> <span class="n">c</span> <span class="o">=</span> <span class="n">check_brackets</span><span class="p">(</span><span class="n">edges</span><span class="p">,</span> <span class="n">counts</span><span class="p">)</span>
+<a id="distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-333" name="distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-333"></a>    <span class="n">start</span> <span class="o">=</span> <span class="bp">cls</span><span class="o">.</span><span class="n">from_quantiles</span><span class="p">(</span><span class="o">*</span><span class="n">bracket_quantiles</span><span class="p">(</span><span class="n">e</span><span class="p">,</span> <span class="n">c</span><span class="p">))</span>
+<a id="distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-334" name="distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-334"></a>
+<a id="distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-335" name="distribution_algebra.normal.Normal.fit_brackets--source--__codelineno-0-335"></a>    <span class="k">return</span> <span class="n">fit_grouped</span><span class="p">(</span><span class="bp">cls</span><span class="o">.</span><span class="n">_from_unconstrained</span><span class="p">,</span> <span class="n">start</span><span class="o">.</span><span class="n">_unconstrained</span><span class="p">(),</span> <span class="n">e</span><span class="p">,</span> <span class="n">c</span><span class="p">)</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -3719,126 +3669,41 @@ values are not increasing.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>distribution_algebra/normal.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-306">306</a></span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-292">292</a></span>
+<span class="normal"><a href="#distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-293">293</a></span>
+<span class="normal"><a href="#distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-294">294</a></span>
+<span class="normal"><a href="#distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-295">295</a></span>
+<span class="normal"><a href="#distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-296">296</a></span>
+<span class="normal"><a href="#distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-297">297</a></span>
+<span class="normal"><a href="#distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-298">298</a></span>
+<span class="normal"><a href="#distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-299">299</a></span>
+<span class="normal"><a href="#distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-300">300</a></span>
+<span class="normal"><a href="#distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-301">301</a></span>
+<span class="normal"><a href="#distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-302">302</a></span>
+<span class="normal"><a href="#distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-303">303</a></span>
+<span class="normal"><a href="#distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-304">304</a></span>
+<span class="normal"><a href="#distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-305">305</a></span>
+<span class="normal"><a href="#distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-306">306</a></span>
 <span class="normal"><a href="#distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-307">307</a></span>
 <span class="normal"><a href="#distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-308">308</a></span>
-<span class="normal"><a href="#distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-309">309</a></span>
-<span class="normal"><a href="#distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-310">310</a></span>
-<span class="normal"><a href="#distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-311">311</a></span>
-<span class="normal"><a href="#distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-312">312</a></span>
-<span class="normal"><a href="#distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-313">313</a></span>
-<span class="normal"><a href="#distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-314">314</a></span>
-<span class="normal"><a href="#distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-315">315</a></span>
-<span class="normal"><a href="#distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-316">316</a></span>
-<span class="normal"><a href="#distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-317">317</a></span>
-<span class="normal"><a href="#distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-318">318</a></span>
-<span class="normal"><a href="#distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-319">319</a></span>
-<span class="normal"><a href="#distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-320">320</a></span>
-<span class="normal"><a href="#distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-321">321</a></span>
-<span class="normal"><a href="#distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-322">322</a></span>
-<span class="normal"><a href="#distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-323">323</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-306" name="distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-306"></a><span class="nd">@classmethod</span>
-<a id="distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-307" name="distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-307"></a><span class="k">def</span><span class="w"> </span><span class="nf">from_quantiles</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">low</span><span class="p">:</span> <span class="n">Quantile</span><span class="p">,</span> <span class="n">high</span><span class="p">:</span> <span class="n">Quantile</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Self</span><span class="p">:</span>
-<a id="distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-308" name="distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-308"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;Return the Normal with the given two quantiles.</span>
-<a id="distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-309" name="distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-309"></a>
-<a id="distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-310" name="distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-310"></a><span class="sd">    Params:</span>
-<a id="distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-311" name="distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-311"></a><span class="sd">       low: a probability and the value below which that share lies, such as</span>
-<a id="distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-312" name="distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-312"></a><span class="sd">          `(0.1, 40.0)` for a 10th percentile of 40.</span>
-<a id="distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-313" name="distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-313"></a><span class="sd">       high: the same for a larger probability and value.</span>
-<a id="distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-314" name="distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-314"></a>
-<a id="distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-315" name="distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-315"></a><span class="sd">    Raises:</span>
-<a id="distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-316" name="distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-316"></a><span class="sd">       ValueError: if the probabilities are not increasing inside (0, 1) or the</span>
-<a id="distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-317" name="distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-317"></a><span class="sd">          values are not increasing.</span>
-<a id="distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-318" name="distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-318"></a><span class="sd">    &quot;&quot;&quot;</span>
-<a id="distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-319" name="distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-319"></a>    <span class="n">check_quantiles</span><span class="p">(</span><span class="n">low</span><span class="p">,</span> <span class="n">high</span><span class="p">)</span>
-<a id="distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-320" name="distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-320"></a>    <span class="p">(</span><span class="n">p1</span><span class="p">,</span> <span class="n">x1</span><span class="p">),</span> <span class="p">(</span><span class="n">p2</span><span class="p">,</span> <span class="n">x2</span><span class="p">)</span> <span class="o">=</span> <span class="n">low</span><span class="p">,</span> <span class="n">high</span>
-<a id="distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-321" name="distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-321"></a>    <span class="n">z1</span><span class="p">,</span> <span class="n">z2</span> <span class="o">=</span> <span class="n">scipy</span><span class="o">.</span><span class="n">stats</span><span class="o">.</span><span class="n">norm</span><span class="o">.</span><span class="n">ppf</span><span class="p">([</span><span class="n">p1</span><span class="p">,</span> <span class="n">p2</span><span class="p">])</span>
-<a id="distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-322" name="distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-322"></a>    <span class="n">sd</span> <span class="o">=</span> <span class="p">(</span><span class="n">x2</span> <span class="o">-</span> <span class="n">x1</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">z2</span> <span class="o">-</span> <span class="n">z1</span><span class="p">)</span>
-<a id="distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-323" name="distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-323"></a>    <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="n">x1</span> <span class="o">-</span> <span class="n">sd</span> <span class="o">*</span> <span class="n">z1</span><span class="p">,</span> <span class="n">var</span><span class="o">=</span><span class="n">sd</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span>
-</code></pre></div></td></tr></table></div>
-            </details>
-    </div>
-
-</div>
-
-<div class="doc doc-object doc-function">
-
-
-<h3 id="distribution_algebra.normal.Normal.from_sample" class="doc doc-heading">
-            <span class="doc doc-object-name doc-function-name">from_sample</span>
-
-
-  <span class="doc doc-labels">
-      <small class="doc doc-label doc-label-classmethod"><code>classmethod</code></small>
-  </span>
-
-</h3>
-<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">from_sample</span><span class="p">(</span><span class="n">sample</span><span class="p">:</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">float64</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Self</span>
-</code></pre></div>
-
-    <div class="doc doc-contents ">
-
-        <p>Fit a Normal to <code>sample</code> by its mean and unbiased (n - 1) variance.</p>
-
-
-<p><span class="doc-section-title">Parameters:</span></p>
-    <table>
-      <thead>
-        <tr>
-          <th>Name</th>
-          <th>Type</th>
-          <th>Description</th>
-          <th>Default</th>
-        </tr>
-      </thead>
-      <tbody>
-          <tr class="doc-section-item">
-            <td>
-                <code>sample</code>
-            </td>
-            <td>
-                  <code><span title="numpy.typing.NDArray">NDArray</span>[<span title="numpy.float64">float64</span>]</code>
-            </td>
-            <td>
-              <div class="doc-md-description">
-                <p>observed values. Needs at least two values that are not all equal,
-since the variance must be positive.</p>
-              </div>
-            </td>
-            <td>
-                <em>required</em>
-            </td>
-          </tr>
-      </tbody>
-    </table>
-
-
-            <details class="mkdocstrings-source">
-              <summary>Source code in <code>distribution_algebra/normal.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#distribution_algebra.normal.Normal.from_sample--source--__codelineno-0-264">264</a></span>
-<span class="normal"><a href="#distribution_algebra.normal.Normal.from_sample--source--__codelineno-0-265">265</a></span>
-<span class="normal"><a href="#distribution_algebra.normal.Normal.from_sample--source--__codelineno-0-266">266</a></span>
-<span class="normal"><a href="#distribution_algebra.normal.Normal.from_sample--source--__codelineno-0-267">267</a></span>
-<span class="normal"><a href="#distribution_algebra.normal.Normal.from_sample--source--__codelineno-0-268">268</a></span>
-<span class="normal"><a href="#distribution_algebra.normal.Normal.from_sample--source--__codelineno-0-269">269</a></span>
-<span class="normal"><a href="#distribution_algebra.normal.Normal.from_sample--source--__codelineno-0-270">270</a></span>
-<span class="normal"><a href="#distribution_algebra.normal.Normal.from_sample--source--__codelineno-0-271">271</a></span>
-<span class="normal"><a href="#distribution_algebra.normal.Normal.from_sample--source--__codelineno-0-272">272</a></span>
-<span class="normal"><a href="#distribution_algebra.normal.Normal.from_sample--source--__codelineno-0-273">273</a></span>
-<span class="normal"><a href="#distribution_algebra.normal.Normal.from_sample--source--__codelineno-0-274">274</a></span>
-<span class="normal"><a href="#distribution_algebra.normal.Normal.from_sample--source--__codelineno-0-275">275</a></span>
-<span class="normal"><a href="#distribution_algebra.normal.Normal.from_sample--source--__codelineno-0-276">276</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="distribution_algebra.normal.Normal.from_sample--source--__codelineno-0-264" name="distribution_algebra.normal.Normal.from_sample--source--__codelineno-0-264"></a><span class="nd">@classmethod</span>
-<a id="distribution_algebra.normal.Normal.from_sample--source--__codelineno-0-265" name="distribution_algebra.normal.Normal.from_sample--source--__codelineno-0-265"></a><span class="k">def</span><span class="w"> </span><span class="nf">from_sample</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">sample</span><span class="p">:</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Self</span><span class="p">:</span>
-<a id="distribution_algebra.normal.Normal.from_sample--source--__codelineno-0-266" name="distribution_algebra.normal.Normal.from_sample--source--__codelineno-0-266"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;Fit a Normal to `sample` by its mean and unbiased (n - 1) variance.</span>
-<a id="distribution_algebra.normal.Normal.from_sample--source--__codelineno-0-267" name="distribution_algebra.normal.Normal.from_sample--source--__codelineno-0-267"></a>
-<a id="distribution_algebra.normal.Normal.from_sample--source--__codelineno-0-268" name="distribution_algebra.normal.Normal.from_sample--source--__codelineno-0-268"></a><span class="sd">    Params:</span>
-<a id="distribution_algebra.normal.Normal.from_sample--source--__codelineno-0-269" name="distribution_algebra.normal.Normal.from_sample--source--__codelineno-0-269"></a><span class="sd">       sample: observed values. Needs at least two values that are not all equal,</span>
-<a id="distribution_algebra.normal.Normal.from_sample--source--__codelineno-0-270" name="distribution_algebra.normal.Normal.from_sample--source--__codelineno-0-270"></a><span class="sd">          since the variance must be positive.</span>
-<a id="distribution_algebra.normal.Normal.from_sample--source--__codelineno-0-271" name="distribution_algebra.normal.Normal.from_sample--source--__codelineno-0-271"></a><span class="sd">    &quot;&quot;&quot;</span>
-<a id="distribution_algebra.normal.Normal.from_sample--source--__codelineno-0-272" name="distribution_algebra.normal.Normal.from_sample--source--__codelineno-0-272"></a>    <span class="n">sample_mean</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">sample</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
-<a id="distribution_algebra.normal.Normal.from_sample--source--__codelineno-0-273" name="distribution_algebra.normal.Normal.from_sample--source--__codelineno-0-273"></a>    <span class="n">sample_variance</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">sample</span><span class="o">.</span><span class="n">var</span><span class="p">()</span>
-<a id="distribution_algebra.normal.Normal.from_sample--source--__codelineno-0-274" name="distribution_algebra.normal.Normal.from_sample--source--__codelineno-0-274"></a>    <span class="n">sample_length</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">sample</span><span class="p">)</span>
-<a id="distribution_algebra.normal.Normal.from_sample--source--__codelineno-0-275" name="distribution_algebra.normal.Normal.from_sample--source--__codelineno-0-275"></a>    <span class="n">unbiased_variance</span> <span class="o">=</span> <span class="n">sample_length</span> <span class="o">*</span> <span class="n">sample_variance</span> <span class="o">/</span> <span class="p">(</span><span class="n">sample_length</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
-<a id="distribution_algebra.normal.Normal.from_sample--source--__codelineno-0-276" name="distribution_algebra.normal.Normal.from_sample--source--__codelineno-0-276"></a>    <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="n">sample_mean</span><span class="p">,</span> <span class="n">var</span><span class="o">=</span><span class="n">unbiased_variance</span><span class="p">)</span>
+<span class="normal"><a href="#distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-309">309</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-292" name="distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-292"></a><span class="nd">@classmethod</span>
+<a id="distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-293" name="distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-293"></a><span class="k">def</span><span class="w"> </span><span class="nf">from_quantiles</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">low</span><span class="p">:</span> <span class="n">Quantile</span><span class="p">,</span> <span class="n">high</span><span class="p">:</span> <span class="n">Quantile</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Self</span><span class="p">:</span>
+<a id="distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-294" name="distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-294"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;Return the Normal with the given two quantiles.</span>
+<a id="distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-295" name="distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-295"></a>
+<a id="distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-296" name="distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-296"></a><span class="sd">    Params:</span>
+<a id="distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-297" name="distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-297"></a><span class="sd">       low: a probability and the value below which that share lies, such as</span>
+<a id="distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-298" name="distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-298"></a><span class="sd">          `(0.1, 40.0)` for a 10th percentile of 40.</span>
+<a id="distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-299" name="distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-299"></a><span class="sd">       high: the same for a larger probability and value.</span>
+<a id="distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-300" name="distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-300"></a>
+<a id="distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-301" name="distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-301"></a><span class="sd">    Raises:</span>
+<a id="distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-302" name="distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-302"></a><span class="sd">       ValueError: if the probabilities are not increasing inside (0, 1) or the</span>
+<a id="distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-303" name="distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-303"></a><span class="sd">          values are not increasing.</span>
+<a id="distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-304" name="distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-304"></a><span class="sd">    &quot;&quot;&quot;</span>
+<a id="distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-305" name="distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-305"></a>    <span class="n">check_quantiles</span><span class="p">(</span><span class="n">low</span><span class="p">,</span> <span class="n">high</span><span class="p">)</span>
+<a id="distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-306" name="distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-306"></a>    <span class="p">(</span><span class="n">p1</span><span class="p">,</span> <span class="n">x1</span><span class="p">),</span> <span class="p">(</span><span class="n">p2</span><span class="p">,</span> <span class="n">x2</span><span class="p">)</span> <span class="o">=</span> <span class="n">low</span><span class="p">,</span> <span class="n">high</span>
+<a id="distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-307" name="distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-307"></a>    <span class="n">z1</span><span class="p">,</span> <span class="n">z2</span> <span class="o">=</span> <span class="n">scipy</span><span class="o">.</span><span class="n">stats</span><span class="o">.</span><span class="n">norm</span><span class="o">.</span><span class="n">ppf</span><span class="p">([</span><span class="n">p1</span><span class="p">,</span> <span class="n">p2</span><span class="p">])</span>
+<a id="distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-308" name="distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-308"></a>    <span class="n">sd</span> <span class="o">=</span> <span class="p">(</span><span class="n">x2</span> <span class="o">-</span> <span class="n">x1</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">z2</span> <span class="o">-</span> <span class="n">z1</span><span class="p">)</span>
+<a id="distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-309" name="distribution_algebra.normal.Normal.from_quantiles--source--__codelineno-0-309"></a>    <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="n">x1</span> <span class="o">-</span> <span class="n">sd</span> <span class="o">*</span> <span class="n">z1</span><span class="p">,</span> <span class="n">var</span><span class="o">=</span><span class="n">sd</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -3920,7 +3785,7 @@ since the variance must be positive.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="July 5, 2024 16:12:54 UTC">July 5, 2024</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 30, 2026 23:52:49 UTC">December 30, 2026</span>
   </span>
 
     
