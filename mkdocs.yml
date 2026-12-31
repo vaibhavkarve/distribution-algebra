@@ -80,6 +80,7 @@ nav:
         - laplace: laplace.md
         - chisquared: chisquared.md
         - compound: compound.md
+        - compound_grid: compound_grid.md
         - conditioning: conditioning.md
         - config: config.md
         - distribution: distribution.md

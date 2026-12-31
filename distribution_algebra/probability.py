@@ -26,7 +26,8 @@ How the probability is computed:
   that take finitely many values (dice, coins, `Binomial`, `Categorical`), and
   estimated from a sample otherwise.
 * A sum or difference with no closed form (a `NumericSum`, such as `X + Y` for
-  a `Gamma` and a `Lognormal`) is computed on a grid, within its `error_bound`.
+  a `Gamma` and a `Lognormal`) is computed on a grid, within its `error_bound`, and
+  so is a `RandomSum`.
 * Anything else involving a sampled (`VectorizedDistribution`) result is the share of
   the sample for which the comparison holds.
 """
@@ -36,6 +37,7 @@ from typing import Any
 import numpy as np
 
 from distribution_algebra import conditioning
+from distribution_algebra.compound import RandomSum
 from distribution_algebra.distribution import UnivariateDistribution, VectorizedDistribution
 from distribution_algebra.event import COMPARISONS, Comparison, Event
 from distribution_algebra.numeric import NumericSum
@@ -69,22 +71,30 @@ def P(event: Event, given: Event | tuple[Event, ...] = ()) -> float:
     match variable:
         case UnivariateDistribution():
             return _exact(variable, event.op, threshold)
-        case NumericSum() if variable.error_bound is not None:
+        case NumericSum() | RandomSum() if variable.error_bound is not None:
             return _exact(variable, event.op, threshold)
         case _:
             return float(np.mean(COMPARISONS[event.op](variable.sample, threshold)))
 
 
-def _exact(variable: UnivariateDistribution[Any] | NumericSum, op: Comparison, threshold: float) -> float:
+def _exact(
+    variable: UnivariateDistribution[Any] | NumericSum | RandomSum, op: Comparison, threshold: float
+) -> float:
     r"""Return $P(\text{variable op threshold})$ from the variable's `cdf` and survival function.
 
     For a discrete (integer-valued) variable, $P(X < c) = P(X \le \lceil c \rceil - 1)$,
-    so strict and non-strict comparisons differ. For a continuous one they agree.
+    so strict and non-strict comparisons differ. For a continuous one they agree,
+    except at the atom at 0 of a `RandomSum`.
     """
     below = threshold if variable.is_continuous else np.ceil(threshold) - 1
+    atom = 0.0
+    if isinstance(variable, RandomSum) and variable.is_continuous and threshold == 0:
+        atom = variable.atom_at_zero
     match op:
         case "==":
-            if variable.is_continuous or not float(threshold).is_integer():
+            if variable.is_continuous:
+                return atom
+            if not float(threshold).is_integer():
                 return 0.0
             return float(variable.pdf(np.array([int(threshold)]))[0])
         case "<=":
@@ -92,6 +102,6 @@ def _exact(variable: UnivariateDistribution[Any] | NumericSum, op: Comparison, t
         case ">":
             return float(variable._sf(threshold))
         case "<":
-            return float(variable.cdf(below))
+            return float(variable.cdf(below)) - atom
         case _:  # ">="
-            return float(variable._sf(below))
+            return float(variable._sf(below)) + atom

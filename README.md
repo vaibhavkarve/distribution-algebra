@@ -74,7 +74,7 @@ z.mean, z.quantile(0.95)
 <summary><b>Conditioning, mixtures and fitting</b></summary>
 <p align="center">
   <img src="https://github.com/vaibhavkarve/distribution-algebra/raw/main/docs/assets/algebra-inference.png"
-       alt="Exact rules for conditioning, mixtures and fitting. Truncating any distribution to an interval is exact; the probability P(X > c) is an exact number; a Normal given an observed value of a jointly Normal variable is Normal; a variable with finitely many values given an event about such variables is a Categorical. A mixture stays a mixture under a sum, difference, product, quotient, power, minimum or maximum with a variable, and under exp, log and absolute value, when every component has an exact rule for the operation. A random sum of independent terms keeps its exact mean and variance, and is exact for a Poisson, Binomial or Negative Binomial count of Bernoulli terms (thinning) and for a finite count of Categorical terms. A distribution can be fitted to data: fit to observed values, fit_brackets to counts in value ranges, and from_quantiles to two quantiles. Mixture.fit fits a mixture to clusters of values or of counts. A combination with no rule, such as a product of a Beta and a Poisson, becomes Monte Carlo samples"
+       alt="Exact rules for conditioning, mixtures and fitting. Truncating any distribution to an interval is exact; the probability P(X > c) is an exact number; a Normal given an observed value of a jointly Normal variable is Normal; a variable with finitely many values given an event about such variables is a Categorical. A mixture stays a mixture under a sum, difference, product, quotient, power, minimum or maximum with a variable, and under exp, log and absolute value, when every component has an exact rule for the operation. A random sum of independent terms keeps its exact mean and variance, gets a pdf, cdf and quantile from a series or an FFT with a stated error bound, such as a Poisson number of Lognormals, and is a named distribution for a Poisson, Binomial or Negative Binomial count of Bernoulli terms (thinning) and for a finite count of Categorical terms. A distribution can be fitted to data: fit to observed values, fit_brackets to counts in value ranges, and from_quantiles to two quantiles. Mixture.fit fits a mixture to clusters of values or of counts. A combination with no rule, such as a product of a Beta and a Poisson, becomes Monte Carlo samples"
        width="600">
 </p>
 </details>
@@ -189,6 +189,18 @@ P(total > 10)
 When `Config.numeric_tolerance` (default 0.001) can't be met, as with a `Cauchy`
 term, `error_bound` is None and the answers come from a sample. See
 [numeric](https://vaibhavkarve.github.io/distribution-algebra/numeric/).
+
+A random sum, the total of a random number of terms such as a year of insurance
+claims, is computed the same way:
+
+```python
+from distribution_algebra import Lognormal, Poisson, random_sum
+
+loss = random_sum(count=Poisson(lam=3), summand=Lognormal(mean=20_000, var=15_000**2))
+loss.quantile(0.95)   # About 140,000, the same on every run.
+loss.error_bound      # The cdf is within this of the truth.
+loss.atom_at_zero     # 0.0498, the chance of a year with no claims.
+```
 
 When both sides of an operation share a variable, the result is sampled with
 each shared variable drawn once. Otherwise the exact closed forms still apply.
