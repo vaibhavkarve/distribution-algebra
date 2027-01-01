@@ -31,6 +31,12 @@ How it is computed:
 4. The grid is refined until `error_bound` is at most `Config.numeric_tolerance`, using
    at most `Config.grid_points` steps.
 
+Two refinements let sums of many or long-tailed terms, such as Lognormals, meet the
+tolerance. The roundings of a few dozen independent terms mostly cancel, so by
+Hoeffding's inequality the bound grows like $h \\sqrt{k}$ rather than $h k$. And when a
+grid over every possible total would be too coarse, the grid covers only the totals
+that a Chernoff bound says carry the probability.
+
 When the tolerance can't be met, for example for a `Cauchy` or other very heavy tail,
 `error_bound` is None and `cdf`, `quantile`, `ci` and `median` come from the sample, as
 for any other `VectorizedDistribution`. Operations that have no exact or numeric rule,
@@ -39,15 +45,16 @@ such as a product, also use the sample, which is always available as `sample`.
 
 from __future__ import annotations
 
+import warnings
 from collections import Counter
 from functools import cached_property
-from math import ceil, inf, isfinite
+from math import ceil, inf, isfinite, log, sqrt
 from typing import Any
 
 import attr
 import numpy as np
 from numpy.typing import NDArray
-from scipy import fft
+from scipy import fft, integrate, special
 
 from distribution_algebra.config import Config
 from distribution_algebra.distribution import (
@@ -117,18 +124,50 @@ def _masses(
     return np.asarray(np.clip(mass, 0.0, None), dtype=np.float64), first
 
 
-def _convolve(parts: list[tuple[NDArray[np.float64], int]]) -> NDArray[np.float64]:
+def _convolve(
+    parts: list[tuple[NDArray[np.float64], int, int]], start: int, length: int
+) -> NDArray[np.float64]:
     """Return the mass function of the sum of independent lattice variables.
 
-    Each part is a mass function and how many independent copies of it are added.
+    Each part is a mass function, the grid index of its first entry and how many
+    independent copies of it are added. The result starts at grid index `start` and is
+    at least `length` long. The transform is circular, so any total outside that range
+    wraps around into it.
     """
-    length = 1 + sum(count * (len(mass) - 1) for mass, count in parts)
     size = fft.next_fast_len(length, real=True)
     transform = np.ones(size // 2 + 1, dtype=np.complex128)
-    for mass, count in parts:
-        transform *= fft.rfft(mass, size) ** count
-    total = np.clip(fft.irfft(transform, size)[:length], 0.0, None)
+    for mass, first, count in parts:
+        padded = np.zeros(size)
+        padded[(first + np.arange(len(mass))) % size] = mass
+        transform *= fft.rfft(padded) ** count
+    total = fft.irfft(transform, size)[np.arange(start, start + size) % size]
+    total = np.clip(total, 0.0, None)
     return total / total.sum()
+
+
+def _limits(
+    parts: list[tuple[NDArray[np.float64], int, int]], spread: float, tail: float
+) -> tuple[int, int]:
+    r"""Return the range of grid indices holding all but `tail` of a sum at each end.
+
+    Each part is a mass function, the grid index of its first entry and how many
+    independent copies of it are added. `spread` is the standard deviation of the sum
+    in grid steps. This is the Chernoff bound, $P(S \ge L) \le E[e^{\theta S}]
+    e^{-\theta L}$, at the best of several $\theta > 0$.
+    """
+    ends = []
+    for sign in (1, -1):
+        indices = [sign * (first + np.arange(len(mass))) for mass, first, _ in parts]
+        # No sum goes past this.
+        best = float(sum(count * int(index.max()) for index, (_, _, count) in zip(indices, parts, strict=True)))
+        for theta in np.geomspace(1e-2, 1e2, 25) / spread:
+            log_mgf = sum(
+                count * float(special.logsumexp(theta * index, b=mass))
+                for index, (mass, _, count) in zip(indices, parts, strict=True)
+            )
+            best = min(best, (log_mgf - log(tail)) / theta)
+        ends.append(sign * ceil(best))
+    return ends[1], ends[0]
 
 
 def _window(mass: NDArray[np.float64], width: int) -> float:
@@ -138,14 +177,45 @@ def _window(mass: NDArray[np.float64], width: int) -> float:
     return float((total[width:] - total[:-width]).max())
 
 
+def _mean_shift(
+    summand: UnivariateDistribution[Any],
+    span: tuple[float, float],
+    mean: float,
+) -> float:
+    """Return how far rounding to the grid can move the mean of one term.
+
+    `mean` is the mean of the term on the grid. It is compared with the mean of the
+    summand cut to `span`, the integral of its survival function.
+    """
+    low, high = span
+    levels = (1e-6, 1e-3, 0.1, 0.5, 0.9, 0.999, 1 - 1e-6)
+    breaks = sorted({float(summand.quantile(q)) for q in levels} | {low, high})
+    breaks = [point for point in breaks if low <= point <= high]
+    exact, error = low, 0.0
+    with warnings.catch_warnings():
+        # An integral that is hard to take shows up in its error estimate.
+        warnings.simplefilter("ignore", integrate.IntegrationWarning)
+        for left, right in zip(breaks, breaks[1:], strict=False):
+            value, estimate = integrate.quad(summand._sf, left, right)
+            exact, error = exact + value, error + estimate
+    return abs(mean - exact) + error
+
+
 def _solve(
     terms: list[tuple[float, UnivariateDistribution[Any]]],
     shift: float,
     tolerance: float,
     grid_points: int,
     tail: float,
+    *,
+    wrapped: bool,
 ) -> _Grid | None:
-    """Return the grid for `sum(a * X) + shift`, or None if it can't meet `tolerance`."""
+    """Return the grid for `sum(a * X) + shift`, or None if it can't meet `tolerance`.
+
+    The grid normally spans every possible total. When `wrapped`, it spans only the
+    totals that carry the probability, which allows a much finer step for a sum of
+    long-tailed terms, at the cost of `2 * tail` more error.
+    """
     # Equal terms share one table of masses.
     groups = Counter((factor, repr(law)) for factor, law in terms)
     laws = {(factor, repr(law)): law for factor, law in terms}
@@ -167,29 +237,70 @@ def _solve(
         return None
     farthest = max(abs(key[0] * end) for key in groups for end in spans[key])
     cut = 2 * tail * sum(groups.values()) + _ROUNDING
+    # The length the grid has to cover, for choosing the step.
+    span, widest = total_width, max(widths.values())
+    spread = 0.0
+    if wrapped:
+        if discrete:
+            return None  # A discrete sum's step is 1, so there is nothing to gain.
+        variance = sum(
+            count * key[0] ** 2 * float(getattr(laws[key], "var"))  # noqa: B009
+            for key, count in groups.items()
+        )
+        if not 0 < variance < inf:
+            return None
+        spread = sqrt(variance)
+        span = min(10 * spread + widest, total_width)
+        cut += 2 * tail
     if tolerance < cut:
         return None  # No grid could be that accurate.
     points = min(_FIRST_GRID, grid_points)
     while True:
-        step = 1.0 if discrete else total_width / points
+        step = 1.0 if discrete else span / points
+        if wrapped:
+            step = max(step, widest / grid_points)  # One term must still fit.
         if not discrete and step < 1 and any(not laws[key].is_continuous for key in groups):
             step = 1 / ceil(1 / step)  # Puts every whole number on a grid point.
         # Point numbers this far out would not be exact as floats or integers.
-        if total_width / step > 2 * grid_points or farthest / step > 2**50:
+        if (widest if wrapped else total_width) / step > 2 * grid_points or farthest / step > 2**50:
             return None
-        parts, start, inexact = [], 0, 0
+        parts, inexact = [], 0
+        rounded = []  # The continuous terms, each with its count and mean on the grid.
         for key, count in groups.items():
             factor = key[0]
             mass, first = _masses(laws[key], factor, spans[key], step)
             if not abs(mass.sum() - 1) < 1e-8:
                 return None  # The distribution's own cdf is not accurate here.
-            parts.append((mass, count))
-            start += count * first
+            parts.append((mass, first, count))
             on_grid = not laws[key].is_continuous and abs(factor / step - round(factor / step)) < 1e-9
             inexact += 0 if on_grid else count
-        total = _convolve(parts)
+            if laws[key].is_continuous:
+                grid_mean = float((first + np.arange(len(mass))) @ mass) * step
+                rounded.append((key, count, grid_mean / factor))
+        if wrapped:
+            start, stop = _limits(parts, spread / step, tail)
+            length = max(stop - start, *(len(mass) for mass, _, _ in parts)) + 1
+            if length > 2 * grid_points:
+                return None
+        else:
+            start = sum(count * first for _, first, count in parts)
+            length = 1 + sum(count * (len(mass) - 1) for mass, _, count in parts)
+        total = _convolve(parts, start, length)
         reach = max(inexact / 2, 1) if inexact else 0
-        bound = cut + (_window(total, ceil(2 * reach) + 1) if inexact else 0.0)
+        allowed = 0.0
+        # The roundings of many independent terms mostly cancel. By Hoeffding's
+        # inequality their total stays this close to its mean, except with probability
+        # `slack`, which helps once there are a few dozen terms.
+        slack = tolerance / 10
+        spread = sqrt(inexact * log(2 / slack) / 2)
+        if spread < reach and sum(count for _, count, _ in rounded) == inexact:
+            drift = sum(
+                count * abs(key[0]) * _mean_shift(laws[key], spans[key], grid_mean)
+                for key, count, grid_mean in rounded
+            )
+            if drift / step + spread < reach:
+                reach, allowed = drift / step + spread, slack
+        bound = cut + allowed + (_window(total, ceil(2 * reach) + 1) if inexact else 0.0)
         if bound <= tolerance:
             values = np.asarray((start + np.arange(len(total))) * step + shift, dtype=np.float64)
             return _Grid(values=values, mass=total, step=step, error_bound=bound)
@@ -228,8 +339,19 @@ class NumericSum(VectorizedDistribution[Any]):
     def _grid(self) -> _Grid | None:
         """The grid, computed on first use, or None when the tolerance can't be met."""
         terms, shift = self._terms
+        tail = self._tail_probability
+        # A long tail can make the grid too coarse. Cutting more of it, still well
+        # within the tolerance, lets the grid be finer.
+        longer = self._tolerance / (40 * len(terms))
         with np.errstate(over="ignore", under="ignore"):
-            return _solve(terms, shift, self._tolerance, self._grid_points, self._tail_probability)
+            # Each attempt is tried only if the ones before it can't meet the tolerance.
+            for cut, wrapped in ((tail, False), (tail, True), (max(tail, longer), True)):
+                grid = _solve(
+                    terms, shift, self._tolerance, self._grid_points, cut, wrapped=wrapped
+                )
+                if grid is not None:
+                    return grid
+        return None
 
     @property
     def error_bound(self) -> float | None:

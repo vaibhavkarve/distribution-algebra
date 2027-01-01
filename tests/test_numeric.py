@@ -309,3 +309,51 @@ def test_cdf_and_quantile_are_monotone_and_match_each_other() -> None:
     assert total.cdf(values[1:-1]) == pytest.approx(q[1:-1], abs=1e-6)
     with pytest.raises(ValueError, match="Quantile"):
         total.quantile(1.5)
+
+
+@pytest.mark.parametrize(("var", "count"), [(0.5, 50), (1.0, 100), (5.0, 2), (5.0, 10)])
+def test_many_or_long_tailed_lognormals_meet_the_tolerance(var: float, count: int) -> None:
+    terms = [Lognormal(mean=1, var=var) for _ in range(count)]
+    total: Any = sum(terms[1:], terms[0])
+    assert total.error_bound is not None and total.error_bound <= 1e-3
+    rng = np.random.default_rng(3)
+    sample = sum(term.draw(200_000, rng=rng) for term in terms)
+    points = np.quantile(sample, [0.1, 0.5, 0.9, 0.99])
+    assert total.cdf(points) == pytest.approx([0.1, 0.5, 0.9, 0.99], abs=4e-3)
+
+
+@pytest.mark.parametrize(
+    "make",
+    [
+        # The variance is infinite, so there is no telling which totals matter.
+        lambda: Cauchy(loc=0, scale=1) + Normal(mean=0, var=1),
+        # Too long a tail even for a grid over the likely totals.
+        lambda: Lognormal(mean=1, var=1e4) + Lognormal(mean=1, var=1e4),
+    ],
+)
+def test_sums_too_long_tailed_for_any_grid_are_sampled(make: Callable[[], Any]) -> None:
+    assert make().error_bound is None
+
+
+@pytest.mark.parametrize(
+    ("shape", "count", "tolerance"),
+    [
+        # The likely totals take far more steps than the widest term does.
+        (1e-7, 10, 0.05),
+        # Singular densities on a coarse grid: rounding moves the mean a lot.
+        (0.05, 30, 0.05),
+    ],
+)
+def test_singular_terms_on_a_small_grid_are_sampled(shape: float, count: int, tolerance: float) -> None:
+    with config_context(grid_points=64, numeric_tolerance=tolerance):
+        terms = [Gamma(shape=shape, scale=1000 + i) for i in range(count)]
+        total: Any = sum(terms[1:], terms[0])
+        assert total.error_bound is None
+
+
+def test_rounding_that_all_goes_one_way_is_not_averaged_away() -> None:
+    # Each narrow term rounds down to the same grid point, so the errors don't cancel.
+    with config_context(grid_points=64, numeric_tolerance=0.05):
+        narrow = [Uniform(low=0, high=0.6) for _ in range(30)]
+        total: Any = sum(narrow, Uniform(low=0, high=64))
+        assert total.error_bound is None

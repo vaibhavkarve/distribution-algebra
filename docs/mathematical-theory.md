@@ -679,6 +679,14 @@ that leave a tiny probability $\varepsilon$ in each tail, which adds at most
 $2k\varepsilon$ to the error. A very heavy tail needs a range so wide that the step
 becomes too coarse, and then sampling is the better tool.
 
+Two refinements help sums of many or long-tailed terms. The roundings of many
+independent terms mostly cancel, so by
+[Hoeffding's inequality](https://en.wikipedia.org/wiki/Hoeffding%27s_inequality) their
+total is almost always of the order of $h \cdot \sqrt{k}$ rather than $h \cdot k$. And a
+grid need not reach every possible total: a
+[Chernoff bound](https://en.wikipedia.org/wiki/Chernoff_bound) says which totals carry
+the probability, and covering only those allows a much smaller step.
+
 Related pages: [numeric](numeric.md).
 
 ### Random sums
@@ -891,6 +899,32 @@ See [Berry–Esseen theorem](https://en.wikipedia.org/wiki/Berry%E2%80%93Esseen_
 and [Continuity correction](https://en.wikipedia.org/wiki/Continuity_correction).
 
 Related pages: [Central limit theorem](puzzles-and-paradoxes.md#central-limit-theorem), [Fitting versus approximating](fitting-data.md#fitting-versus-approximating), [Normal](which-distribution.md#normal).
+
+### Sums of Lognormals
+
+A sum of Lognormals $S = X_1 + \dots + X_n$ is not Lognormal and has no closed form.
+For independent terms, the library computes the sum itself
+[numerically](#numerical-convolution), and `error_bound` says how far off a
+probability can be.
+
+Two well-known methods instead replace $S$ by a single Lognormal.
+[Fenton-Wilkinson](https://en.wikipedia.org/wiki/Log-normal_distribution#Related_distributions)
+matches the mean and variance of $S$, and Schwartz-Yeh matches the mean and variance of
+$\log S$. The library doesn't offer either, because:
+
+* Neither comes with an error bound, and the error grows with the spread of the terms.
+* A sum of independent terms already has probabilities and quantiles that are the same
+  on every run, which is what a single Lognormal would otherwise be for.
+* A method that is close in the middle of the distribution can be far off in the tail,
+  where sums of Lognormals are often used.
+
+For ten independent terms, each with mean $1$ and variance $4$, the 99th percentile
+of the sum is about $32.8$. Schwartz-Yeh gives about $27.7$.
+
+When the terms are correlated, or a tail is too heavy for the numerical method, the
+result is a sample, and a larger `Config.sample_size` makes it more accurate.
+
+Related pages: [Lognormal](which-distribution.md#lognormal), [numeric](numeric.md).
 
 ### When the theorems do not apply
 
