@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests for `normal_approx`, `lognormal_approx` and `ks_distance`."""
+"""Tests for `normal_approx` and `ks_distance`."""
 
 from math import isfinite
 from typing import Any
@@ -7,23 +7,19 @@ from typing import Any
 import numpy as np
 import pytest
 import scipy
-from hypothesis import example, given, settings
+from hypothesis import given, settings
 from hypothesis import strategies as st
 
 from distribution_algebra import (
     Binomial,
     Gamma,
-    Lognormal,
     Normal,
-    Pareto,
     Poisson,
     Uniform,
     UnivariateDistribution,
     VectorizedDistribution,
     config_context,
-    exp,
     ks_distance,
-    lognormal_approx,
     normal_approx,
 )
 from tests.conftest import named_distributions, with_every_named_distribution
@@ -112,150 +108,3 @@ def test_normal_approx_of_a_sampled_sum_uses_the_sample() -> None:
         total = Binomial(n=10, p=0.5) * Binomial(n=10, p=0.5)
     approx = normal_approx(total)
     assert (approx.mean, approx.var) == (float(total.mean), float(total.var))
-
-
-def independent_sum(terms: list[Any]) -> Any:
-    """Return the sum of `terms`."""
-    return sum(terms[1:], terms[0])
-
-
-lognormals = st.builds(Lognormal, mean=st.floats(0.5, 5.0), var=st.floats(0.1, 10.0))
-METHODS = ("fenton-wilkinson", "schwartz-yeh")
-
-
-@capped()
-@given(st.lists(lognormals, min_size=2, max_size=4))
-@example([Lognormal(mean=1.0, var=2.0), Lognormal(mean=3.0, var=1.0)])
-def test_fenton_wilkinson_matches_the_moments_of_the_sum(terms: list[Any]) -> None:
-    with config_context(sample_size=100):
-        total = independent_sum(terms)
-    approx = lognormal_approx(total)
-    assert approx.mean == pytest.approx(sum(term.mean for term in terms))
-    assert approx.var == pytest.approx(sum(term.var for term in terms))
-
-
-@pytest.mark.parametrize("method", METHODS)
-def test_one_lognormal_approximates_itself(method: Any) -> None:
-    x = Lognormal(mean=3.0, var=2.0)
-    approx = lognormal_approx(x, method=method)
-    assert approx.mean == pytest.approx(3.0)
-    assert approx.var == pytest.approx(2.0)
-
-
-@pytest.mark.parametrize(("var", "count"), [(0.25, 2), (0.25, 10), (1.0, 2), (4.0, 10)])
-def test_approximations_are_close_to_the_numeric_sum(var: float, count: int) -> None:
-    with config_context(sample_size=100):
-        total = independent_sum([Lognormal(mean=1.0, var=var) for _ in range(count)])
-    assert ks_distance(total, lognormal_approx(total)) < 0.06
-    assert ks_distance(total, lognormal_approx(total, method="schwartz-yeh")) < 0.02
-
-
-def correlated_normals() -> tuple[Any, Any]:
-    """Return two standard Normals with correlation 0.6."""
-    a = Normal(mean=0, var=1)
-    return a, 0.6 * a + 0.8 * Normal(mean=0, var=1)
-
-
-def log_moments(values: Any) -> tuple[float, float]:
-    """Return the mean and variance of the log of a sample."""
-    logs = np.log(values)
-    return float(logs.mean()), float(logs.var())
-
-
-def test_correlated_terms_use_the_covariance_of_their_logs() -> None:
-    a, b = correlated_normals()
-    with config_context(rng=1, sample_size=1_000):
-        total = exp(a) + 2 * exp(b)
-    rng = np.random.default_rng(2)
-    x = rng.standard_normal(10**6)
-    y = 0.6 * x + 0.8 * rng.standard_normal(10**6)
-    sample = np.exp(x) + 2 * np.exp(y)
-    matched = lognormal_approx(total)
-    assert matched.mean == pytest.approx(3 * np.exp(0.5))
-    cross = 2 * 2 * np.exp(1) * np.expm1(0.6)
-    assert matched.var == pytest.approx(5 * np.exp(1) * np.expm1(1) + cross)
-    approx = lognormal_approx(total, method="schwartz-yeh")
-    assert (approx.normal_mean, approx.normal_var) == pytest.approx(log_moments(sample), abs=0.01)
-
-
-# Each builds, from two independent Lognormals, a sum whose terms share a variable or
-# are products, quotients, powers or reciprocals, and the same thing from their draws.
-EXPRESSIONS = [
-    lambda x, y: x + x * y,
-    lambda x, y: x + x / y,
-    lambda x, y: x + x**2,
-    lambda x, y: x + 2 / x,
-    lambda x, y: x / 4 + 3 * y,
-]
-
-
-@pytest.mark.parametrize("expression", EXPRESSIONS)
-def test_sums_of_products_and_powers(expression: Any) -> None:
-    x, y = Lognormal(mean=1.0, var=0.5), Lognormal(mean=2.0, var=1.0)
-    with config_context(rng=1, sample_size=1_000):
-        total = expression(x, y)
-    sample = expression(x.draw(10**6, rng=2), y.draw(10**6, rng=3))
-    assert lognormal_approx(total).mean == pytest.approx(sample.mean(), rel=0.01)
-    approx = lognormal_approx(total, method="schwartz-yeh")
-    assert (approx.normal_mean, approx.normal_var) == pytest.approx(log_moments(sample), abs=0.02)
-
-
-# Positive variables that are not sums of Lognormals.
-OTHERS = [
-    lambda: Gamma(shape=2.0, scale=1.0),
-    lambda: Lognormal(mean=1.0, var=1.0) + Gamma(shape=2.0, scale=1.0),
-    lambda: exp(Uniform(low=0, high=1)) + Lognormal(mean=1.0, var=1.0),
-    lambda: Lognormal(mean=1.0, var=1.0) + 1,
-    lambda: Lognormal(mean=1.0, var=1.0) ** Lognormal(mean=1.0, var=0.1),
-    lambda: sum_times_another(),
-    lambda: sum_squared(),
-    lambda: reciprocal_of_a_sum(),
-]
-
-
-def sum_times_another() -> Any:
-    """Return a product with a sum as one factor, which has more than one term."""
-    x = Lognormal(mean=1.0, var=1.0)
-    return (x + Lognormal(mean=1.0, var=1.0)) * x
-
-
-def sum_squared() -> Any:
-    """Return the square of a sum."""
-    return (Lognormal(mean=1.0, var=1.0) + Lognormal(mean=1.0, var=1.0)) ** 2
-
-
-def reciprocal_of_a_sum() -> Any:
-    """Return one over a sum."""
-    return 2 / (Lognormal(mean=1.0, var=1.0) + Lognormal(mean=1.0, var=1.0))
-
-
-@pytest.mark.parametrize("make", OTHERS)
-def test_other_positive_variables_match_moments_only(make: Any) -> None:
-    with config_context(rng=1, sample_size=2_000):
-        x = make()
-    approx = lognormal_approx(x)
-    assert (approx.mean, approx.var) == pytest.approx((float(x.mean), float(x.var)))
-    with pytest.raises(ValueError, match="sum of Lognormals"):
-        lognormal_approx(x, method="schwartz-yeh")
-
-
-def sum_negated() -> Any:
-    """Return a sum of Lognormals times -1, plus another, which can be negative."""
-    x = Lognormal(mean=1.0, var=1.0)
-    return (x + Lognormal(mean=1.0, var=1.0)) * -1 + Lognormal(mean=1.0, var=1.0)
-
-
-@pytest.mark.parametrize(
-    ("make", "message"),
-    [
-        (lambda: Normal(mean=5, var=1), "positive variable"),
-        (lambda: Lognormal(mean=1.0, var=1.0) - Lognormal(mean=1.0, var=1.0), "positive variable"),
-        (lambda: sum_negated(), "positive variable"),
-        (lambda: Pareto(shape=1.5, scale=1.0), "finite mean and variance"),
-    ],
-)
-def test_variables_with_no_lognormal_approximation(make: Any, message: str) -> None:
-    with config_context(rng=1, sample_size=2_000):
-        x = make()
-    with pytest.raises(ValueError, match=message):
-        lognormal_approx(x)

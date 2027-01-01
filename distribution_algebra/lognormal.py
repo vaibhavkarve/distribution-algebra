@@ -15,8 +15,7 @@ Exact rules, for independent operands and numbers $c$:
 * $\log X$ is $\mathcal{N}(\mu, \sigma^2)$ (see `distribution_algebra.log`).
 
 A sum of Lognormals is not Lognormal. A sum of independent ones is a `NumericSum`,
-computed on a grid, and `lognormal_approx` gives the Lognormal closest to a sum by
-moment matching (see `distribution_algebra.approximation`).
+computed on a grid.
 """
 
 from __future__ import annotations
