@@ -679,6 +679,14 @@ that leave a tiny probability $\varepsilon$ in each tail, which adds at most
 $2k\varepsilon$ to the error. A very heavy tail needs a range so wide that the step
 becomes too coarse, and then sampling is the better tool.
 
+Two refinements help sums of many or long-tailed terms. The roundings of many
+independent terms mostly cancel, so by
+[Hoeffding's inequality](https://en.wikipedia.org/wiki/Hoeffding%27s_inequality) their
+total is almost always of the order of $h \cdot \sqrt{k}$ rather than $h \cdot k$. And a
+grid need not reach every possible total: a
+[Chernoff bound](https://en.wikipedia.org/wiki/Chernoff_bound) says which totals carry
+the probability, and covering only those allows a much smaller step.
+
 Related pages: [numeric](numeric.md).
 
 ### Random sums
@@ -891,6 +899,50 @@ See [Berry–Esseen theorem](https://en.wikipedia.org/wiki/Berry%E2%80%93Esseen_
 and [Continuity correction](https://en.wikipedia.org/wiki/Continuity_correction).
 
 Related pages: [Central limit theorem](puzzles-and-paradoxes.md#central-limit-theorem), [Fitting versus approximating](fitting-data.md#fitting-versus-approximating), [Normal](which-distribution.md#normal).
+
+### Lognormal approximations
+
+A sum of Lognormals $S = X_1 + \dots + X_n$ is not Lognormal, but a single Lognormal
+is often close to it. Two methods choose which one.
+
+**Fenton-Wilkinson** takes the Lognormal with the mean and variance of the sum. If
+$\log X_i$ are jointly Normal with means $\mu_i$ and covariances $c_{ij}$, then with
+$m_i = e^{\mu_i + c_{ii}/2}$,
+
+$$E[S] = \sum_i m_i, \qquad \mathrm{Var}(S) = \sum_{i,j} m_i \cdot m_j \cdot \big(e^{c_{ij}} - 1\big).$$
+
+**Schwartz-Yeh** matches the mean and variance of $\log S$ instead, one term at a
+time. With $Z$ the logarithm of a partial sum, treated as Normal, $Y$ the logarithm of
+the next term and $W = Y - Z$,
+
+$$\log\big(e^Z + e^Y\big) = Z + \log\big(1 + e^W\big),$$
+
+and the mean and variance of the right side are integrals over one Normal variable.
+[Stein's lemma](https://en.wikipedia.org/wiki/Stein%27s_lemma) gives the covariance of
+the new partial sum with each remaining logarithm $Y_j$:
+$(1 - p) \cdot \mathrm{Cov}(Z, Y_j) + p \cdot \mathrm{Cov}(Y, Y_j)$, where
+$p = E\big[1 / (1 + e^{-W})\big]$.
+
+The table shows the [Kolmogorov–Smirnov distance](#goodness-of-fit) from a sum of
+independent Lognormals with mean $1$, and its 99th percentile.
+
+| Terms | Variance of each | Distance, Fenton-Wilkinson | Distance, Schwartz-Yeh | 99th percentile: sum | Fenton-Wilkinson | Schwartz-Yeh |
+|---|---|---|---|---|---|---|
+| 2 | 0.25 | 0.002 | 0.002 | 4.20 | 4.19 | 4.18 |
+| 10 | 0.25 | 0.002 | 0.002 | 14.3 | 14.2 | 14.2 |
+| 2 | 1 | 0.011 | 0.004 | 7.21 | 7.18 | 6.96 |
+| 10 | 1 | 0.010 | 0.008 | 19.9 | 19.6 | 19.1 |
+| 2 | 4 | 0.035 | 0.007 | 12.8 | 13.2 | 11.7 |
+| 10 | 4 | 0.047 | 0.016 | 32.8 | 32.6 | 27.7 |
+
+Both are very close when the terms have a small spread. As it grows, Schwartz-Yeh
+stays closer for most probabilities, while Fenton-Wilkinson is usually better far in
+the upper tail. Where a probability matters, use the sum itself, which is
+[computed numerically](#numerical-convolution) with an error bound.
+
+See [Log-normal distribution](https://en.wikipedia.org/wiki/Log-normal_distribution#Related_distributions).
+
+Related pages: [Lognormal](which-distribution.md#lognormal), [approximation](approximation.md).
 
 ### When the theorems do not apply
 

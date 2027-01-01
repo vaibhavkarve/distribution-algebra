@@ -34,7 +34,7 @@ Call `seed` to make sampled results reproducible, and `config_context` to change
 settings such as the sample size for one block of code.
 """
 
-from distribution_algebra.approximation import ks_distance, normal_approx
+from distribution_algebra.approximation import ks_distance, lognormal_approx, normal_approx
 from distribution_algebra.beta import Beta
 from distribution_algebra.beta4 import Beta4
 from distribution_algebra.binomial import Binomial
@@ -121,6 +121,7 @@ __all__ = [
     "maximum",
     "random_sum",
     "RandomSum",
+    "lognormal_approx",
     "normal_approx",
     "ks_distance",
 ]

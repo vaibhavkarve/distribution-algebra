@@ -1659,6 +1659,7 @@ INFOGRAPHICS = {
             [
                 r"Any sum or difference of independent named variables, scaled or shifted, gets a",
                 r"$\mathrm{pdf}$, $\mathrm{cdf}$ and quantile from an FFT convolution, with a stated error bound.",
+                r"A sum of LogNs can also be approximated by one LogN.",
             ],
         ),
         ("Products and quotients", PRODUCTS, []),

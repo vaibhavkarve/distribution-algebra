@@ -58,7 +58,7 @@ z.mean, z.quantile(0.95)
 <summary><b>Combining variables</b></summary>
 <p align="center">
   <img src="https://github.com/vaibhavkarve/distribution-algebra/raw/main/docs/assets/algebra-combining.png"
-       alt="Exact rules that combine variables; separate variables are independent. aX+bY+c of Normals is Normal; aX+bY+c of Cauchys is Cauchy; aX+bY+c of Categoricals with whole numbers a, b and c is a Categorical; Poisson plus Poisson is Poisson; Binomial plus Binomial with the same p is Binomial, and with different p it is Poisson-binomial; Poisson-binomial plus Poisson-binomial is Poisson-binomial; Gamma plus Gamma with the same scale is Gamma; Negative Binomial plus Negative Binomial with the same p is Negative Binomial; Uniform plus Uniform of the same width w is an Irwin-Hall with n = 2, and Irwin-Hall(m) plus Irwin-Hall(n) of the same width is Irwin-Hall(m+n); c times X to the a times Y to the b of Lognormals (c positive, a and b not 0, Y optional) is Lognormal; a centered Normal divided by a centered Normal is Cauchy; a centered Normal divided by the square root of a Gamma(k/2, theta) is Student's t with k degrees of freedom and scale s times the square root of 2/(k theta); the product of Categoricals is a Categorical; an Exponential minus an Exponential with the same rate is Laplace. Sums with no closed form: any sum or difference of independent named variables, scaled or shifted, such as a Gamma plus a Lognormal, gets a pdf, cdf and quantile from an FFT convolution with a stated error bound. Special cases: an Exponential is a Gamma with shape 1; a Weibull with shape 1 is a Gamma with shape 1; a Rayleigh with scale sigma is a Weibull with shape 2 and scale sigma times the square root of 2; a Lomax is a Pareto shifted down by its scale; a Chi-squared with k degrees of freedom is a Gamma with shape k/2 and scale 2; a Student's t with 1 degree of freedom is a Cauchy; a Geometric is a Negative Binomial with r = 1; a Hypergeometric with population N, K successes and n draws is a Categorical; a Uniform is a Beta with both shapes 1, and an Irwin-Hall with n = 1; a Binomial with n trials is a Poisson-binomial whose n probabilities are all p. Adding the same variable n times gives nX, and X-X is 0; X divided by X plus Y, for Gammas X with shape k1 and Y with shape k2 of the same scale, is Beta(k1, k2)"
+       alt="Exact rules that combine variables; separate variables are independent. aX+bY+c of Normals is Normal; aX+bY+c of Cauchys is Cauchy; aX+bY+c of Categoricals with whole numbers a, b and c is a Categorical; Poisson plus Poisson is Poisson; Binomial plus Binomial with the same p is Binomial, and with different p it is Poisson-binomial; Poisson-binomial plus Poisson-binomial is Poisson-binomial; Gamma plus Gamma with the same scale is Gamma; Negative Binomial plus Negative Binomial with the same p is Negative Binomial; Uniform plus Uniform of the same width w is an Irwin-Hall with n = 2, and Irwin-Hall(m) plus Irwin-Hall(n) of the same width is Irwin-Hall(m+n); c times X to the a times Y to the b of Lognormals (c positive, a and b not 0, Y optional) is Lognormal; a centered Normal divided by a centered Normal is Cauchy; a centered Normal divided by the square root of a Gamma(k/2, theta) is Student's t with k degrees of freedom and scale s times the square root of 2/(k theta); the product of Categoricals is a Categorical; an Exponential minus an Exponential with the same rate is Laplace. Sums with no closed form: any sum or difference of independent named variables, scaled or shifted, such as a Gamma plus a Lognormal, gets a pdf, cdf and quantile from an FFT convolution with a stated error bound. A sum of Lognormals can also be approximated by one Lognormal. Special cases: an Exponential is a Gamma with shape 1; a Weibull with shape 1 is a Gamma with shape 1; a Rayleigh with scale sigma is a Weibull with shape 2 and scale sigma times the square root of 2; a Lomax is a Pareto shifted down by its scale; a Chi-squared with k degrees of freedom is a Gamma with shape k/2 and scale 2; a Student's t with 1 degree of freedom is a Cauchy; a Geometric is a Negative Binomial with r = 1; a Hypergeometric with population N, K successes and n draws is a Categorical; a Uniform is a Beta with both shapes 1, and an Irwin-Hall with n = 1; a Binomial with n trials is a Poisson-binomial whose n probabilities are all p. Adding the same variable n times gives nX, and X-X is 0; X divided by X plus Y, for Gammas X with shape k1 and Y with shape k2 of the same scale, is Beta(k1, k2)"
        width="600">
 </p>
 </details>
@@ -184,6 +184,17 @@ total.mean            # 3.0, exact.
 total.quantile(0.99)  # 8.01..., the same on every run.
 total.error_bound     # 0.00085...: the cdf is within this of the truth.
 P(total > 10)
+```
+
+Sums of Lognormals, such as a portfolio of assets, are computed this way too. To stand
+a single Lognormal in for one, including correlated terms:
+
+```python
+from distribution_algebra import Lognormal, lognormal_approx
+
+portfolio = Lognormal(mean=100, var=400) + Lognormal(mean=50, var=900)
+lognormal_approx(portfolio)                          # Fenton-Wilkinson
+lognormal_approx(portfolio, method="schwartz-yeh")  # Usually closer in the body.
 ```
 
 When `Config.numeric_tolerance` (default 0.001) can't be met, as with a `Cauchy`

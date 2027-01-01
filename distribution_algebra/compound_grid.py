@@ -30,14 +30,13 @@ $h n$. That gives the error bound, and the grid is refined until the bound is at
 
 from __future__ import annotations
 
-import warnings
 from math import ceil, inf, isfinite, log, sqrt
 from typing import Any, cast
 
 import attr
 import numpy as np
 from numpy.typing import NDArray
-from scipy import fft, integrate, special, stats
+from scipy import fft, special, stats
 
 from distribution_algebra.binomial import Binomial
 from distribution_algebra.cauchy import Cauchy
@@ -46,7 +45,7 @@ from distribution_algebra.distribution import UnivariateDistribution
 from distribution_algebra.gamma import Gamma
 from distribution_algebra.negative_binomial import NegativeBinomial
 from distribution_algebra.normal import Normal
-from distribution_algebra.numeric import _ROUNDING, _masses, _span, _window
+from distribution_algebra.numeric import _ROUNDING, _masses, _mean_shift, _span, _window
 from distribution_algebra.poisson import Poisson
 
 # The series has at most this many terms, and the grid's count at most this many.
@@ -237,30 +236,6 @@ def _limits(
             best = min(best, (_log_pgf(count, high, log_m) - log(tail)) / theta)
         ends.append(sign * ceil(best))
     return ends[1], ends[0]
-
-
-def _mean_shift(
-    summand: UnivariateDistribution[Any],
-    span: tuple[float, float],
-    mean: float,
-) -> float:
-    """Return how far rounding to the grid can move the mean of one term.
-
-    `mean` is the mean of the term on the grid. It is compared with the mean of the
-    summand cut to `span`, the integral of its survival function.
-    """
-    low, high = span
-    levels = (1e-6, 1e-3, 0.1, 0.5, 0.9, 0.999, 1 - 1e-6)
-    breaks = sorted({float(summand.quantile(q)) for q in levels} | {low, high})
-    breaks = [point for point in breaks if low <= point <= high]
-    exact, error = low, 0.0
-    with warnings.catch_warnings():
-        # An integral that is hard to take shows up in its error estimate.
-        warnings.simplefilter("ignore", integrate.IntegrationWarning)
-        for left, right in zip(breaks, breaks[1:], strict=False):
-            value, estimate = integrate.quad(summand._sf, left, right)
-            exact, error = exact + value, error + estimate
-    return abs(mean - exact) + error
 
 
 def _lattice(

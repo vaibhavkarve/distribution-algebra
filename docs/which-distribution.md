@@ -509,6 +509,8 @@ small independent factors.
 * Exact rules: products and quotients of independent Lognormals, multiplying by
   a positive number, and powers are Lognormal again. Sums are not, and are
   computed numerically, or sampled when a tail is too heavy.
+* To stand a single Lognormal in for a sum of them, use `lognormal_approx`. See
+  [Lognormal approximations](mathematical-theory.md#lognormal-approximations).
 
 ```python
 from distribution_algebra import Lognormal

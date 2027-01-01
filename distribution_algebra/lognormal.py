@@ -14,7 +14,9 @@ Exact rules, for independent operands and numbers $c$:
 * Products and quotients of independent Lognormals are Lognormal.
 * $\log X$ is $\mathcal{N}(\mu, \sigma^2)$ (see `distribution_algebra.log`).
 
-Sums of Lognormals are not Lognormal, so they fall back to Monte Carlo sampling.
+A sum of Lognormals is not Lognormal. A sum of independent ones is a `NumericSum`,
+computed on a grid, and `lognormal_approx` gives the Lognormal closest to a sum by
+moment matching (see `distribution_algebra.approximation`).
 """
 
 from __future__ import annotations
