@@ -3,6 +3,10 @@
 Each published version of `distribution-algebra` and what it added, newest first.
 Every merged pull request is released as a new patch version.
 
+## 0.1.139 (2027-01-01)
+
+- Compute the pdf, cdf and quantile of random sums without sampling ([#273](https://github.com/vaibhavkarve/distribution-algebra/pull/273)).
+
 ## 0.1.138 (2026-12-31)
 
 - Add InverseGamma, the reciprocal of a Gamma ([#267](https://github.com/vaibhavkarve/distribution-algebra/pull/267)).
