@@ -704,6 +704,29 @@ $P(S \le s) = \sum_n P(N = n) \cdot P(X_1 + \dots + X_n \le s)$.
 
 ![A Poisson number of claims, the size of one claim, and their total](assets/theory/random-sum.png)
 
+When the sum of $n$ terms has a name, as for Gamma terms, whose sum is
+Gamma again, this mixture is computed as it stands: a series over the values of $N$
+that carry the probability. Otherwise the whole distribution comes from
+[transforms](https://en.wikipedia.org/wiki/Characteristic_function_(probability_theory)).
+If $G_N(z) = E[z^N]$ is the
+[probability generating function](https://en.wikipedia.org/wiki/Probability-generating_function)
+of the count, then
+
+$$\varphi_S(t) = G_N\bigl(\varphi_X(t)\bigr).$$
+
+On a grid, one [fast Fourier transform](#numerical-convolution) gives $\varphi_X$,
+$G_N$ is applied to it, and a second transform gives the probabilities of $S$. The grid
+must be long enough that large totals don't wrap around to the start, which the
+[Chernoff bound](https://en.wikipedia.org/wiki/Chernoff_bound)
+
+$$P(S \ge L) \le G_N\bigl(E[e^{\theta X}]\bigr) \cdot e^{-\theta L} \qquad (\theta > 0)$$
+
+guarantees. Rounding each term to the grid moves it by at most $h/2$, where $h$ is the
+step. These moves are independent with a mean close to $0$, so by
+[Hoeffding's inequality](https://en.wikipedia.org/wiki/Hoeffding%27s_inequality)
+the total of $n$ of them is almost always of the order of $h \cdot \sqrt{n}$ rather
+than $h \cdot n$, which keeps the error bound small even for large counts.
+
 Some pairs have a closed form. When each term is $1$ with probability $q$ and $0$
 otherwise, $S$ counts the events that survive an independent coin toss each, which is
 called **thinning**: a Poisson count with rate $\lambda$ becomes Poisson with rate
@@ -716,7 +739,7 @@ the [Tweedie](https://en.wikipedia.org/wiki/Tweedie_distribution) case of this.
 See [Compound probability distribution](https://en.wikipedia.org/wiki/Compound_probability_distribution)
 and [Compound Poisson distribution](https://en.wikipedia.org/wiki/Compound_Poisson_distribution).
 
-Related pages: [Risk estimation](use-cases.md#risk-estimation), [Counting events](use-cases.md#counting-events).
+Related pages: [Risk estimation](use-cases.md#risk-estimation), [Counting events](use-cases.md#counting-events), [compound](compound.md).
 
 ### Dependence changes the result
 

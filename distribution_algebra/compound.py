@@ -34,10 +34,26 @@ Exact rules, for a `count` and a `summand` that are independent:
   itself $k$ times and weighting by $P(N = k)$. This is exact as long as the table of
   possible totals has at most 10 000 entries.
 
-Every other pair is sampled: draw $N$, then add up $N$ draws of the summand. The result
-is a `VectorizedDistribution` that still reports the exact mean and variance. A count
-that can be zero has an atom at zero, so a `Geometric` number of `Exponential` terms is
-sampled, not `Exponential`.
+Every other pair is a `RandomSum`, computed without sampling where it can be:
+
+```python
+from distribution_algebra import Lognormal, P, Poisson, random_sum
+
+loss = random_sum(count=Poisson(lam=3), summand=Lognormal(mean=20_000, var=15_000**2))
+loss.quantile(0.95)  # The same on every run, with no seed.
+loss.error_bound     # The cdf is within this of the true cdf, everywhere.
+loss.atom_at_zero    # P(N = 0), a year with no claims.
+P(loss > 100_000)
+```
+
+Its `cdf`, `pdf`, `quantile`, `ci` and `median` come from a series of named n-fold sums or
+from an FFT on a grid (see `distribution_algebra.compound_grid`), and its mean and
+variance are exact. When a count that can be zero has continuous terms, the sum has an
+atom at zero as well as a density, so a `Geometric` number of `Exponential` terms is not
+`Exponential`. When neither method meets `Config.numeric_tolerance`, for example for a
+very heavy-tailed summand with no named n-fold sum, `error_bound` is None and these
+results come from a sample. Arithmetic on a random sum, such as adding a number, also
+uses the sample.
 
 The mathematics is under
 [random sums](mathematical-theory.md#random-sums).
@@ -45,6 +61,8 @@ The mathematics is under
 
 from __future__ import annotations
 
+from functools import cached_property
+from math import inf
 from typing import Any
 
 import attr
@@ -53,8 +71,14 @@ from numpy.typing import NDArray
 
 from distribution_algebra.binomial import Binomial
 from distribution_algebra.categorical import Categorical
+from distribution_algebra.compound_grid import Lattice, Series, solve
 from distribution_algebra.config import Config
-from distribution_algebra.distribution import UnivariateDistribution, VectorizedDistribution
+from distribution_algebra.distribution import (
+    UnivariateDistribution,
+    VectorizedDistribution,
+    _check_quantile,
+    _tail,
+)
 from distribution_algebra.hypergeometric import Hypergeometric
 from distribution_algebra.negative_binomial import NegativeBinomial
 from distribution_algebra.poisson import Poisson
@@ -68,32 +92,193 @@ _MAX_DRAWS = 100_000_000
 
 @attr.frozen(eq=False)
 class RandomSum(VectorizedDistribution[Any]):
-    """A sampled random sum that reports the exact mean and variance.
+    """The total of a random number of independent terms, with no named distribution.
+
+    You get one from `random_sum`; you don't need to create it yourself. It is also a
+    `VectorizedDistribution`, so arithmetic on it uses its sample.
 
     Params:
-       sample: the sampled totals.
+       sample: a sample of the totals, used by operations that have no other rule.
        is_continuous: whether the terms are continuous.
-       exact_mean: the exact mean of the random sum.
-       exact_var: the exact variance of the random sum.
+       count: the distribution of the number of terms.
+       summand: the distribution of each term.
     """
 
-    exact_mean: float = attr.field(kw_only=True, eq=False)
-    exact_var: float = attr.field(kw_only=True, eq=False)
+    count: UnivariateDistribution[Any] = attr.field(kw_only=True)
+    summand: UnivariateDistribution[Any] = attr.field(kw_only=True)
+    # The `Config` settings in force when the sum was made.
+    _tolerance: float = attr.field(factory=lambda: Config.numeric_tolerance, repr=False)
+    _grid_points: int = attr.field(factory=lambda: Config.grid_points, repr=False)
+    _tail_probability: float = attr.field(factory=lambda: Config.tail_probability, repr=False)
+
+    @cached_property
+    def _law(self) -> Series | Lattice | None:
+        """The computed distribution, made on first use, or None if only sampled."""
+        return solve(
+            self.count,
+            self.summand,
+            tolerance=self._tolerance,
+            grid_points=self._grid_points,
+            tail=self._tail_probability,
+        )
+
+    @property
+    def error_bound(self) -> float | None:
+        """The most by which `cdf` can differ from the true cdf, or None if sampled."""
+        return None if self._law is None else self._law.error_bound
+
+    @property
+    def atom_at_zero(self) -> float:
+        r"""$P(N = 0)$, the chance that there are no terms, so the total is exactly 0.
+
+        A discrete sum can also be 0 through its terms; use `pdf(0)` for all of $P(S = 0)$.
+        """
+        return float(self.count.pdf(np.array([0]))[0])
 
     @property
     def mean(self) -> np.float64:
         r"""The exact mean $E[N]\,E[X]$."""
-        return np.float64(self.exact_mean)
+        count_mean: float = self.count.mean  # ty: ignore[missing-attribute]
+        term_mean: float = self.summand.mean  # ty: ignore[missing-attribute]
+        return np.float64(count_mean * term_mean)
 
     @property
     def var(self) -> np.float64:
         r"""The exact variance $E[N]\,\mathrm{Var}(X) + \mathrm{Var}(N)\,E[X]^2$."""
-        return np.float64(self.exact_var)
+        count_mean: float = self.count.mean  # ty: ignore[missing-attribute]
+        count_var: float = self.count.var  # ty: ignore[missing-attribute]
+        term_mean: float = self.summand.mean  # ty: ignore[missing-attribute]
+        term_var: float = self.summand.var  # ty: ignore[missing-attribute]
+        return np.float64(count_mean * term_var + count_var * term_mean**2)
 
     @property
     def std(self) -> np.float64:
         """The square root of `var`."""
-        return np.float64(np.sqrt(self.exact_var))
+        return np.float64(np.sqrt(self.var))
+
+    @property
+    def support(self) -> tuple[float, float]:
+        """The smallest and largest values the sum can take."""
+        fewest, most = (float(end) for end in self.count.support)
+        # The largest integer stands for "no upper limit".
+        if most >= np.iinfo(np.int_).max:
+            most = inf
+        smallest, largest = (float(end) for end in self.summand.support)
+        low = (fewest if smallest > 0 else most) * smallest if smallest else 0.0
+        high = (most if largest > 0 else fewest) * largest if largest else 0.0
+        return low, high
+
+    @property
+    def median(self) -> np.float64:
+        """The median, from `quantile`."""
+        return self.quantile(0.5)
+
+    def cdf(self, x: Any) -> NDArray[np.float64]:
+        r"""Return $P(S \le x)$ at each point of `x`, within `error_bound`.
+
+        Params:
+           x: a number or an array of points.
+        """
+        return self._probability(x, upper=False)
+
+    def _sf(self, x: Any) -> NDArray[np.float64]:
+        r"""Return $P(S > x)$ at each point of `x`, keeping small upper tails accurate."""
+        return self._probability(x, upper=True)
+
+    def _probability(self, x: Any, *, upper: bool) -> NDArray[np.float64]:
+        r"""Return $P(S > x)$ if `upper`, else $P(S \le x)$."""
+        law = self._law
+        if law is None:
+            sampled = super().cdf(x)
+            return 1.0 - sampled if upper else sampled
+        points = np.asarray(x, dtype=np.float64)
+        low, high = self.support
+        result = np.minimum(law.probability(points, upper=upper), 1.0)
+        result = np.where(points >= high, float(not upper), result)
+        return np.where(points < low, float(upper), result)
+
+    def pdf(self, linspace: Any) -> NDArray[np.float64]:
+        """Return the density (or, for a discrete sum, the mass) at each point.
+
+        A sum of continuous terms also has `atom_at_zero`, which is not part of the
+        density.
+
+        Params:
+           linspace: a number or an array of points.
+
+        Raises:
+           ValueError: if the sum could not be computed within the tolerance, so only a
+              sample of it is known.
+        """
+        law = self._law
+        if law is None:
+            raise ValueError(
+                "This random sum could not be computed within Config.numeric_tolerance, so "
+                "it has no pdf. Raise the tolerance or Config.grid_points with config_context."
+            )
+        points = np.asarray(linspace, dtype=np.float64)
+        low, high = self.support
+        return np.where((points < low) | (points > high), 0.0, law.density(points))
+
+    def quantile(self, q: float) -> np.float64:
+        """Return the `q`-th quantile: the smallest value with at least `q` below it.
+
+        Its accuracy in probability is `error_bound`, so quantiles of probabilities
+        closer than that to 0 or 1 are rough.
+
+        Params:
+           q: probability in the closed interval [0, 1].
+
+        Raises:
+           ValueError: if `q` is outside [0, 1].
+        """
+        if self._law is None:
+            return super().quantile(q)
+        _check_quantile(q)
+        low, high = self.support
+        if q in (0, 1):
+            return np.float64(high if q else low)
+
+        def reached(x: float) -> bool:
+            """Return True if at least `q` of the probability is at or below `x`."""
+            # The smaller tail is the more accurate one.
+            if q > 0.5:
+                return bool(self._sf(x) <= 1 - q)
+            return bool(self.cdf(x) >= q)
+
+        if self.is_continuous and reached(0.0):
+            below = 1 - float(self._sf(0.0)) - self.atom_at_zero
+            if below < q:
+                return np.float64(0.0)
+        # Widen a bracket around the mean until it holds the quantile.
+        width = float(self.std) if 0 < self.std < np.inf else 1.0
+        middle = float(self.mean) if np.isfinite(self.mean) else 0.0
+        left, right = max(middle - width, low - 1), min(middle + width, high)
+        while left >= low and reached(left):
+            left, width = max(left - width, low - 1), 2 * width
+        while right < high and not reached(right):
+            right, width = min(right + width, high), 2 * width
+        if not self.is_continuous:
+            left, right = np.floor(left), np.ceil(right)
+        while right - left > (1e-12 * max(1.0, abs(right)) if self.is_continuous else 1):
+            half = (left + right) / 2 if self.is_continuous else np.floor((left + right) / 2)
+            if reached(half):
+                right = half
+            else:
+                left = half
+        return np.float64(right)
+
+    def ci(self, level: float = 0.95) -> tuple[np.float64, np.float64]:
+        """Return the central (equal-tailed) interval holding `level` of the probability.
+
+        Params:
+           level: coverage probability in the open interval (0, 1).
+
+        Raises:
+           ValueError: if `level` is outside (0, 1).
+        """
+        tail = _tail(level)
+        return self.quantile(tail), self.quantile(1.0 - tail)
 
 
 def _thinned(count: UnivariateDistribution[Any], summand: UnivariateDistribution[Any]) -> Any:
@@ -137,7 +322,7 @@ def _convolved(count: UnivariateDistribution[Any], summand: UnivariateDistributi
 
 
 def _sampled(count: UnivariateDistribution[Any], summand: UnivariateDistribution[Any]) -> RandomSum:
-    """Return a sample of the random sum, with its exact mean and variance.
+    """Return the random sum as a `RandomSum`, with a sample of it.
 
     Raises:
        ValueError: if the sample would need more than 100 million draws of the summand.
@@ -153,16 +338,12 @@ def _sampled(count: UnivariateDistribution[Any], summand: UnivariateDistribution
     terms: NDArray[Any] = summand.draw(draws)
     owner = np.repeat(np.arange(size), numbers)
     totals = np.bincount(owner, weights=terms, minlength=size)
-    count_mean, count_var = float(count.mean), float(count.var)  # ty: ignore[missing-attribute]
-    term_mean, term_var = float(summand.mean), float(summand.var)  # ty: ignore[missing-attribute]
-    mean = count_mean * term_mean
-    var = count_mean * term_var + count_var * term_mean**2
     if summand.is_continuous:
         sample = totals.astype(np.float64)
     else:
         sample = np.rint(totals).astype(np.int_)
     return RandomSum(
-        sample=sample, is_continuous=summand.is_continuous, exact_mean=mean, exact_var=var
+        sample=sample, is_continuous=summand.is_continuous, count=count, summand=summand
     )
 
 

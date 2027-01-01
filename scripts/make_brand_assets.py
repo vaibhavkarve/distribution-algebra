@@ -680,6 +680,14 @@ def samples(ax, a, b, y, h, c):
     hist(ax, a, b, y, h, c, s[s < 3.2], nbins=26)
 
 
+def poisson_sum_of_lognormals(ax, a, b, y, h, c):
+    """Draw the density of a Poisson(4) number of Lognormal terms, a sum computed on a grid."""
+    from distribution_algebra import Lognormal, Poisson, random_sum
+
+    total = random_sum(count=Poisson(lam=4), summand=Lognormal(mean=1.0, var=0.6))
+    curve(ax, a, b, y, h, c, total.pdf, 0, 11)
+
+
 def gamma_plus_lognormal(ax, a, b, y, h, c):
     """Draw the density of Gamma(2, 1) plus Lognormal(0, 0.36), a sum computed on a grid."""
     step = 0.01
@@ -1610,6 +1618,14 @@ RANDOM_SUMS = [
         (CATEGORICAL, dice(_one_or_two, 0.5), r"$X\sim\mathrm{Cat}$"),
         (CATEGORICAL, random_sum_of_coin_flips_and_faces(), r"$S\sim\mathrm{Cat}$"),
     ),
+    (
+        "op",
+        (POISSON, pois(4), r"$N\sim\mathrm{Pois}$"),
+        r"$\mathrm{of}$",
+        OP_ADD,
+        (LOGNORMAL, lognorm(0.6), r"$X\sim\mathrm{LogN}$"),
+        (SAMPLES, poisson_sum_of_lognormals, r"$\mathrm{pdf\ on\ a\ grid}$"),
+    ),
 ]
 NUMERIC_SUMS = [
     (
@@ -1681,7 +1697,9 @@ INFOGRAPHICS = {
             [
                 r"$S=X_1+\cdots+X_N$ adds up a random number $N$ of independent copies of $X$.",
                 r"Read each row as: $N$ copies of $X$ add up to $S$.",
-                r"$p^{\prime}=p/(p+q(1-p))$. The last row also holds for a PoisBin or Cat $N$.",
+                r"$p^{\prime}=p/(p+q(1-p))$. The Cat row also holds for a PoisBin or Cat $N$.",
+                r"Every other random sum gets a $\mathrm{cdf}$ and quantile from a series or an FFT,",
+                r"with a stated error bound.",
             ],
         ),
         ("Fitting to data", FITTING, [r"$X$ is whichever family you choose."]),

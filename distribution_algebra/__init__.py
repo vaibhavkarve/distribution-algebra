@@ -41,7 +41,7 @@ from distribution_algebra.binomial import Binomial
 from distribution_algebra.categorical import Categorical, Die
 from distribution_algebra.cauchy import Cauchy
 from distribution_algebra.chisquared import ChiSquared
-from distribution_algebra.compound import random_sum
+from distribution_algebra.compound import RandomSum, random_sum
 from distribution_algebra.conditioning import correlation, covariance, given
 from distribution_algebra.config import config_context, seed
 from distribution_algebra.distribution import UnivariateDistribution, VectorizedDistribution
@@ -120,6 +120,7 @@ __all__ = [
     "minimum",
     "maximum",
     "random_sum",
+    "RandomSum",
     "normal_approx",
     "ks_distance",
 ]
