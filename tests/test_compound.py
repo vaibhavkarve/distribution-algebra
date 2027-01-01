@@ -410,12 +410,20 @@ def test_the_grid_does_not_depend_on_the_seed():
     assert results[0] == results[1]
 
 
+@pytest.mark.parametrize("term", [Gamma(shape=2.0, scale=1.0), Uniform(low=0, high=1)])
+def test_a_tolerance_nothing_meets_keeps_the_best_result(term) -> None:
+    usual = random_sum(count=Poisson(lam=3), summand=term)
+    with config_context(numeric_tolerance=0):
+        strict = random_sum(count=Poisson(lam=3), summand=term)
+    assert strict.error_bound is not None and usual.error_bound is not None
+    assert 0 < strict.error_bound <= 1.25 * usual.error_bound
+    x = np.linspace(0, 8, 41)
+    assert strict.cdf(x) == pytest.approx(usual.cdf(x), abs=usual.error_bound + strict.error_bound)
+
+
 @pytest.mark.parametrize(
     ("count", "term", "settings_"),
     [
-        # A tolerance of 0 asks for the sample.
-        (Poisson(lam=3), Gamma(shape=2.0, scale=1.0), {"numeric_tolerance": 0.0}),
-        (Poisson(lam=3), Uniform(low=0, high=1), {"numeric_tolerance": 0.0}),
         # Too many possible counts.
         (NegativeBinomial(r=0.5, p=1e-5), Gamma(shape=2.0, scale=1.0), {}),
         (NegativeBinomial(r=0.5, p=1e-5), Uniform(low=0, high=1), {}),

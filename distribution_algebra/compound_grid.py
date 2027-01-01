@@ -26,6 +26,9 @@ $h/2$ to reach the grid. Those moves are independent with a mean close to 0, so 
 Hoeffding's inequality their total is almost always of the order of $h \sqrt{n}$, not
 $h n$. That gives the error bound, and the grid is refined until the bound is at most
 `Config.numeric_tolerance`.
+
+When no grid or series is that accurate, the best one is still used, with its larger
+`error_bound`, as long as that is no more than about the error of a sample.
 """
 
 from __future__ import annotations
@@ -45,7 +48,15 @@ from distribution_algebra.distribution import UnivariateDistribution
 from distribution_algebra.gamma import Gamma
 from distribution_algebra.negative_binomial import NegativeBinomial
 from distribution_algebra.normal import Normal
-from distribution_algebra.numeric import _ROUNDING, _masses, _mean_shift, _span, _window
+from distribution_algebra.numeric import (
+    _ROUNDING,
+    _USUAL_TOLERANCE,
+    _masses,
+    _mean_shift,
+    _refine,
+    _span,
+    _window,
+)
 from distribution_algebra.poisson import Poisson
 
 # The series has at most this many terms, and the grid's count at most this many.
@@ -162,18 +173,15 @@ def _count_range(count: UnivariateDistribution[Any], tail: float) -> tuple[int, 
 def _series(
     count: UnivariateDistribution[Any],
     summand: UnivariateDistribution[Any],
-    tolerance: float,
     tail: float,
 ) -> Series | None:
-    """Return the mixture for the sum, or None if it can't meet `tolerance`."""
+    """Return the mixture for the sum, or None if there are too many counts."""
     low, high = _count_range(count, tail)
     if high - low >= _MAX_COUNTS:
         return None
     counts = np.arange(low, high + 1)
     weights = np.array(count.pdf(counts), dtype=np.float64)
     bound = max(0.0, 1.0 - float(weights.sum())) + _ROUNDING
-    if not bound <= tolerance:
-        return None
     empty = float(weights[0]) if low == 0 else 0.0
     keep = counts > 0
     return Series(summand, counts[keep], weights[keep], empty, bound)
@@ -246,7 +254,10 @@ def _lattice(
     tail: float,
     clip: float,
 ) -> Lattice | None:
-    """Return the grid for the sum, or None if it can't meet `tolerance`.
+    """Return a grid for the sum, or None if there is none.
+
+    The grid is refined until its error bound is at most `tolerance`. When it can't be,
+    the most accurate grid is returned, whose `error_bound` is larger.
 
     `tail` is the probability cut from each tail of the count, and `clip` the
     probability cut from each tail of the sum by cutting the tails of its terms.
@@ -263,17 +274,16 @@ def _lattice(
         return None
     continuous = summand.is_continuous
     # The chance, allowed for in the bound, that the rounding errors add up to more.
-    slack = tolerance / 10 if continuous else 0.0
+    slack = max(tolerance, _ROUNDING) / 10 if continuous else 0.0
     # Rarely are there more terms than this, so the rounding errors are those of this
     # many terms at most, except with probability `slack`.
     typical = int(count.quantile(1 - slack)) if continuous else high
     cut = 4 * tail + 2 * clip + _ROUNDING + 2 * slack
-    if tolerance <= cut:
-        return None
     # About the length of the bulk of the sum, for choosing the first step.
     bulk = min(10 * spread + width, high * max(map(abs, span)))
-    points = min(_FIRST_GRID, grid_points)
-    while True:
+
+    def attempt(points: int) -> Lattice | None:
+        """Return the grid of about `points` steps across the bulk, or None if too large."""
         # A long tail makes the step coarser, so that one term still fits on the grid.
         step = max(bulk / points, width / grid_points) if continuous else 1.0
         if width / step > grid_points or max(map(abs, span)) / step > 2**50:
@@ -300,12 +310,12 @@ def _lattice(
             drift = typical * _mean_shift(summand, span, grid_mean) / step
             reach = drift + min(typical / 2, sqrt(typical * log(2 / slack) / 2))
             bound += _window(total, ceil(2 * max(reach, 1)) + 1)
-        if bound <= tolerance:
-            values = np.asarray((start + np.arange(size)) * step, dtype=np.float64)
-            return Lattice(values, total, step, empty, continuous, bound)
-        if not continuous or points >= grid_points:
-            return None
-        points = min(grid_points, points * 2 ** max(1, ceil(np.log2(bound / tolerance))))
+        values = np.asarray((start + np.arange(size)) * step, dtype=np.float64)
+        return Lattice(values, total, step, empty, continuous, bound)
+
+    if not continuous:
+        return attempt(grid_points)  # The step is 1, so there is nothing to refine.
+    return _refine(attempt, grid_points, tolerance)
 
 
 def solve(
@@ -315,8 +325,9 @@ def solve(
     tolerance: float,
     grid_points: int,
     tail: float,
+    sampling_error: float,
 ) -> Series | Lattice | None:
-    """Return the sum of `count` copies of `summand`, or None if only sampling can.
+    """Return the sum of `count` copies of `summand`, or None if sampling is as good.
 
     Params:
        count: the distribution of the number of terms.
@@ -324,13 +335,17 @@ def solve(
        tolerance: the most by which the cdf may be wrong.
        grid_points: the most grid steps to use.
        tail: the probability cut from each tail.
+       sampling_error: about how far off a sample is. A result that misses `tolerance`
+          is still returned when it is at least this accurate.
     """
+    accepted = max(tolerance, sampling_error)
     match summand:
         case (
             Normal() | Cauchy() | Gamma() | ChiSquared()
             | Poisson() | Binomial() | NegativeBinomial()
         ):
-            return _series(count, summand, tolerance, tail)
+            series = _series(count, summand, tail)
+            return series if series is not None and series.error_bound <= accepted else None
     kind = type(summand)
     if not (kind._has_exact_ppf() and hasattr(kind, "mean") and hasattr(kind, "var")):
         return None
@@ -338,6 +353,11 @@ def solve(
         result = _lattice(count, summand, tolerance, grid_points, tail, tail)
         # A long tail can make the grid too coarse. Cutting more of it, still well
         # within the tolerance, lets the grid be finer.
-        if result is None and tolerance / 20 > tail:
-            result = _lattice(count, summand, tolerance, grid_points, tail, tolerance / 20)
-    return result
+        usual = max(tolerance, min(accepted, _USUAL_TOLERANCE))
+        for clip in dict.fromkeys(max(tail, error / 20) for error in (usual, accepted)):
+            if clip == tail or (result is not None and result.error_bound <= tolerance):
+                continue
+            other = _lattice(count, summand, tolerance, grid_points, tail, clip)
+            if other is not None:
+                result = other if result is None else min(other, result, key=lambda each: each.error_bound)
+    return result if result is not None and result.error_bound <= accepted else None

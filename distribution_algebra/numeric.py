@@ -29,7 +29,10 @@ How it is computed:
    gap this allows is `error_bound`. It is a guarantee, and the typical error is much
    smaller.
 4. The grid is refined until `error_bound` is at most `Config.numeric_tolerance`, using
-   at most `Config.grid_points` steps.
+   at most `Config.grid_points` steps. If that is not enough, the best grid found is
+   still used, with its larger `error_bound`, as long as that is no more than about the
+   error of the sample, $1 / \\sqrt{n}$ for `Config.sample_size` $= n$. So asking for a
+   stricter tolerance never gives a less accurate answer.
 
 Two refinements let sums of many or long-tailed terms, such as Lognormals, meet the
 tolerance. The roundings of a few dozen independent terms mostly cancel, so by
@@ -37,7 +40,7 @@ Hoeffding's inequality the bound grows like $h \\sqrt{k}$ rather than $h k$. And
 grid over every possible total would be too coarse, the grid covers only the totals
 that a Chernoff bound says carry the probability.
 
-When the tolerance can't be met, for example for a `Cauchy` or other very heavy tail,
+When no grid is that accurate, for example for a `Cauchy` or other very heavy tail,
 `error_bound` is None and `cdf`, `quantile`, `ci` and `median` come from the sample, as
 for any other `VectorizedDistribution`. Operations that have no exact or numeric rule,
 such as a product, also use the sample, which is always available as `sample`.
@@ -47,9 +50,10 @@ from __future__ import annotations
 
 import warnings
 from collections import Counter
+from collections.abc import Callable
 from functools import cached_property
 from math import ceil, inf, isfinite, log, sqrt
-from typing import Any
+from typing import Any, Protocol, TypeVar
 
 import attr
 import numpy as np
@@ -72,6 +76,8 @@ _FIRST_GRID = 2**14
 _MAX_ATOMS = 4_000_000
 # Allowance for floating-point rounding in the FFT and the cumulative sums.
 _ROUNDING = 1e-10
+# A tolerance stricter than this still cuts as much of a long tail as this one does.
+_USUAL_TOLERANCE = 1e-3
 
 
 @attr.frozen
@@ -82,6 +88,51 @@ class _Grid:
     mass: NDArray[np.float64]
     step: float
     error_bound: float
+
+
+class _Bounded(Protocol):
+    """A computed distribution that says how far off it can be."""
+
+    @property
+    def error_bound(self) -> float:
+        """The most by which its cdf can be wrong."""
+        ...
+
+
+_Computed = TypeVar("_Computed", bound=_Bounded)
+
+
+def _sampling_error(size: int) -> float:
+    """Return about how far off the cdf of a sample of `size` values is."""
+    return 1 / sqrt(max(size, 1))
+
+
+def _refine(
+    attempt: Callable[[int], _Computed | None], grid_points: int, tolerance: float
+) -> _Computed | None:
+    """Return the most accurate grid that finer and finer steps give.
+
+    `attempt(points)` computes a grid of about `points` steps, or returns None when that
+    is too much. Refining stops once a grid meets `tolerance`, or can't get any finer.
+    """
+    points = min(_FIRST_GRID, grid_points)
+    best, done = None, 0
+    while points > done:
+        grid = attempt(points)
+        if grid is None:
+            if best is None:
+                return None
+            grid_points = points // 2  # Too fine, so look in between.
+            points = grid_points
+            continue
+        best = grid if best is None else min(grid, best, key=lambda each: each.error_bound)
+        if grid.error_bound <= tolerance:
+            break
+        done = points
+        # The bound shrinks roughly in proportion to the step.
+        factor = 2 ** max(1, ceil(np.log2(grid.error_bound / max(tolerance, _ROUNDING))))
+        points = min(grid_points, points * factor)
+    return best
 
 
 def _span(law: UnivariateDistribution[Any], tail: float) -> tuple[float, float]:
@@ -210,7 +261,10 @@ def _solve(
     *,
     wrapped: bool,
 ) -> _Grid | None:
-    """Return the grid for `sum(a * X) + shift`, or None if it can't meet `tolerance`.
+    """Return a grid for `sum(a * X) + shift`, or None if there is none.
+
+    The grid is refined until its error bound is at most `tolerance`. When it can't be,
+    the most accurate grid is returned, whose `error_bound` is larger.
 
     The grid normally spans every possible total. When `wrapped`, it spans only the
     totals that carry the probability, which allows a much finer step for a sum of
@@ -252,10 +306,9 @@ def _solve(
         spread = sqrt(variance)
         span = min(10 * spread + widest, total_width)
         cut += 2 * tail
-    if tolerance < cut:
-        return None  # No grid could be that accurate.
-    points = min(_FIRST_GRID, grid_points)
-    while True:
+
+    def attempt(points: int) -> _Grid | None:
+        """Return the grid of about `points` steps, or None if it is too large."""
         step = 1.0 if discrete else span / points
         if wrapped:
             step = max(step, widest / grid_points)  # One term must still fit.
@@ -291,23 +344,20 @@ def _solve(
         # The roundings of many independent terms mostly cancel. By Hoeffding's
         # inequality their total stays this close to its mean, except with probability
         # `slack`, which helps once there are a few dozen terms.
-        slack = tolerance / 10
-        spread = sqrt(inexact * log(2 / slack) / 2)
-        if spread < reach and sum(count for _, count, _ in rounded) == inexact:
+        slack = max(tolerance, _ROUNDING) / 10
+        hoeffding = sqrt(inexact * log(2 / slack) / 2)
+        if hoeffding < reach and sum(count for _, count, _ in rounded) == inexact:
             drift = sum(
                 count * abs(key[0]) * _mean_shift(laws[key], spans[key], grid_mean)
                 for key, count, grid_mean in rounded
             )
-            if drift / step + spread < reach:
-                reach, allowed = drift / step + spread, slack
+            if drift / step + hoeffding < reach:
+                reach, allowed = drift / step + hoeffding, slack
         bound = cut + allowed + (_window(total, ceil(2 * reach) + 1) if inexact else 0.0)
-        if bound <= tolerance:
-            values = np.asarray((start + np.arange(len(total))) * step + shift, dtype=np.float64)
-            return _Grid(values=values, mass=total, step=step, error_bound=bound)
-        if not inexact or points >= grid_points:
-            return None
-        # The bound shrinks roughly in proportion to the step.
-        points = min(grid_points, points * 2 ** max(1, ceil(np.log2(bound / tolerance))))
+        values = np.asarray((start + np.arange(len(total))) * step + shift, dtype=np.float64)
+        return _Grid(values=values, mass=total, step=step, error_bound=bound)
+
+    return _refine(attempt, grid_points, tolerance)
 
 
 @attr.frozen(kw_only=True, eq=False)
@@ -337,21 +387,29 @@ class NumericSum(VectorizedDistribution[Any]):
 
     @cached_property
     def _grid(self) -> _Grid | None:
-        """The grid, computed on first use, or None when the tolerance can't be met."""
+        """The grid, computed on first use, or None when sampling is as good."""
         terms, shift = self._terms
         tail = self._tail_probability
+        # A grid that misses the tolerance is still used when it beats the sample.
+        accepted = max(self._tolerance, _sampling_error(len(self.sample)))
         # A long tail can make the grid too coarse. Cutting more of it, still well
-        # within the tolerance, lets the grid be finer.
-        longer = self._tolerance / (40 * len(terms))
+        # within the tolerance, lets the grid be finer. How much more is best depends
+        # on the terms, so try what the usual and the accepted error each allow.
+        usual = max(self._tolerance, min(accepted, _USUAL_TOLERANCE))
+        cuts = [max(tail, error / (40 * len(terms))) for error in (usual, accepted)]
+        attempts = [(tail, False), (tail, True), *((cut, True) for cut in cuts)]
+        best = None
         with np.errstate(over="ignore", under="ignore"):
             # Each attempt is tried only if the ones before it can't meet the tolerance.
-            for cut, wrapped in ((tail, False), (tail, True), (max(tail, longer), True)):
+            for cut, wrapped in dict.fromkeys(attempts):
                 grid = _solve(
                     terms, shift, self._tolerance, self._grid_points, cut, wrapped=wrapped
                 )
                 if grid is not None:
-                    return grid
-        return None
+                    best = grid if best is None else min(grid, best, key=lambda each: each.error_bound)
+                if best is not None and best.error_bound <= self._tolerance:
+                    break
+        return best if best is not None and best.error_bound <= accepted else None
 
     @property
     def error_bound(self) -> float | None:

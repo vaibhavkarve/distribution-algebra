@@ -186,8 +186,10 @@ total.error_bound     # 0.00085...: the cdf is within this of the truth.
 P(total > 10)
 ```
 
-When `Config.numeric_tolerance` (default 0.001) can't be met, as with a `Cauchy`
-term, `error_bound` is None and the answers come from a sample. See
+The grid is refined until `error_bound` is at most `Config.numeric_tolerance`
+(default 0.001). When it can't be, the best grid is still used if it is about as
+accurate as a sample or better. Otherwise, as with a `Cauchy` term, `error_bound`
+is None and the answers come from a sample. See
 [numeric](https://vaibhavkarve.github.io/distribution-algebra/numeric/).
 
 A random sum, the total of a random number of terms such as a year of insurance

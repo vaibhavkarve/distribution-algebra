@@ -687,6 +687,10 @@ grid need not reach every possible total: a
 [Chernoff bound](https://en.wikipedia.org/wiki/Chernoff_bound) says which totals carry
 the probability, and covering only those allows a much smaller step.
 
+A sample of $n$ values has a cdf that is typically off by about $1/\sqrt{n}$. So when no
+grid is as accurate as the tolerance asked for, the finest one is still used, with its
+larger `error_bound`, as long as that bound is no more than $1/\sqrt{n}$.
+
 Related pages: [numeric](numeric.md).
 
 ### Random sums
