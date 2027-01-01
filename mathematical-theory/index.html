@@ -1464,6 +1464,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../compound_grid/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    compound_grid
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../conditioning/" class="md-nav__link">
         
   
@@ -3376,6 +3404,24 @@ a larger spread. The same conditioning gives the whole distribution as a
 <a href="https://en.wikipedia.org/wiki/Mixture_distribution">mixture</a> of sums:
 <span class="arithmatex">\(P(S \le s) = \sum_n P(N = n) \cdot P(X_1 + \dots + X_n \le s)\)</span>.</p>
 <p><img alt="A Poisson number of claims, the size of one claim, and their total" src="../assets/theory/random-sum.png" /></p>
+<p>When the sum of <span class="arithmatex">\(n\)</span> terms has a name, as for Gamma terms, whose sum is
+Gamma again, this mixture is computed as it stands: a series over the values of <span class="arithmatex">\(N\)</span>
+that carry the probability. Otherwise the whole distribution comes from
+<a href="https://en.wikipedia.org/wiki/Characteristic_function_(probability_theory)">transforms</a>.
+If <span class="arithmatex">\(G_N(z) = E[z^N]\)</span> is the
+<a href="https://en.wikipedia.org/wiki/Probability-generating_function">probability generating function</a>
+of the count, then</p>
+<div class="arithmatex">\[\varphi_S(t) = G_N\bigl(\varphi_X(t)\bigr).\]</div>
+<p>On a grid, one <a href="#numerical-convolution">fast Fourier transform</a> gives <span class="arithmatex">\(\varphi_X\)</span>,
+<span class="arithmatex">\(G_N\)</span> is applied to it, and a second transform gives the probabilities of <span class="arithmatex">\(S\)</span>. The grid
+must be long enough that large totals don't wrap around to the start, which the
+<a href="https://en.wikipedia.org/wiki/Chernoff_bound">Chernoff bound</a></p>
+<div class="arithmatex">\[P(S \ge L) \le G_N\bigl(E[e^{\theta X}]\bigr) \cdot e^{-\theta L} \qquad (\theta &gt; 0)\]</div>
+<p>guarantees. Rounding each term to the grid moves it by at most <span class="arithmatex">\(h/2\)</span>, where <span class="arithmatex">\(h\)</span> is the
+step. These moves are independent with a mean close to <span class="arithmatex">\(0\)</span>, so by
+<a href="https://en.wikipedia.org/wiki/Hoeffding%27s_inequality">Hoeffding's inequality</a>
+the total of <span class="arithmatex">\(n\)</span> of them is almost always of the order of <span class="arithmatex">\(h \cdot \sqrt{n}\)</span> rather
+than <span class="arithmatex">\(h \cdot n\)</span>, which keeps the error bound small even for large counts.</p>
 <p>Some pairs have a closed form. When each term is <span class="arithmatex">\(1\)</span> with probability <span class="arithmatex">\(q\)</span> and <span class="arithmatex">\(0\)</span>
 otherwise, <span class="arithmatex">\(S\)</span> counts the events that survive an independent coin toss each, which is
 called <strong>thinning</strong>: a Poisson count with rate <span class="arithmatex">\(\lambda\)</span> becomes Poisson with rate
@@ -3386,7 +3432,7 @@ a density, so it is neither discrete nor continuous. A Poisson number of Gamma t
 the <a href="https://en.wikipedia.org/wiki/Tweedie_distribution">Tweedie</a> case of this.</p>
 <p>See <a href="https://en.wikipedia.org/wiki/Compound_probability_distribution">Compound probability distribution</a>
 and <a href="https://en.wikipedia.org/wiki/Compound_Poisson_distribution">Compound Poisson distribution</a>.</p>
-<p>Related pages: <a href="../use-cases/#risk-estimation">Risk estimation</a>, <a href="../use-cases/#counting-events">Counting events</a>.</p>
+<p>Related pages: <a href="../use-cases/#risk-estimation">Risk estimation</a>, <a href="../use-cases/#counting-events">Counting events</a>, <a href="../compound/">compound</a>.</p>
 <h3 id="dependence-changes-the-result">Dependence changes the result</h3>
 <p>The distribution of <span class="arithmatex">\(X + Y\)</span> is <strong>not</strong> determined by the distributions of <span class="arithmatex">\(X\)</span>
 and <span class="arithmatex">\(Y\)</span> separately. Take <span class="arithmatex">\(X\)</span> with <span class="arithmatex">\(P(X = 0) = P(X = 1) = \tfrac12\)</span>. For <span class="arithmatex">\(X'\)</span>
@@ -3651,7 +3697,7 @@ Kolmogorov–Smirnov statistic or a plot.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 31, 2026 16:08:56 UTC">December 31, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="January 1, 2027 02:29:11 UTC">January 1, 2027</span>
   </span>
 
     
