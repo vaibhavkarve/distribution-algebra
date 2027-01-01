@@ -3,6 +3,10 @@
 Each published version of `distribution-algebra` and what it added, newest first.
 Every merged pull request is released as a new patch version.
 
+## 0.1.140 (2027-01-01)
+
+- Compute sums of many or long-tailed terms numerically, such as Lognormals ([#274](https://github.com/vaibhavkarve/distribution-algebra/pull/274)).
+
 ## 0.1.139 (2027-01-01)
 
 - Compute the pdf, cdf and quantile of random sums without sampling ([#273](https://github.com/vaibhavkarve/distribution-algebra/pull/273)).
