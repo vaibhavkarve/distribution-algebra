@@ -174,7 +174,8 @@ def test_many_equal_terms() -> None:
     ],
 )
 def test_sums_the_grid_cannot_do_use_the_sample(make: Callable[[], Any]) -> None:
-    with np.errstate(invalid="ignore"):
+    # A large sample is more accurate than any grid these sums have.
+    with np.errstate(invalid="ignore"), config_context(sample_size=100_000):
         total = make()
         assert total.error_bound is None
         plain = VectorizedDistribution(sample=total.sample, is_continuous=total.is_continuous)
@@ -256,15 +257,55 @@ def test_settings_are_those_in_force_when_the_sum_is_made() -> None:
         """Return a sum whose error bound shows the settings."""
         return Normal(mean=0, var=1) + Uniform(low=0, high=1)
 
-    with config_context(numeric_tolerance=0):
-        assert build().error_bound is None
     with config_context(numeric_tolerance=1e-4):
         tight = build()
     assert tight.error_bound is not None and tight.error_bound <= 1e-4
-    with config_context(numeric_tolerance=1e-6, grid_points=1_000):
+    # The grid misses the tolerance by far more than a large sample would.
+    with config_context(numeric_tolerance=1e-6, grid_points=100, sample_size=1_000_000):
         assert build().error_bound is None
     with config_context(grid_points=10):
         assert (Binomial(n=100, p=0.5) + Poisson(lam=30)).error_bound is None
+
+
+@pytest.mark.parametrize("tolerance", [1e-7, 0.0])
+def test_a_tolerance_no_grid_meets_keeps_the_best_grid(tolerance: float) -> None:
+    usual: Any = Uniform(low=0, high=1) + Uniform(low=0, high=2)
+    with config_context(numeric_tolerance=tolerance):
+        strict: Any = Uniform(low=0, high=1) + Uniform(low=0, high=2)
+    assert tolerance < strict.error_bound <= usual.error_bound
+    x = np.linspace(0, 3, 301)
+    exact = np.where(x < 1, x**2 / 4, np.where(x < 2, (2 * x - 1) / 4, 1 - (3 - x) ** 2 / 4))
+    assert np.abs(strict.cdf(x) - exact).max() <= strict.error_bound
+
+
+def test_a_grid_too_fine_to_hold_is_made_coarser() -> None:
+    # Far from 0, the finest grids can't number their points exactly.
+    def build() -> Any:
+        """Return a sum far from 0."""
+        return Normal(mean=1e11, var=1) + Uniform(low=0, high=1)
+
+    usual = build()
+    with config_context(numeric_tolerance=0):
+        strict = build()
+    assert strict.error_bound <= usual.error_bound
+
+
+@with_every_named_distribution()
+@settings(max_examples=max(10, settings().max_examples // 5))
+@given(named=named_distributions())
+def test_a_stricter_tolerance_is_never_less_accurate(named: tuple[Any, Any]) -> None:
+    dist, _ = named
+    with config_context(sample_size=10_000, grid_points=2**14):
+        with config_context(numeric_tolerance=1e-2):
+            loose = dist + Uniform(low=0, high=1)
+        with config_context(numeric_tolerance=1e-7):
+            strict = dist + Uniform(low=0, high=1)
+    # Past about 1 / sqrt(10_000), the sample is the better answer.
+    if not isinstance(loose, NumericSum) or loose.error_bound is None or loose.error_bound > 1e-2:
+        return
+    assert isinstance(strict, NumericSum)
+    assert strict.error_bound is not None
+    assert strict.error_bound <= 1.25 * loose.error_bound
 
 
 def test_comparisons_and_normal_approximation() -> None:

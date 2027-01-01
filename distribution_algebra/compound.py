@@ -50,8 +50,9 @@ Its `cdf`, `pdf`, `quantile`, `ci` and `median` come from a series of named n-fo
 from an FFT on a grid (see `distribution_algebra.compound_grid`), and its mean and
 variance are exact. When a count that can be zero has continuous terms, the sum has an
 atom at zero as well as a density, so a `Geometric` number of `Exponential` terms is not
-`Exponential`. When neither method meets `Config.numeric_tolerance`, for example for a
-very heavy-tailed summand with no named n-fold sum, `error_bound` is None and these
+`Exponential`. When neither method meets `Config.numeric_tolerance`, the better of them
+is used with its larger `error_bound`. When that is no better than a sample, for example
+for a very heavy-tailed summand with no named n-fold sum, `error_bound` is None and these
 results come from a sample. Arithmetic on a random sum, such as adding a number, also
 uses the sample.
 
@@ -81,6 +82,7 @@ from distribution_algebra.distribution import (
 )
 from distribution_algebra.hypergeometric import Hypergeometric
 from distribution_algebra.negative_binomial import NegativeBinomial
+from distribution_algebra.numeric import _sampling_error
 from distribution_algebra.poisson import Poisson
 
 # A finite count of Categoricals is listed exactly if the possible totals take at most
@@ -120,6 +122,7 @@ class RandomSum(VectorizedDistribution[Any]):
             tolerance=self._tolerance,
             grid_points=self._grid_points,
             tail=self._tail_probability,
+            sampling_error=_sampling_error(len(self.sample)),
         )
 
     @property

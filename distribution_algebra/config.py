@@ -56,9 +56,10 @@ class Config:
           support reaches further right.
        abs_tol: absolute tolerance used when comparing distribution parameters
           for equality.
-       numeric_tolerance: the most by which the cdf of a numeric sum (see
-          `NumericSum`) may differ from the truth. A sum that can't be computed this
-          accurately is sampled instead, so 0 always samples.
+       numeric_tolerance: how closely the cdf of a numeric sum (see `NumericSum`)
+          should match the truth. The grid is refined until it does. A sum that can't
+          be computed this accurately keeps its best grid, or is sampled when the
+          sample is about as good.
        grid_points: the most grid steps a numeric sum may use. More is more
           accurate and slower.
        tail_probability: the probability a numeric sum cuts from each tail of each
